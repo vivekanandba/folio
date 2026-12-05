@@ -5,6 +5,7 @@ import { el } from './dom'
 import { adoptStoredPreference, cue, feedbackEnabled, FEEDBACK_KEY, setFeedbackEnabled } from './feedback'
 import { initPalette } from './palette'
 import { onRoute } from './router'
+import { paintTabs, tabBar } from './tabbar'
 import { renderConcept } from './pages/concept'
 import { renderFloor } from './pages/floor'
 import { renderHub } from './pages/hub'
@@ -64,6 +65,8 @@ window.addEventListener('storage', (e) => {
   paintSoundBtn()
 })
 
+const tabs = tabBar()
+
 const skipLink = el('a', { class: 'skip-link', href: '#main' }, ['Skip to content'])
 const liveRegion = el('div', { class: 'sr-only', id: 'sr-status', 'aria-live': 'polite', role: 'status' })
 setLiveRegion(liveRegion)
@@ -72,6 +75,7 @@ const shell = el('div', { class: 'app-shell' }, [
   skipLink,
   el('header', { class: 'topbar' }, [
     el('a', { class: 'brand', href: '#/' }, ['Folio']),
+    tabs,
     el('div', { class: 'topbar-actions' }, [soundBtn, searchBtn]),
   ]),
   el('main', { class: 'main', id: 'main', tabindex: '-1' }),
@@ -98,6 +102,8 @@ function notFound(): void {
 }
 
 onRoute(async (route) => {
+  paintTabs(tabs, route)
+  shell.classList.toggle('in-session', route.name === 'session')
   const render = async (): Promise<void> => {
     main.classList.remove('main-wide')
     main.replaceChildren(

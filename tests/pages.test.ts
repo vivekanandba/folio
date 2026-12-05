@@ -116,6 +116,29 @@ test('a concept page renders its markdown', async () => {
   assert.ok(text.includes('operator'), 'concept prose is on the page')
 })
 
+test('a concept page links to its neighbours in the hall, and not past either end (specs/016)', async () => {
+  const meta = await content.loadPackMeta((await content.loadCatalog()).packs.find((p) => p.id === 'math-xii-2026')!.path)
+  const pagerOf = async (cid: string) => {
+    const el = root()
+    await pages.concept.renderConcept(el, 'math-xii-2026', cid)
+    const pager = (el as never as { querySelector(s: string): { querySelector(s: string): { getAttribute(k: string): string | null } | null } | null }).querySelector('.concept-pager')
+    assert.ok(pager, `${cid}: the page has a pager`)
+    return {
+      prev: pager.querySelector('a[rel="prev"]')?.getAttribute('href') ?? null,
+      next: pager.querySelector('a[rel="next"]')?.getAttribute('href') ?? null,
+    }
+  }
+  const [first, second] = meta.concepts
+  const last = meta.concepts[meta.concepts.length - 1]
+  const atFirst = await pagerOf(first)
+  assert.equal(atFirst.prev, null, 'nothing before the first concept')
+  assert.equal(atFirst.next, `#/pack/math-xii-2026/concept/${second}`)
+  const atSecond = await pagerOf(second)
+  assert.equal(atSecond.prev, `#/pack/math-xii-2026/concept/${first}`)
+  const atLast = await pagerOf(last)
+  assert.equal(atLast.next, null, 'nothing after the last concept')
+})
+
 test('a session page mounts its session', async () => {
   const el = root()
   await pages.session.renderSession(el, 'math-xii-2026', 'triad-classify')

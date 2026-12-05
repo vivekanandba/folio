@@ -39,6 +39,15 @@ test('tables render rows and cells', () => {
   assert.ok(!/\|---\|/.test(html), 'the separator row must not survive into output')
 })
 
+test('a table scrolls inside its own box, so a wide one cannot push the page sideways', () => {
+  // At 390px the four-column table on the Matrices page ran off the right
+  // edge of the screen (specs/016). The wrapper is what CSS scrolls.
+  const html = renderMarkdown('| a | b | c | d |\n|---|---|---|---|\n| 1 | 2 | 3 | 4 |')
+  assert.match(html, /^<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>[\s\S]*<\/table><\/div>$/)
+  const two = renderMarkdown('| a |\n|---|\n| 1 |\n\ntext\n\n| b |\n|---|\n| 2 |')
+  assert.equal(two.match(/class="table-scroll"/g)?.length, 2, 'each table gets its own box')
+})
+
 test('callouts become asides with their type', () => {
   const html = renderMarkdown('> [!key] The key idea')
   assert.match(html, /<aside class="callout callout-[a-z]+">/)

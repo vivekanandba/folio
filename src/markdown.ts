@@ -200,6 +200,12 @@ function renderBlocks(lines: string[]): string {
 
 export function renderMarkdown(md: string): string {
   const body = renderBlocks(md.replace(/\r\n/g, '\n').split('\n'))
-  // Wrap consecutive <tr> rows in a <table> (done once at the top level).
-  return body.replace(/(<tr>[\s\S]*?<\/tr>\n?)+/g, (block) => `<table>${block}</table>`)
+  // Wrap consecutive <tr> rows in a <table> (done once at the top level), and
+  // the table in a box that scrolls on its own: at phone width a four-column
+  // table otherwise pushes the whole page sideways (specs/016). Focusable and
+  // labelled so a keyboard can scroll it too.
+  return body.replace(
+    /(<tr>[\s\S]*?<\/tr>\n?)+/g,
+    (block) => `<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>${block}</table></div>`,
+  )
 }

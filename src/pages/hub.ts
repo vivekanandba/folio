@@ -1,6 +1,7 @@
 import { loadCatalog, loadPackMeta } from '../content'
 import { loadingLine } from '../curator'
 import { el } from '../dom'
+import { hallCategory, hallEmblem, hallTone } from '../halls'
 import { mountAurora } from '../shader'
 import { attachTilt } from '../tilt'
 import type { FolioPackMeta } from '../types'
@@ -17,22 +18,6 @@ import {
 
 function sessionIdFromFile(file: string): string {
   return file.replace(/\.json$/, '').replace(/^\d+-/, '')
-}
-
-/** Known subject → broad umbrella. Unmapped subjects fall back to a title-cased label. */
-const SUBJECT_CATEGORY: Record<string, string> = {
-  finance: 'Finance',
-  equity: 'Finance',
-  'system-design': 'Software',
-}
-
-/** Resolve a pack's landing-page category: explicit field, else subject map, else title-cased subject. */
-function packCategory(meta: { category?: string; subject: string }): string {
-  if (meta.category) return meta.category
-  return (
-    SUBJECT_CATEGORY[meta.subject] ??
-    meta.subject.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-  )
 }
 
 function statTile(value: string, label: string, tone = ''): HTMLElement {
@@ -124,7 +109,7 @@ export async function renderHub(root: HTMLElement): Promise<void> {
   // Group packs by category, preserving catalog order of first appearance.
   const groups: { category: string; metas: typeof metas }[] = []
   for (const meta of metas) {
-    const category = packCategory(meta)
+    const category = hallCategory(meta)
     let group = groups.find((g) => g.category === category)
     if (!group) {
       group = { category, metas: [] }
@@ -212,8 +197,9 @@ function packCard(meta: FolioPackMeta, hallIndex: number): HTMLElement {
   const sessionIds = meta.sessions.map(sessionIdFromFile)
   const { done, total } = packCompletion(meta.id, sessionIds)
   const pct = total ? Math.round((done / total) * 100) : 0
+  const tone = hallTone(hallCategory(meta))
   const card = el('a', {
-    class: 'pack-card cinematic',
+    class: `pack-card cinematic hall-${tone}`,
     href: href({ name: 'pack', packId: meta.id }),
   }, [
     el('div', { class: 'pack-card-art', 'aria-hidden': 'true' }, [
@@ -224,6 +210,7 @@ function packCard(meta: FolioPackMeta, hallIndex: number): HTMLElement {
         'Hall ',
         el('span', { class: 'plaque-num' }, [museumNum(hallIndex)]),
       ]),
+      hallEmblem(tone),
     ]),
     el('div', { class: 'pack-card-body' }, [
       el('div', { class: 'pack-card-top' }, [
