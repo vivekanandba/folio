@@ -16,7 +16,7 @@
     { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Today's review", "short_name": "Review", "url": "./#/today" },
+    { "name": "Today's review", "short_name": "Review", "url": "./#/review" },
     { "name": "The halls", "short_name": "Halls", "url": "./#/halls" }
   ]
 }

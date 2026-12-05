@@ -36,6 +36,8 @@ test('exactly one tab is current on each top-level route', () => {
     [{ name: 'hub' }, 'Halls'],
     [{ name: 'floor' }, 'Floor'],
     [{ name: 'report' }, 'Report'],
+    // The review is reached from Today, and belongs to it.
+    [{ name: 'review' }, 'Today'],
   ]
   for (const [route, label] of cases) {
     paintTabs(nav as never, route)

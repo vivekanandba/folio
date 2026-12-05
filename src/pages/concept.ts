@@ -86,7 +86,7 @@ export async function renderConcept(
       el('span', { class: 'ls-sub' }, [reviewed ? `Next due ${st!.due}` : 'Spaced repetition']),
     ])
     if (reviewed) {
-      reviewStep.append(el('a', { class: 'ls-sub', href: href({ name: 'today' }) }, ['Go to review →']))
+      reviewStep.append(el('a', { class: 'ls-sub', href: href({ name: 'review' }) }, ['Go to review →']))
     }
 
     return el('div', { class: 'learn-path' }, [learnStep, practiceStep, reviewStep])

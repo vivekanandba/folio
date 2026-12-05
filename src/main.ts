@@ -12,6 +12,7 @@ import { renderHub } from './pages/hub'
 import { renderReport } from './pages/report'
 import { renderPack } from './pages/pack'
 import { renderReview } from './pages/review'
+import { renderToday } from './pages/today'
 import { renderSession } from './pages/session'
 
 const app = document.querySelector<HTMLDivElement>('#app')
@@ -115,6 +116,9 @@ onRoute(async (route) => {
           await renderHub(main)
           break
         case 'today':
+          await renderToday(main)
+          break
+        case 'review':
           await renderReview(main)
           break
         case 'floor':

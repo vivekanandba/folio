@@ -35,7 +35,8 @@ test('the two lines the museum already had keep their words', () => {
   // copy should not quietly rewrite it.
   assert.equal(loadingLine('floor'), 'Lighting the halls…')
   assert.equal(loadingLine('report'), 'The curator is tallying…')
-  assert.equal(loadingLine('today'), 'Building your review…')
+  // The review's line moved with the review when Today became the front door.
+  assert.equal(loadingLine('review'), 'Building your review…')
 })
 
 test('the greeting changes with the hour, and covers the whole clock', () => {

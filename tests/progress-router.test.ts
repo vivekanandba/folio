@@ -350,10 +350,15 @@ test('a v1 store migrates without losing sessions', () => {
 
 test('parseHash maps every route shape', () => {
   const cases: [string, Record<string, string>][] = [
-    ['', { name: 'floor' }],
-    ['#/', { name: 'floor' }],
+    // Today is the front door (specs/016); the floor has its own address.
+    ['', { name: 'today' }],
+    ['#/', { name: 'today' }],
+    ['#/floor', { name: 'floor' }],
     ['#/halls', { name: 'hub' }],
-    ['#/today', { name: 'today' }],
+    ['#/review', { name: 'review' }],
+    // The old address of the review, kept: an installed PWA's shortcut and
+    // any bookmark still point at it.
+    ['#/today', { name: 'review' }],
     ['#/report', { name: 'report' }],
     ['#/pack/p1', { name: 'pack', packId: 'p1' }],
     ['#/pack/p1/concept/c1', { name: 'concept', packId: 'p1', conceptId: 'c1' }],
@@ -370,6 +375,7 @@ test('href and parseHash are inverses', () => {
   const routes = [
     { name: 'hub' },
     { name: 'today' },
+    { name: 'review' },
     { name: 'floor' },
     { name: 'report' },
     { name: 'pack', packId: 'p1' },
@@ -386,14 +392,14 @@ test('navigate changes the route, and onRoute is told', () => {
   location.hash = '#/'
   const seen: string[] = []
   const stop = router.onRoute((r) => seen.push(r.name))
-  assert.deepEqual(seen, ['floor'], 'the handler fires immediately with the current route')
+  assert.deepEqual(seen, ['today'], 'the handler fires immediately with the current route')
 
   router.navigate({ name: 'pack', packId: 'p1' } as never)
-  assert.deepEqual(seen, ['floor', 'pack'], 'and again on navigation')
+  assert.deepEqual(seen, ['today', 'pack'], 'and again on navigation')
 
   stop()
   router.navigate({ name: 'report' } as never)
-  assert.deepEqual(seen, ['floor', 'pack'], 'unsubscribing actually stops the handler')
+  assert.deepEqual(seen, ['today', 'pack'], 'unsubscribing actually stops the handler')
 })
 
 /* ------------------------------------------------------------------- dom --- */
