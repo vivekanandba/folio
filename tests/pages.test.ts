@@ -139,6 +139,14 @@ test('a concept page links to its neighbours in the hall, and not past either en
   assert.equal(atLast.next, null, 'nothing after the last concept')
 })
 
+test('a hall with one concept has no pager at all, not an empty landmark', async () => {
+  const meta = await content.loadPackMeta((await content.loadCatalog()).packs.find((p) => p.id === 'equity-wi-2026-07')!.path)
+  assert.equal(meta.concepts.length, 1, 'precondition: this hall has exactly one concept')
+  const el = root()
+  await pages.concept.renderConcept(el, 'equity-wi-2026-07', meta.concepts[0])
+  assert.equal((el as never as { querySelector(s: string): unknown }).querySelector('.concept-pager'), null)
+})
+
 test('a session page mounts its session', async () => {
   const el = root()
   await pages.session.renderSession(el, 'math-xii-2026', 'triad-classify')

@@ -86,6 +86,12 @@ PAIRS: list[tuple[str, str, float, str]] = [
     ("hall-software", "bg", 3.0, "Software emblem on wall"),
     ("hall-math", "bg", 3.0, "Mathematics emblem on wall"),
     ("hall-other", "bg", 3.0, "unmapped emblem on wall"),
+    # the fill sits on its track, not on the card (review of PR #80)
+    ("hall-finance", "hall-track", 3.0, "Finance progress fill on track"),
+    ("hall-ai", "hall-track", 3.0, "AI progress fill on track"),
+    ("hall-software", "hall-track", 3.0, "Software progress fill on track"),
+    ("hall-math", "hall-track", 3.0, "Mathematics progress fill on track"),
+    ("hall-other", "hall-track", 3.0, "unmapped progress fill on track"),
 ]
 
 # aspirational (report, don't fail): muted should ideally hit 7:1 on main surfaces

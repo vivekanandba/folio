@@ -34,6 +34,9 @@
   --hall-software: #199e70;
   --hall-math: #d95926;
   --hall-other: #a39a8c;
+  /* The groove a hall-coloured progress fill runs in: darker than --line,
+     because the fill must clear 3:1 against what it actually sits on. */
+  --hall-track: #2a2622;
   --bg-glow-1: #1a2b26;   /* faint teal wash, top-left */
   --bg-glow-2: #2a2118;   /* faint amber wash, bottom-right */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
@@ -3015,7 +3018,9 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
   background: linear-gradient(135deg, color-mix(in srgb, var(--hall) 32%, #141210), #141210 75%);
 }
 .pack-card[class*="hall-"] .art-orb { background: var(--hall); }
-.pack-card[class*="hall-"] .orb-2 { opacity: 0.3; }
+/* The emblem's corner stays clear: an orb drifting under it took the mark
+   below 3:1 against its own colour. */
+.pack-card[class*="hall-"] .orb-2 { display: none; }
 .pack-card[class*="hall-"] .orb-3 { opacity: 0.2; }
 .pack-card-art .hall-emblem {
   position: absolute;
@@ -3024,6 +3029,7 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
   width: 2.4rem;
   height: 2.4rem;
 }
+.pack-card[class*="hall-"] .pack-progress-track { background: var(--hall-track); }
 .pack-card[class*="hall-"] .pack-progress-fill { background: var(--hall); }
 
 .pack-hero-mark {
@@ -3058,6 +3064,20 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
   background: var(--surface-2);
 }
 
+/* viewport-fit=cover hands the whole screen to the page, notch included, so
+   every edge that could sit under it keeps clear of the safe area. */
+.topbar {
+  padding-top: max(1rem, env(safe-area-inset-top, 0px));
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+}
+.main {
+  width: min(var(--max), calc(100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+}
+.colophon {
+  width: min(var(--max), calc(100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+}
+
 @media (max-width: 760px) {
   /* backdrop-filter makes the top bar the containing block for fixed
      children, which would pin the tab bar to the header, not the screen. */
@@ -3077,6 +3097,8 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
     background: var(--surface);
     border-top: 1px solid var(--line);
     padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
   }
   .tab {
     display: flex;

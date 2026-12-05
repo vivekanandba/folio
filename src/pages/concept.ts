@@ -149,7 +149,9 @@ export async function renderConcept(
     }
     children.push(el('section', { class: 'practice-this' }, [el('h2', {}, ['Practice this']), links]))
   }
-  children.push(pager)
+  // A hall with one concept has no neighbours: no pager, rather than an empty
+  // landmark a screen reader would announce.
+  if (prevId || nextId) children.push(pager)
 
   root.replaceChildren(...children)
 }

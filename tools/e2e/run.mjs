@@ -1160,6 +1160,10 @@ try {
         assert(m.display !== 'none', `${r.hash}: the tab bar is not shown`)
         assert(m.bottom <= m.vh + 0.5 && m.top >= m.vh - 120, `${r.hash}: the tab bar is at ${m.top}–${m.bottom}px, not along the bottom of an ${m.vh}px screen`)
         assert(JSON.stringify(m.current) === JSON.stringify([r.tab]), `${r.hash}: current tab is ${JSON.stringify(m.current)}, expected ${r.tab}`)
+        // Per route: the error collector belongs to the document, and every
+        // route here is a fresh one, so checking only at the end would watch
+        // the last page and drop the rest.
+        await uncaughtErrors(page, `at phone width on ${r.hash}`)
         if (r.stepper) {
           // The concept stepper: each step's parts stacked, not run together on
           // one line (the defect this spec found), and one step per row.
@@ -1181,7 +1185,7 @@ try {
       await page.waitFor('!!document.querySelector(".stage")', { label: 'phone session' })
       const inSession = await page.evaluate(`getComputedStyle(document.querySelector('.tabbar')).display`)
       assert(inSession === 'none', `during a session the tab bar is still shown (display: ${inSession})`)
-      await uncaughtErrors(page, 'at phone width')
+      await uncaughtErrors(page, 'in a session at phone width')
       return `${ROUTES.length} routes at 390px, stepper stacked, bar steps aside in a session`
     } finally {
       await page.close()
