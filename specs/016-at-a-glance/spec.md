@@ -1,0 +1,124 @@
+# Spec 016 — The whole museum at a glance
+
+**Status:** agreed (user: "Why can't we do that for all these living apps
+itself? So come up with a plan and then show it to me", 2026-11-27; plan shown
+as an artifact; then, told that the day theme amends Article IV and needed
+their decision: "Continue until you finish the whole thing … I want the whole
+thing finished!", 2026-12-05). The plan's recommendations stand as the
+decisions: the day theme follows the device with a switch, Today is the front
+door, all five parts ship.
+**Constitution check:** Article I — no dependency is added; emblems are inline
+SVG and colours are tokens. Article IV — behaviours 1–8 stay inside the single
+night theme; every new colour token is declared in `tools/contrast.py`.
+Behaviour 9 amends Article IV in the same PR that ships it.
+CON-DATA-001 — every number shown is read from the progress store; nothing is
+estimated (there is no "minutes left": the store records no durations).
+
+## Why (the learner's problem)
+
+The owner's trip pages feel better than folio, and the reasons are measurable.
+At phone width (390 × 844) on a fresh build of `main`:
+
+| page | phone screens |
+|---|---|
+| Halls (15 halls) | 10.0 |
+| One hall (Class XII Maths, 20 sessions) | 7.1 |
+| One concept (Matrices) | 5.9 |
+| Sort bench session | 3.1 |
+
+All fifteen halls wear the same banner, so halls are told apart only by reading
+their titles. A hall is twenty cards of the same shape with no "next". The
+concept page's three-step strip runs its text together at phone width and its
+tables run off the screen. On a phone there is no navigation beyond the Folio
+name and search. The front door is a constellation whose lamps are all dark
+until there is progress, so a first visit learns nothing from it.
+
+The trip pages show the whole picture and the next step on one screen, give
+every item its own face, and put navigation under the thumb. That is the gap.
+
+## What (user-visible behavior)
+
+1. **Every hall has a face.** Each subject (Finance, AI, Software, Mathematics)
+   has its own colour and drawn emblem. A hall's card, its page header and its
+   progress all carry them. A hall's name is always shown beside its colour, so
+   colour never carries meaning alone.
+2. **Navigation sits under the thumb.** On a phone a bar at the bottom of the
+   screen links Today, Halls, Floor and Report, marks the current one, and
+   respects the safe area. On a wide screen the same four links sit in the top
+   bar. During a session the bar steps aside so the stage has the screen.
+3. **The concept page reads at phone width.** The Learn → Practice → Review
+   strip is a stepper whose parts do not run together. A table wider than the
+   screen scrolls inside its own box instead of pushing the page sideways. The
+   page links to the previous and next concept in the hall.
+4. **The front door knows tonight.** Folio opens on Today: how many concepts
+   are due and from which halls, where the learner stopped, and the nights of
+   this week on which they reviewed. One button starts the review. The
+   constellation floor moves to its own tab, unchanged.
+5. **The halls fit on a screen.** Halls are compact tiles, two to a row on a
+   phone, each with its emblem, number, title and a progress bar coloured by
+   its subject, filterable by subject.
+6. **A hall is a route.** The hall page groups sessions under the concept they
+   belong to, as stations on a line, marks the next unplayed stop, and collapses
+   the stations the learner is not on. Sessions spanning several concepts form
+   the finale.
+7. **Sorting works with one thumb.** The sort bench shows one card at a time
+   with the bins under the thumb on a phone; dragging stays for a mouse. Every
+   other session kind is checked at phone width.
+8. **The report draws its numbers,** and its empty state shows the outline of
+   what will appear. The floor shows hall names when zoomed out and concept
+   names when zoomed in, each hall's region in its colour.
+9. **The museum by day.** A light palette that follows the device setting,
+   with a switch that remembers the learner's choice; night is unchanged.
+
+## Not in scope
+
+- **Content edits.** Every grouping and colour comes from fields packs already
+  declare (`category`, session `conceptIds`).
+- **Changing the progress store.** No new fields, no version bump.
+- **Time estimates.** The store records no durations; showing one would be an
+  invention (CON-DATA-001).
+- **New animation.** This is about legibility, not motion.
+
+## Acceptance criteria — each line names its gate
+
+PR 1 — foundations
+- [ ] Every catalog category resolves to a hall tone, and an unknown category
+      falls back to a neutral tone rather than borrowing another subject's
+      colour *(gate: tests/halls.test.ts)*
+- [ ] Hall cards and the hall page header carry the hall's tone class and an
+      emblem, and still show the hall's name *(gate: tests/halls.test.ts)*
+- [ ] Each hall colour meets 3:1 against the card as a non-text mark
+      *(gate: tools/contrast.py)*
+- [ ] The tab bar marks exactly one link current for each top-level route, none
+      during a session, and steps aside on session routes *(gate: tests/tabbar.test.ts)*
+- [ ] The tab bar is visible and inside the viewport at 390px, and the page
+      does not scroll sideways on any screenshot route at 390px
+      *(gate: npm run e2e — phone-width checks)*
+- [ ] A concept table sits in a scroll container; the stepper's three steps are
+      separate blocks; previous/next concept links point at the neighbouring
+      concepts and are absent at the ends *(gate: tests/markdown.test.ts and
+      tests/pages.test.ts for the box and the links; npm run e2e for the
+      stepper, since stacking is layout the DOM stub cannot see)*
+- [ ] The four screenshot baselines are recaptured once in the pinned container
+      and gate at < 2% drift *(gate: npm run e2e in CI)*
+
+PR 2 — Today and Halls
+- [ ] `#/` renders Today; `#/floor` renders the constellation
+      *(gate: tests/progress-router.test.ts)*
+- [ ] Today's due count and per-hall split equal what the review queue contains;
+      the week strip lights exactly the days with reviews in `daily`; "where you
+      stopped" appears only when `lastPackId` names a real hall
+      *(gate: tests/today.test.ts)*
+- [ ] The halls page shows every hall as a tile, and the subject filter hides
+      and shows whole groups *(gate: tests/pages-interaction.test.ts)*
+- [ ] Halls page ≤ 3 phone screens with all fifteen halls *(gate: npm run e2e —
+      measured page height at 390px)*
+
+PR 3–5 add their criteria to this file before their implementation starts.
+
+## Open questions
+
+None open. The day theme (behaviour 9) amends Article IV ("one dark theme, no
+toggles"), whose incident was a theme that shipped unreadable. The amendment
+keeps the article's point and changes its mechanism: both palettes are checked
+by `contrast.py` and both are in the screenshot gate before anything merges.

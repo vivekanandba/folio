@@ -1,6 +1,7 @@
 import { loadCatalog, loadPackMeta, loadSession } from '../content'
 import { loadingLine } from '../curator'
 import { el, prettyId } from '../dom'
+import { hallCategory, hallEmblem, hallTone } from '../halls'
 import { getConceptState, getSessionResult } from '../progress'
 import { href } from '../router'
 import { kindBlurb, kindIcon, kindLabel } from '../sessions'
@@ -36,6 +37,8 @@ export async function renderPack(
   const hall = museumNum(catalog.packs.findIndex((p) => p.id === packId))
   const packPath = await resolvePackPath(packId)
   const meta = await loadPackMeta(packPath)
+  const category = hallCategory(meta)
+  const tone = hallTone(category)
 
   const conceptList = el('div', { class: 'item-list concept-grid' })
   for (const [i, cid] of meta.concepts.entries()) {
@@ -85,12 +88,13 @@ export async function renderPack(
       el('span', {}, [' / ']),
       el('span', {}, [meta.title]),
     ]),
-    el('header', { class: 'page-header pack-hero' }, [
-      el('p', {}, [
+    el('header', { class: `page-header pack-hero hall-${tone}` }, [
+      el('p', { class: 'pack-hero-mark' }, [
+        hallEmblem(tone),
         el('span', { class: 'plaque' }, [
           'Hall ',
           el('span', { class: 'plaque-num' }, [hall]),
-          ` — ${meta.subject}`,
+          ` — ${category}`,
         ]),
       ]),
       el('h1', {}, [meta.title]),

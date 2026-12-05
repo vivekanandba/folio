@@ -1,0 +1,46 @@
+# Tasks 016 — The whole museum at a glance
+
+**Plan:** ./plan.md
+
+## PR 1 — foundations
+
+- [x] 1. `tests/halls.test.ts` and `tests/tabbar.test.ts` written first and
+       watched fail (CON-PROC-005)
+- [x] 2. `src/halls.ts` — category → tone, emblem SVG; hub and pack use it
+- [x] 3. Hall colour tokens in `style.css`, declared in `tools/contrast.py`
+- [x] 4. `src/tabbar.ts` + mount in `main.ts`; phone bottom bar, wide top-bar
+       links, hidden on session routes
+- [x] 5. Concept page: stepper, table scroll container, previous/next concept.
+       The table box went into `markdown.ts`, not the concept page, so every
+       page that renders markdown gets it
+- [x] 6. e2e: tab bar in viewport and no sideways scroll at 390px
+- [x] 7. Baselines recaptured in the pinned container; drift reported (floor 0.92%, halls 1.02%, concept 18.64%, pack 15.73% before; 0.00% after)
+- [x] 8. Mutation-check new assertions; full gates; ship loop — PR #80, 3 rounds (4 findings, then 1 in the fix, then clean)
+
+## PR 2 — Today and Halls
+
+- [ ] 9. `tests/today.test.ts` first
+- [ ] 10. `src/pages/today.ts`; `#/` → Today, floor at `#/floor`
+- [ ] 11. Halls grid; halls page height measured at 390px in e2e
+- [ ] 12. Mutation-check; gates; ship
+
+## PR 3 — the hall route
+
+- [ ] 13. Pack page: stations by concept, next stop, finale; criteria first
+
+## PR 4 — thumb-first sessions
+
+- [ ] 14. Sort bench one card at a time on a phone; every kind checked at 390px
+
+## PR 5 — report and floor
+
+- [ ] 15. Report bars per hall and a drawn empty state; floor labels by zoom
+
+## PR 6 — the museum by day
+
+- [ ] 16. Day palette, switch, contrast.py for both, baselines for both;
+       Article IV amended in the same PR
+
+## By hand (owner)
+
+- [ ] 17. Try it on the phone

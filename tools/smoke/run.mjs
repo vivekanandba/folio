@@ -96,7 +96,7 @@ const CHECKS = [
     ready: "document.querySelectorAll('.pack-card').length > 0 && !!document.querySelector('.today-panel')",
     hash: '#/halls',
     assert: (dom) => {
-      mustMatch(dom, /class="pack-card cinematic"/, 'pack cards render')
+      mustMatch(dom, /class="pack-card cinematic[ "]/, 'pack cards render')
       mustMatch(dom, /class="today-panel"/, 'today panel renders')
       // The PR #29 bug class: an in-flow aurora canvas grows without bound.
       const m = dom.match(/class="aurora-canvas"[^>]*height="(\d+)"/)

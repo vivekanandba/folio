@@ -1121,6 +1121,77 @@ try {
     }
   })
 
+  await check('at phone width the tab bar sits under the thumb and no page scrolls sideways (specs/016)', async () => {
+    const page = await browser.newPage()
+    try {
+      const PHONE_W = 390
+      await page.send('Emulation.setDeviceMetricsOverride', {
+        width: PHONE_W, height: 844, deviceScaleFactor: 2, mobile: true,
+      })
+      const ROUTES = [
+        { hash: '#/', ready: '.floor-canvas', tab: 'Floor' },
+        { hash: '#/halls', ready: '.pack-card', tab: 'Halls' },
+        { hash: '#/pack/math-xii-2026', ready: '.session-card-link', tab: 'Halls' },
+        { hash: '#/pack/math-xii-2026/concept/matrices', ready: '.concept-pager', tab: 'Halls', stepper: true },
+        { hash: '#/today', ready: 'main h1, main h2', tab: 'Today' },
+        { hash: '#/report', ready: 'main h1', tab: 'Report' },
+      ]
+      for (const [i, r] of ROUTES.entries()) {
+        // A fresh document per route (the query differs), so a measurement can
+        // never be taken on the page before.
+        await page.goto(`${origin}/index.html?phone=${i}${r.hash}`)
+        await page.waitFor(`!!document.querySelector(${JSON.stringify(r.ready)}) && !document.querySelector('main [role=status]')`, { label: `phone ${r.hash}` })
+        const m = JSON.parse(await page.evaluate(`JSON.stringify((() => {
+          const nav = document.querySelector('.tabbar')
+          const box = nav.getBoundingClientRect()
+          return {
+            vw: window.innerWidth, vh: window.innerHeight,
+            sw: document.documentElement.scrollWidth,
+            top: box.top, bottom: box.bottom, display: getComputedStyle(nav).display,
+            current: [...nav.querySelectorAll('[aria-current="page"]')].map((a) => a.textContent),
+          }
+        })())`))
+        // Width first, against the EMULATED 390: on a mobile viewport a page
+        // that is too wide widens the layout viewport to fit it, so innerWidth
+        // grows with the defect and a "viewport is not phone width" message
+        // would name the wrong cause (CON-VER-005).
+        assert(m.sw <= PHONE_W, `${r.hash}: the page is ${m.sw}px wide on a ${PHONE_W}px screen — something pushes it sideways`)
+        assert(m.vw <= 400, `${r.hash}: the viewport is ${m.vw}px, not phone width`)
+        assert(m.display !== 'none', `${r.hash}: the tab bar is not shown`)
+        assert(m.bottom <= m.vh + 0.5 && m.top >= m.vh - 120, `${r.hash}: the tab bar is at ${m.top}–${m.bottom}px, not along the bottom of an ${m.vh}px screen`)
+        assert(JSON.stringify(m.current) === JSON.stringify([r.tab]), `${r.hash}: current tab is ${JSON.stringify(m.current)}, expected ${r.tab}`)
+        // Per route: the error collector belongs to the document, and every
+        // route here is a fresh one, so checking only at the end would watch
+        // the last page and drop the rest.
+        await uncaughtErrors(page, `at phone width on ${r.hash}`)
+        if (r.stepper) {
+          // The concept stepper: each step's parts stacked, not run together on
+          // one line (the defect this spec found), and one step per row.
+          const steps = JSON.parse(await page.evaluate(`JSON.stringify((() => {
+            const out = []
+            for (const step of document.querySelectorAll('.learn-step')) {
+              const parts = [...step.querySelectorAll('.ls-kicker, .ls-state')].map((e) => e.getBoundingClientRect())
+              out.push({ left: step.getBoundingClientRect().left, stacked: parts.length === 2 && parts[1].top >= parts[0].bottom - 0.5 })
+            }
+            return out
+          })())`))
+          assert(steps.length === 3, `expected three learn steps, found ${steps.length}`)
+          assert(steps.every((s) => s.stacked), 'a learn step runs its kicker and state together on one line')
+          assert(new Set(steps.map((s) => Math.round(s.left))).size === 1, 'at phone width the three steps should each take a row')
+        }
+      }
+      // A session has the screen to itself.
+      await page.goto(`${origin}/index.html?phone=session#/pack/math-xii-2026/session/triad-classify`)
+      await page.waitFor('!!document.querySelector(".stage")', { label: 'phone session' })
+      const inSession = await page.evaluate(`getComputedStyle(document.querySelector('.tabbar')).display`)
+      assert(inSession === 'none', `during a session the tab bar is still shown (display: ${inSession})`)
+      await uncaughtErrors(page, 'in a session at phone width')
+      return `${ROUTES.length} routes at 390px, stepper stacked, bar steps aside in a session`
+    } finally {
+      await page.close()
+    }
+  })
+
   await check('the aurora tears itself down when its context is lost', async () => {
     const page = await browser.newPage()
     try {

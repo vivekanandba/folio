@@ -110,6 +110,25 @@ export async function renderConcept(
     article,
   ]
 
+  // Previous / next concept in the hall, so the learner can walk the hall
+  // without going back up to its page each time.
+  // Past either end the lookup is undefined, which is what stops the walk; a
+  // concept missing from the list (at = -1) gets no neighbours at all.
+  const at = meta.concepts.indexOf(conceptId)
+  const prevId = at >= 0 ? meta.concepts[at - 1] : undefined
+  const nextId = at >= 0 ? meta.concepts[at + 1] : undefined
+  const pager = el('nav', { class: 'concept-pager', 'aria-label': 'Concepts in this hall' })
+  if (prevId) {
+    pager.append(el('a', { class: 'pager-prev', rel: 'prev', href: href({ name: 'concept', packId, conceptId: prevId }) }, [
+      el('span', { class: 'pager-dir' }, ['Previous']), el('span', { class: 'pager-title' }, [prettyId(prevId)]),
+    ]))
+  }
+  if (nextId) {
+    pager.append(el('a', { class: 'pager-next', rel: 'next', href: href({ name: 'concept', packId, conceptId: nextId }) }, [
+      el('span', { class: 'pager-dir' }, ['Next']), el('span', { class: 'pager-title' }, [prettyId(nextId)]),
+    ]))
+  }
+
   if (practice.length) {
     const links = el('div', { class: 'session-grid' })
     for (const s of practice) {
@@ -130,6 +149,9 @@ export async function renderConcept(
     }
     children.push(el('section', { class: 'practice-this' }, [el('h2', {}, ['Practice this']), links]))
   }
+  // A hall with one concept has no neighbours: no pager, rather than an empty
+  // landmark a screen reader would announce.
+  if (prevId || nextId) children.push(pager)
 
   root.replaceChildren(...children)
 }
