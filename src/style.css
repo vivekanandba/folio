@@ -3074,6 +3074,10 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
 .main {
   width: min(var(--max), calc(100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
 }
+/* Repeated for the wide layout: .main.main-wide outranks .main above. */
+.main.main-wide {
+  width: min(980px, calc(100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+}
 .colophon {
   width: min(var(--max), calc(100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
 }
