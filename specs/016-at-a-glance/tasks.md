@@ -15,7 +15,7 @@
        page that renders markdown gets it
 - [x] 6. e2e: tab bar in viewport and no sideways scroll at 390px
 - [x] 7. Baselines recaptured in the pinned container; drift reported (floor 0.92%, halls 1.02%, concept 18.64%, pack 15.73% before; 0.00% after)
-- [ ] 8. Mutation-check new assertions; full gates; ship loop
+- [x] 8. Mutation-check new assertions; full gates; ship loop — PR #80, 3 rounds (4 findings, then 1 in the fix, then clean)
 
 ## PR 2 — Today and Halls
 
