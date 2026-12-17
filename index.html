@@ -15,6 +15,9 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <title>Folio</title>
+    <!-- Theme before first paint (specs/016). The same rule as resolveTheme in
+         src/theme.ts; tests/theme.test.ts runs this script against it. -->
+    <script>try{var t=localStorage.getItem('folio-theme')}catch(e){t=null}document.documentElement.setAttribute('data-theme',t==='day'||t==='night'?t:matchMedia('(prefers-color-scheme: light)').matches?'day':'night')</script>
   </head>
   <body>
     <div id="app"></div>

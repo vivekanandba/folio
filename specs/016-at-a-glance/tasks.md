@@ -56,8 +56,12 @@
 
 ## PR 6 — the museum by day
 
-- [ ] 16. Day palette, switch, contrast.py for both, baselines for both;
-       Article IV amended in the same PR
+- [x] 16. Day palette, switch, contrast.py for both, baselines for both;
+       Article IV amended in the same PR. Readability is measured in the
+       browser too: an in-page audit of every visible text against its real
+       backdrop, both themes, 19 pages fresh and 4 with a history. It found
+       27 failures, two of them NIGHT defects already shipped (stage buttons
+       3.23:1, sealed clues 4.04:1); all fixed
 
 ## By hand (owner)
 

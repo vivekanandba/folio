@@ -26,15 +26,31 @@ CSS = Path(__file__).resolve().parent.parent / "src" / "style.css"
 TOKEN_RE = re.compile(r"--([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,8})\s*;")
 
 
-def load_tokens(css_path: Path) -> dict[str, str]:
-    """Every `--name: #hex;` custom property the stylesheet declares."""
-    tokens = dict(TOKEN_RE.findall(css_path.read_text(encoding="utf-8")))
-    if not tokens:
-        sys.exit(f"contrast: no colour tokens found in {css_path} — has the format changed?")
-    return tokens
+NIGHT_RE = re.compile(r"(?m)^:root(?:\s*,[^{]*)?\s*\{([^}]*)\}")
+DAY_RE = re.compile(r'(?m)^:root\[data-theme="day"\]\s*\{([^}]*)\}')
 
 
-TOKENS: dict[str, str] = load_tokens(CSS)
+def load_palettes(css_path: Path) -> dict[str, dict[str, str]]:
+    """Night is the `:root` block; day is night overlaid with the day block.
+
+    The overlay is deliberate: a token the day block forgets keeps its night
+    value, and is then CHECKED against the day backgrounds, rather than
+    passing because nobody looked (specs/016)."""
+    css = css_path.read_text(encoding="utf-8")
+    night_m, day_m = NIGHT_RE.search(css), DAY_RE.search(css)
+    if not night_m:
+        sys.exit(f"contrast: no `:root {{` block in {css_path} — has the format changed?")
+    night = dict(TOKEN_RE.findall(night_m.group(1)))
+    if not night:
+        sys.exit(f"contrast: no colour tokens in {css_path}'s :root block — has the format changed?")
+    palettes = {"night": night}
+    if day_m:
+        palettes["day"] = {**night, **dict(TOKEN_RE.findall(day_m.group(1)))}
+    return palettes
+
+
+PALETTES: dict[str, dict[str, str]] = load_palettes(CSS)
+TOKENS: dict[str, str] = PALETTES["night"]
 
 
 def rgb6(hex_color: str, what: str) -> str:
@@ -134,6 +150,17 @@ PAIRS: list[tuple[str, str, float, str]] = [
     ("ink", "mix:hall-math:16:surface", 7.0, "hall number on Mathematics vitrine"),
     ("ink", "mix:hall-other:16:surface", 7.0, "hall number on unmapped vitrine"),
     ("brass-bright", "surface", 4.5, "lit streak heading on Today's card"),
+    # card tops and callouts (tokens since specs/016)
+    ("ink", "card-top", 7.0, "body on a card's spotlit top"),
+    ("muted", "card-top", 4.5, "muted on a card's spotlit top"),
+    ("callout-note", "mix:callout-note:10:surface", 4.5, "note label on its tint"),
+    ("callout-tip", "mix:callout-tip:9:surface", 4.5, "tip label on its tint"),
+    ("callout-warn", "mix:callout-warn:10:surface", 4.5, "warning label on its tint"),
+    ("callout-key", "mix:callout-key:10:surface", 4.5, "key-idea label on its tint"),
+    ("callout-note", "mix:callout-note:10:bg", 4.5, "note label on its tint, on the wall"),
+    ("callout-tip", "mix:callout-tip:9:bg", 4.5, "tip label on its tint, on the wall"),
+    ("callout-warn", "mix:callout-warn:10:bg", 4.5, "warning label on its tint, on the wall"),
+    ("callout-key", "mix:callout-key:10:bg", 4.5, "key-idea label on its tint, on the wall"),
 ]
 
 # aspirational (report, don't fail): muted should ideally hit 7:1 on main surfaces
@@ -160,20 +187,26 @@ def ratio(fg: str, bg: str) -> float:
 
 
 def main() -> int:
+    global TOKENS
     failures = 0
-    print(f"{'pair':<34} {'ratio':>7}  {'min':>5}  note")
-    print("-" * 78)
-    for fg, bg, minimum, note in PAIRS:
-        r = ratio(require(fg), require(bg))
-        status = "PASS" if r >= minimum else "FAIL"
-        if r < minimum:
-            failures += 1
-        print(f"{fg + ' / ' + bg:<34} {r:>6.2f}:1 {minimum:>4.1f}:1  {status}  {note}")
-    print("-" * 78)
-    for fg, bg, target, note in SOFT_PAIRS:
-        r = ratio(require(fg), require(bg))
-        mark = "meets" if r >= target else "below"
-        print(f"soft: {fg}/{bg} = {r:.2f}:1 ({mark} {target}:1 target) — {note}")
+    for name, palette in PALETTES.items():
+        TOKENS = palette
+        print(f"\n== {name} ==")
+        print(f"{'pair':<44} {'ratio':>7}  {'min':>5}  note")
+        print("-" * 88)
+        for fg, bg, minimum, note in PAIRS:
+            r = ratio(require(fg), require(bg))
+            status = "PASS" if r >= minimum else "FAIL"
+            if r < minimum:
+                failures += 1
+            print(f"{fg + ' / ' + bg:<44} {r:>6.2f}:1 {minimum:>4.1f}:1  {status}  {note}")
+        print("-" * 88)
+        for fg, bg, target, note in SOFT_PAIRS:
+            r = ratio(require(fg), require(bg))
+            mark = "meets" if r >= target else "below"
+            print(f"soft: {fg}/{bg} = {r:.2f}:1 ({mark} {target}:1 target) — {note}")
+    if "day" not in PALETTES:
+        print("\nnote: no day palette declared; only night was checked.")
     if failures:
         print(f"\n{failures} pair(s) FAILED")
         return 1

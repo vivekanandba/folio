@@ -20,6 +20,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
 import { launch } from './cdp.mjs'
+import { CONTRAST_AUDIT } from './contrast-audit.mjs'
 import { browserIdentity, findChrome } from './chrome.mjs'
 import { toLcov, v8ToLines } from './coverage.mjs'
 
@@ -1404,6 +1405,95 @@ try {
     }
   })
 
+  await check('every text reads against what is behind it, by day and by night (specs/016)', async () => {
+    const page = await browser.newPage()
+    try {
+      const routes = ['#/', '#/halls', '#/pack/math-xii-2026', '#/pack/math-xii-2026/concept/matrices', '#/report', '#/floor', '#/review']
+      const byKind = new Map()
+      for (const pack of readdirSync(join(ROOT, 'public/content/packs'))) {
+        const dir = join(ROOT, 'public/content/packs', pack, 'sessions')
+        let files = []
+        try { files = readdirSync(dir) } catch { continue }
+        for (const f of files.sort()) {
+          const s = JSON.parse(readFileSync(join(dir, f), 'utf8'))
+          if (!byKind.has(s.kind)) byKind.set(s.kind, `#/pack/${pack}/session/${s.id}`)
+        }
+      }
+      routes.push(...byKind.values())
+      const report = []
+      let checked = 0
+      for (const scheme of ['light', 'dark']) {
+        // Follow the device: no stored choice, the emulated scheme decides.
+        await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }] })
+        await page.goto(`${origin}/index.html?audit=clear-${scheme}#/halls`)
+        await page.waitFor('!!document.querySelector(".pack-card")', { label: 'audit: a page to clear storage from' })
+        await page.evaluate('localStorage.clear()')
+        const want = scheme === 'light' ? 'day' : 'night'
+        for (const [i, hash] of routes.entries()) {
+          await page.goto(`${origin}/index.html?audit=${scheme}-${i}${hash}`)
+          await page.waitFor('!!document.querySelector("main h1, main h2, .stage") && !document.querySelector("main [role=status]")', { label: `audit ${scheme} ${hash}` })
+          await page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))')
+          const theme = await page.evaluate('document.documentElement.getAttribute("data-theme")')
+          assert(theme === want, `${hash}: a ${scheme} device got theme "${theme}", not "${want}"`)
+          const res = JSON.parse(await page.evaluate(CONTRAST_AUDIT))
+          checked += res.checked
+          for (const f of res.fails) report.push(`[${want}] ${hash} ${f}`)
+        }
+      }
+      // And with a history: Today's split, resume and lit week, a route part
+      // played, a report with every section filled. A fresh profile renders
+      // none of those, so the pass above cannot see their colours.
+      const day0 = new Date().toISOString().slice(0, 10)
+      const past = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10)
+      const at = new Date().toISOString()
+      const seeded = JSON.stringify({
+        version: 2, lastPackId: 'math-xii-2026', daily: { [day0]: 2 },
+        sessions: { 'math-xii-2026::relations-explainer': { packId: 'math-xii-2026', sessionId: 'relations-explainer', score: 1, maxScore: 1, completedAt: at } },
+        attempts: [
+          { id: 'a1', packId: 'math-xii-2026', sessionId: 'relations-explainer', conceptIds: ['matrices'], normalized: 0.5, at: past + 'T10:00:00.000Z' },
+          { id: 'a2', packId: 'math-xii-2026', sessionId: 'relations-explainer', conceptIds: ['matrices'], normalized: 0.8, at },
+        ],
+        concepts: {
+          'math-xii-2026::matrices': { packId: 'math-xii-2026', conceptId: 'matrices', ease: 2.3, intervalDays: 3, reps: 2, lapses: 0, due: past, lastReviewedAt: past + 'T10:00:00.000Z', mastery: 0.5, reviewCount: 2 },
+          'finance-mfi-2026-07::flexi-cap-vs-multi-cap': { packId: 'finance-mfi-2026-07', conceptId: 'flexi-cap-vs-multi-cap', ease: 2.5, intervalDays: 6, reps: 3, lapses: 0, due: past, lastReviewedAt: at, mastery: 0.9, reviewCount: 3 },
+        },
+      })
+      // Each seeded page must show the parts only a history draws, or the
+      // pass would audit the fresh page again and prove nothing new.
+      const historyParts = {
+        '#/': '.today-split, .today-resume, .week-day.lit',
+        '#/pack/math-xii-2026': '.route-stop.done',
+        '#/report': '.report-lamp, .acquisition-shelf, .report-hall',
+        '#/halls': '.pack-progress-fill',
+      }
+      const withHistory = Object.keys(historyParts)
+      for (const scheme of ['light', 'dark']) {
+        await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }] })
+        await page.goto(`${origin}/index.html?audit=seed-${scheme}#/halls`)
+        await page.waitFor('!!document.querySelector(".pack-card")', { label: 'audit: a page to seed from' })
+        await page.evaluate(`localStorage.clear(); localStorage.setItem('folio-progress-v2', ${JSON.stringify(seeded)})`)
+        const want = scheme === 'light' ? 'day' : 'night'
+        for (const [i, hash] of withHistory.entries()) {
+          await page.goto(`${origin}/index.html?audit=hist-${scheme}-${i}${hash}`)
+          await page.waitFor('!!document.querySelector("main h1, main h2") && !document.querySelector("main [role=status]")', { label: `audit with history ${scheme} ${hash}` })
+          await page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))')
+          const parts = historyParts[hash].split(', ')
+          const missing = JSON.parse(await page.evaluate(`JSON.stringify(${JSON.stringify(parts)}.filter((sel) => !document.querySelector(sel)))`))
+          assert(!missing.length, `${hash} with a history did not draw ${missing.join(', ')}: the seed did not take`)
+          const res = JSON.parse(await page.evaluate(CONTRAST_AUDIT))
+          checked += res.checked
+          for (const f of res.fails) report.push(`[${want}, with history] ${hash} ${f}`)
+        }
+        await page.evaluate('localStorage.clear()')
+      }
+      if (report.length) console.log('\n' + report.join('\n'))
+      assert(!report.length, `${report.length} text(s) below their contrast floor — listed above`)
+      return `${checked} texts on ${routes.length} pages fresh and ${withHistory.length} with a history, in both themes`
+    } finally {
+      await page.close()
+    }
+  })
+
   await check('the aurora tears itself down when its context is lost', async () => {
     const page = await browser.newPage()
     try {
@@ -1439,13 +1529,20 @@ try {
 
   /* ---------------------------------------------------- screenshots ------ */
 
-  const SHOTS = [
+  const PAGES = [
     { name: 'today', hash: '#/', ready: '!!document.querySelector(".today-due")' },
     { name: 'floor', hash: '#/floor', ready: '!!document.querySelector(".floor-canvas")' },
     { name: 'halls', hash: '#/halls', ready: 'document.querySelectorAll(".pack-card").length > 0' },
     { name: 'concept-matrices', hash: '#/pack/math-xii-2026/concept/matrices', ready: '!!document.querySelector(".learn-path")' },
     { name: 'pack-math', hash: '#/pack/math-xii-2026', ready: 'document.querySelectorAll(".route-stop").length >= 10' },
   ]
+  // Every page in both themes (specs/016). The scheme is ALWAYS set: headless
+  // Chrome reports a light scheme by default, so leaving it out would have
+  // turned the night baselines into day captures without a word.
+  const SHOTS = PAGES.flatMap((p) => [
+    { ...p, scheme: 'dark' },
+    { ...p, name: `${p.name}-day`, scheme: 'light' },
+  ])
 
   for (const shot of SHOTS) {
     await check(`screenshot: ${shot.name}`, async () => {
@@ -1461,7 +1558,7 @@ try {
         // prefers-reduced-motion, so this both stabilises the shot AND puts
         // the reduced-motion path under test.
         await page.send('Emulation.setEmulatedMedia', {
-          features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+          features: [{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'prefers-color-scheme', value: shot.scheme }],
         })
         // Freeze the clock as well as the motion. Anything the app derives
         // from "now" — a streak, a lamp coming due, a greeting that changes
@@ -1585,6 +1682,7 @@ try {
         const state = JSON.parse(await page.evaluate(`JSON.stringify({
           keys: Object.keys(localStorage),
           resume: !!document.querySelector('.today-resume'),
+          theme: document.documentElement.getAttribute('data-theme'),
           // The aurora is a LIVE WebGL canvas. mountAurora returns null under
           // reduced motion and the CSS hides the element, so one on screen
           // here means the emulation did not take — and an animating canvas
@@ -1615,6 +1713,7 @@ try {
         const wrong = [
           state.keys.length ? `storage kept [${state.keys.join(', ')}]` : '',
           state.resume ? 'a resume card is on screen' : '',
+          state.theme !== (shot.scheme === 'light' ? 'day' : 'night') ? `the page is in theme "${state.theme}", not the one this baseline is for` : '',
           state.aurora ? 'a live aurora canvas is on screen' : '',
           state.motion ? '' : 'reduced-motion emulation did not take',
           state.serif ? '' : 'Source Serif 4 is not available — captured on a fallback face',
