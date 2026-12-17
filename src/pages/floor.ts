@@ -172,7 +172,11 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
     const w = canvas.width / dpr
     const h = canvas.height / dpr
     const pad = 44
-    scale = Math.min((w - pad) / (hall.r * 2), (h - pad) / (hall.r * 2), 2.2)
+    const fit = Math.min((w - pad) / (hall.r * 2), (h - pad) / (hall.r * 2))
+    // Opening a hall is asking to read it: never below the names threshold.
+    // The biggest hall (r≈192) fits a 360px phone at 0.73, which would have
+    // opened it nameless; at 0.75 its 288px diameter still fits the canvas.
+    scale = Math.min(Math.max(fit, NAMES_MIN_SCALE), 2.2)
     ox = w / 2 - hall.x * scale
     oy = h / 2 - hall.y * scale
     draw(performance.now())

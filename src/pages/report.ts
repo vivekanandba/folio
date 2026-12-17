@@ -213,7 +213,8 @@ export async function renderReport(root: HTMLElement): Promise<void> {
     stat(String(streak), 'day streak'),
     stat(String(store.attempts.length), 'attempts logged'),
     stat(recall30 == null ? '—' : `${Math.round(recall30 * 100)}%`, '30-day recall'),
-    stat(`${solid}/${touched.length || 0}`, 'concepts solid'),
+    // Out of the concepts VISITED; the hall bars below count out of each hall.
+    stat(`${solid}/${touched.length || 0}`, 'visited concepts solid'),
   ])
 
   // ---- your real forgetting curve ----------------------------------------

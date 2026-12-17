@@ -58,3 +58,12 @@ test('each hall chip wears its hall\'s colour and says its number and name', asy
     assert.ok(chips[i].textContent.includes(meta.title), `${meta.id}: name`)
   }
 })
+
+test('every hall colour token is a #rrggbb the floor can read, or the canvas falls back to brass', () => {
+  // hallRgba() parses the token; a token moved to #abc, rgb() or color-mix()
+  // would silently draw every hall brass, and the stub could never notice.
+  const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8')
+  const tokens = [...css.matchAll(/--hall-(finance|ai|software|math|other):\s*([^;]+);/g)]
+  assert.ok(tokens.length >= 5, `found ${tokens.length} hall tokens`)
+  for (const [, tone, value] of tokens) assert.match(value.trim(), /^#[0-9a-f]{6}$/i, `--hall-${tone}: ${value}`)
+})

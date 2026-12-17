@@ -1341,6 +1341,69 @@ try {
     }
   })
 
+  await check('the floor draws names only up close, opens a hall readable on a 360px phone, and its chips wear the hall colours (specs/016)', async () => {
+    const page = await browser.newPage()
+    try {
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 780, deviceScaleFactor: 2, mobile: true })
+      // Record what the canvas WRITES: the label policy is only a pure
+      // function until draw() is seen obeying it.
+      await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
+        window.__drawn = []
+        const orig = CanvasRenderingContext2D.prototype.fillText
+        CanvasRenderingContext2D.prototype.fillText = function (t, ...rest) { window.__drawn.push(String(t)); return orig.call(this, t, ...rest) }
+      })()` })
+      await page.goto(`${origin}/index.html?floor360=1#/floor`)
+      await page.waitFor('!!document.querySelector(".floor-canvas") && document.querySelectorAll(".floor-chip").length > 1', { label: 'floor at 360px' })
+      const after = async (click) => {
+        const expr = `(() => {
+          try {
+            window.__drawn = [];
+            ${click};
+            return JSON.stringify(window.__drawn)
+          } catch (e) {
+            return 'ERR ' + (e && e.stack || e)
+          }
+        })()`
+        let out
+        try { out = await page.evaluate(expr) } catch (e) { throw new Error(`${e.message} in: ${expr.replace(/\s+/g, ' ').slice(0, 300)}`) }
+        if (String(out).startsWith('ERR ')) throw new Error(String(out).slice(0, 400))
+        return out
+      }
+      const step = async (label, fn) => { try { return await fn() } catch (e) { throw new Error(`${label}: ${e.message}`) } }
+      const whole = JSON.parse(await step('fit-all', () => after(`[...document.querySelectorAll('.floor-chip')].find((c) => c.textContent === 'Whole museum').click()`)))
+      assert(whole.length > 0, 'fit-all drew nothing at all')
+      const notPlaques = whole.filter((t) => !/^HALL \d\d$/.test(t))
+      assert(!notPlaques.length, `fit-all drew names: ${notPlaques.slice(0, 4).join(', ')}`)
+      // Hall 01 is the biggest hall: the hardest to open readable.
+      const near = JSON.parse(await step('open hall 01', () => after(`document.querySelector('.floor-chip').click()`)))
+      assert(near.some((t) => /^HALL 01 — /.test(t)), `opening Hall 01 did not draw its title: ${near.slice(0, 3).join(', ')}`)
+      assert(near.some((t) => !/^HALL /.test(t)), 'opening Hall 01 drew no concept names')
+      // The chips are the key: each hall chip's mark is its hall's colour.
+      const chips = JSON.parse(await step('chip colours', () => page.evaluate(`JSON.stringify([...document.querySelectorAll('.floor-chip')].filter((c) => /hall-/.test(c.className)).map((c) => {
+        const tone = c.className.match(/hall-(\\w+)/)[1]
+        const want = getComputedStyle(document.documentElement).getPropertyValue('--hall-' + tone).trim()
+        const probe = document.createElement('span'); probe.style.color = want; document.body.append(probe)
+        const wantRgb = getComputedStyle(probe).color; probe.remove()
+        return { tone, mark: getComputedStyle(c).borderLeftColor, want: wantRgb, width: getComputedStyle(c).borderLeftWidth }
+      }))`)))
+      assert(chips.length >= 15, `expected a chip per hall, found ${chips.length}`)
+      const off = chips.filter((c) => c.mark !== c.want || c.width !== '3px')
+      assert(!off.length, `chips not wearing their hall colour: ${JSON.stringify(off.slice(0, 2))}`)
+      await uncaughtErrors(page, 'on the floor at 360px')
+      // And a desktop's fit-all (~0.43): the scale the OLD threshold (0.4)
+      // drew every name at. A phone's fit-all (~0.3) cannot tell them apart.
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
+      await page.goto(`${origin}/index.html?floor1280=1#/floor`)
+      await page.waitFor('!!document.querySelector(".floor-canvas") && document.querySelectorAll(".floor-chip").length > 1', { label: 'floor at 1280px' })
+      const wide = JSON.parse(await step('desktop fit-all', () => after(`[...document.querySelectorAll('.floor-chip')].find((c) => c.textContent === 'Whole museum').click()`)))
+      const wideNames = wide.filter((t) => !/^HALL \d\d$/.test(t))
+      assert(wide.length > 0 && !wideNames.length, `desktop fit-all drew names: ${wideNames.slice(0, 4).join(', ')}`)
+      return `fit-all (360 and 1280): plaques only; Hall 01 opens with names at 360px; ${chips.length} chips in colour`
+    } finally {
+      await page.close()
+    }
+  })
+
   await check('the aurora tears itself down when its context is lost', async () => {
     const page = await browser.newPage()
     try {
