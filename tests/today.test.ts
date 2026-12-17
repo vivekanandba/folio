@@ -239,6 +239,31 @@ test('with no session played, the last hall opened is still a place to resume', 
   assert.match(el.querySelector('.today-resume')?.textContent ?? '', /0 of 20 done/)
 })
 
+test('a newest session from a hall since removed does not hide a live one', async () => {
+  const at = (h: number) => new Date(Date.now() - h * 3600000).toISOString()
+  seed({
+    sessions: {
+      'gone-hall::x': { packId: 'gone-hall', sessionId: 'x', score: 1, maxScore: 1, completedAt: at(1) },
+      'math-xii-2026::relations-explainer': { packId: 'math-xii-2026', sessionId: 'relations-explainer', score: 1, maxScore: 1, completedAt: at(5) },
+      // Corrupt import: no completedAt. It must not win the "latest" race.
+      'equity-wi-2026-07::y': { packId: 'equity-wi-2026-07', sessionId: 'y', score: 1, maxScore: 1 },
+    },
+  })
+  const el = root()
+  await todayPage.renderToday(el)
+  assert.match(el.querySelector('.today-resume')?.textContent ?? '', /Class XII Maths/)
+})
+
+test('a concept state whose own packId disagrees with its key does not break the page', async () => {
+  // importProgress does not validate states; the key is what the app wrote.
+  const [k, st] = dueConcept('math-xii-2026', 'matrices') as [string, Record<string, unknown>]
+  seed({ concepts: { [k]: { ...st, packId: undefined } } })
+  const el = root()
+  await todayPage.renderToday(el)
+  assert.match(el.querySelector('h1')!.textContent, /^1 concept is due$/)
+  assert.deepEqual(el.querySelector('.today-split')!.querySelectorAll('li').map((li) => li.textContent), ['1 from Mathematics'])
+})
+
 test('a last hall that no longer exists is not offered', async () => {
   seed({ lastPackId: 'a-hall-since-removed' })
   const el = root()

@@ -84,7 +84,12 @@ export async function renderToday(root: HTMLElement): Promise<void> {
   const inReview = queue.filter((q) => q.status !== 'new').length
   const fresh = queue.length - inReview
   const known = new Set(allConcepts.map((c) => `${c.packId}::${c.conceptId}`))
-  const states = Object.entries(store.concepts).filter(([k]) => known.has(k)).map(([, st]) => st)
+  // The hall is read from the KEY the app wrote, not from the state's own
+  // packId: imports do not validate states, and one that disagrees must not
+  // take the front door down.
+  const states = Object.entries(store.concepts)
+    .filter(([k]) => known.has(k))
+    .map(([k, st]) => ({ ...st, packId: k.slice(0, k.indexOf('::')) }))
   const due = states.filter((st) => st.due <= t)
   // Same unit as `due`: concepts. daily[] counts sessions and cards (new ones
   // too), so it would put sessions over concepts.
@@ -142,8 +147,13 @@ export async function renderToday(root: HTMLElement): Promise<void> {
   // cards, so after a mixed review it names whichever hall the last card
   // came from; it is only the fallback when no session has been played.
   let resumeCard: HTMLElement | null = null
-  const lastSession = Object.values(store.sessions).reduce<(typeof store.sessions)[string] | undefined>(
-    (best, r) => (!best || r.completedAt > best.completedAt ? r : best), undefined)
+  // Only sessions in halls that still exist, with a real timestamp: a hall
+  // removed since, or a corrupt import, must not hide a live place to resume.
+  const live = new Set(metas.map((m) => m.id))
+  const lastSession = Object.values(store.sessions)
+    .filter((r) => live.has(r.packId) && typeof r.completedAt === 'string')
+    .reduce<(typeof store.sessions)[string] | undefined>(
+      (best, r) => (!best || r.completedAt > best.completedAt ? r : best), undefined)
   const resumePackId = lastSession?.packId ?? getResume()?.packId
   const meta: FolioPackMeta | undefined = resumePackId ? metas.find((m) => m.id === resumePackId) : undefined
   if (meta) {

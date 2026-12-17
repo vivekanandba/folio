@@ -644,14 +644,18 @@ try {
         const c = document.querySelector('.aurora-canvas')
         const h = c.parentElement
         const r = h.getBoundingClientRect()
+        const cs = getComputedStyle(h)
+        const b = (side) => parseFloat(cs['border' + side + 'Width']) || 0
+        // An absolutely positioned child fills its host's PADDING box, inside
+        // the border. Unrounded, edge by edge: clientWidth/Height are snapped
+        // by position, so rounding both sides could disagree by a pixel on a
+        // hero whose height changes with the greeting.
+        const inner = { top: r.top + b('Top'), left: r.left + b('Left'), right: r.right - b('Right'), bottom: r.bottom - b('Bottom') }
         const box = c.getBoundingClientRect()
-        // An absolutely positioned child fills its host's PADDING box, inside the border.
-        return {
-          host: [r.top + h.clientTop, r.left + h.clientLeft, h.clientWidth, h.clientHeight].map(Math.round),
-          box: [box.top, box.left, box.width, box.height].map(Math.round),
-        }
+        const off = Math.max(...['top', 'left', 'right', 'bottom'].map((k) => Math.abs(box[k] - inner[k])))
+        return { off, inner: [inner.top, inner.left, inner.right, inner.bottom].map(Math.round), box: [box.top, box.left, box.right, box.bottom].map(Math.round) }
       })())`))
-      assert(JSON.stringify(fit.box) === JSON.stringify(fit.host), `the aurora covers ${fit.box} but its hero is ${fit.host}`)
+      assert(fit.off <= 1, `the aurora covers ${fit.box} (t,l,r,b) but its hero's inside is ${fit.inner}`)
       return `${gl}, ${frames} frames, inside its hero`
     } finally {
       await page.close()
