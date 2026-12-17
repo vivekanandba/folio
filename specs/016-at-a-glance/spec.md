@@ -133,7 +133,17 @@ PR 3 — the hall route
 - [ ] A hall page is at most 2 phone screens on a first visit
       *(gate: npm run e2e — measured at 390px on the Class XII Maths hall)*
 
-PR 4–5 add their criteria to this file before their implementation starts.
+PR 4 — thumb-first sessions
+- [ ] The sort bench shows one unsorted card at a time with a button per bin;
+      a tap files the card and shows the next; Skip moves to the next card
+      without filing; when all are filed the deck says so and Check is
+      enabled; scoring is unchanged *(gate: tests/session-play.test.ts)*
+- [ ] At 390px the current card and every bin button are on the first screen,
+      so sorting needs no scrolling *(gate: npm run e2e)*
+- [ ] Every session kind, opened at 390px, does not scroll sideways
+      *(gate: npm run e2e — one shipped session of each of the twelve kinds)*
+
+PR 5 adds its criteria to this file before its implementation starts.
 
 ## Open questions
 

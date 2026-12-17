@@ -92,6 +92,68 @@ test('classify: placing every card correctly scores full marks', async () => {
   assert.ok(!text.includes('Belongs in:'), 'nothing should be reported as misplaced')
 })
 
+test('classify: the deck shows one card, and a tap on a bin files it and shows the next (specs/016)', async () => {
+  const session = samples('classify')[0] as {
+    cards: { id: string; text: string; bucketId: string }[]
+    buckets: { id: string; label: string }[]
+  }
+  const { host } = mount('classify', session as never)
+  const deck = () => host.querySelector('.classify-deck')!
+  const current = () => deck().querySelector('.deck-card')!.textContent
+  const bins = () => deck().querySelectorAll('.deck-bin')
+  assert.equal(bins().length, session.buckets.length, 'one button per bin')
+  assert.match(deck().querySelector('.deck-count')!.textContent, new RegExp(`^Card 1 of ${session.cards.length}$`))
+
+  const first = current()
+  const card = session.cards.find((c) => c.text === first)!
+  const label = session.buckets.find((b) => b.id === card.bucketId)!.label
+  bins().find((b) => b.textContent.startsWith(label))!.click()
+  await tick()
+  assert.notEqual(current(), first, 'the next card is shown')
+  assert.match(host.textContent, new RegExp(`1 / ${session.cards.length} sorted`))
+  const drop = host.querySelector(`[data-bucket="${card.bucketId}"]`)!
+  assert.ok(drop.textContent.includes(first), 'the filed card is in its bin')
+})
+
+test('classify: Skip shows another card without filing one', async () => {
+  const session = samples('classify')[0] as { cards: { text: string }[] }
+  const { host } = mount('classify', session as never)
+  const current = () => host.querySelector('.deck-card')!.textContent
+  const first = current()
+  host.querySelector('.deck-skip')!.click()
+  await tick()
+  assert.notEqual(current(), first)
+  assert.match(host.textContent, new RegExp(`0 / ${session.cards.length} sorted`))
+  // And the skipped card comes round again.
+  for (let i = 1; i < session.cards.length; i++) {
+    host.querySelector('.deck-skip')!.click()
+    await tick()
+  }
+  assert.equal(current(), first, 'after a full round, the first card is back')
+})
+
+test('classify: sorting the whole bench from the deck enables Check and scores as before', async () => {
+  const session = samples('classify')[0] as {
+    cards: { id: string; text: string; bucketId: string }[]
+    buckets: { id: string; label: string }[]
+  }
+  const { host, done } = mount('classify', session as never)
+  for (let i = 0; i < session.cards.length; i++) {
+    const text = host.querySelector('.deck-card')!.textContent
+    const card = session.cards.find((c) => c.text === text)!
+    const label = session.buckets.find((b) => b.id === card.bucketId)!.label
+    host.querySelectorAll('.deck-bin').find((b) => b.textContent.startsWith(label))!.click()
+    await tick()
+  }
+  assert.equal(host.querySelector('.deck-card'), null, 'no card left to show')
+  assert.match(host.querySelector('.classify-deck')!.textContent, /All sorted/)
+  const check = host.querySelectorAll('button').find((b) => b.textContent === 'Check placement')!
+  assert.equal((check as unknown as { getAttribute(k: string): string | null }).getAttribute('disabled'), null)
+  check.click()
+  await tick()
+  assert.deepEqual(done, [{ score: session.cards.length, max: session.cards.length }])
+})
+
 test('classify: a misplaced card is named with where it belonged', async () => {
   const session = samples('classify')[0] as {
     cards: { id: string; text: string; bucketId: string }[]

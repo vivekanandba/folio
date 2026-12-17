@@ -1242,6 +1242,68 @@ try {
     }
   })
 
+  await check('at phone width the sort bench needs no scrolling, and no session kind scrolls sideways (specs/016)', async () => {
+    const page = await browser.newPage()
+    try {
+      const PHONE_W = 390
+      await page.send('Emulation.setDeviceMetricsOverride', { width: PHONE_W, height: 844, deviceScaleFactor: 2, mobile: true })
+      // The sort bench: the card and every bin on the first screen.
+      await page.goto(`${origin}/index.html?thumb=1#/pack/math-xii-2026/session/triad-classify`)
+      await page.waitFor('!!document.querySelector(".deck-card")', { label: 'sort bench deck' })
+      // EVERY card, not whichever the shuffle dealt first: a long card pushes
+      // the bins down, and measuring one random card passed or failed by luck
+      // (845px vs 844px between two runs of the same build). Skip walks the
+      // deck; the worst card decides.
+      const deck = JSON.parse(await page.evaluate(`(async () => {
+        const vh = window.innerHeight
+        const n = Number(document.querySelector('.deck-count').textContent.match(/of (\\d+)/)[1])
+        let worst = { bin: 0, card: 0, text: '' }, bins = 0
+        for (let i = 0; i < n; i++) {
+          const card = document.querySelector('.deck-card')
+          const b = [...document.querySelectorAll('.deck-bin')].map((x) => x.getBoundingClientRect().bottom)
+          bins = b.length
+          const bottom = Math.max(...b)
+          if (bottom > worst.bin) worst = { bin: bottom, card: card.getBoundingClientRect().bottom, text: card.textContent.slice(0, 50) }
+          document.querySelector('.deck-skip').click()
+          await new Promise((r) => requestAnimationFrame(() => r()))
+        }
+        return JSON.stringify({ vh, n, bins, worst })
+      })()`))
+      assert(deck.bins >= 2, `expected the bins under the card, found ${deck.bins}`)
+      assert(deck.worst.card <= deck.vh, `with "${deck.worst.text}…" the card ends at ${deck.worst.card}px, below an ${deck.vh}px screen`)
+      assert(deck.worst.bin <= deck.vh, `with "${deck.worst.text}…" a bin ends at ${deck.worst.bin}px, below an ${deck.vh}px screen — sorting would need a scroll`)
+      // A tap files the card: the progress moves without any scrolling.
+      await page.evaluate(`document.querySelector('.deck-bin').click()`)
+      await page.waitFor(`/^1 \\/ /.test(document.querySelector('.classify-progress span').textContent)`, { label: 'one card sorted' })
+      await uncaughtErrors(page, 'on the sort bench at phone width')
+
+      // Every kind, at phone width: nothing pushes the page sideways.
+      const byKind = new Map()
+      for (const pack of readdirSync(join(ROOT, 'public/content/packs'))) {
+        const dir = join(ROOT, 'public/content/packs', pack, 'sessions')
+        let files = []
+        try { files = readdirSync(dir) } catch { continue }
+        for (const f of files.sort()) {
+          const s = JSON.parse(readFileSync(join(dir, f), 'utf8'))
+          if (!byKind.has(s.kind)) byKind.set(s.kind, `#/pack/${pack}/session/${s.id}`)
+        }
+      }
+      const wide = []
+      for (const [kind, hash] of byKind) {
+        await page.goto(`${origin}/index.html?kind=${kind}${hash}`)
+        await page.waitFor('!!document.querySelector(".stage") && !document.querySelector("main [role=status]")', { label: `${kind} at phone width` })
+        const sw = await page.evaluate('document.documentElement.scrollWidth')
+        if (sw > PHONE_W) wide.push(`${kind} ${sw}px (${hash})`)
+        await uncaughtErrors(page, `${kind} at phone width`)
+      }
+      assert(byKind.size >= 12, `expected all twelve kinds, found ${byKind.size}`)
+      assert(!wide.length, `these push a ${PHONE_W}px screen sideways: ${wide.join('; ')}`)
+      return `deck on the first screen; ${byKind.size} kinds checked at ${PHONE_W}px`
+    } finally {
+      await page.close()
+    }
+  })
+
   await check('the aurora tears itself down when its context is lost', async () => {
     const page = await browser.newPage()
     try {

@@ -36,7 +36,11 @@
 
 ## PR 4 — thumb-first sessions
 
-- [ ] 14. Sort bench one card at a time on a phone; every kind checked at 390px
+- [x] 14. Sort bench one card at a time on a phone; every kind checked at 390px.
+       All twelve kinds were already free of sideways scroll: measured, nothing
+       to fix. The deck check first passed by luck (a random card); it now
+       walks every card, and the session header, which the stage repeats, is
+       visually hidden on phones
 
 ## PR 5 — report and floor
 
