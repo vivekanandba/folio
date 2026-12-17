@@ -37,10 +37,13 @@
 ## PR 4 — thumb-first sessions
 
 - [x] 14. Sort bench one card at a time on a phone; every kind checked at 390px.
-       All twelve kinds were already free of sideways scroll: measured, nothing
-       to fix. The deck check first passed by luck (a random card); it now
-       walks every card, and the session header, which the stage repeats, is
-       visually hidden on phones
+       Twelve kinds at 390px: nothing scrolls the page sideways and nothing is
+       clipped inside a stage — the second half was added after review showed
+       `.stage { overflow: hidden }` hid clipped content from the first, and
+       proved red with a planted 520px element. The deck check first passed by
+       luck (one random card of one bench); it walks every card of all 38
+       benches now (tallest bin 765px of 844), and the session header, which
+       the stage repeats, is visually hidden on phones
 
 ## PR 5 — report and floor
 

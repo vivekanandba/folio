@@ -17,6 +17,7 @@ installModuleHooks()
 const { document } = installDomStub()
 
 const { getModule } = await import('../src/sessions/registry.ts')
+const a11y = await import('../src/a11y.ts')
 await import('../src/sessions/index.ts')
 
 const PACKS = new URL('../public/content/packs/', import.meta.url).pathname
@@ -115,21 +116,75 @@ test('classify: the deck shows one card, and a tap on a bin files it and shows t
   assert.ok(drop.textContent.includes(first), 'the filed card is in its bin')
 })
 
-test('classify: Skip shows another card without filing one', async () => {
+test('classify: Skip walks every card once per round, filing none', async () => {
   const session = samples('classify')[0] as { cards: { text: string }[] }
   const { host } = mount('classify', session as never)
   const current = () => host.querySelector('.deck-card')!.textContent
-  const first = current()
-  host.querySelector('.deck-skip')!.click()
-  await tick()
-  assert.notEqual(current(), first)
-  assert.match(host.textContent, new RegExp(`0 / ${session.cards.length} sorted`))
-  // And the skipped card comes round again.
-  for (let i = 1; i < session.cards.length; i++) {
+  const seen: string[] = []
+  for (let i = 0; i < session.cards.length; i++) {
+    seen.push(current())
     host.querySelector('.deck-skip')!.click()
     await tick()
   }
-  assert.equal(current(), first, 'after a full round, the first card is back')
+  assert.equal(new Set(seen).size, session.cards.length, 'every card is dealt once in a round')
+  assert.equal(current(), seen[0], 'then the round starts again')
+  assert.match(host.textContent, new RegExp(`0 / ${session.cards.length} sorted`))
+})
+
+test('classify: after more than a round of Skips, filing shows the NEXT card in skip order', async () => {
+  // The deck followed a position (cursor % unsorted.length): past one round,
+  // filing jumped a card.
+  const session = samples('classify')[0] as { cards: { id: string; text: string; bucketId: string }[]; buckets: { id: string; label: string }[] }
+  const { host } = mount('classify', session as never)
+  const current = () => host.querySelector('.deck-card')!.textContent
+  const skip = async () => { host.querySelector('.deck-skip')!.click(); await tick() }
+  const order: string[] = []
+  for (let i = 0; i < session.cards.length; i++) { order.push(current()); await skip() }
+  await skip(); await skip()
+  assert.equal(current(), order[2])
+  host.querySelector('.deck-bin')!.click()
+  await tick()
+  assert.equal(current(), order[3], 'the card after the filed one, not one further')
+})
+
+test('classify: filing another card from the pool does not swap the card on the deck', async () => {
+  const session = samples('classify')[0] as { cards: { id: string; text: string; bucketId: string }[]; buckets: { id: string; label: string }[] }
+  const { host } = mount('classify', session as never)
+  const current = () => host.querySelector('.deck-card')!.textContent
+  // Move the deck to a card in the middle of the shuffle, then file the first
+  // pool chip (a different card) through the pool's own picker.
+  for (let i = 0; i < 3; i++) { host.querySelector('.deck-skip')!.click(); await tick() }
+  const onDeck = current()
+  const chip = host.querySelectorAll('.classify-card').find((c) => c.textContent !== onDeck)!
+  chip.click()
+  host.querySelectorAll('.choice-btn')[0].click()
+  await tick()
+  assert.equal(current(), onDeck, 'the card being read stays on the deck')
+})
+
+test('classify: after a deck tap, focus is back on the deck, and Skip and filing are announced', async () => {
+  const session = samples('classify')[0] as { cards: { text: string }[] }
+  const { host } = mount('classify', session as never)
+  const region = document.createElement('div')
+  a11y.setLiveRegion(region as unknown as HTMLElement)
+  const said = async () => { await new Promise((r) => setTimeout(r, 60)); return (region as unknown as { textContent: string }).textContent }
+  host.querySelector('.deck-skip')!.click()
+  await tick()
+  const active = () => (document as unknown as { activeElement: { getAttribute(k: string): string | null } | null }).activeElement
+  assert.match(active()?.getAttribute('class') ?? '', /\bdeck-bin\b/, 'focus lands on the bins again, not on the page')
+  assert.equal(await said(), `Skipped. Now: ${host.querySelector('.deck-card')!.textContent}`)
+  host.querySelector('.deck-bin')!.click()
+  await tick()
+  assert.match(await said(), new RegExp(`1 of ${session.cards.length} sorted\\. Next: `))
+  assert.doesNotMatch(host.querySelector('.deck-card')!.getAttribute?.('aria-live') ?? '', /polite/, 'no live region inserted already full')
+})
+
+test('classify: when every card is filed, focus moves to Check', async () => {
+  const session = samples('classify')[0] as { cards: { text: string }[] }
+  const { host } = mount('classify', session as never)
+  for (let i = 0; i < session.cards.length; i++) { host.querySelector('.deck-bin')!.click(); await tick() }
+  const active = (document as unknown as { activeElement: { textContent: string } | null }).activeElement
+  assert.equal(active?.textContent, 'Check placement')
 })
 
 test('classify: sorting the whole bench from the deck enables Check and scores as before', async () => {

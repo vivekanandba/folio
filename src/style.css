@@ -3293,7 +3293,8 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
    back to the hall, and the header the stage already repeats steps aside. */
 @media (max-width: 640px) {
   .session-crumb > :not(.crumb-hall) { display: none; }
-  .session-crumb .crumb-hall::before { content: "← "; }
+  /* Alt text "": the arrow is a picture of "back", not a word to read out. */
+  .session-crumb .crumb-hall::before { content: "← " / ""; }
   .session-crumb .crumb-hall {
     display: block;
     white-space: nowrap;
