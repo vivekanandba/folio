@@ -29,7 +29,10 @@
 
 ## PR 3 — the hall route
 
-- [ ] 13. Pack page: stations by concept, next stop, finale; criteria first
+- [x] 13. Pack page: stations by concept, next stop, finale; criteria first.
+       The rule was refined from the content before any code (16 two-concept
+       sessions wait at their later concept; 3+ is finale). The sources moved
+       into a disclosure after the route: 2.03 → 1.91 phone screens
 
 ## PR 4 — thumb-first sessions
 

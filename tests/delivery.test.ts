@@ -389,3 +389,25 @@ test('a feature spec is either not started, or fully furnished', () => {
   }
   assert.deepEqual(problems, [], `feature specs in a half-state:\n${problems.join('\n')}`)
 })
+
+test('the linter refuses a repeated concept, a repeated conceptId and a shared session id (specs/016)', async () => {
+  const { lintPack } = await import('../tools/lint/referential.ts')
+  const session = (id: string, conceptIds: string[]) => ({
+    id, title: id, kind: 'quiz', conceptIds,
+    questions: [{ id: 'q1', prompt: 'p', choices: ['a', 'b'], answerIndex: 0, explanation: 'e' }],
+  })
+  const issues = lintPack({
+    packId: 'p',
+    meta: { concepts: ['a', 'b', 'a'], sessions: ['01-x.json', '02-x.json'] },
+    conceptSlugs: ['a', 'b'],
+    sessionFiles: ['01-x.json', '02-x.json'],
+    sessions: [
+      { file: '01-x.json', data: session('x', ['a', 'a']) },
+      { file: '02-x.json', data: session('x', ['b']) },
+    ],
+  } as never)
+  const errors = issues.filter((i) => i.level === 'error').map((i) => i.message)
+  assert.ok(errors.some((m) => /concept "a" is listed twice/.test(m)), `repeated concept: ${errors}`)
+  assert.ok(errors.some((m) => /conceptId "a" is listed twice/.test(m)), `repeated conceptId: ${errors}`)
+  assert.ok(errors.some((m) => /session id "x" is used by 01-x\.json and 02-x\.json/.test(m)), `shared id: ${errors}`)
+})

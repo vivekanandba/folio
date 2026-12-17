@@ -59,8 +59,13 @@ every item its own face, and put navigation under the thumb. That is the gap.
    its subject, filterable by subject.
 6. **A hall is a route.** The hall page groups sessions under the concept they
    belong to, as stations on a line, marks the next unplayed stop, and collapses
-   the stations the learner is not on. Sessions spanning several concepts form
-   the finale.
+   the stations the learner is not on. A session that ties two concepts
+   together waits at the station where the later of them is met, and names the
+   other; a session that ties three or more is a finale stop. *(Refined before
+   PR 3 from the content itself: 16 of 207 sessions tie exactly two concepts —
+   six of the vLLM hall's eighteen — so "every multi-concept session is
+   finale" would have put half that hall at its last station. The 16 that tie
+   three or more are about one capstone per hall.)*
 7. **Sorting works with one thumb.** The sort bench shows one card at a time
    with the bins under the thumb on a phone; dragging stays for a mouse. Every
    other session kind is checked at phone width.
@@ -114,7 +119,21 @@ PR 2 — Today and Halls
 - [ ] Halls page ≤ 3 phone screens with all fifteen halls *(gate: npm run e2e —
       measured page height at 390px)*
 
-PR 3–5 add their criteria to this file before their implementation starts.
+PR 3 — the hall route
+- [ ] Every session of every hall appears on its route exactly once
+      *(gate: tests/route.test.ts, over all fifteen halls)*
+- [ ] A one-concept session is a stop at its concept's station, in the hall's
+      session order; a two-concept session is at the later concept's station
+      and names the other; three or more is a finale stop *(gate: tests/route.test.ts)*
+- [ ] The next stop is the first unplayed one in route order; it is marked
+      (`aria-current="step"`) and its station is open; every other station is
+      closed; when all are played there is no next stop *(gate: tests/route.test.ts)*
+- [ ] Each station says how many of its stops are played and links its concept
+      *(gate: tests/route.test.ts)*
+- [ ] A hall page is at most 2 phone screens on a first visit
+      *(gate: npm run e2e — measured at 390px on the Class XII Maths hall)*
+
+PR 4–5 add their criteria to this file before their implementation starts.
 
 ## Open questions
 

@@ -125,12 +125,13 @@ const CHECKS = [
     },
   },
   {
-    name: 'pack page lists sessions',
-    ready: "document.querySelectorAll('.session-card-link').length >= 10",
+    name: 'pack page draws its route',
+    ready: "document.querySelectorAll('.route-stop').length >= 10",
     hash: '#/pack/finance-mfi-2026-07',
     assert: (dom) => {
-      const cards = dom.match(/session-card-link/g)?.length ?? 0
-      if (cards < 10) throw new Error(`only ${cards} session cards rendered`)
+      const stops = dom.match(/class="route-stop /g)?.length ?? 0
+      if (stops < 10) throw new Error(`only ${stops} route stops rendered`)
+      mustMatch(dom, /class="station/, 'stations present')
     },
   },
   {

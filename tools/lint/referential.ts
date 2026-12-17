@@ -142,6 +142,13 @@ export function lintPack(pack: PackInput): LintIssue[] {
   const declaredSessions: string[] = Array.isArray(meta.sessions) ? meta.sessions : []
   const conceptSet = new Set(declaredConcepts)
 
+  // A concept listed twice becomes two stations with the same name on the
+  // hall's route, the second always empty (specs/016).
+  for (const slug of new Set(declaredConcepts)) {
+    if (declaredConcepts.filter((c) => c === slug).length > 1) {
+      issues.push({ level: 'error', file: metaFile, message: `concept "${slug}" is listed twice` })
+    }
+  }
   // folio.json concept/session references must resolve to files on disk.
   for (const slug of declaredConcepts) {
     if (!pack.conceptSlugs.includes(slug)) {
@@ -158,6 +165,17 @@ export function lintPack(pack: PackInput): LintIssue[] {
     if (!conceptSet.has(slug)) {
       issues.push({ level: 'warn', file: metaFile, message: `concepts/${slug}.md is not listed in folio.json` })
     }
+  }
+
+  // A session id is a session's identity: progress is keyed by it, and the
+  // route marks "next" by it, so two sharing one would be played together.
+  const byId = new Map<string, string>()
+  for (const { file, data } of pack.sessions) {
+    const id = data && typeof data === 'object' ? data.id : undefined
+    if (typeof id !== 'string') continue
+    const first = byId.get(id)
+    if (first) issues.push({ level: 'error', file: metaFile, message: `session id "${id}" is used by ${first} and ${file}` })
+    else byId.set(id, file)
   }
 
   for (const { file, data } of pack.sessions) {
@@ -180,6 +198,9 @@ function lintSession(file: string, s: Json, conceptSet: Set<string>): LintIssue[
   else {
     for (const cid of s.conceptIds) {
       if (!conceptSet.has(cid)) err(`conceptId "${cid}" is not a concept in this pack`)
+    }
+    for (const cid of new Set(s.conceptIds)) {
+      if (s.conceptIds.filter((c: unknown) => c === cid).length > 1) err(`conceptId "${cid}" is listed twice`)
     }
     if (!s.conceptIds.length) warn('conceptIds is empty — session links to no concept')
   }
