@@ -82,9 +82,23 @@ function serve(dir, port) {
 /** Each route asserts the page BOOTED (not blank) + its key furniture. */
 const CHECKS = [
   {
-    name: 'floor (home) boots with the constellation',
-    ready: "!!document.querySelector('.floor-canvas') && !!document.querySelector('.floor-strip')",
+    name: 'today (home) boots, aurora canvas height is sane',
+    ready: "!!document.querySelector('.today-due') && !!document.querySelector('.today-week')",
     hash: '#/',
+    assert: (dom) => {
+      mustMatch(dom, /class="primary today-start"/, 'the way in is offered')
+      mustMatch(dom, /class="week-strip"/, 'the week is drawn')
+      // The PR #29 bug class: an in-flow aurora canvas grows without bound.
+      const m = dom.match(/class="aurora-canvas"[^>]*height="(\d+)"/)
+      if (m && Number(m[1]) > 700) {
+        throw new Error(`aurora canvas height ${m[1]}px — layout feedback loop is back`)
+      }
+    },
+  },
+  {
+    name: 'floor boots with the constellation',
+    ready: "!!document.querySelector('.floor-canvas') && !!document.querySelector('.floor-strip')",
+    hash: '#/floor',
     assert: (dom) => {
       mustMatch(dom, /class="floor-canvas"/, 'floor canvas present')
       mustMatch(dom, /The Folio Museum/, 'title present')
@@ -92,17 +106,12 @@ const CHECKS = [
     },
   },
   {
-    name: 'halls page boots, aurora canvas height is sane',
-    ready: "document.querySelectorAll('.pack-card').length > 0 && !!document.querySelector('.today-panel')",
+    name: 'halls page boots with every hall as a tile',
+    ready: "document.querySelectorAll('.pack-card').length > 0",
     hash: '#/halls',
     assert: (dom) => {
-      mustMatch(dom, /class="pack-card cinematic[ "]/, 'pack cards render')
-      mustMatch(dom, /class="today-panel"/, 'today panel renders')
-      // The PR #29 bug class: an in-flow aurora canvas grows without bound.
-      const m = dom.match(/class="aurora-canvas"[^>]*height="(\d+)"/)
-      if (m && Number(m[1]) > 700) {
-        throw new Error(`aurora canvas height ${m[1]}px — layout feedback loop is back`)
-      }
+      const tiles = dom.match(/class="pack-card hall-tile hall-/g)?.length ?? 0
+      if (tiles < 10) throw new Error(`only ${tiles} hall tiles rendered`)
     },
   },
   {

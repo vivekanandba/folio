@@ -37,8 +37,21 @@ def load_tokens(css_path: Path) -> dict[str, str]:
 TOKENS: dict[str, str] = load_tokens(CSS)
 
 
+def mix(a: str, pct: float, b: str) -> str:
+    """CSS `color-mix(in srgb, a pct%, b)`: a straight per-channel blend in sRGB."""
+    ha, hb = a.lstrip("#"), b.lstrip("#")
+    ch = [round(int(ha[i:i + 2], 16) * pct / 100 + int(hb[i:i + 2], 16) * (1 - pct / 100)) for i in (0, 2, 4)]
+    return "#" + "".join(f"{c:02x}" for c in ch)
+
+
 def require(name: str) -> str:
-    """A pair may only name a token the stylesheet actually declares."""
+    """A pair may only name a token the stylesheet actually declares.
+
+    `mix:<token>:<pct>:<token>` names a colour-mix() background, so a mark drawn
+    on a tint (a hall's vitrine) is checked against the tint, not the card."""
+    if name.startswith("mix:"):
+        _, a, pct, b = name.split(":")
+        return mix(require(a), float(pct), require(b))
     if name not in TOKENS:
         sys.exit(
             f"contrast: '{name}' is checked here but is not declared in {CSS.name}. "
@@ -92,6 +105,16 @@ PAIRS: list[tuple[str, str, float, str]] = [
     ("hall-software", "hall-track", 3.0, "Software progress fill on track"),
     ("hall-math", "hall-track", 3.0, "Mathematics progress fill on track"),
     ("hall-other", "hall-track", 3.0, "unmapped progress fill on track"),
+    # the emblem on a hall tile's vitrine: color-mix(--hall 16%, --surface)
+    ("hall-finance", "mix:hall-finance:16:surface", 3.0, "Finance emblem on its vitrine"),
+    ("hall-ai", "mix:hall-ai:16:surface", 3.0, "AI emblem on its vitrine"),
+    ("hall-software", "mix:hall-software:16:surface", 3.0, "Software emblem on its vitrine"),
+    ("hall-math", "mix:hall-math:16:surface", 3.0, "Mathematics emblem on its vitrine"),
+    ("hall-other", "mix:hall-other:16:surface", 3.0, "unmapped emblem on its vitrine"),
+    ("ink", "mix:hall-finance:16:surface", 7.0, "hall number on Finance vitrine"),
+    ("ink", "mix:hall-ai:16:surface", 7.0, "hall number on AI vitrine"),
+    ("ink", "mix:hall-software:16:surface", 7.0, "hall number on Software vitrine"),
+    ("ink", "mix:hall-math:16:surface", 7.0, "hall number on Mathematics vitrine"),
 ]
 
 # aspirational (report, don't fail): muted should ideally hit 7:1 on main surfaces

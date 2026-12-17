@@ -3011,26 +3011,74 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
   flex: none;
 }
 
-/* The card's vitrine takes its hall's colour instead of one banner for all
-   fifteen. The plain gradient first, for a browser without color-mix(). */
-.pack-card[class*="hall-"] .pack-card-art {
-  background: linear-gradient(135deg, #1d1a17, #141210 70%);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--hall) 32%, #141210), #141210 75%);
+/* Hall tiles (the halls page): a short coloured vitrine with the hall's
+   number and emblem, then the title and its progress. Two to a row on a
+   phone, so fifteen halls fit in about two screens. */
+.hall-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
+  gap: 0.75rem;
 }
-.pack-card[class*="hall-"] .art-orb { background: var(--hall); }
-/* The emblem's corner stays clear: an orb drifting under it took the mark
-   below 3:1 against its own colour. */
-.pack-card[class*="hall-"] .orb-2 { display: none; }
-.pack-card[class*="hall-"] .orb-3 { opacity: 0.2; }
-.pack-card-art .hall-emblem {
-  position: absolute;
-  top: 0.6rem;
-  right: 0.75rem;
-  width: 2.4rem;
-  height: 2.4rem;
+.pack-card.hall-tile {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
 }
-.pack-card[class*="hall-"] .pack-progress-track { background: var(--hall-track); }
-.pack-card[class*="hall-"] .pack-progress-fill { background: var(--hall); }
+.hall-tile .pack-card-art {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.6rem;
+  padding: 0 0.75rem;
+  /* The plain colour first, for a browser without color-mix(). */
+  background: var(--surface-2);
+  background: color-mix(in srgb, var(--hall) 16%, var(--surface));
+  border-bottom: 1px solid var(--line);
+}
+.hall-no {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.hall-tile .hall-emblem { width: 2rem; height: 2rem; }
+.hall-tile .pack-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.5rem;
+  padding: 0.7rem 0.8rem 0.8rem;
+}
+.hall-tile h3 {
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.25;
+  margin: 0;
+}
+.hall-tile .pack-progress {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.hall-tile .pack-progress-track { flex: 1; margin: 0; background: var(--hall-track); }
+.hall-tile .pack-progress-fill { background: var(--hall); }
+.hall-tile .pack-progress .small { font-variant-numeric: tabular-nums; }
+.halls-head { margin-bottom: 0.75rem; }
+.halls-head h1 { margin-bottom: 0.25rem; }
+.halls-head p:last-child { margin: 0; }
+/* The subject chips double as the key to the colours. */
+.cat-chip[class*="hall-"]::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--hall);
+  vertical-align: 0.05em;
+}
 
 .pack-hero-mark {
   display: flex;
@@ -3166,3 +3214,73 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
   color: var(--muted);
 }
 .pager-title { font-family: var(--font); font-weight: 600; }
+
+/* Today — the front door (specs/016). */
+.today-hero h1 { margin-bottom: 0.4rem; }
+.today-arrival { color: var(--brass); }
+.today-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  padding: 1rem 1.1rem;
+  margin-top: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.today-card .eyebrow { color: var(--muted); }
+.today-due-row { display: flex; align-items: center; gap: 1rem; }
+.today-ring { flex: none; width: 4.5rem; height: 4.5rem; }
+.today-ring .ring-track { fill: none; stroke: var(--line); stroke-width: 7; }
+.today-ring .ring-value {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 32px 32px;
+}
+.today-ring text { fill: var(--ink); font-family: var(--font); font-weight: 700; font-size: 15px; }
+.today-split { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.today-split li::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--hall);
+}
+.today-sub { margin: 0; }
+.today-start { align-self: stretch; text-align: center; }
+.today-resume { border-left: 4px solid var(--hall); }
+.today-resume-row { display: flex; align-items: center; gap: 0.75rem; }
+.today-resume-row .hall-emblem { width: 2.25rem; height: 2.25rem; }
+.today-resume h2 { font-family: var(--font); font-size: 1.15rem; margin: 0; }
+.today-resume .small { margin: 0.1rem 0 0; }
+.today-next { font-weight: 600; }
+.week-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.week-day i {
+  display: block;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0.3rem auto 0;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+}
+.week-day.lit i { background: var(--accent); border-color: var(--accent); }
+.week-day.is-today i { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.week-day.is-today span { color: var(--ink); font-weight: 700; }
+/* A streak worth keeping: brass, like the plaque it earns. */
+.today-week.week-alight { border-color: var(--brass); }
+.today-week.week-alight .eyebrow { color: var(--brass-bright); }
+.today-week.week-alight .week-day.lit i { background: var(--brass); border-color: var(--brass); }

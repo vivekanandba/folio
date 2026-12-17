@@ -117,3 +117,32 @@ test('the plaque names the hall\'s category, not its raw subject id', async () =
   assert.match(hero.getAttribute('class') ?? '', /\bhall-finance\b/)
   assert.match(hero.querySelector('.plaque')?.textContent ?? '', /— Finance$/)
 })
+
+test('the halls page is the halls: compact tiles, each with its progress, and nothing else above them', async () => {
+  const el = root()
+  await renderHub(el)
+  // Today's panel, the resume card and the big hero moved to the front door.
+  for (const gone of ['.today-panel', '.resume-card', '.hub-hero']) {
+    assert.equal(el.querySelector(gone), null, `${gone} lives on Today now`)
+  }
+  const catalog = await content.loadCatalog()
+  const meta = await content.loadPackMeta(catalog.packs[0].path)
+  const card = el.querySelectorAll('.pack-card').find((c) => c.getAttribute('href') === `#/pack/${meta.id}`)!
+  assert.match(card.getAttribute('class') ?? '', /\bhall-tile\b/)
+  assert.ok(card.textContent.includes(`0/${meta.sessions.length}`), 'progress reads done/total')
+  const bar = card.querySelector('.pack-progress-track')
+  assert.equal(bar?.getAttribute('role'), 'progressbar')
+  assert.equal(bar?.getAttribute('aria-valuenow'), '0')
+  assert.equal(bar?.getAttribute('aria-valuemax'), String(meta.sessions.length))
+})
+
+test('each subject chip carries its tone, so the filter row is a key to the colours', async () => {
+  const el = root()
+  await renderHub(el)
+  const chips = el.querySelectorAll('.cat-chip')
+  assert.equal(chips[0].textContent, 'All')
+  for (const chip of chips.slice(1)) {
+    const tone = halls.hallTone(chip.getAttribute('data-cat') ?? '')
+    assert.match(chip.getAttribute('class') ?? '', new RegExp(`\\bhall-${tone}\\b`), `${chip.textContent}`)
+  }
+})

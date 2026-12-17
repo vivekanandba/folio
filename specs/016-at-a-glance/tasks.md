@@ -19,9 +19,12 @@
 
 ## PR 2 — Today and Halls
 
-- [ ] 9. `tests/today.test.ts` first
-- [ ] 10. `src/pages/today.ts`; `#/` → Today, floor at `#/floor`
-- [ ] 11. Halls grid; halls page height measured at 390px in e2e
+- [x] 9. `tests/today.test.ts` first
+- [x] 10. `src/pages/today.ts`; `#/` → Today, floor at `#/floor`, the review at
+       `#/review` (`#/today` kept, since installed shortcuts point at it)
+- [x] 11. Halls grid; halls page height measured at 390px in e2e (2.9 screens,
+       was 10). `contrast.py` learned `color-mix()` backgrounds and caught the
+       AI emblem at 2.99:1 on a 22% tint; the tint is 16%
 - [ ] 12. Mutation-check; gates; ship
 
 ## PR 3 — the hall route

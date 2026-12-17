@@ -143,7 +143,7 @@ export async function renderReport(root: HTMLElement): Promise<void> {
       el('p', { class: 'lead' }, [
         'Nothing to tally yet — play a session or run the daily review, and the curator will start keeping records.',
       ]),
-      el('a', { class: 'primary', href: href({ name: 'today' }) }, ['Start today’s review']),
+      el('a', { class: 'primary', href: href({ name: 'review' }) }, ['Start today’s review']),
       ledgerSection(),
     )
     return

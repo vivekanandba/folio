@@ -466,7 +466,7 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   const queue = buildToday(store.concepts, allRefs)
   const dueCount = queue.filter((q) => q.status !== 'new').length
   const homeStrip = el('div', { class: 'floor-strip' }, [
-    el('a', { class: 'primary', href: href({ name: 'today' }) }, [
+    el('a', { class: 'primary', href: href({ name: 'review' }) }, [
       dueCount > 0 ? `Review ${dueCount} due concept${dueCount === 1 ? '' : 's'}` : 'Start a review',
     ]),
     el('a', { class: 'ghost floor-halls-link', href: href({ name: 'hub' }) }, ['Browse the halls →']),
