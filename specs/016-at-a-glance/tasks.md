@@ -25,7 +25,7 @@
 - [x] 11. Halls grid; halls page height measured at 390px in e2e (2.9 screens,
        was 10). `contrast.py` learned `color-mix()` backgrounds and caught the
        AI emblem at 2.99:1 on a 22% tint; the tint is 16%
-- [ ] 12. Mutation-check; gates; ship
+- [x] 12. Mutation-check; gates; ship — PR #81, 3 rounds (5 findings + minors; 3 in the fix; clean). Found on the way: main red from the hosted Chrome 159 (fixed in #82), and the aurora escaping Today's hero
 
 ## PR 3 — the hall route
 
