@@ -143,7 +143,22 @@ PR 4 — thumb-first sessions
 - [ ] Every session kind, opened at 390px, does not scroll sideways
       *(gate: npm run e2e — one shipped session of each of the twelve kinds)*
 
-PR 5 adds its criteria to this file before its implementation starts.
+PR 5 — report and floor
+- [ ] With nothing recorded, the report draws its outline from real values —
+      the forgetting-curve rows with empty bars and "no data yet", every
+      hall's bar at 0 — and invents no figure *(gate: tests/pages.test.ts)*
+- [ ] Each hall's report bar wears its hall's colour and says sessions played
+      and concepts solid *(gate: tests/pages.test.ts)*
+- [ ] Zoomed out, the floor names halls by number in their colour and shows no
+      concept names; zoomed in (scale ≥ 0.75), it shows hall titles and
+      concept names *(gate: tests/floor.test.ts — the label policy is pure)*
+- [ ] The floor's hall chips carry their hall's colour, so they are the key to
+      the numbers *(gate: tests/floor.test.ts)*
+  *(Refined before PR 5: fifteen hall circles overlap at desktop fit-all —
+  centres about 63px apart on screen — so no hall NAMES fit there; the
+  chips under the floor are where number meets name.)*
+
+
 
 ## Open questions
 

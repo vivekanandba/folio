@@ -47,7 +47,12 @@
 
 ## PR 5 — report and floor
 
-- [ ] 15. Report bars per hall and a drawn empty state; floor labels by zoom
+- [x] 15. Report bars per hall and a drawn empty state; floor labels by zoom.
+       Refined from the layout: fifteen hall circles overlap at fit-all, so
+       zoomed out a hall is its number in its colour and the chips are the
+       key. NOT done: the phone floor opens inside Hall 01 and neighbouring
+       halls' labels still collide there, because adjacent hall circles
+       overlap in the layout itself — a floor re-layout, left for later
 
 ## PR 6 — the museum by day
 

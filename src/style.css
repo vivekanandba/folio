@@ -3317,3 +3317,18 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
   }
   .deck-card { padding: 0.8rem 0.95rem; font-size: 1rem; }
 }
+
+/* The report's hall bars in their halls' colours (specs/016). */
+.report-hall .radar-fill { background: var(--hall); }
+.report-hall .radar-track { background: var(--hall-track); }
+/* A hall's name is long: on a phone it takes its own line, and the bar and
+   its note share the row beneath, so the bar keeps a readable length. */
+@media (max-width: 640px) {
+  .report-bar.report-hall { grid-template-columns: 1fr auto; row-gap: 0.25rem; }
+  .report-bar.report-hall > :first-child { grid-column: 1 / -1; }
+}
+
+/* Each hall chip carries its hall's colour as a mark beside the number, the
+   key to the numbered halls on the canvas. A mark, not the text colour: the
+   hall colours clear 3:1 as marks, not 4.5:1 as small text (specs/016). */
+.floor-chip[class*="hall-"] { border-left: 3px solid var(--hall); }

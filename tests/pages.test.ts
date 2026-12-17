@@ -418,3 +418,43 @@ test('flashcards are derived from a quiz', () => {
   const cards = flashcards.cardsFromQuiz(quiz, 'math-xii-2026', 'determinants')
   assert.equal(cards.length, quiz.questions.length, 'one card per question')
 })
+
+test('an empty report draws its outline from real values, and invents nothing (specs/016)', async () => {
+  ;(globalThis as unknown as { localStorage: Storage }).localStorage.clear()
+  const el = root()
+  await pages.report.renderReport(el)
+  const node = el as never as { textContent: string; querySelector(s: string): { querySelectorAll(s: string): { textContent: string }[] } | null; querySelectorAll(s: string): { textContent: string; getAttribute(k: string): string | null }[] }
+  const curve = node.querySelector('.report-curve')
+  assert.ok(curve, 'the forgetting curve is drawn, empty')
+  const notes = curve.querySelectorAll('.report-bar-note').map((n) => n.textContent)
+  assert.equal(notes.length, 6, 'one row per gap')
+  assert.ok(notes.every((n) => n === 'no data yet'), `no figure invented: ${notes}`)
+  const catalog = await content.loadCatalog()
+  const hallBars = node.querySelectorAll('.report-hall') as unknown as { querySelector(s: string): { textContent: string } | null }[]
+  assert.equal(hallBars.length, catalog.packs.length, 'every hall has its bar')
+  const hallNotes = hallBars.map((b) => b.querySelector('.report-bar-note')!.textContent)
+  assert.ok(hallNotes.every((n) => /^0\/\d+ sessions · 0\/\d+ concepts solid$/.test(n)), `each at zero, from the ledger: ${hallNotes.join(' | ')}`)
+})
+
+test('each hall bar wears its colour and says sessions played and concepts solid', async () => {
+  const storage = (globalThis as unknown as { localStorage: Storage }).localStorage
+  storage.clear()
+  const t = new Date().toISOString()
+  storage.setItem('folio-progress-v2', JSON.stringify({
+    version: 2, daily: {},
+    attempts: [{ id: 'a1', packId: 'math-xii-2026', sessionId: 'relations-explainer', conceptIds: ['matrices'], normalized: 1, at: t }],
+    sessions: { 'math-xii-2026::relations-explainer': { packId: 'math-xii-2026', sessionId: 'relations-explainer', score: 1, maxScore: 1, completedAt: t } },
+    concepts: {
+      'math-xii-2026::matrices': { packId: 'math-xii-2026', conceptId: 'matrices', ease: 2.5, intervalDays: 6, reps: 3, lapses: 0, due: '2099-01-01', lastReviewedAt: t, mastery: 0.95, reviewCount: 3 },
+      // Seen but shaky: counted as visited, not as solid.
+      'math-xii-2026::determinants': { packId: 'math-xii-2026', conceptId: 'determinants', ease: 2.1, intervalDays: 1, reps: 1, lapses: 1, due: '2099-01-01', lastReviewedAt: t, mastery: 0.3, reviewCount: 1 },
+    },
+  }))
+  const el = root()
+  await pages.report.renderReport(el)
+  const bar = (el as never as { querySelectorAll(s: string): { textContent: string; getAttribute(k: string): string | null }[] })
+    .querySelectorAll('.report-hall').find((b) => b.textContent.includes('Class XII Maths — the Engineering Lens'))!
+  assert.match(bar.getAttribute('class') ?? '', /\bhall-math\b/)
+  assert.equal((bar as unknown as { querySelector(s: string): { textContent: string } }).querySelector('.report-bar-note').textContent, '1/20 sessions · 1/5 concepts solid')
+  storage.clear()
+})
