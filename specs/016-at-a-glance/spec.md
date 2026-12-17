@@ -160,6 +160,23 @@ PR 5 — report and floor
 
 
 
+PR 6 — the museum by day
+
+*Written with the implementation, not before it (CON-PROC-005 asks that the
+order be said, not back-dated).*
+- [ ] With no choice made the device's setting decides; a choice made is
+      remembered and wins; a stored value that is not a theme is ignored; the
+      first paint is already in the right theme *(gate: tests/theme.test.ts,
+      which runs index.html's boot script against src/theme.ts case by case)*
+- [ ] Every token pair passes in BOTH palettes *(gate: tools/contrast.py)*
+- [ ] The visible text of every route and one session of each kind (fresh),
+      five pages with a history, and the open ⌘K palette meets its floor
+      against what is behind it, in both themes *(gate: npm run e2e — the
+      in-page contrast audit)*. Not measured: canvas/SVG drawings, results
+      screens, other concept pages, other dialogs
+- [ ] Every screenshot baseline exists in both themes and gates
+      *(gate: npm run e2e in the pinned container)*
+
 ## Open questions
 
 None open. The day theme (behaviour 9) amends Article IV ("one dark theme, no

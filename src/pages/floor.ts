@@ -51,11 +51,16 @@ export function labelPolicy(scale: number): { hallTitle: boolean; conceptNames: 
   return { hallTitle: near, conceptNames: near }
 }
 
-/** A hall colour as rgba(), read from the stylesheet's token (one copy of the palette). */
-function hallRgba(tone: HallTone, alpha: number): string {
+/**
+ * A hall colour as rgba(), read from the stylesheet's token (one copy of the
+ * palette) AS SEEN BY `from` — the canvas's own box. The floor's panel is a
+ * vitrine: by day it keeps the night tokens, and reading them from the page
+ * root instead drew day colours on the dark floor (AI at 3.24:1).
+ */
+function hallRgba(tone: HallTone, alpha: number, from: Element): string {
   let hex = ''
   try {
-    hex = getComputedStyle(document.documentElement).getPropertyValue(`--hall-${tone}`).trim()
+    hex = getComputedStyle(from).getPropertyValue(`--hall-${tone}`).trim()
   } catch {
     /* no stylesheet (tests): fall back to brass below */
   }
@@ -220,14 +225,14 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
       // Each hall's region in its subject's colour: a faint wash and a ring.
       ctx.beginPath()
       ctx.arc(sx(hall.x), sy(hall.y), hall.r * scale, 0, Math.PI * 2)
-      ctx.fillStyle = hallRgba(hall.tone, 0.06)
+      ctx.fillStyle = hallRgba(hall.tone, 0.06, wrap)
       ctx.fill()
-      ctx.strokeStyle = hallRgba(hall.tone, 0.45)
+      ctx.strokeStyle = hallRgba(hall.tone, 0.45, wrap)
       ctx.setLineDash([5, 7])
       ctx.lineWidth = 1
       ctx.stroke()
       ctx.setLineDash([])
-      ctx.fillStyle = hallRgba(hall.tone, 0.95)
+      ctx.fillStyle = hallRgba(hall.tone, 0.95, wrap)
       ctx.font = `500 ${Math.max(10, 11 * scale)}px "IBM Plex Mono", ui-monospace, monospace`
       ctx.textAlign = 'center'
       // Zoomed out, a hall is its number (labelPolicy); nudge the plaque

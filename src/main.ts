@@ -6,6 +6,7 @@ import { adoptStoredPreference, cue, feedbackEnabled, FEEDBACK_KEY, setFeedbackE
 import { initPalette } from './palette'
 import { onRoute } from './router'
 import { paintTabs, tabBar } from './tabbar'
+import { applyTheme, choseThisSession, currentTheme, resolveTheme, THEME_KEY, themeToggle } from './theme'
 import { renderConcept } from './pages/concept'
 import { renderFloor } from './pages/floor'
 import { renderHub } from './pages/hub'
@@ -68,6 +69,30 @@ window.addEventListener('storage', (e) => {
 
 const tabs = tabBar()
 
+// The theme was set before first paint by index.html's boot script; this is
+// the switch, and the device following along until a choice is made.
+// The boot script chose the theme; this syncs what it could not reach in
+// time (the browser's theme-color) and builds the switch.
+applyTheme(currentTheme())
+let themeBtn = themeToggle()
+try {
+  const light = matchMedia('(prefers-color-scheme: light)')
+  light.addEventListener('change', () => {
+    let stored: string | null = null
+    try { stored = localStorage.getItem(THEME_KEY) } catch { /* private mode */ }
+    // A choice made this session wins even where storage refused to keep it.
+    if (stored === null && !choseThisSession()) {
+      applyTheme(resolveTheme(null, light.matches))
+      const fresh = themeToggle()
+      themeBtn.replaceWith(fresh)
+      themeBtn = fresh
+    }
+  })
+} catch {
+  /* no matchMedia, or no addEventListener on it (Safari before 14): the
+     boot script's choice stands, and the switch still works */
+}
+
 const skipLink = el('a', { class: 'skip-link', href: '#main' }, ['Skip to content'])
 const liveRegion = el('div', { class: 'sr-only', id: 'sr-status', 'aria-live': 'polite', role: 'status' })
 setLiveRegion(liveRegion)
@@ -77,7 +102,7 @@ const shell = el('div', { class: 'app-shell' }, [
   el('header', { class: 'topbar' }, [
     el('a', { class: 'brand', href: '#/' }, ['Folio']),
     tabs,
-    el('div', { class: 'topbar-actions' }, [soundBtn, searchBtn]),
+    el('div', { class: 'topbar-actions' }, [themeBtn, soundBtn, searchBtn]),
   ]),
   el('main', { class: 'main', id: 'main', tabindex: '-1' }),
   el('footer', { class: 'colophon' }, ['Folio · a private museum of things worth remembering']),

@@ -227,6 +227,14 @@
        occurrence is unclassified, and "only at load ~40" no longer holds.
        Open: carry the smoke suite's failed-request report into e2e's
        waitFor timeouts, so the next one says what it was.
+       2026-12-17, again, once in three coverage runs in the pinned
+       container (specs/016 PR 6): the contrast audit timed out waiting for
+       a decision session (`autonomy-decision`) to render; plain e2e runs of
+       the same build passed. Unclassified for the same reason. DONE now:
+       every waitFor timeout in tools/e2e/cdp.mjs reports what the page was —
+       readyState, whether #app rendered, main's first words, any lingering
+       role=status, page errors and zero-byte requests — so the next
+       occurrence classifies itself.
 
 ## PR 4 — spend the headroom (extends specs/013 task 14c)
 

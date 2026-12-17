@@ -1,9 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap');
 
-:root {
+/* Night gallery. The same block also applies INSIDE the vitrines — the
+   stages, the front door's hero and the floor's panel — when the museum is
+   in its day theme: they are lit display cases on a light wall, and stay
+   dark. One copy of the night palette serves both (specs/016). Every token
+   pair, in both palettes, is verified by tools/contrast.py (body ≥7:1,
+   secondary ≥4.5:1); what the tokens become on screen is measured by the
+   e2e contrast audit, which cannot see canvas or SVG drawings. */
+:root,
+:root[data-theme="day"] :is(.stage, .cinematic-hero, .floor-wrap) {
   color-scheme: dark;
-  /* Night gallery — single theme, no toggles. Every text/background pair is
-     verified by tools/contrast.py (body ≥7:1, secondary ≥4.5:1). Keep in sync. */
   --bg: #141210;          /* museum wall: warm charcoal */
   --surface: #1d1a17;     /* exhibit card */
   --surface-2: #262220;   /* raised panel / code */
@@ -37,6 +43,18 @@
   /* The groove a hall-coloured progress fill runs in: darker than --line,
      because the fill must clear 3:1 against what it actually sits on. */
   --hall-track: #2a2622;
+  /* The spotlit top of a card (track lighting), and the four callout voices.
+     Tokens since specs/016: as literals they stayed night-dark by day. */
+  --card-top: #232019;
+  --callout-note: #8ab4f8;
+  --callout-tip: #4fd1c5;
+  --callout-warn: #e5b567;
+  --callout-key: #c4b5fd;
+  /* Visit calendar, fewest to most reviews: brighter means busier, in both
+     themes — so by day the ramp runs light to dark. */
+  --heat-1: #1e4a44;
+  --heat-2: #2c8f86;
+  --heat-3: #4fd1c5;
   --bg-glow-1: #1a2b26;   /* faint teal wash, top-left */
   --bg-glow-2: #2a2118;   /* faint amber wash, bottom-right */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
@@ -50,6 +68,54 @@
   --radius: 10px;
   --radius-l: 16px;
   --max: 720px;
+}
+
+/* The museum by day (specs/016): the device's setting until the learner
+   chooses (src/theme.ts). Warm paper walls, white cards, ink that is near
+   black; the hall colours are the set validated on white. */
+:root[data-theme="day"] {
+  color-scheme: light;
+  --bg: #f4f1ea;
+  --surface: #ffffff;
+  --surface-2: #f1ece2;
+  --ink: #1c1915;
+  --muted: #59524a;
+  --line: #d9d1c4;
+  --accent: #0a6b62;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcefeb;
+  --brass: #775612;
+  --brass-bright: #66490d;
+  --brass-soft: #f4ecda;
+  --ok: #1b6a3e;
+  --bad: #a3271f;
+  --wrong-bg: #fbe9e6;
+  --ok-bg: #e5f3e9;
+  --lead: #3b352f;
+  --topbar-bg: rgba(244, 241, 234, 0.92);
+  --feedback-bg: #ffffff;
+  --code-bg: #f1ece2;
+  --bg-glow-1: #e3eee9;
+  --bg-glow-2: #f2e6d4;
+  --grain: none;
+  --shadow-1: 0 1px 3px rgba(60, 45, 20, 0.08);
+  --shadow-2: 0 6px 18px rgba(60, 45, 20, 0.1);
+  --shadow-3: 0 12px 32px rgba(60, 45, 20, 0.12);
+  --shadow-4: 0 24px 60px rgba(60, 45, 20, 0.16);
+  --hall-finance: #b97a00;
+  --hall-ai: #6250d6;
+  --hall-software: #1a8a5c;
+  --hall-math: #d2501f;
+  --hall-other: #847a6c;
+  --hall-track: #e8e1d5;
+  --card-top: #fbf9f5;
+  --callout-note: #2f5ea8;
+  --callout-tip: #0a6b62;
+  --callout-warn: #835300;
+  --callout-key: #5a44c0;
+  --heat-1: #b9e0d9;
+  --heat-2: #4c9f95;
+  --heat-3: #0a6b62;
 }
 
 * {
@@ -166,7 +232,7 @@ a:hover {
 .item-card {
   display: block;
   /* spotlit from above, like track lighting on a gallery piece */
-  background: linear-gradient(180deg, #232019 0%, var(--surface) 42%);
+  background: linear-gradient(180deg, var(--card-top) 0%, var(--surface) 42%);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1.1rem 1.2rem;
@@ -593,7 +659,7 @@ input[type='range'] {
 
 .session-card-link.done {
   border-color: rgba(79, 209, 197, 0.45);
-  background: linear-gradient(180deg, #1c2622 0%, var(--accent-soft) 60%);
+  background: linear-gradient(180deg, var(--card-top) 0%, var(--accent-soft) 60%);
 }
 
 .session-card-body h3 {
@@ -1142,7 +1208,9 @@ input[type='range'] {
 .stage .viz-twin-name { color: #e2e8f0; }
 .stage .viz-twin-track { background: rgba(148, 163, 184, 0.2); }
 .stage .primary {
-  background: linear-gradient(135deg, #14b8a6, #0d9488);
+  /* Lighter than it was (#14b8a6 → #0d9488): the dark label on the darker
+     stop measured 3.23:1. Found by the contrast audit (specs/016). */
+  background: linear-gradient(135deg, #2dd4bf, #14b8a6);
   box-shadow: 0 8px 24px rgba(20, 184, 166, 0.35);
 }
 .stage .ghost {
@@ -1271,6 +1339,9 @@ input[type='range'] {
   letter-spacing: 0.08em;
   color: #94a3b8;
 }
+/* On a sealed clue's deep blue, the grey above measured 4.04:1. */
+.clue-card.sealed .clue-num,
+.clue-card.sealed .muted { color: #cbd5e1; }
 
 @keyframes clue-hint {
   0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.3); }
@@ -1551,7 +1622,8 @@ input[type='range'] {
   font-size: 0.7rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  opacity: 0.8;
+  /* No opacity: at 0.8 the white label on the amber door measured 3.80:1,
+     which the audit could not see until it folded opacity in (specs/016). */
 }
 .door-text { font-weight: 600; font-size: 0.98rem; line-height: 1.35; }
 .ending-card h2 { color: #f8fafc; }
@@ -2223,9 +2295,9 @@ dialog.cmdk::backdrop { background: rgba(2, 6, 23, 0.5); backdrop-filter: blur(2
   background: var(--code-bg);
   color: var(--muted);
 }
-.cmdk-type.type-pack { color: #4fd1c5; }
-.cmdk-type.type-concept { color: #8ab4f8; }
-.cmdk-type.type-session { color: #f4a26b; }
+.cmdk-type.type-pack { color: var(--callout-tip); }
+.cmdk-type.type-concept { color: var(--callout-note); }
+.cmdk-type.type-session { color: var(--callout-warn); }
 .cmdk-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmdk-sub { color: var(--muted); font-size: 0.8rem; }
 .cmdk-empty { padding: 1rem; color: var(--muted); text-align: center; }
@@ -2253,10 +2325,10 @@ dialog.cmdk::backdrop { background: rgba(2, 6, 23, 0.5); backdrop-filter: blur(2
 .callout { border-left: 3px solid var(--accent); background: rgba(79,209,197,0.08); padding: 0.75rem 1rem; border-radius: 8px; margin: 1rem 0; }
 .callout-label { margin: 0 0 0.25rem; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
 .callout p:last-child { margin-bottom: 0; }
-.callout-note { border-color: #8ab4f8; background: rgba(96,165,250,0.1); }   .callout-note .callout-label { color: #8ab4f8; }
-.callout-tip  { border-color: #4fd1c5; background: rgba(79,209,197,0.09); }  .callout-tip .callout-label  { color: #4fd1c5; }
-.callout-warn { border-color: #e5b567; background: rgba(229,181,103,0.1); }  .callout-warn .callout-label { color: #e5b567; }
-.callout-key  { border-color: #c4b5fd; background: rgba(196,181,253,0.1); }  .callout-key .callout-label  { color: #c4b5fd; }
+.callout-note { border-color: var(--callout-note); background: color-mix(in srgb, var(--callout-note) 10%, transparent); }  .callout-note .callout-label { color: var(--callout-note); }
+.callout-tip  { border-color: var(--callout-tip); background: color-mix(in srgb, var(--callout-tip) 9%, transparent); }  .callout-tip .callout-label  { color: var(--callout-tip); }
+.callout-warn { border-color: var(--callout-warn); background: color-mix(in srgb, var(--callout-warn) 10%, transparent); }  .callout-warn .callout-label { color: var(--callout-warn); }
+.callout-key  { border-color: var(--callout-key); background: color-mix(in srgb, var(--callout-key) 10%, transparent); }  .callout-key .callout-label  { color: var(--callout-key); }
 
 /* Collapsible "go deeper" */
 details.deeper { margin: 1rem 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 0.25rem 0.9rem; }
@@ -2379,7 +2451,7 @@ details.deeper[open] > summary { border-bottom: 1px solid var(--line); margin-bo
 .viz-slot.widget-mounted {
   border: 1px solid var(--line);
   border-radius: var(--radius-l);
-  background: linear-gradient(180deg, #232019 0%, var(--surface) 40%);
+  background: linear-gradient(180deg, var(--card-top) 0%, var(--surface) 40%);
   box-shadow: var(--shadow-1);
   padding: 0.9rem 1rem;
 }
@@ -2403,6 +2475,9 @@ details.deeper[open] > summary { border-bottom: 1px solid var(--line); margin-bo
 .cinematic-hero {
   position: relative;
   overflow: hidden;
+  /* Declared, not inherited: inside a vitrine by day, text must take the
+     vitrine's (night) ink, not the page's computed colour. */
+  color: var(--ink);
   border-radius: 20px;
   border: 1px solid var(--line);
   background:
@@ -2483,7 +2558,10 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
   display: block;
   width: 100%;
   border-radius: 10px;
-  background: rgba(12, 18, 34, 0.45);
+  /* Opaque and dark in both themes: the series and grid are drawn in bright
+     night colours, and a translucent panel turned grey over a day card
+     (series at 1.5:1). A small vitrine, like the stages. */
+  background: #141619;
   border: 1px solid var(--line);
 }
 
@@ -2692,6 +2770,7 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
 
 .floor-wrap {
   position: relative;
+  color: var(--ink);
   border-radius: 20px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -2831,9 +2910,9 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
   background: var(--surface-2);
   border: 1px solid var(--line);
 }
-.streak-dot.level-1 { background: #1e4a44; border-color: transparent; }
-.streak-dot.level-2 { background: #2c8f86; border-color: transparent; }
-.streak-dot.level-3 { background: #4fd1c5; border-color: transparent; }
+.streak-dot.level-1 { background: var(--heat-1); border-color: transparent; }
+.streak-dot.level-2 { background: var(--heat-2); border-color: transparent; }
+.streak-dot.level-3 { background: var(--heat-3); border-color: transparent; }
 
 @media (max-width: 640px) {
   .streak-grid { grid-template-columns: repeat(14, 0.8rem); }
@@ -3332,3 +3411,12 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
    key to the numbered halls on the canvas. A mark, not the text colour: the
    hall colours clear 3:1 as marks, not 4.5:1 as small text (specs/016). */
 .floor-chip[class*="hall-"] { border-left: 3px solid var(--hall); }
+
+/* By day: the donut's night colours sit on their own dark disc, and the
+   legend swatches — the floor's key to its lamps, the donut's and the
+   charts' keys to their series, all in night colours — carry an outline so
+   each clears 3:1 against the light wall (--ink is night ivory inside a
+   vitrine, so the outline reads there too). */
+:root[data-theme="day"] .donut-svg-host { background: #141210; border-radius: 16px; padding: 0.5rem; }
+:root[data-theme="day"] .viz-swatch,
+:root[data-theme="day"] .floor-due-swatch { box-shadow: 0 0 0 1.5px var(--ink); }

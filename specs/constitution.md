@@ -29,11 +29,21 @@ them shipped several.*
 
 ## Article IV — Readability is proven, not eyeballed
 
-One dark theme, no toggles. Every (text, background) token pair passes
-`tools/contrast.py` (body ≥ 7:1, secondary ≥ 4.5:1) before a color commit.
-Visual changes are screenshot-verified at 390px AND 1280px via
-`preview:offline`. *The first dark theme shipped unreadable and had to be
-removed; the floor's label culling silently broke desktop between widths.*
+Two themes — the night gallery and the museum by day — and a theme ships
+only when it is PROVEN readable, never when it looks readable. Every
+(text, background) token pair passes `tools/contrast.py` in BOTH palettes
+(body ≥ 7:1, secondary ≥ 4.5:1), and the visible text of every route, one
+session of each kind, five pages with a history and the open command
+palette measures at least its floor against what is actually behind it, in
+both themes, in a real browser (`npm run e2e`). NOT measured there, and so
+held to the palette check and review alone: text drawn on canvas or in SVG,
+results screens after a session, concept pages other than the one audited,
+and dialogs other than the palette. Both themes are in the screenshot gate. Visual changes are screenshot-verified at 390px
+AND 1280px. *The first dark theme shipped unreadable and had to be removed;
+the floor's label culling silently broke desktop between widths. The day
+theme was added (specs/016, owner's decision of 2026-12-05) only with the
+two-palette check and the in-browser audit in place — and the audit found
+two night-theme defects that had shipped under the old single-theme rule.*
 
 ## Article V — Motion is optional, information is not
 

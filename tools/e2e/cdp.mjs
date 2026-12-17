@@ -274,7 +274,26 @@ async function newPage(port) {
         await sleep(intervalMs)
       }
       const how = scale > 1 ? ` (${timeoutMs}ms × load ${scale.toFixed(1)})` : ''
-      throw new Error(`timed out after ${budget}ms${how} waiting for: ${label}${lastErr ? ` (${lastErr.message})` : ''}`)
+      // Say what the page WAS. A bare timeout cannot tell "the app never
+      // booted" (specs/015 task 18d: modules failing inside Chrome's network
+      // stack) from "it rendered, but something lingered" — and each of those
+      // has been seen once and left unclassified for want of exactly this.
+      let seen = ''
+      try {
+        // Raced: a wedged page must not turn a clean timeout into a hang.
+        seen = await Promise.race([new Promise((_, no) => setTimeout(() => no(new Error('no answer in 2s')), 2000)), page.evaluate(`JSON.stringify({
+          ready: document.readyState,
+          url: location.hash,
+          app: document.querySelector('#app') ? document.querySelector('#app').childElementCount : null,
+          main: document.querySelector('main') ? document.querySelector('main').textContent.trim().slice(0, 80) : null,
+          status: [...document.querySelectorAll('main [role=status]')].map((e) => e.textContent.trim().slice(0, 40)),
+          errors: (window.__e2eErrors || []).slice(0, 3),
+          failed: performance.getEntriesByType('resource').filter((r) => r.transferSize === 0 && r.decodedBodySize === 0 && r.responseStatus !== 304 && !/fonts\\.g/.test(r.name)).map((r) => r.name.replace(location.origin, '')).slice(0, 5),
+        })`)])
+      } catch (err) {
+        seen = `(could not read the page: ${err.message})`
+      }
+      throw new Error(`timed out after ${budget}ms${how} waiting for: ${label}${lastErr ? ` (${lastErr.message})` : ''} — the page was ${seen}`)
     },
     async content() {
       return page.evaluate('document.documentElement.outerHTML')
