@@ -32,3 +32,4 @@ tests/baselines/*.current.png
 .coverage/
 # personal values the house-gates hook refuses to commit; never tracked
 .house-gates.denylist
+__pycache__/

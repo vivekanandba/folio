@@ -23,6 +23,8 @@ function tabFor(route: Route): TabName | null {
     case 'floor':
     case 'report':
       return route.name
+    case 'review':
+      return 'today'
     case 'pack':
     case 'concept':
       return 'hub'

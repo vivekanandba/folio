@@ -15,6 +15,7 @@
 export type Waiting =
   | 'hub'
   | 'today'
+  | 'review'
   | 'floor'
   | 'report'
   | 'pack'
@@ -33,7 +34,8 @@ const WAITING: Record<Waiting, string> = {
   pack: 'Unlocking the hall…',
   concept: 'Turning up the lamp…',
   session: 'Setting the stage…',
-  today: 'Building your review…',
+  today: 'Lighting the lamps…',
+  review: 'Building your review…',
   report: 'The curator is tallying…',
   notfound: 'Checking the floor plan…',
 }

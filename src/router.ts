@@ -1,6 +1,7 @@
 export type Route =
   | { name: 'hub' }
   | { name: 'today' }
+  | { name: 'review' }
   | { name: 'floor' }
   | { name: 'report' }
   | { name: 'pack'; packId: string }
@@ -11,10 +12,13 @@ export type Route =
 export function parseHash(): Route {
   const raw = location.hash.replace(/^#\/?/, '')
   const parts = raw.split('/').filter(Boolean)
-  // The museum floor IS the front door; the halls (browse view) live at #/halls.
-  if (parts.length === 0) return { name: 'floor' }
+  // Today is the front door (specs/016); the constellation floor has its own
+  // address, and the halls (browse view) live at #/halls.
+  if (parts.length === 0) return { name: 'today' }
   if (parts[0] === 'halls') return { name: 'hub' }
-  if (parts[0] === 'today') return { name: 'today' }
+  // #/today was the review's address before Today became the front door. It
+  // stays: an installed PWA's shortcut and any bookmark still point at it.
+  if (parts[0] === 'review' || parts[0] === 'today') return { name: 'review' }
   if (parts[0] === 'floor') return { name: 'floor' }
   if (parts[0] === 'report') return { name: 'report' }
   if (parts[0] === 'pack' && parts[1]) {
@@ -34,9 +38,11 @@ export function href(route: Route): string {
     case 'hub':
       return '#/halls'
     case 'today':
-      return '#/today'
-    case 'floor':
       return '#/'
+    case 'review':
+      return '#/review'
+    case 'floor':
+      return '#/floor'
     case 'report':
       return '#/report'
     case 'pack':

@@ -402,7 +402,7 @@ try {
     const page = await browser.newPage()
     try {
       // Warm the cache: load the app and let the worker claim the page.
-      await page.goto(`${origin}/index.html#/`)
+      await page.goto(`${origin}/index.html#/floor`)
       await page.waitFor('!!document.querySelector(".floor-canvas")', { label: 'first online load' })
       await page.evaluate(`(async () => {
         await navigator.serviceWorker.register('/sw.js')
@@ -414,13 +414,24 @@ try {
       await page.send('Network.emulateNetworkConditions', {
         offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0,
       })
-      await page.goto(`${origin}/index.html#/`)
+      await page.goto(`${origin}/index.html#/floor`)
       const booted = await page.evaluate(`document.documentElement.outerHTML.length`)
+      // And the START page, which is what an installed app opens on
+      // (start_url is ./, and ./ is Today since specs/016). It reads every
+      // hall's metadata, which the floor visit above has already cached.
+      await page.goto(`${origin}/index.html?offline=today#/`)
+      let today = 'rendered'
+      try {
+        await page.waitFor('!!document.querySelector(".today-due")', { label: 'Today offline', timeoutMs: 15000 })
+      } catch (err) {
+        today = String(err)
+      }
       await page.send('Network.emulateNetworkConditions', {
         offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1,
       })
       assert(booted > 2000, `offline load returned only ${booted} bytes of DOM`)
-      return `${booted} bytes offline`
+      assert(today === 'rendered', `the start page did not render offline: ${today}`)
+      return `${booted} bytes offline, and Today renders offline`
     } finally {
       await page.close()
     }
@@ -603,7 +614,7 @@ try {
     try {
       // No reduced-motion emulation here: mountAurora returns null under it,
       // which is precisely why the screenshot pages never reach this code.
-      await page.goto(`${origin}/index.html#/halls`)
+      await page.goto(`${origin}/index.html#/`)
       await page.waitFor('!!document.querySelector(".aurora-canvas")', { label: 'aurora canvas' })
       const gl = await page.evaluate(`(() => {
         const c = document.querySelector('.aurora-canvas')
@@ -625,7 +636,27 @@ try {
         return n
       })()`)
       assert(frames >= 30, `the aurora loop only reached ${frames} frames`)
-      return `${gl}, ${frames} frames`
+      // It lives INSIDE its hero. The canvas is absolutely positioned, so a
+      // host that is not a positioned box lets it escape to the page and paint
+      // over the text — invisible to the screenshots, which run with motion
+      // off and so have no aurora at all (specs/016, review of PR #81).
+      const fit = JSON.parse(await page.evaluate(`JSON.stringify((() => {
+        const c = document.querySelector('.aurora-canvas')
+        const h = c.parentElement
+        const r = h.getBoundingClientRect()
+        const cs = getComputedStyle(h)
+        const b = (side) => parseFloat(cs['border' + side + 'Width']) || 0
+        // An absolutely positioned child fills its host's PADDING box, inside
+        // the border. Unrounded, edge by edge: clientWidth/Height are snapped
+        // by position, so rounding both sides could disagree by a pixel on a
+        // hero whose height changes with the greeting.
+        const inner = { top: r.top + b('Top'), left: r.left + b('Left'), right: r.right - b('Right'), bottom: r.bottom - b('Bottom') }
+        const box = c.getBoundingClientRect()
+        const off = Math.max(...['top', 'left', 'right', 'bottom'].map((k) => Math.abs(box[k] - inner[k])))
+        return { off, inner: [inner.top, inner.left, inner.right, inner.bottom].map(Math.round), box: [box.top, box.left, box.right, box.bottom].map(Math.round) }
+      })())`))
+      assert(fit.off <= 1, `the aurora covers ${fit.box} (t,l,r,b) but its hero's inside is ${fit.inner}`)
+      return `${gl}, ${frames} frames, inside its hero`
     } finally {
       await page.close()
     }
@@ -1020,7 +1051,7 @@ try {
       await page.goto(`${origin}/index.html?prime=floor`)
       await committed(page, origin, 'floor prime')
       await page.evaluate('localStorage.clear(); window.__beforeClear = true')
-      await page.goto(`${origin}/index.html?floor=1#/`)
+      await page.goto(`${origin}/index.html?floor=1#/floor`)
       await page.waitFor('!window.__beforeClear', { label: 'floor fresh document' })
       await page.waitFor('!!document.querySelector(".floor-canvas")', { label: 'floor canvas' })
       // The zoom controls are the pointer-free half of the floor, and a stub
@@ -1099,7 +1130,7 @@ try {
       // the new document commits mid-check and querySelector returns null,
       // failing on getBoundingClientRect of null.
       await page.evaluate('window.__beforeNarrow = true')
-      await page.goto(`${origin}/index.html?floor=2#/`)
+      await page.goto(`${origin}/index.html?floor=2#/floor`)
       await page.waitFor('!window.__beforeNarrow', { label: 'phone-width floor document' })
       await page.waitFor('!!document.querySelector(".floor-canvas")', { label: 'narrow floor' })
       // Assert the viewport actually IS narrow and the canvas was laid out
@@ -1129,11 +1160,14 @@ try {
         width: PHONE_W, height: 844, deviceScaleFactor: 2, mobile: true,
       })
       const ROUTES = [
-        { hash: '#/', ready: '.floor-canvas', tab: 'Floor' },
-        { hash: '#/halls', ready: '.pack-card', tab: 'Halls' },
+        { hash: '#/', ready: '.today-due', tab: 'Today' },
+        { hash: '#/floor', ready: '.floor-canvas', tab: 'Floor' },
+        // Fifteen halls in at most three phone screens (specs/016): the page
+        // was ten before the tiles.
+        { hash: '#/halls', ready: '.pack-card', tab: 'Halls', maxScreens: 3 },
         { hash: '#/pack/math-xii-2026', ready: '.session-card-link', tab: 'Halls' },
         { hash: '#/pack/math-xii-2026/concept/matrices', ready: '.concept-pager', tab: 'Halls', stepper: true },
-        { hash: '#/today', ready: 'main h1, main h2', tab: 'Today' },
+        { hash: '#/review', ready: 'main h1, main h2', tab: 'Today' },
         { hash: '#/report', ready: 'main h1', tab: 'Report' },
       ]
       for (const [i, r] of ROUTES.entries()) {
@@ -1145,7 +1179,7 @@ try {
           const nav = document.querySelector('.tabbar')
           const box = nav.getBoundingClientRect()
           return {
-            vw: window.innerWidth, vh: window.innerHeight,
+            vw: window.innerWidth, vh: window.innerHeight, h: document.documentElement.scrollHeight,
             sw: document.documentElement.scrollWidth,
             top: box.top, bottom: box.bottom, display: getComputedStyle(nav).display,
             current: [...nav.querySelectorAll('[aria-current="page"]')].map((a) => a.textContent),
@@ -1164,6 +1198,10 @@ try {
         // route here is a fresh one, so checking only at the end would watch
         // the last page and drop the rest.
         await uncaughtErrors(page, `at phone width on ${r.hash}`)
+        if (r.maxScreens) {
+          const screens = m.h / m.vh
+          assert(screens <= r.maxScreens, `${r.hash}: ${screens.toFixed(1)} phone screens tall, over the ${r.maxScreens} the spec allows`)
+        }
         if (r.stepper) {
           // The concept stepper: each step's parts stacked, not run together on
           // one line (the defect this spec found), and one step per row.
@@ -1195,7 +1233,7 @@ try {
   await check('the aurora tears itself down when its context is lost', async () => {
     const page = await browser.newPage()
     try {
-      await page.goto(`${origin}/index.html?gl=1#/halls`)
+      await page.goto(`${origin}/index.html?gl=1#/`)
       await page.waitFor('!!document.querySelector(".aurora-canvas")', { label: 'aurora canvas' })
       // WEBGL_lose_context is how a real browser tells a page its GPU context
       // is gone — a driver reset, memory pressure, a tab coming back. The
@@ -1228,7 +1266,8 @@ try {
   /* ---------------------------------------------------- screenshots ------ */
 
   const SHOTS = [
-    { name: 'floor', hash: '#/', ready: '!!document.querySelector(".floor-canvas")' },
+    { name: 'today', hash: '#/', ready: '!!document.querySelector(".today-due")' },
+    { name: 'floor', hash: '#/floor', ready: '!!document.querySelector(".floor-canvas")' },
     { name: 'halls', hash: '#/halls', ready: 'document.querySelectorAll(".pack-card").length > 0' },
     { name: 'concept-matrices', hash: '#/pack/math-xii-2026/concept/matrices', ready: '!!document.querySelector(".learn-path")' },
     { name: 'pack-math', hash: '#/pack/math-xii-2026', ready: 'document.querySelectorAll(".session-card-link").length >= 10' },
@@ -1371,7 +1410,7 @@ try {
         // while the assertion reported a clean store.
         const state = JSON.parse(await page.evaluate(`JSON.stringify({
           keys: Object.keys(localStorage),
-          resume: !!document.querySelector('.resume-card'),
+          resume: !!document.querySelector('.today-resume'),
           // The aurora is a LIVE WebGL canvas. mountAurora returns null under
           // reduced motion and the CSS hides the element, so one on screen
           // here means the emulation did not take — and an animating canvas
