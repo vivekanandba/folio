@@ -218,6 +218,15 @@
        no worker the browser's own fetch fails the same way. If this ever
        appears at ordinary load, the failure message now names every failed
        request, the server's record of it, and Chrome's last log lines.
+       2026-12-17, NEW EVIDENCE: seen once at ordinary load, in CI, with the
+       job running alone — main run 50128882836, the pinned-container e2e
+       job, "the museum can be silenced": `timed out after 15000ms waiting
+       for: sound control` (the topbar never rendered), every other check
+       green. That message names no failed request: the request-naming
+       diagnosis lives in the SMOKE suite, not the e2e one. So this
+       occurrence is unclassified, and "only at load ~40" no longer holds.
+       Open: carry the smoke suite's failed-request report into e2e's
+       waitFor timeouts, so the next one says what it was.
 
 ## PR 4 — spend the headroom (extends specs/013 task 14c)
 
