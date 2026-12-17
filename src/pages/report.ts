@@ -1,6 +1,7 @@
 import { loadCatalog, loadPackMeta, sessionIdOf } from '../content'
 import { loadingLine } from '../curator'
 import { el, prettyId } from '../dom'
+import { hallCategory, hallTone } from '../halls'
 import { earnedMilestones, exportProgress, importProgress, loadProgress, packCompletion } from '../progress'
 import { href } from '../router'
 import { computeStreak, masteryBand, retentionRate, today } from '../srs'
@@ -49,8 +50,8 @@ function retentionByGap(attempts: Attempt[]): GapBucket[] {
   return buckets
 }
 
-function bar(label: string, pct: number | null, note: string): HTMLElement {
-  return el('div', { class: 'radar-row report-bar' }, [
+function bar(label: string, pct: number | null, note: string, extra = ''): HTMLElement {
+  return el('div', { class: `radar-row report-bar${extra ? ` ${extra}` : ''}` }, [
     el('span', { class: 'muted small' }, [label]),
     el('div', { class: 'radar-track' }, [
       el('div', {
@@ -120,6 +121,49 @@ function ledgerSection(): HTMLElement {
   ])
 }
 
+/** Recall by gap since the previous visit. Empty rows say so — never a 0%. */
+function curveSection(attempts: Attempt[]): HTMLElement {
+  const buckets = retentionByGap(attempts)
+  return el('section', { class: 'report-curve' }, [
+    el('h2', {}, ['Your forgetting curve, measured']),
+    el('p', { class: 'muted small' }, [
+      'Average recall by how long you waited since the previous visit to the same concept. Spaced repetition earns its keep when the right-hand bars hold up.',
+    ]),
+    ...buckets.map((b) =>
+      bar(
+        b.label,
+        b.scores.length ? b.scores.reduce((a, c) => a + c, 0) / b.scores.length : null,
+        b.scores.length
+          ? `${Math.round((b.scores.reduce((a, c) => a + c, 0) / b.scores.length) * 100)}% · n=${b.scores.length}`
+          : 'no data yet',
+      ),
+    ),
+  ])
+}
+
+/** Every hall's bar, in its colour: sessions played, and concepts solid. */
+function hallSection(metas: FolioPackMeta[], concepts: ReturnType<typeof loadProgress>['concepts']): HTMLElement {
+  return el('section', {}, [
+    el('h2', {}, ['Hall progress']),
+    ...metas.map((m) => {
+      // One copy of the key-derivation rule in this file: hall PROGRESS and
+      // hall PLAQUES must agree about what a session id is (CON-COV-003).
+      const ids = m.sessions.map(sessionIdOf)
+      const { done, total } = packCompletion(m.id, ids)
+      const solid = m.concepts.filter((c) => {
+        const st = concepts[`${m.id}::${c}`]
+        return !!st && masteryBand(st.mastery) === 'solid'
+      }).length
+      return bar(
+        m.title,
+        total ? done / total : 0,
+        `${done}/${total} sessions · ${solid}/${m.concepts.length} concepts solid`,
+        `report-hall hall-${hallTone(hallCategory(m))}`,
+      )
+    }),
+  ])
+}
+
 export async function renderReport(root: HTMLElement): Promise<void> {
   root.replaceChildren(el('p', { class: 'muted' }, [loadingLine('report')]))
   const catalog = await loadCatalog()
@@ -137,6 +181,9 @@ export async function renderReport(root: HTMLElement): Promise<void> {
   ])
 
   if (!store.attempts.length) {
+    // The outline of what will appear, drawn from real values: the curve's
+    // rows say "no data yet", every hall's bar sits at its real zero. No
+    // figure is invented to fill the shape.
     root.replaceChildren(
       crumb,
       head,
@@ -144,6 +191,8 @@ export async function renderReport(root: HTMLElement): Promise<void> {
         'Nothing to tally yet — play a session or run the daily review, and the curator will start keeping records.',
       ]),
       el('a', { class: 'primary', href: href({ name: 'review' }) }, ['Start today’s review']),
+      curveSection(store.attempts),
+      hallSection(metas, store.concepts),
       ledgerSection(),
     )
     return
@@ -168,22 +217,7 @@ export async function renderReport(root: HTMLElement): Promise<void> {
   ])
 
   // ---- your real forgetting curve ----------------------------------------
-  const buckets = retentionByGap(store.attempts)
-  const curve = el('section', {}, [
-    el('h2', {}, ['Your forgetting curve, measured']),
-    el('p', { class: 'muted small' }, [
-      'Average recall by how long you waited since the previous visit to the same concept. Spaced repetition earns its keep when the right-hand bars hold up.',
-    ]),
-    ...buckets.map((b) =>
-      bar(
-        b.label,
-        b.scores.length ? b.scores.reduce((a, c) => a + c, 0) / b.scores.length : null,
-        b.scores.length
-          ? `${Math.round((b.scores.reduce((a, c) => a + c, 0) / b.scores.length) * 100)}% · n=${b.scores.length}`
-          : 'no data yet',
-      ),
-    ),
-  ])
+  const curve = curveSection(store.attempts)
 
   // ---- weakest lamps -------------------------------------------------------
   const packTitle = new Map(metas.map((m) => [m.id, m.title]))
@@ -257,16 +291,7 @@ export async function renderReport(root: HTMLElement): Promise<void> {
   ])
 
   // ---- halls --------------------------------------------------------------
-  const hallProgress = el('section', {}, [
-    el('h2', {}, ['Hall progress']),
-    ...metas.map((m) => {
-      // One copy of the key-derivation rule in this file: hall PROGRESS and
-      // hall PLAQUES must agree about what a session id is (CON-COV-003).
-      const ids = m.sessions.map(sessionIdOf)
-      const { done, total } = packCompletion(m.id, ids)
-      return bar(m.title, total ? done / total : 0, `${done}/${total} sessions`)
-    }),
-  ])
+  const hallProgress = hallSection(metas, store.concepts)
 
   root.replaceChildren(crumb, head, stats, acquisitions, curve, lamps, visits, hallProgress, ledgerSection())
 }

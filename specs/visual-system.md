@@ -31,5 +31,8 @@
    repeat the property at higher specificity and say why in a comment.
 6. `<main>` is a programmatic focus target: it must never show the global
    focus ring (PR #34) — interactive elements keep theirs.
-7. Verify visual changes at BOTH 390px and 1280px (the floor's label-cull
-   threshold sits between the two fit-all scales).
+7. Verify visual changes at BOTH 390px and 1280px. The floor's names come
+   with zoom (`labelPolicy` in `src/pages/floor.ts`, threshold 0.75): both
+   fit-all scales (~0.3 phone, ~0.43 desktop) sit below it, where a hall is
+   its number in its colour and the chips are the key (specs/016). It used to
+   sit between the two, and desktop fit-all drew every name at once.

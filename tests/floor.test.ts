@@ -1,0 +1,60 @@
+// The floor at a glance (specs/016 behaviour 8): names come with zoom, and
+// colour ties a hall's number on the canvas to its name in the chips.
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { installDomStub } from './support/dom-stub.ts'
+import { installModuleHooks } from './support/module-hooks.mjs'
+
+installModuleHooks()
+const { document } = installDomStub()
+
+const PUBLIC = new URL('../public/', import.meta.url).pathname
+globalThis.fetch = (async (input: string | URL) => {
+  const path = String(input).replace(/^https?:\/\/[^/]+/, '').replace(/^\//, '').split('?')[0]
+  try {
+    const body = readFileSync(join(PUBLIC, path), 'utf8')
+    return { ok: true, status: 200, json: async () => JSON.parse(body), text: async () => body } as Response
+  } catch {
+    return { ok: false, status: 404, json: async () => ({}), text: async () => '' } as Response
+  }
+}) as typeof fetch
+
+const floor = await import('../src/pages/floor.ts')
+const halls = await import('../src/halls.ts')
+const content = await import('../src/content.ts')
+
+type Node = { textContent: string; getAttribute(k: string): string | null; querySelectorAll(s: string): Node[] }
+
+test('zoomed out: halls by number only, and no concept names', () => {
+  // 0.3 is a phone's fit-all, 0.43 a desktop's: both are "zoomed out".
+  for (const scale of [0.3, 0.43, 0.74]) {
+    assert.deepEqual(floor.labelPolicy(scale), { hallTitle: false, conceptNames: false }, `at ${scale}`)
+  }
+})
+
+test('zoomed in: hall titles and concept names', () => {
+  for (const scale of [0.75, 1, 2.2, 3.5]) {
+    assert.deepEqual(floor.labelPolicy(scale), { hallTitle: true, conceptNames: true }, `at ${scale}`)
+  }
+})
+
+test('each hall chip wears its hall\'s colour and says its number and name', async () => {
+  const el = document.createElement('div') as unknown as HTMLElement & Node
+  await floor.renderFloor(el)
+  const chips = el.querySelectorAll('.floor-chip')
+  const catalog = await content.loadCatalog()
+  // One chip per hall, then "Whole museum" (no hall, so no colour).
+  assert.equal(chips.length, catalog.packs.length + 1)
+  assert.equal(chips[chips.length - 1].textContent, 'Whole museum')
+  assert.doesNotMatch(chips[chips.length - 1].getAttribute('class') ?? '', /\bhall-/)
+  for (const [i, ref] of catalog.packs.entries()) {
+    const meta = await content.loadPackMeta(ref.path)
+    const tone = halls.hallTone(halls.hallCategory(meta))
+    assert.match(chips[i].getAttribute('class') ?? '', new RegExp(`\\bhall-${tone}\\b`), meta.id)
+    assert.ok(chips[i].textContent.includes(String(i + 1).padStart(2, '0')), `${meta.id}: number`)
+    assert.ok(chips[i].textContent.includes(meta.title), `${meta.id}: name`)
+  }
+})

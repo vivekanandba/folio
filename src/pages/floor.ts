@@ -2,6 +2,7 @@ import { prefersReducedMotion } from '../a11y'
 import { loadCatalog, loadContentIndex, loadPackMeta } from '../content'
 import { arrivalLine, loadingLine } from '../curator'
 import { el, prettyId } from '../dom'
+import { hallCategory, hallTone, type HallTone } from '../halls'
 import { getConceptState, loadProgress } from '../progress'
 import { href } from '../router'
 import { buildToday, masteryBand, today, type ConceptRef } from '../srs'
@@ -31,9 +32,36 @@ interface Hall {
   packId: string
   title: string
   num: string
+  tone: HallTone
   x: number
   y: number
   r: number
+}
+
+/**
+ * Which names the floor draws at a zoom (specs/016). Zoomed out — a phone's
+ * fit-all is ~0.3, a desktop's ~0.43 — fifteen hall circles overlap, their
+ * centres ~63px apart on screen, so no name fits: a hall is its number, in its
+ * colour, and the chips under the canvas say which number is which. Names
+ * come with zoom.
+ */
+export const NAMES_MIN_SCALE = 0.75
+export function labelPolicy(scale: number): { hallTitle: boolean; conceptNames: boolean } {
+  const near = scale >= NAMES_MIN_SCALE
+  return { hallTitle: near, conceptNames: near }
+}
+
+/** A hall colour as rgba(), read from the stylesheet's token (one copy of the palette). */
+function hallRgba(tone: HallTone, alpha: number): string {
+  let hex = ''
+  try {
+    hex = getComputedStyle(document.documentElement).getPropertyValue(`--hall-${tone}`).trim()
+  } catch {
+    /* no stylesheet (tests): fall back to brass below */
+  }
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)
+  const [r, g, b] = m ? m.slice(1).map((h) => parseInt(h, 16)) : [201, 168, 106]
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
 const BAND_FILL: Record<FloorNode['band'], string> = {
@@ -71,6 +99,7 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
       packId: meta.id,
       title: meta.title,
       num: String(i + 1).padStart(2, '0'),
+      tone: hallTone(hallCategory(meta)),
       x: hx,
       y: hy,
       r: conceptR + 34,
@@ -119,10 +148,6 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   let hovered: FloorNode | null = null
   let laidOut = false
 
-  /** Below this zoom, lamp labels are culled and hall plaques shorten —
-   * a fit-all view on a phone would otherwise be label soup. Desktop's
-   * fit-all lands ~0.43, phones ~0.3: labels survive on wide screens. */
-  const LABEL_MIN_SCALE = 0.4
 
   const wrap = el('div', { class: 'floor-wrap' })
   const tip = el('div', { class: 'floor-tip', hidden: 'true' })
@@ -186,21 +211,25 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
 
     // hall rings + plaques
     const cw = canvas.width / dpr
+    const names = labelPolicy(scale)
     for (const hall of halls) {
+      // Each hall's region in its subject's colour: a faint wash and a ring.
       ctx.beginPath()
       ctx.arc(sx(hall.x), sy(hall.y), hall.r * scale, 0, Math.PI * 2)
-      ctx.strokeStyle = 'rgba(201, 168, 106, 0.22)'
+      ctx.fillStyle = hallRgba(hall.tone, 0.06)
+      ctx.fill()
+      ctx.strokeStyle = hallRgba(hall.tone, 0.45)
       ctx.setLineDash([5, 7])
       ctx.lineWidth = 1
       ctx.stroke()
       ctx.setLineDash([])
-      ctx.fillStyle = 'rgba(201, 168, 106, 0.85)'
+      ctx.fillStyle = hallRgba(hall.tone, 0.95)
       ctx.font = `500 ${Math.max(10, 11 * scale)}px "IBM Plex Mono", ui-monospace, monospace`
       ctx.textAlign = 'center'
-      // Zoomed out, the full title is soup — shorten it; nudge it inside the
-      // canvas when its hall is in view, but never drag a far-off hall's
-      // plaque into the frame (it would caption someone else's lamps).
-      const plaque = scale >= LABEL_MIN_SCALE ? `HALL ${hall.num} — ${hall.title.toUpperCase()}` : `HALL ${hall.num}`
+      // Zoomed out, a hall is its number (labelPolicy); nudge the plaque
+      // inside the canvas when its hall is in view, but never drag a far-off
+      // hall's plaque into the frame (it would caption someone else's lamps).
+      const plaque = names.hallTitle ? `HALL ${hall.num} — ${hall.title.toUpperCase()}` : `HALL ${hall.num}`
       const tw = ctx.measureText(plaque).width
       const anchorX = sx(hall.x)
       const anchorY = sy(hall.y - hall.r) - 8
@@ -251,7 +280,7 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
       ctx.lineWidth = 1.2
       ctx.stroke()
       // label — culled when zoomed out (the lamps stay; names come with zoom)
-      if (scale >= LABEL_MIN_SCALE || n === hovered) {
+      if (names.conceptNames || n === hovered) {
         ctx.fillStyle = n === hovered ? '#f2ede4' : 'rgba(197, 189, 177, 0.85)'
         ctx.font = `600 ${Math.max(9, 11 * scale)}px "DM Sans", system-ui, sans-serif`
         ctx.textAlign = 'center'
@@ -419,7 +448,7 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   // ---- hall chips: fly to a hall (THE way to walk the floor on a phone) ---
   const hallChips = el('div', { class: 'floor-chips', role: 'group', 'aria-label': 'Jump to a hall' }, [
     ...halls.map((hall) => {
-      const chip = el('button', { class: 'ghost floor-chip', type: 'button', title: hall.title }, [
+      const chip = el('button', { class: `ghost floor-chip hall-${hall.tone}`, type: 'button', title: hall.title }, [
         el('span', { class: 'floor-chip-num' }, [hall.num]),
         el('span', { class: 'floor-chip-title' }, [hall.title]),
       ])
