@@ -58,13 +58,22 @@ test('the boot script in index.html follows the same rule as the module, in ever
   for (const stored of [null, 'day', 'night', 'sepia']) {
     for (const light of [true, false]) {
       const attrs: Record<string, string> = {}
-      const ctx = {
+      const metas: Record<string, string> = {}
+      const meta = (name: string) => ({ setAttribute: (_k: string, v: string) => { metas[name] = v } })
+      const ctx: Record<string, unknown> = {
         localStorage: { getItem: (k: string) => (k === theme.THEME_KEY ? stored : null) },
         matchMedia: (q: string) => ({ matches: q.includes('light') ? light : !light }),
-        document: { documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v } } },
+        document: {
+          documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v } },
+          querySelector: (sel: string) => meta(/theme-color/.test(sel) ? 'theme-color' : 'status'),
+        },
       }
+      ctx.window = ctx
       vm.runInNewContext(m[1], ctx)
-      assert.equal(attrs['data-theme'], theme.resolveTheme(stored, light), `stored=${stored} light=${light}`)
+      const want = theme.resolveTheme(stored, light)
+      assert.equal(attrs['data-theme'], want, `stored=${stored} light=${light}`)
+      assert.equal(metas['theme-color'], theme.CHROME[want], `theme-color, stored=${stored} light=${light}`)
+      assert.equal(metas.status, theme.IOS_STATUS[want], `iOS status bar, stored=${stored} light=${light}`)
     }
   }
 })
@@ -73,12 +82,27 @@ test('the boot script survives storage that throws (private mode)', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
   const m = html.match(/<script>([\s\S]*?)<\/script>/)!
   const attrs: Record<string, string> = {}
-  vm.runInNewContext(m[1], {
+  const ctx: Record<string, unknown> = {
     localStorage: { getItem: () => { throw new Error('denied') } },
     matchMedia: () => ({ matches: true }),
-    document: { documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v } } },
-  })
+    document: { documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v } }, querySelector: () => null },
+  }
+  ctx.window = ctx
+  vm.runInNewContext(m[1], ctx)
   assert.equal(attrs['data-theme'], 'day', 'falls back to the device')
+})
+
+test('the boot script without matchMedia (an old browser) chooses night and does not throw', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  const m = html.match(/<script>([\s\S]*?)<\/script>/)!
+  const attrs: Record<string, string> = {}
+  const ctx: Record<string, unknown> = {
+    localStorage: { getItem: () => null },
+    document: { documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v } }, querySelector: () => null },
+  }
+  ctx.window = ctx
+  assert.doesNotThrow(() => vm.runInNewContext(m[1], ctx))
+  assert.equal(attrs['data-theme'], 'night')
 })
 
 test('the switch in the top bar names the thing, says its state, and flips it', () => {
@@ -100,8 +124,20 @@ test('the browser chrome (theme-color) follows the theme, so a phone\'s status b
   const meta = document.createElement('meta') as unknown as { setAttribute(k: string, v: string): void; getAttribute(k: string): string | null }
   meta.setAttribute('name', 'theme-color')
   ;(document as unknown as { head: { append(n: unknown): void } }).head.append(meta)
+  const ios = document.createElement('meta') as unknown as { setAttribute(k: string, v: string): void; getAttribute(k: string): string | null }
+  ios.setAttribute('name', 'apple-mobile-web-app-status-bar-style')
+  ;(document as unknown as { head: { append(n: unknown): void } }).head.append(ios)
   theme.applyTheme('day')
   assert.equal(meta.getAttribute('content'), '#f4f1ea')
+  assert.equal(ios.getAttribute('content'), 'default', 'dark status text over the light top bar')
   theme.applyTheme('night')
   assert.equal(meta.getAttribute('content'), '#141210')
+})
+
+test('a choice made this session is known even if storage would not keep it', () => {
+  storage().clear()
+  theme.applyTheme('night')
+  theme.toggleTheme()
+  assert.equal(theme.choseThisSession(), true)
+  storage().clear()
 })

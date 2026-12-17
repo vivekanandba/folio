@@ -10,8 +10,11 @@
    setting until the learner chooses, remembered. The vitrines — stages, the
    front door's hero, the floor's panel — stay dark in both. A theme switch
    once shipped an unreadable app, so readability is measured, not trusted:
-   `tools/contrast.py` checks both palettes, and `npm run e2e` measures every
-   visible text against its real background in both themes.
+   `tools/contrast.py` checks both palettes, and `npm run e2e` measures the
+   visible text of every route, one session per kind, pages with a history
+   and the open palette against its real background, in both themes. Canvas
+   and SVG drawings are outside that audit: the floor reads its colours from
+   its own (vitrine) box, and charts sit on opaque dark panels.
 2. Every declared (text, background) token pair passes WCAG: body ≥ 7:1,
    secondary/status ≥ 4.5:1, non-text ≥ 3:1. `tools/contrast.py` computes
    this; its TOKENS dict must stay in sync with `:root`. Run it before any

@@ -5,11 +5,23 @@
 //
 // Exported as source text: it runs inside the page via page.evaluate.
 export const CONTRAST_AUDIT = `(() => {
+  // rgb()/rgba(), and color(srgb r g b / a) — how Chrome reports a
+  // color-mix() result. Anything else is UNREADABLE, which the caller treats
+  // as a finding rather than skipping it (a skipped colour is a pass nobody
+  // earned).
   const parse = (s) => {
-    const m = s && s.match(/rgba?\\(([^)]+)\\)/)
-    if (!m) return null
-    const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number)
-    return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }
+    if (!s || s === 'transparent') return { r: 0, g: 0, b: 0, a: 0 }
+    let m = s.match(/^rgba?\\(([^)]+)\\)$/)
+    if (m) {
+      const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number)
+      return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }
+    }
+    m = s.match(/^color\\(srgb ([^)]+)\\)$/)
+    if (m) {
+      const p = m[1].split(/[ /]+/).filter(Boolean).map(Number)
+      return { r: p[0] * 255, g: p[1] * 255, b: p[2] * 255, a: p.length > 3 ? p[3] : 1 }
+    }
+    return null
   }
   const over = (top, base) => ({
     r: top.r * top.a + base.r * (1 - top.a),
@@ -20,7 +32,7 @@ export const CONTRAST_AUDIT = `(() => {
   const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
   const lum = (c) => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
-  const stops = (img) => (img.match(/rgba?\\([^)]+\\)/g) || []).map(parse)
+  const stops = (img) => (img.match(/rgba?\\([^)]+\\)|color\\(srgb [^)]+\\)/g) || []).map(parse)
 
   // Every colour that could be behind el. Walking up: an element's OPAQUE
   // colours (its solid background, its gradients' opaque stops) are the
@@ -32,6 +44,7 @@ export const CONTRAST_AUDIT = `(() => {
     for (let a = el; a; a = a.parentElement) {
       const cs = getComputedStyle(a)
       const solid = parse(cs.backgroundColor)
+      if (!solid) unreadable.push(cs.backgroundColor)
       const grads = cs.backgroundImage && cs.backgroundImage !== 'none' ? stops(cs.backgroundImage) : []
       const all = [...grads, ...(solid && solid.a > 0 ? [solid] : [])]
       const opaque = all.filter((c) => c.a >= 0.999)
@@ -43,6 +56,13 @@ export const CONTRAST_AUDIT = `(() => {
     }
     const page = { r: 255, g: 255, b: 255, a: 1 }
     return stacks.map((st) => st.reduceRight((c, layer) => over(layer, c), page))
+  }
+  const unreadable = []
+  /** Opacity multiplies down the tree: 0.8 on an ancestor fades the text too. */
+  function opacityOf(el) {
+    let o = 1
+    for (let a = el; a; a = a.parentElement) o *= Number(getComputedStyle(a).opacity)
+    return o
   }
   function hidden(el) {
     for (let a = el; a; a = a.parentElement) {
@@ -56,15 +76,18 @@ export const CONTRAST_AUDIT = `(() => {
   const fails = []
   let checked = 0
   const seen = new Set()
-  for (const el of document.querySelectorAll('main *, .topbar *, .tabbar *')) {
-    if (el.closest('svg, canvas, [aria-hidden="true"]')) continue
+  // Visible text is read by sighted people whether or not it is aria-hidden,
+  // so only what cannot be measured here (svg/canvas drawings) is left out.
+  for (const el of document.querySelectorAll('main *, .topbar *, .tabbar *, dialog[open] *')) {
+    if (el.closest('svg, canvas')) continue
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
     if (!own) continue
     const r = el.getBoundingClientRect()
     if (!r.width || !r.height || hidden(el)) continue
     const cs = getComputedStyle(el)
-    const fg = parse(cs.color)
-    if (!fg) continue
+    const parsed = parse(cs.color)
+    if (!parsed) { fails.push(el.tagName.toLowerCase() + ' has a colour the audit cannot read: ' + cs.color); continue }
+    const fg = { ...parsed, a: parsed.a * opacityOf(el) }
     const size = parseFloat(cs.fontSize)
     const bold = Number(cs.fontWeight) >= 700
     const min = size >= 24 || (size >= 18.66 && bold) ? 3 : 4.5
@@ -83,5 +106,6 @@ export const CONTRAST_AUDIT = `(() => {
       fails.push(name + ' "' + el.textContent.trim().slice(0, 28) + '" ' + worst.toFixed(2) + ':1 < ' + min + ' (' + cs.color + ' on ' + rgb(worstBg) + ')')
     }
   }
+  for (const u of [...new Set(unreadable)].slice(0, 3)) fails.push('a background the audit cannot read: ' + u)
   return JSON.stringify({ checked, fails })
 })()`

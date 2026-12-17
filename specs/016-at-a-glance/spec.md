@@ -169,9 +169,11 @@ order be said, not back-dated).*
       first paint is already in the right theme *(gate: tests/theme.test.ts,
       which runs index.html's boot script against src/theme.ts case by case)*
 - [ ] Every token pair passes in BOTH palettes *(gate: tools/contrast.py)*
-- [ ] Every visible text on every page and one session of each kind, fresh
-      and with a history, meets its floor against what is behind it, in both
-      themes *(gate: npm run e2e — the in-page contrast audit)*
+- [ ] The visible text of every route and one session of each kind (fresh),
+      five pages with a history, and the open ⌘K palette meets its floor
+      against what is behind it, in both themes *(gate: npm run e2e — the
+      in-page contrast audit)*. Not measured: canvas/SVG drawings, results
+      screens, other concept pages, other dialogs
 - [ ] Every screenshot baseline exists in both themes and gates
       *(gate: npm run e2e in the pinned container)*
 

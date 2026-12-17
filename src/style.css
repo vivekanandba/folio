@@ -3,9 +3,10 @@
 /* Night gallery. The same block also applies INSIDE the vitrines — the
    stages, the front door's hero and the floor's panel — when the museum is
    in its day theme: they are lit display cases on a light wall, and stay
-   dark. One copy of the night palette serves both (specs/016). Every
-   text/background pair, in both palettes, is verified by tools/contrast.py
-   (body ≥7:1, secondary ≥4.5:1). */
+   dark. One copy of the night palette serves both (specs/016). Every token
+   pair, in both palettes, is verified by tools/contrast.py (body ≥7:1,
+   secondary ≥4.5:1); what the tokens become on screen is measured by the
+   e2e contrast audit, which cannot see canvas or SVG drawings. */
 :root,
 :root[data-theme="day"] :is(.stage, .cinematic-hero, .floor-wrap) {
   color-scheme: dark;
@@ -49,6 +50,11 @@
   --callout-tip: #4fd1c5;
   --callout-warn: #e5b567;
   --callout-key: #c4b5fd;
+  /* Visit calendar, fewest to most reviews: brighter means busier, in both
+     themes — so by day the ramp runs light to dark. */
+  --heat-1: #1e4a44;
+  --heat-2: #2c8f86;
+  --heat-3: #4fd1c5;
   --bg-glow-1: #1a2b26;   /* faint teal wash, top-left */
   --bg-glow-2: #2a2118;   /* faint amber wash, bottom-right */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
@@ -107,6 +113,9 @@
   --callout-tip: #0a6b62;
   --callout-warn: #835300;
   --callout-key: #5a44c0;
+  --heat-1: #b9e0d9;
+  --heat-2: #4c9f95;
+  --heat-3: #0a6b62;
 }
 
 * {
@@ -650,7 +659,7 @@ input[type='range'] {
 
 .session-card-link.done {
   border-color: rgba(79, 209, 197, 0.45);
-  background: linear-gradient(180deg, #1c2622 0%, var(--accent-soft) 60%);
+  background: linear-gradient(180deg, var(--card-top) 0%, var(--accent-soft) 60%);
 }
 
 .session-card-body h3 {
@@ -1613,7 +1622,8 @@ input[type='range'] {
   font-size: 0.7rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  opacity: 0.8;
+  /* No opacity: at 0.8 the white label on the amber door measured 3.80:1,
+     which the audit could not see until it folded opacity in (specs/016). */
 }
 .door-text { font-weight: 600; font-size: 0.98rem; line-height: 1.35; }
 .ending-card h2 { color: #f8fafc; }
@@ -2285,9 +2295,9 @@ dialog.cmdk::backdrop { background: rgba(2, 6, 23, 0.5); backdrop-filter: blur(2
   background: var(--code-bg);
   color: var(--muted);
 }
-.cmdk-type.type-pack { color: #4fd1c5; }
-.cmdk-type.type-concept { color: #8ab4f8; }
-.cmdk-type.type-session { color: #f4a26b; }
+.cmdk-type.type-pack { color: var(--callout-tip); }
+.cmdk-type.type-concept { color: var(--callout-note); }
+.cmdk-type.type-session { color: var(--callout-warn); }
 .cmdk-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmdk-sub { color: var(--muted); font-size: 0.8rem; }
 .cmdk-empty { padding: 1rem; color: var(--muted); text-align: center; }
@@ -2548,7 +2558,10 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
   display: block;
   width: 100%;
   border-radius: 10px;
-  background: rgba(12, 18, 34, 0.45);
+  /* Opaque and dark in both themes: the series and grid are drawn in bright
+     night colours, and a translucent panel turned grey over a day card
+     (series at 1.5:1). A small vitrine, like the stages. */
+  background: #141619;
   border: 1px solid var(--line);
 }
 
@@ -2897,9 +2910,9 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
   background: var(--surface-2);
   border: 1px solid var(--line);
 }
-.streak-dot.level-1 { background: #1e4a44; border-color: transparent; }
-.streak-dot.level-2 { background: #2c8f86; border-color: transparent; }
-.streak-dot.level-3 { background: #4fd1c5; border-color: transparent; }
+.streak-dot.level-1 { background: var(--heat-1); border-color: transparent; }
+.streak-dot.level-2 { background: var(--heat-2); border-color: transparent; }
+.streak-dot.level-3 { background: var(--heat-3); border-color: transparent; }
 
 @media (max-width: 640px) {
   .streak-grid { grid-template-columns: repeat(14, 0.8rem); }
@@ -3398,3 +3411,10 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
    key to the numbered halls on the canvas. A mark, not the text colour: the
    hall colours clear 3:1 as marks, not 4.5:1 as small text (specs/016). */
 .floor-chip[class*="hall-"] { border-left: 3px solid var(--hall); }
+
+/* By day: the donut's night colours sit on their own dark disc, and the
+   floor legend's swatches (the key to the lamps, which live on the dark
+   floor) carry an outline so each clears 3:1 against the light wall. */
+:root[data-theme="day"] .donut-svg-host { background: #141210; border-radius: 16px; padding: 0.5rem; }
+:root[data-theme="day"] .floor-legend .viz-swatch,
+:root[data-theme="day"] .floor-due-swatch { box-shadow: 0 0 0 1.5px var(--ink); }

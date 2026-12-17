@@ -1431,13 +1431,29 @@ try {
         const want = scheme === 'light' ? 'day' : 'night'
         for (const [i, hash] of routes.entries()) {
           await page.goto(`${origin}/index.html?audit=${scheme}-${i}${hash}`)
-          await page.waitFor('!!document.querySelector("main h1, main h2, .stage") && !document.querySelector("main [role=status]")', { label: `audit ${scheme} ${hash}` })
+          // A session must render its STAGE: an error page's h1 would satisfy a
+          // looser wait and be audited as if it were the session.
+          const ready = hash.includes('/session/') ? '!!document.querySelector(".stage")' : '!!document.querySelector("main h1, main h2")'
+          await page.waitFor(`${ready} && !document.querySelector("main [role=status]")`, { label: `audit ${scheme} ${hash}` })
           await page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))')
           const theme = await page.evaluate('document.documentElement.getAttribute("data-theme")')
           assert(theme === want, `${hash}: a ${scheme} device got theme "${theme}", not "${want}"`)
           const res = JSON.parse(await page.evaluate(CONTRAST_AUDIT))
+          assert(res.checked >= 5, `${hash} (${want}): only ${res.checked} texts measured — the page did not render what this audits`)
           checked += res.checked
           for (const f of res.fails) report.push(`[${want}] ${hash} ${f}`)
+        }
+        // The command palette, open with results: a dialog no route renders.
+        {
+          await page.goto(`${origin}/index.html?audit=cmdk-${scheme}#/halls`)
+          await page.waitFor('!!document.querySelector(".pack-card")', { label: `audit ${scheme}: halls for the palette` })
+          await page.evaluate(`document.querySelector('.topbar-search').click()`)
+          await page.waitFor('!!document.querySelector("dialog.cmdk[open] .cmdk-item")', { label: `audit ${scheme}: palette open` })
+          await page.evaluate(`(() => { const i = document.querySelector('.cmdk-input'); i.value = 'matrix'; i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+          await page.waitFor('document.querySelectorAll("dialog.cmdk[open] .cmdk-type").length > 0', { label: `audit ${scheme}: palette results` })
+          const res = JSON.parse(await page.evaluate(CONTRAST_AUDIT))
+          checked += res.checked
+          for (const f of res.fails) report.push(`[${want}] ⌘K palette ${f}`)
         }
       }
       // And with a history: Today's split, resume and lit week, a route part
@@ -1448,7 +1464,11 @@ try {
       const at = new Date().toISOString()
       const seeded = JSON.stringify({
         version: 2, lastPackId: 'math-xii-2026', daily: { [day0]: 2 },
-        sessions: { 'math-xii-2026::relations-explainer': { packId: 'math-xii-2026', sessionId: 'relations-explainer', score: 1, maxScore: 1, completedAt: at } },
+        sessions: {
+          'math-xii-2026::relations-explainer': { packId: 'math-xii-2026', sessionId: 'relations-explainer', score: 1, maxScore: 1, completedAt: at },
+          // A practice session of Matrices, so its concept page shows a done card.
+          'math-xii-2026::structure-classify': { packId: 'math-xii-2026', sessionId: 'structure-classify', score: 7, maxScore: 9, completedAt: at },
+        },
         attempts: [
           { id: 'a1', packId: 'math-xii-2026', sessionId: 'relations-explainer', conceptIds: ['matrices'], normalized: 0.5, at: past + 'T10:00:00.000Z' },
           { id: 'a2', packId: 'math-xii-2026', sessionId: 'relations-explainer', conceptIds: ['matrices'], normalized: 0.8, at },
@@ -1465,6 +1485,7 @@ try {
         '#/pack/math-xii-2026': '.route-stop.done',
         '#/report': '.report-lamp, .acquisition-shelf, .report-hall',
         '#/halls': '.pack-progress-fill',
+        '#/pack/math-xii-2026/concept/matrices': '.session-card-link.done',
       }
       const withHistory = Object.keys(historyParts)
       for (const scheme of ['light', 'dark']) {

@@ -94,6 +94,9 @@ jobs:
           name: e2e-screenshots
           path: tests/baselines/*.png
           if-no-files-found: error
+          # Ten captures since specs/016, into account-wide artifact storage
+          # that is nearly full: diagnostics nobody reads after a week.
+          retention-days: 7
 
   # Combined coverage: unit + what a real browser executed, unioned into the
   # unit run's line set. WebGL, pointer handling and the animation loop cannot

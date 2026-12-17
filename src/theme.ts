@@ -16,16 +16,26 @@ export function currentTheme(): Theme {
 }
 
 /** The wall colour of each theme, for the browser's own chrome (a phone's status bar). */
-const CHROME: Record<Theme, string> = { day: '#f4f1ea', night: '#141210' }
+export const CHROME: Record<Theme, string> = { day: '#f4f1ea', night: '#141210' }
+/** iOS home-screen apps: light status text over night, dark text over day. */
+export const IOS_STATUS: Record<Theme, string> = { day: 'default', night: 'black-translucent' }
 
 export function applyTheme(theme: Theme): void {
   document.documentElement.setAttribute('data-theme', theme)
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', CHROME[theme])
+  document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute('content', IOS_STATUS[theme])
+}
+
+/** Whether the learner has chosen this session — remembered even where storage is not. */
+let chosen = false
+export function choseThisSession(): boolean {
+  return chosen
 }
 
 /** Flip and remember. Storage may be unavailable (private mode): the flip still happens. */
 export function toggleTheme(): Theme {
   const next: Theme = currentTheme() === 'day' ? 'night' : 'day'
+  chosen = true
   applyTheme(next)
   try {
     localStorage.setItem(THEME_KEY, next)

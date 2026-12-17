@@ -46,6 +46,15 @@ def load_palettes(css_path: Path) -> dict[str, dict[str, str]]:
     palettes = {"night": night}
     if day_m:
         palettes["day"] = {**night, **dict(TOKEN_RE.findall(day_m.group(1)))}
+    elif "data-theme" in css:
+        # Fail CLOSED. The stylesheet has a day theme in some form, but not one
+        # this reader recognises (quotes changed, a different selector, nested
+        # in @media): checking night alone and passing would leave day
+        # unchecked with CI green (review of PR #86).
+        sys.exit(
+            f"contrast: {css_path.name} mentions data-theme, but no `:root[data-theme=\"day\"] {{` "
+            "block was found to read the day palette from. Fix the selector or this reader."
+        )
     return palettes
 
 
@@ -161,6 +170,15 @@ PAIRS: list[tuple[str, str, float, str]] = [
     ("callout-tip", "mix:callout-tip:9:bg", 4.5, "tip label on its tint, on the wall"),
     ("callout-warn", "mix:callout-warn:10:bg", 4.5, "warning label on its tint, on the wall"),
     ("callout-key", "mix:callout-key:10:bg", 4.5, "key-idea label on its tint, on the wall"),
+    # the ⌘K palette's type chips use the callout voices on the code panel
+    ("callout-tip", "code-bg", 4.5, "palette: pack chip"),
+    ("callout-note", "code-bg", 4.5, "palette: concept chip"),
+    ("callout-warn", "code-bg", 4.5, "palette: session chip"),
+    ("callout-tip", "accent-soft", 4.5, "palette: pack chip on the active row"),
+    ("callout-warn", "accent-soft", 4.5, "palette: session chip on the active row"),
+    # visit calendar: each level a meaningful mark on the raised panel
+    ("heat-2", "surface", 3.0, "visit calendar, a middling day on the card"),
+    ("heat-3", "surface", 3.0, "visit calendar, busiest day on the card"),
 ]
 
 # aspirational (report, don't fail): muted should ideally hit 7:1 on main surfaces

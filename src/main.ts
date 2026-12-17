@@ -6,7 +6,7 @@ import { adoptStoredPreference, cue, feedbackEnabled, FEEDBACK_KEY, setFeedbackE
 import { initPalette } from './palette'
 import { onRoute } from './router'
 import { paintTabs, tabBar } from './tabbar'
-import { applyTheme, currentTheme, resolveTheme, THEME_KEY, themeToggle } from './theme'
+import { applyTheme, choseThisSession, currentTheme, resolveTheme, THEME_KEY, themeToggle } from './theme'
 import { renderConcept } from './pages/concept'
 import { renderFloor } from './pages/floor'
 import { renderHub } from './pages/hub'
@@ -80,7 +80,8 @@ try {
   light.addEventListener('change', () => {
     let stored: string | null = null
     try { stored = localStorage.getItem(THEME_KEY) } catch { /* private mode */ }
-    if (stored === null) {
+    // A choice made this session wins even where storage refused to keep it.
+    if (stored === null && !choseThisSession()) {
       applyTheme(resolveTheme(null, light.matches))
       const fresh = themeToggle()
       themeBtn.replaceWith(fresh)
@@ -88,7 +89,8 @@ try {
     }
   })
 } catch {
-  /* no matchMedia: the boot script's choice stands */
+  /* no matchMedia, or no addEventListener on it (Safari before 14): the
+     boot script's choice stands, and the switch still works */
 }
 
 const skipLink = el('a', { class: 'skip-link', href: '#main' }, ['Skip to content'])
