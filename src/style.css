@@ -3413,8 +3413,10 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
 .floor-chip[class*="hall-"] { border-left: 3px solid var(--hall); }
 
 /* By day: the donut's night colours sit on their own dark disc, and the
-   floor legend's swatches (the key to the lamps, which live on the dark
-   floor) carry an outline so each clears 3:1 against the light wall. */
+   legend swatches — the floor's key to its lamps, the donut's and the
+   charts' keys to their series, all in night colours — carry an outline so
+   each clears 3:1 against the light wall (--ink is night ivory inside a
+   vitrine, so the outline reads there too). */
 :root[data-theme="day"] .donut-svg-host { background: #141210; border-radius: 16px; padding: 0.5rem; }
-:root[data-theme="day"] .floor-legend .viz-swatch,
+:root[data-theme="day"] .viz-swatch,
 :root[data-theme="day"] .floor-due-swatch { box-shadow: 0 0 0 1.5px var(--ink); }

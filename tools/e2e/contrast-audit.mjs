@@ -14,11 +14,13 @@ export const CONTRAST_AUDIT = `(() => {
     let m = s.match(/^rgba?\\(([^)]+)\\)$/)
     if (m) {
       const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number)
+      if (p.slice(0, 3).some(Number.isNaN)) return null
       return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }
     }
     m = s.match(/^color\\(srgb ([^)]+)\\)$/)
     if (m) {
       const p = m[1].split(/[ /]+/).filter(Boolean).map(Number)
+      if (p.slice(0, 3).some(Number.isNaN)) return null
       return { r: p[0] * 255, g: p[1] * 255, b: p[2] * 255, a: p.length > 3 ? p[3] : 1 }
     }
     return null
@@ -46,6 +48,13 @@ export const CONTRAST_AUDIT = `(() => {
       const solid = parse(cs.backgroundColor)
       if (!solid) unreadable.push(cs.backgroundColor)
       const grads = cs.backgroundImage && cs.backgroundImage !== 'none' ? stops(cs.backgroundImage) : []
+      // A gradient stop in a syntax stops() does not read (oklch(), lab()…)
+      // would be dropped without a word: report the gradient instead.
+      if (cs.backgroundImage && /(?:oklch|oklab|lab|lch|hsl|hwb|color)\\(/.test(cs.backgroundImage.replace(/rgba?\\([^)]+\\)|color\\(srgb [^)]+\\)/g, ''))) unreadable.push(cs.backgroundImage.slice(0, 60))
+      // A faded box carrying its own background fades WITH its text toward
+      // what lies behind it; folding opacity into the text alone would be
+      // optimistic, so such a box is reported rather than guessed at.
+      if (a !== el && Number(cs.opacity) < 1 && ((solid && solid.a > 0) || grads.length)) unreadable.push('opacity ' + cs.opacity + ' on a box with its own background (' + (a.className || a.tagName) + ')')
       const all = [...grads, ...(solid && solid.a > 0 ? [solid] : [])]
       const opaque = all.filter((c) => c.a >= 0.999)
       const trans = all.filter((c) => c.a > 0 && c.a < 0.999)

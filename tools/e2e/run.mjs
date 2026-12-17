@@ -1438,6 +1438,8 @@ try {
           await page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))')
           const theme = await page.evaluate('document.documentElement.getAttribute("data-theme")')
           assert(theme === want, `${hash}: a ${scheme} device got theme "${theme}", not "${want}"`)
+          // Motion off, or an element caught mid-fade would be measured faint.
+          assert(await page.evaluate(`matchMedia('(prefers-reduced-motion: reduce)').matches`), `${hash}: reduced-motion emulation did not take`)
           const res = JSON.parse(await page.evaluate(CONTRAST_AUDIT))
           assert(res.checked >= 5, `${hash} (${want}): only ${res.checked} texts measured — the page did not render what this audits`)
           checked += res.checked
@@ -1451,7 +1453,10 @@ try {
           await page.waitFor('!!document.querySelector("dialog.cmdk[open] .cmdk-item")', { label: `audit ${scheme}: palette open` })
           await page.evaluate(`(() => { const i = document.querySelector('.cmdk-input'); i.value = 'matrix'; i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
           await page.waitFor('document.querySelectorAll("dialog.cmdk[open] .cmdk-type").length > 0', { label: `audit ${scheme}: palette results` })
+          const theme = await page.evaluate('document.documentElement.getAttribute("data-theme")')
+          assert(theme === want, `palette: a ${scheme} device got theme "${theme}", not "${want}"`)
           const res = JSON.parse(await page.evaluate(CONTRAST_AUDIT))
+          assert(res.checked >= 5, `palette (${want}): only ${res.checked} texts measured`)
           checked += res.checked
           for (const f of res.fails) report.push(`[${want}] ⌘K palette ${f}`)
         }
