@@ -3230,3 +3230,8 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
 .hall-source { margin-top: 1.25rem; }
 .hall-source > summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; }
 .hall-source > p { margin: 0.4rem 0 0; }
+
+/* A station with no stops of its own: a place to read. Its dot is the
+   brass of an exhibit label rather than an unfilled stop. */
+.station-read .station-row { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.75rem 0.9rem 0.35rem; }
+.route-line > li:has(.station-read)::before { border-color: var(--brass); }

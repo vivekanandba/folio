@@ -59,6 +59,13 @@ test('three or more concepts: a finale stop', () => {
   assert.ok(r.stations.every((st) => st.stops.every((x) => x.id !== 'abc')))
 })
 
+test('a concept named twice counts once', () => {
+  const r = buildRoute(['a', 'b'], [s('aa', ['a', 'a']), s('aab', ['a', 'a', 'b'])], none)
+  assert.deepEqual(r.stations[0].stops.map((x) => [x.id, x.also]), [['aa', []]], 'not "With A" inside station A')
+  assert.deepEqual(r.stations[1].stops.map((x) => [x.id, x.also]), [['aab', ['a']]], 'two concepts, not a finale')
+  assert.deepEqual(r.finale, [])
+})
+
 test('a session naming no concept this hall has is a finale stop, not lost', () => {
   const r = buildRoute(['a'], [s('stray', ['zzz']), s('bare', [])], none)
   assert.deepEqual(r.finale.map((x) => x.id), ['stray', 'bare'])
@@ -90,7 +97,10 @@ test('every session of every hall appears on its route exactly once', () => {
     const sessions = meta.sessions.map((f: string) => JSON.parse(readFileSync(join(dir, 'sessions', f), 'utf8')))
     const r = buildRoute(meta.concepts, sessions, none)
     const placed = [...r.stations.flatMap((st) => st.stops), ...r.finale].map((x) => x.id).sort()
-    assert.deepEqual(placed, sessions.map((x: { id: string }) => x.id).sort(), `${meta.id}`)
+    const ids = sessions.map((x: { id: string }) => x.id)
+    // Unique first: a sorted comparison alone passes when two sessions share an id.
+    assert.equal(new Set(ids).size, ids.length, `${meta.id}: session ids are unique`)
+    assert.deepEqual(placed, [...ids].sort(), `${meta.id}`)
     assert.equal(r.stations.length, meta.concepts.length, `${meta.id}: one station per concept`)
   }
 })
@@ -163,4 +173,52 @@ test('the hall\'s sources stay on the page, one tap away after the route', async
   assert.ok(src, 'the sources are still there')
   assert.match(src.textContent, /Sources/)
   assert.match(src.textContent, /Class XII/, 'and they say where the material comes from')
+})
+
+test('a concept with no stops of its own is shown as a place to read, not an empty fold', async () => {
+  // finance-mfi-2026-07: both sessions of its first concept also tie the
+  // second, so they wait at station 2 and station 1 has no stops.
+  storage().clear()
+  const el = root()
+  await renderPack(el, 'finance-mfi-2026-07')
+  const first = el.querySelector('.station')!
+  assert.match(first.getAttribute('class') ?? '', /\bstation-read\b/)
+  assert.doesNotMatch(first.textContent, /0 of 0/)
+  const link = first.querySelector('.station-concept')
+  assert.equal(link?.getAttribute('href'), '#/pack/finance-mfi-2026-07/concept/flexi-cap-vs-multi-cap')
+  assert.notEqual((first as unknown as { tagName: string }).tagName.toLowerCase(), 'details', 'nothing to unfold, so not a fold')
+})
+
+test('a stop that ties two concepts says which other one, on the page', async () => {
+  storage().clear()
+  const el = root()
+  await renderPack(el, 'math-xii-2026')
+  const also = el.querySelectorAll('.stop-also')
+  assert.ok(also.length >= 1, 'this hall has a two-concept session')
+  assert.match(also[0].textContent, /^With \S/)
+})
+
+test('a hall played to the end, finale included, has nothing open and no next stop', async () => {
+  const dir = join(PUBLIC, 'content/packs/math-xii-2026')
+  const meta = JSON.parse(readFileSync(join(dir, 'folio.json'), 'utf8'))
+  const sessions: Record<string, unknown> = {}
+  for (const f of meta.sessions as string[]) {
+    const id = f.replace(/\.json$/, '').replace(/^\d+-/, '')
+    sessions[`math-xii-2026::${id}`] = { packId: 'math-xii-2026', sessionId: id, score: 1, maxScore: 1, completedAt: new Date().toISOString() }
+  }
+  storage().setItem('folio-progress-v2', JSON.stringify({ version: 2, concepts: {}, attempts: [], daily: {}, sessions }))
+  const el = root()
+  await renderPack(el, 'math-xii-2026')
+  assert.ok(el.querySelector('.route-finale'), 'precondition: this hall has a finale')
+  assert.equal(el.querySelectorAll('.station').filter((st) => st.hasAttribute('open')).length, 0)
+  assert.equal(el.querySelectorAll('.route-stop').filter((a) => a.getAttribute('aria-current') === 'step').length, 0)
+  storage().clear()
+})
+
+test('the route has a heading, so heading navigation reaches it', async () => {
+  storage().clear()
+  const el = root()
+  await renderPack(el, 'math-xii-2026')
+  const h = el.querySelector('.hall-route')!.querySelector('h2')
+  assert.equal(h?.textContent, 'The route')
 })

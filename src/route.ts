@@ -38,7 +38,8 @@ export function buildRoute(
   const stations: Station[] = concepts.map((conceptId) => ({ conceptId, stops: [] }))
   const finale: RouteStop[] = []
   for (const s of sessions) {
-    const at = s.conceptIds.map((c) => concepts.indexOf(c)).filter((i) => i >= 0)
+    // Each concept once: ['a', 'a'] is one concept, not a bridge from A to A.
+    const at = [...new Set(s.conceptIds.map((c) => concepts.indexOf(c)).filter((i) => i >= 0))]
     const stop = (also: string[]): RouteStop => ({ id: s.id, kind: s.kind, title: s.title, also, played: played(s.id) })
     if (at.length === 1) {
       stations[at[0]].stops.push(stop([]))

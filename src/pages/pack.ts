@@ -71,6 +71,22 @@ export async function renderPack(
   // A station is open only if the next stop is in it: the learner sees where
   // they are, and the rest of the hall folds to one line each.
   const station = (opts: { cls: string; num: string; name: string; stops: RouteStop[]; concept?: string }): HTMLElement => {
+    // A concept whose sessions all wait further along (they tie it to a later
+    // one) has no stops here: it is a place to read, not an empty fold.
+    if (!opts.stops.length && opts.concept) {
+      return el('div', { class: `station station-read ${opts.cls}`.trim() }, [
+        el('div', { class: 'station-row' }, [
+          el('span', { class: 'station-num' }, [opts.num]),
+          el('span', { class: 'station-name' }, [opts.name]),
+          el('span', { class: 'station-count' }, ['Read']),
+        ]),
+        el('div', { class: 'station-body' }, [
+          el('a', { class: 'station-concept', href: href({ name: 'concept', packId, conceptId: opts.concept }) }, [
+            `Read the concept · ${conceptStatus(packId, opts.concept)}`,
+          ]),
+        ]),
+      ])
+    }
     const done = opts.stops.filter((x) => x.played).length
     const holdsNext = opts.stops.some((x) => x.id === route.next)
     const complete = opts.stops.length > 0 && done === opts.stops.length
@@ -126,7 +142,8 @@ export async function renderPack(
       el('h1', {}, [meta.title]),
       el('p', { class: 'lead' }, [meta.summary]),
     ]),
-    el('section', { class: `hall-route hall-${tone}`, 'aria-label': 'The route through this hall' }, [
+    el('section', { class: `hall-route hall-${tone}`, 'aria-labelledby': 'hall-route-h' }, [
+      el('h2', { class: 'sr-only', id: 'hall-route-h' }, ['The route']),
       progress,
       ...(nextStop
         ? [el('a', { class: 'route-next', href: href({ name: 'session', packId, sessionId: nextStop.id }) }, [`Next: ${nextStop.title}`])]

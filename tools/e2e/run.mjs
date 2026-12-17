@@ -1166,11 +1166,18 @@ try {
         // was ten before the tiles.
         { hash: '#/halls', ready: '.pack-card', tab: 'Halls', maxScreens: 3 },
         // A hall is a route: two phone screens at most on a first visit (specs/016).
-        { hash: '#/pack/math-xii-2026', ready: '.route-stop', tab: 'Halls', maxScreens: 2 },
+        { hash: '#/pack/math-xii-2026', ready: '.route-stop', tab: 'Halls', maxScreens: 2, firstStationOpen: true },
         { hash: '#/pack/math-xii-2026/concept/matrices', ready: '.concept-pager', tab: 'Halls', stepper: true },
         { hash: '#/review', ready: 'main h1, main h2', tab: 'Today' },
         { hash: '#/report', ready: 'main h1', tab: 'Report' },
       ]
+      // A FIRST visit, established here rather than inherited: every check in
+      // this run shares one browser profile, and earlier ones write progress
+      // (a plaque check finishes a session in the Class XII Maths hall), which
+      // would open a different station and change the height measured below.
+      await page.goto(`${origin}/index.html?phone=clear#/halls`)
+      await page.waitFor('!!document.querySelector(".pack-card")', { label: 'phone check: a page to clear storage from' })
+      await page.evaluate('localStorage.clear()')
       for (const [i, r] of ROUTES.entries()) {
         // A fresh document per route (the query differs), so a measurement can
         // never be taken on the page before.
@@ -1199,6 +1206,10 @@ try {
         // route here is a fresh one, so checking only at the end would watch
         // the last page and drop the rest.
         await uncaughtErrors(page, `at phone width on ${r.hash}`)
+        if (r.firstStationOpen) {
+          const open = JSON.parse(await page.evaluate(`JSON.stringify([...document.querySelectorAll('.station')].map((s) => s.hasAttribute('open')))`))
+          assert(open.indexOf(true) === 0 && open.filter(Boolean).length === 1, `${r.hash}: not a first visit, open stations ${JSON.stringify(open)}`)
+        }
         if (r.maxScreens) {
           const screens = m.h / m.vh
           assert(screens <= r.maxScreens, `${r.hash}: ${screens.toFixed(1)} phone screens tall, over the ${r.maxScreens} the spec allows`)
