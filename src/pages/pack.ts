@@ -3,8 +3,9 @@ import { loadingLine } from '../curator'
 import { el, prettyId } from '../dom'
 import { hallCategory, hallEmblem, hallTone } from '../halls'
 import { getConceptState, getSessionResult } from '../progress'
+import { buildRoute, type RouteStop } from '../route'
 import { href } from '../router'
-import { kindBlurb, kindIcon, kindLabel } from '../sessions'
+import { kindIcon, kindLabel } from '../sessions'
 import { masteryBand } from '../srs'
 
 const BAND_LABEL: Record<string, string> = { shaky: 'Shaky', developing: 'Developing', solid: 'Solid' }
@@ -40,47 +41,72 @@ export async function renderPack(
   const category = hallCategory(meta)
   const tone = hallTone(category)
 
-  const conceptList = el('div', { class: 'item-list concept-grid' })
-  for (const [i, cid] of meta.concepts.entries()) {
-    const st = getConceptState(packId, cid)
-    const done = st && st.mastery >= 0.8
-    conceptList.append(
-      el('a', {
-        class: `item-card concept-card${done ? ' done' : ''}`,
-        href: href({ name: 'concept', packId, conceptId: cid }),
-      }, [
-        el('span', { class: 'plaque' }, [
-          'Exhibit ',
-          el('span', { class: 'plaque-num' }, [`${hall}.${i + 1}`]),
+  const sessions = await Promise.all(meta.sessions.map((file) => loadSession(packPath, file)))
+  const route = buildRoute(meta.concepts, sessions, (id) => !!getSessionResult(packId, id))
+  const total = sessions.length
+  const playedCount = sessions.filter((x) => getSessionResult(packId, x.id)).length
+  const nextStop = route.next ? sessions.find((x) => x.id === route.next) : undefined
+
+  const stopLink = (stop: RouteStop): HTMLElement => {
+    const prev = getSessionResult(packId, stop.id)
+    const isNext = stop.id === route.next
+    const link = el('a', {
+      class: `route-stop kind-${stop.kind}${stop.played ? ' done' : ''}${isNext ? ' next' : ''}`,
+      href: href({ name: 'session', packId, sessionId: stop.id }),
+    }, [
+      kindIcon(stop.kind),
+      el('span', { class: 'stop-body' }, [
+        el('span', { class: 'stop-kind' }, [
+          kindLabel(stop.kind),
+          ...(isNext ? [' · next'] : prev ? [` · ${prev.score}/${prev.maxScore}`] : []),
         ]),
-        el('h3', {}, [prettyId(cid)]),
-        el('p', { class: 'muted small status-line' }, [conceptStatus(packId, cid)]),
+        el('span', { class: 'stop-title' }, [stop.title]),
+        ...(stop.also.length ? [el('span', { class: 'stop-also' }, [`With ${stop.also.map(prettyId).join(', ')}`])] : []),
       ]),
-    )
+    ])
+    if (isNext) link.setAttribute('aria-current', 'step')
+    return el('li', {}, [link])
   }
 
-  const sessionList = el('div', { class: 'session-grid' })
-  const sessions = await Promise.all(meta.sessions.map((file) => loadSession(packPath, file)))
-  for (const session of sessions) {
-    const prev = getSessionResult(packId, session.id)
-    const status = prev
-      ? `Done · ${prev.score}/${prev.maxScore}`
-      : 'Not started'
-    const card = el('a', {
-      class: `item-card session-card-link kind-${session.kind}${prev ? ' done' : ''}`,
-      href: href({ name: 'session', packId, sessionId: session.id }),
-    })
-    card.append(
-      kindIcon(session.kind),
-      el('div', { class: 'session-card-body' }, [
-        el('span', { class: 'tag kind' }, [kindLabel(session.kind)]),
-        el('h3', {}, [session.title]),
-        el('p', { class: 'muted small' }, [kindBlurb(session.kind)]),
-        el('p', { class: 'muted small status-line' }, [status]),
+  // A station is open only if the next stop is in it: the learner sees where
+  // they are, and the rest of the hall folds to one line each.
+  const station = (opts: { cls: string; num: string; name: string; stops: RouteStop[]; concept?: string }): HTMLElement => {
+    const done = opts.stops.filter((x) => x.played).length
+    const holdsNext = opts.stops.some((x) => x.id === route.next)
+    const complete = opts.stops.length > 0 && done === opts.stops.length
+    const node = el('details', { class: `station ${opts.cls}${complete ? ' complete' : ''}${holdsNext ? ' here' : ''}`.trim() }, [
+      el('summary', {}, [
+        el('span', { class: 'station-num' }, [opts.num]),
+        el('span', { class: 'station-name' }, [opts.name]),
+        el('span', { class: 'station-count' }, [`${done} of ${opts.stops.length}`]),
       ]),
-    )
-    sessionList.append(card)
+      el('div', { class: 'station-body' }, [
+        ...(opts.concept
+          ? [el('a', { class: 'station-concept', href: href({ name: 'concept', packId, conceptId: opts.concept }) }, [
+              `Read the concept · ${conceptStatus(packId, opts.concept)}`,
+            ])]
+          : []),
+        el('ol', { class: 'route-stops' }, opts.stops.map(stopLink)),
+      ]),
+    ])
+    if (holdsNext) node.setAttribute('open', '')
+    return node
   }
+  const stationEls = route.stations.map((st, i) =>
+    station({ cls: '', num: `${hall}.${i + 1}`, name: prettyId(st.conceptId), stops: st.stops, concept: st.conceptId }))
+  if (route.finale.length) stationEls.push(station({ cls: 'route-finale', num: '★', name: 'Finale', stops: route.finale }))
+
+  const progress = el('div', { class: 'route-progress' }, [
+    el('div', {
+      class: 'pack-progress-track',
+      role: 'progressbar',
+      'aria-label': 'Stops played',
+      'aria-valuemin': '0',
+      'aria-valuemax': String(total),
+      'aria-valuenow': String(playedCount),
+    }, [el('div', { class: 'pack-progress-fill', style: `width:${total ? Math.round((playedCount / total) * 100) : 0}%` })]),
+    el('span', { class: 'muted small' }, [`${playedCount} of ${total} stops`]),
+  ])
 
   root.replaceChildren(
     el('nav', { class: 'crumb' }, [
@@ -99,18 +125,19 @@ export async function renderPack(
       ]),
       el('h1', {}, [meta.title]),
       el('p', { class: 'lead' }, [meta.summary]),
+    ]),
+    el('section', { class: `hall-route hall-${tone}`, 'aria-label': 'The route through this hall' }, [
+      progress,
+      ...(nextStop
+        ? [el('a', { class: 'route-next', href: href({ name: 'session', packId, sessionId: nextStop.id }) }, [`Next: ${nextStop.title}`])]
+        : []),
+      el('ol', { class: 'route-line' }, stationEls.map((st) => el('li', {}, [st]))),
+    ]),
+    // Where the hall's material comes from: one tap away, after the route,
+    // so the route has the screen.
+    el('details', { class: 'hall-source' }, [
+      el('summary', {}, ['Sources']),
       el('p', { class: 'muted small' }, [meta.source]),
-    ]),
-    el('section', {}, [
-      el('h2', {}, ['Interactive sessions']),
-      el('p', { class: 'muted' }, [
-        'Each session is a different visual mode — detective charts, labs, maps, forks.',
-      ]),
-      sessionList,
-    ]),
-    el('section', {}, [
-      el('h2', {}, ['Concepts']),
-      conceptList,
     ]),
   )
 }

@@ -1165,7 +1165,8 @@ try {
         // Fifteen halls in at most three phone screens (specs/016): the page
         // was ten before the tiles.
         { hash: '#/halls', ready: '.pack-card', tab: 'Halls', maxScreens: 3 },
-        { hash: '#/pack/math-xii-2026', ready: '.session-card-link', tab: 'Halls' },
+        // A hall is a route: two phone screens at most on a first visit (specs/016).
+        { hash: '#/pack/math-xii-2026', ready: '.route-stop', tab: 'Halls', maxScreens: 2 },
         { hash: '#/pack/math-xii-2026/concept/matrices', ready: '.concept-pager', tab: 'Halls', stepper: true },
         { hash: '#/review', ready: 'main h1, main h2', tab: 'Today' },
         { hash: '#/report', ready: 'main h1', tab: 'Report' },
@@ -1270,7 +1271,7 @@ try {
     { name: 'floor', hash: '#/floor', ready: '!!document.querySelector(".floor-canvas")' },
     { name: 'halls', hash: '#/halls', ready: 'document.querySelectorAll(".pack-card").length > 0' },
     { name: 'concept-matrices', hash: '#/pack/math-xii-2026/concept/matrices', ready: '!!document.querySelector(".learn-path")' },
-    { name: 'pack-math', hash: '#/pack/math-xii-2026', ready: 'document.querySelectorAll(".session-card-link").length >= 10' },
+    { name: 'pack-math', hash: '#/pack/math-xii-2026', ready: 'document.querySelectorAll(".route-stop").length >= 10' },
   ]
 
   for (const shot of SHOTS) {
