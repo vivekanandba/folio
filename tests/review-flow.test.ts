@@ -137,3 +137,12 @@ test('a round worked to the end tallies what was reviewed, and says so once', as
 // overstating the finding was dangerous: it invited the next reader to delete
 // it. Recorded as observed rather than as the stronger thing the observation
 // seemed to imply (CON-DATA-001, CON-REP-002).
+
+test('while it loads, the review says it is building the review', async () => {
+  storage().clear()
+  const el = root()
+  const done = review.renderReview(el)
+  assert.equal((el as unknown as { textContent: string }).textContent, 'Building your review…')
+  await done
+  storage().clear()
+})

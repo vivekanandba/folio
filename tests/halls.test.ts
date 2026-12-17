@@ -121,10 +121,10 @@ test('the plaque names the hall\'s category, not its raw subject id', async () =
 test('the halls page is the halls: compact tiles, each with its progress, and nothing else above them', async () => {
   const el = root()
   await renderHub(el)
-  // Today's panel, the resume card and the big hero moved to the front door.
-  for (const gone of ['.today-panel', '.resume-card', '.hub-hero']) {
-    assert.equal(el.querySelector(gone), null, `${gone} lives on Today now`)
-  }
+  // Nothing above the tiles but the heading and the subject chips: what is due
+  // and where the learner stopped moved to the front door.
+  const top = (el as unknown as { children: Node[] }).children.map((c) => (c.getAttribute('class') ?? '').split(' ')[0])
+  assert.deepEqual(top, ['page-header', 'cat-filter', 'cat-sections'])
   const catalog = await content.loadCatalog()
   const meta = await content.loadPackMeta(catalog.packs[0].path)
   const card = el.querySelectorAll('.pack-card').find((c) => c.getAttribute('href') === `#/pack/${meta.id}`)!
@@ -134,6 +134,7 @@ test('the halls page is the halls: compact tiles, each with its progress, and no
   assert.equal(bar?.getAttribute('role'), 'progressbar')
   assert.equal(bar?.getAttribute('aria-valuenow'), '0')
   assert.equal(bar?.getAttribute('aria-valuemax'), String(meta.sessions.length))
+  assert.equal(bar?.getAttribute('aria-valuetext'), `0 of ${meta.sessions.length} sessions`)
 })
 
 test('each subject chip carries its tone, so the filter row is a key to the colours', async () => {

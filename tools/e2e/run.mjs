@@ -416,11 +416,22 @@ try {
       })
       await page.goto(`${origin}/index.html#/floor`)
       const booted = await page.evaluate(`document.documentElement.outerHTML.length`)
+      // And the START page, which is what an installed app opens on
+      // (start_url is ./, and ./ is Today since specs/016). It reads every
+      // hall's metadata, which the floor visit above has already cached.
+      await page.goto(`${origin}/index.html?offline=today#/`)
+      let today = 'rendered'
+      try {
+        await page.waitFor('!!document.querySelector(".today-due")', { label: 'Today offline', timeoutMs: 15000 })
+      } catch (err) {
+        today = String(err)
+      }
       await page.send('Network.emulateNetworkConditions', {
         offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1,
       })
       assert(booted > 2000, `offline load returned only ${booted} bytes of DOM`)
-      return `${booted} bytes offline`
+      assert(today === 'rendered', `the start page did not render offline: ${today}`)
+      return `${booted} bytes offline, and Today renders offline`
     } finally {
       await page.close()
     }
@@ -625,7 +636,23 @@ try {
         return n
       })()`)
       assert(frames >= 30, `the aurora loop only reached ${frames} frames`)
-      return `${gl}, ${frames} frames`
+      // It lives INSIDE its hero. The canvas is absolutely positioned, so a
+      // host that is not a positioned box lets it escape to the page and paint
+      // over the text — invisible to the screenshots, which run with motion
+      // off and so have no aurora at all (specs/016, review of PR #81).
+      const fit = JSON.parse(await page.evaluate(`JSON.stringify((() => {
+        const c = document.querySelector('.aurora-canvas')
+        const h = c.parentElement
+        const r = h.getBoundingClientRect()
+        const box = c.getBoundingClientRect()
+        // An absolutely positioned child fills its host's PADDING box, inside the border.
+        return {
+          host: [r.top + h.clientTop, r.left + h.clientLeft, h.clientWidth, h.clientHeight].map(Math.round),
+          box: [box.top, box.left, box.width, box.height].map(Math.round),
+        }
+      })())`))
+      assert(JSON.stringify(fit.box) === JSON.stringify(fit.host), `the aurora covers ${fit.box} but its hero is ${fit.host}`)
+      return `${gl}, ${frames} frames, inside its hero`
     } finally {
       await page.close()
     }

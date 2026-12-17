@@ -25,7 +25,7 @@ export async function renderReview(root: HTMLElement): Promise<void> {
   // The daily round is its own run; it does not inherit one from a session.
   resetRun()
   root.classList.add('main-wide')
-  root.replaceChildren(el('p', { class: 'muted' }, [loadingLine('today')]))
+  root.replaceChildren(el('p', { class: 'muted' }, [loadingLine('review')]))
 
   const catalog = await loadCatalog()
   const metas = await Promise.all(
@@ -71,7 +71,7 @@ export async function renderReview(root: HTMLElement): Promise<void> {
         el('p', { class: 'lead' }, [
           'Nothing is due right now. Play a session or come back tomorrow to keep concepts fresh.',
         ]),
-        el('a', { class: 'primary', href: href({ name: 'hub' }) }, ['Back to hub']),
+        el('a', { class: 'primary', href: href({ name: 'today' }) }, ['Back to Today']),
       ]),
       curveHost,
     )
@@ -112,7 +112,7 @@ export async function renderReview(root: HTMLElement): Promise<void> {
       spoken.push('Nothing was due that had material to review.')
     }
     const cta = el('p', {}, [
-      el('a', { class: 'primary', href: href({ name: 'hub' }) }, ['Back to the museum']),
+      el('a', { class: 'primary', href: href({ name: 'today' }) }, ['Back to Today']),
     ])
     root.replaceChildren(header(), card)
     countUp(score, reviewed)
@@ -130,7 +130,7 @@ export async function renderReview(root: HTMLElement): Promise<void> {
     }
     // The CTA goes on AFTER the ceremony. ceremony() appends its stamp to the
     // end of the card, so building the card with the link already in it put
-    // the brass "Gauntlet cleared" plaque underneath "Back to the museum" —
+    // the brass "Gauntlet cleared" plaque underneath "Back to Today" —
     // the stamp belongs to the result, not after the way out of it.
     card.append(cta)
     // Awarded here, where they are also shown — recorded and celebrated in
@@ -193,7 +193,7 @@ export async function renderReview(root: HTMLElement): Promise<void> {
             el('div', { class: 'error' }, [
               el('h1', {}, ['Review interrupted']),
               el('p', {}, [e instanceof Error ? e.message : String(e)]),
-              el('a', { class: 'primary', href: href({ name: 'hub' }) }, ['Back to hub']),
+              el('a', { class: 'primary', href: href({ name: 'today' }) }, ['Back to Today']),
             ]),
           )
         })

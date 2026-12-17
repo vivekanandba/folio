@@ -112,6 +112,7 @@ function packCard(meta: FolioPackMeta, hallIndex: number): HTMLElement {
           'aria-valuemin': '0',
           'aria-valuemax': String(total),
           'aria-valuenow': String(done),
+          'aria-valuetext': `${done} of ${total} sessions`,
         }, [
           el('div', { class: 'pack-progress-fill', style: `width:${pct}%` }),
         ]),

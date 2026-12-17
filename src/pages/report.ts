@@ -127,7 +127,7 @@ export async function renderReport(root: HTMLElement): Promise<void> {
   const store = loadProgress()
 
   const crumb = el('nav', { class: 'crumb' }, [
-    el('a', { href: href({ name: 'floor' }) }, ['Folio']),
+    el('a', { href: href({ name: 'today' }) }, ['Folio']),
     el('span', {}, [' / ']),
     el('span', {}, ['Curator’s report']),
   ])

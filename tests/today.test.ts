@@ -1,4 +1,4 @@
-// The front door knows tonight (specs/016 behaviour 4). Every number on it is
+// The front door knows today (specs/016 behaviour 4). Every number on it is
 // read from the progress store; nothing is estimated (CON-DATA-001).
 
 import assert from 'node:assert/strict'
@@ -111,7 +111,7 @@ test('the due count and its split by subject are what the review queue holds', a
   })
   const el = root()
   await todayPage.renderToday(el)
-  assert.match(el.querySelector('h1')!.textContent, /^3 concepts are due/)
+  assert.match(el.querySelector('h1')!.textContent, /^3 concepts are due$/)
   // The stub matches compound selectors only, so find the list, then its items.
   const split = el.querySelector('.today-split')!.querySelectorAll('li').map((li) => ({
     text: li.textContent, cls: li.getAttribute('class') ?? '',
@@ -120,43 +120,75 @@ test('the due count and its split by subject are what the review queue holds', a
   assert.match(split[0].cls, /\bhall-finance\b/, 'each line wears its hall colour')
   assert.match(split[1].cls, /\bhall-math\b/)
   const ring = el.querySelector('.today-ring')
-  assert.equal(ring?.getAttribute('aria-label'), '0 of 3 reviewed tonight')
+  assert.equal(ring?.getAttribute('aria-label'), '0 of 3 reviewed today')
 })
 
-test('reviews already done tonight count toward the ring', async () => {
+test('the ring counts concepts reviewed today, in the same unit as the concepts still due', async () => {
+  // daily[] counts sessions and cards (new ones included), not due concepts,
+  // so it must not feed the ring: three sessions played, nothing reviewed.
+  const t = srs.today()
+  const [k, reviewed] = dueConcept('math-xii-2026', 'determinants') as [string, Record<string, unknown>]
   seed({
-    concepts: Object.fromEntries([dueConcept('math-xii-2026', 'matrices')]),
-    daily: { [srs.today()]: 2 },
+    concepts: Object.fromEntries([
+      dueConcept('math-xii-2026', 'matrices'),
+      [k, { ...reviewed, lastReviewedAt: t, due: srs.addDays(t, 3) }],
+    ]),
+    daily: { [t]: 3 },
   })
   const el = root()
   await todayPage.renderToday(el)
-  assert.equal(el.querySelector('.today-ring')?.getAttribute('aria-label'), '2 of 3 reviewed tonight')
+  assert.equal(el.querySelector('.today-ring')?.getAttribute('aria-label'), '1 of 2 reviewed today')
+  const ring = el.querySelector('.today-ring') as unknown as { innerHTML: string }
+  assert.match(ring.innerHTML, /ring-value/, 'one reviewed: the arc is drawn')
 })
 
-test('the week strip on the page lights the nights in the ledger, and a streak of three is lit', async () => {
+test('every due concept is counted, even past what one review holds', async () => {
+  // buildToday caps the queue; the heading is an observation about the
+  // ledger, so it counts what is due, and says how much today's review takes.
+  const catalog = JSON.parse(readFileSync(join(PUBLIC, 'content/catalog.json'), 'utf8'))
+  const entries: [string, unknown][] = []
+  for (const ref of catalog.packs) {
+    const meta = JSON.parse(readFileSync(join(PUBLIC, 'content', ref.path, 'folio.json'), 'utf8'))
+    for (const c of meta.concepts) if (entries.length < 30) entries.push(dueConcept(meta.id, c))
+  }
+  seed({ concepts: Object.fromEntries(entries) })
+  const el = root()
+  await todayPage.renderToday(el)
+  assert.match(el.querySelector('h1')!.textContent, /^30 concepts are due$/)
+  const split = el.querySelector('.today-split')!.querySelectorAll('li')
+  const sum = split.reduce((n, li) => n + Number(li.textContent.split(' ')[0]), 0)
+  assert.equal(sum, 30, 'the split adds up to the heading, not to the queue')
+  const cap = el.querySelector('.today-cap')
+  assert.ok(cap, 'more is due than one review takes, so the page says so')
+  assert.match(cap.textContent, /^\d+ of them in today’s review$/)
+})
+
+test('the week strip on the page lights the days in the ledger, and a streak of three is lit', async () => {
   const t = srs.today()
   seed({ daily: { [t]: 1, [srs.addDays(t, -1)]: 2, [srs.addDays(t, -2)]: 1 } })
   const el = root()
   await todayPage.renderToday(el)
   const days = el.querySelectorAll('.week-day')
   assert.equal(days.length, 7)
+  // Read in words, not from an aria-label on a list item (often ignored).
+  assert.ok(days.every((d) => /(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)/.test(d.textContent)), 'each day is named in its text')
   const expected = todayPage.weekStrip({ [t]: 1, [srs.addDays(t, -1)]: 2, [srs.addDays(t, -2)]: 1 }, t)
   assert.deepEqual(
     days.map((d) => /\blit\b/.test(d.getAttribute('class') ?? '')),
     expected.map((d) => d.lit),
   )
   const week = el.querySelector('.today-week')!
-  assert.match(week.textContent, /3 nights running/)
-  assert.match(week.getAttribute('class') ?? '', /\bweek-alight\b/, 'three nights is the first rung worth lighting')
+  assert.match(week.textContent, /3 days running/)
+  assert.match(week.getAttribute('class') ?? '', /\bweek-alight\b/, 'three days is the first rung worth lighting')
 })
 
-test('two nights is a streak but not yet lit', async () => {
+test('two days is a streak but not yet lit', async () => {
   const t = srs.today()
   seed({ daily: { [t]: 1, [srs.addDays(t, -1)]: 1 } })
   const el = root()
   await todayPage.renderToday(el)
   const week = el.querySelector('.today-week')!
-  assert.match(week.textContent, /2 nights running/)
+  assert.match(week.textContent, /2 days running/)
   assert.doesNotMatch(week.getAttribute('class') ?? '', /\bweek-alight\b/)
 })
 
@@ -181,6 +213,30 @@ test('where you stopped: the hall last opened, and its next unplayed session', a
   assert.match(next, /^#\/pack\/math-xii-2026\/session\//)
   assert.notEqual(next, '#/pack/math-xii-2026/session/relations-explainer', 'not the one already played')
   assert.match(resume.textContent, /1 of 20 done/)
+  assert.match(link.textContent, /^Next: \S/, 'the next session is named, not just linked')
+})
+
+test('where you stopped follows the last SESSION played, not the last review card', async () => {
+  // A mixed review sets lastPackId to whichever hall its last card came from.
+  seed({
+    lastPackId: 'finance-mfi-2026-07',
+    sessions: {
+      'math-xii-2026::relations-explainer': {
+        packId: 'math-xii-2026', sessionId: 'relations-explainer', score: 1, maxScore: 1,
+        completedAt: new Date(Date.now() - 3600000).toISOString(),
+      },
+    },
+  })
+  const el = root()
+  await todayPage.renderToday(el)
+  assert.match(el.querySelector('.today-resume')!.textContent, /Class XII Maths/)
+})
+
+test('with no session played, the last hall opened is still a place to resume', async () => {
+  seed({ lastPackId: 'math-xii-2026' })
+  const el = root()
+  await todayPage.renderToday(el)
+  assert.match(el.querySelector('.today-resume')?.textContent ?? '', /0 of 20 done/)
 })
 
 test('a last hall that no longer exists is not offered', async () => {

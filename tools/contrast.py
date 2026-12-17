@@ -37,9 +37,19 @@ def load_tokens(css_path: Path) -> dict[str, str]:
 TOKENS: dict[str, str] = load_tokens(CSS)
 
 
+def rgb6(hex_color: str, what: str) -> str:
+    """Six hex digits, or a sentence saying why not (#abc expands; alpha refuses)."""
+    h = hex_color.lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    if len(h) != 6:
+        sys.exit(f"contrast: {what} is {hex_color}; only opaque #rgb/#rrggbb can be mixed or measured.")
+    return h
+
+
 def mix(a: str, pct: float, b: str) -> str:
     """CSS `color-mix(in srgb, a pct%, b)`: a straight per-channel blend in sRGB."""
-    ha, hb = a.lstrip("#"), b.lstrip("#")
+    ha, hb = rgb6(a, "a mixed colour"), rgb6(b, "a mixed colour")
     ch = [round(int(ha[i:i + 2], 16) * pct / 100 + int(hb[i:i + 2], 16) * (1 - pct / 100)) for i in (0, 2, 4)]
     return "#" + "".join(f"{c:02x}" for c in ch)
 
@@ -50,8 +60,15 @@ def require(name: str) -> str:
     `mix:<token>:<pct>:<token>` names a colour-mix() background, so a mark drawn
     on a tint (a hall's vitrine) is checked against the tint, not the card."""
     if name.startswith("mix:"):
-        _, a, pct, b = name.split(":")
-        return mix(require(a), float(pct), require(b))
+        parts = name.split(":")
+        try:
+            _, a, pct, b = parts
+            share = float(pct)
+        except ValueError:
+            sys.exit(f"contrast: '{name}' is not mix:<token>:<percent>:<token>.")
+        if not 0 <= share <= 100:
+            sys.exit(f"contrast: '{name}' mixes {share}%, outside 0–100.")
+        return mix(require(a), share, require(b))
     if name not in TOKENS:
         sys.exit(
             f"contrast: '{name}' is checked here but is not declared in {CSS.name}. "
@@ -115,6 +132,8 @@ PAIRS: list[tuple[str, str, float, str]] = [
     ("ink", "mix:hall-ai:16:surface", 7.0, "hall number on AI vitrine"),
     ("ink", "mix:hall-software:16:surface", 7.0, "hall number on Software vitrine"),
     ("ink", "mix:hall-math:16:surface", 7.0, "hall number on Mathematics vitrine"),
+    ("ink", "mix:hall-other:16:surface", 7.0, "hall number on unmapped vitrine"),
+    ("brass-bright", "surface", 4.5, "lit streak heading on Today's card"),
 ]
 
 # aspirational (report, don't fail): muted should ideally hit 7:1 on main surfaces
@@ -130,7 +149,7 @@ def srgb_channel(c: float) -> float:
 
 
 def luminance(hex_color: str) -> float:
-    h = hex_color.lstrip("#")
+    h = rgb6(hex_color, "a measured colour")
     r, g, b = (int(h[i : i + 2], 16) for i in (0, 2, 4))
     return 0.2126 * srgb_channel(r) + 0.7152 * srgb_channel(g) + 0.0722 * srgb_channel(b)
 
