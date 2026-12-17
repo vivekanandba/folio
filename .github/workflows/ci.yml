@@ -100,15 +100,17 @@ jobs:
   # run under the DOM stub, so a unit-only figure permanently understates them.
   coverage:
     timeout-minutes: 15
-    runs-on: ubuntu-latest # ships with google-chrome preinstalled
+    runs-on: ubuntu-latest
+    # The same pinned browser as the e2e job (CON-VER-010). This job used to
+    # take whatever google-chrome the hosted image shipped that day: on
+    # 2026-12-17 that became Chrome 159, which no longer grants headless WebGL,
+    # and the aurora checks failed on main with no change to the code. The
+    # suite needs no npm dependencies, so there is nothing to install.
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+      options: --user 1001:1001
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-      - name: Install
-        run: npm ci
       - name: Combined coverage floor
         run: npm run coverage:gate
       # Is there an LCOV to upload? Asked by LOOKING, in a step that always()
