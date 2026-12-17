@@ -1242,6 +1242,105 @@ try {
     }
   })
 
+  await check('at phone width the sort bench needs no scrolling, and no session kind scrolls sideways (specs/016)', async () => {
+    const page = await browser.newPage()
+    try {
+      const PHONE_W = 390
+      await page.send('Emulation.setDeviceMetricsOverride', { width: PHONE_W, height: 844, deviceScaleFactor: 2, mobile: true })
+      // Every sort bench that ships, not one: intros, hints and cards differ
+      // in length, and the criterion is about the sort bench, not one session.
+      const benches = []
+      for (const pack of readdirSync(join(ROOT, 'public/content/packs'))) {
+        const dir = join(ROOT, 'public/content/packs', pack, 'sessions')
+        let files = []
+        try { files = readdirSync(dir) } catch { continue }
+        for (const f of files) {
+          const s = JSON.parse(readFileSync(join(dir, f), 'utf8'))
+          if (s.kind === 'classify') benches.push(`#/pack/${pack}/session/${s.id}`)
+        }
+      }
+      assert(benches.length >= 30, `expected the shipped sort benches, found ${benches.length}`)
+      let tallest = { bin: 0, hash: '', text: '' }
+      for (const [bi, hash] of benches.entries()) {
+      await page.goto(`${origin}/index.html?thumb=${bi}${hash}`)
+      await page.waitFor('!!document.querySelector(".deck-card")', { label: `sort bench deck ${hash}` })
+      // EVERY card, not whichever the shuffle dealt first: a long card pushes
+      // the bins down, and measuring one random card passed or failed by luck
+      // (845px vs 844px between two runs of the same build). Skip walks the
+      // deck; the worst card decides.
+      const deck = JSON.parse(await page.evaluate(`(async () => {
+        const vh = window.innerHeight
+        const n = Number(document.querySelector('.deck-count').textContent.match(/of (\\d+)/)[1])
+        let worst = { bin: 0, card: 0, text: '' }, bins = 0
+        for (let i = 0; i < n; i++) {
+          const card = document.querySelector('.deck-card')
+          const b = [...document.querySelectorAll('.deck-bin')].map((x) => x.getBoundingClientRect().bottom)
+          bins = b.length
+          const bottom = Math.max(...b)
+          if (bottom > worst.bin) worst = { bin: bottom, card: card.getBoundingClientRect().bottom, text: card.textContent.slice(0, 50) }
+          document.querySelector('.deck-skip').click()
+          await new Promise((r) => requestAnimationFrame(() => r()))
+        }
+        return JSON.stringify({ vh, n, bins, worst })
+      })()`))
+      assert(deck.bins >= 2, `${hash}: expected the bins under the card, found ${deck.bins}`)
+      assert(deck.worst.bin <= deck.vh, `${hash}: with "${deck.worst.text}…" a bin ends at ${deck.worst.bin}px, below an ${deck.vh}px screen — sorting would need a scroll`)
+      if (deck.worst.bin > tallest.bin) tallest = { bin: deck.worst.bin, hash, text: deck.worst.text }
+      if (bi === 0) {
+        // A tap files the card: the progress moves without any scrolling.
+        await page.evaluate(`document.querySelector('.deck-bin').click()`)
+        await page.waitFor(`/^1 \\/ /.test(document.querySelector('.classify-progress span').textContent)`, { label: 'one card sorted' })
+      }
+      await uncaughtErrors(page, `on ${hash} at phone width`)
+      }
+
+      // Every kind, at phone width: nothing pushes the page sideways.
+      const byKind = new Map()
+      for (const pack of readdirSync(join(ROOT, 'public/content/packs'))) {
+        const dir = join(ROOT, 'public/content/packs', pack, 'sessions')
+        let files = []
+        try { files = readdirSync(dir) } catch { continue }
+        for (const f of files.sort()) {
+          const s = JSON.parse(readFileSync(join(dir, f), 'utf8'))
+          if (!byKind.has(s.kind)) byKind.set(s.kind, `#/pack/${pack}/session/${s.id}`)
+        }
+      }
+      const wide = []
+      for (const [kind, hash] of byKind) {
+        await page.goto(`${origin}/index.html?kind=${kind}${hash}`)
+        await page.waitFor('!!document.querySelector(".stage") && !document.querySelector("main [role=status]")', { label: `${kind} at phone width` })
+        const sw = await page.evaluate('document.documentElement.scrollWidth')
+        if (sw > PHONE_W) wide.push(`${kind} ${sw}px (${hash})`)
+        // .stage clips its overflow, so a too-wide element INSIDE it never
+        // reaches scrollWidth: it is just cut off. Look for it directly — any
+        // element past either edge that is not inside its own scroll box.
+        const clipped = JSON.parse(await page.evaluate(`JSON.stringify((() => {
+          const vw = window.innerWidth, out = []
+          const inner = document.querySelector('.stage-inner')
+          for (const e of inner ? inner.querySelectorAll('*') : []) {
+            const r = e.getBoundingClientRect()
+            if (!r.width || (r.right <= vw + 0.5 && r.left >= -0.5)) continue
+            let a = e.parentElement, scrolls = false
+            while (a && a !== inner) {
+              const ox = getComputedStyle(a).overflowX
+              if (ox === 'auto' || ox === 'scroll') { scrolls = true; break }
+              a = a.parentElement
+            }
+            if (!scrolls) out.push(e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\\s+/).join('.') : '') + ' ' + Math.round(r.left) + '–' + Math.round(r.right))
+          }
+          return out.slice(0, 4)
+        })())`))
+        if (clipped.length) wide.push(`${kind} clips ${clipped.join(', ')} (${hash})`)
+        await uncaughtErrors(page, `${kind} at phone width`)
+      }
+      assert(byKind.size >= 12, `expected all twelve kinds, found ${byKind.size}`)
+      assert(!wide.length, `these push a ${PHONE_W}px screen sideways: ${wide.join('; ')}`)
+      return `${benches.length} sort benches fit (tallest bin ${Math.round(tallest.bin)}px, ${tallest.hash}); ${byKind.size} kinds checked at ${PHONE_W}px, inside the stage too`
+    } finally {
+      await page.close()
+    }
+  })
+
   await check('the aurora tears itself down when its context is lost', async () => {
     const page = await browser.newPage()
     try {

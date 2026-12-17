@@ -3235,3 +3235,85 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
    brass of an exhibit label rather than an unfilled stop. */
 .station-read .station-row { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.75rem 0.9rem 0.35rem; }
 .route-line > li:has(.station-read)::before { border-color: var(--brass); }
+/* The sort bench's deck (specs/016): one card at a time, the bins under the
+   thumb. On a phone the drag pool steps aside, since dragging across a
+   scrolling page was the problem; on a wide screen both are offered. */
+.classify-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0.75rem 0 1.25rem;
+}
+.deck-count {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.deck-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  padding: 1rem 1.1rem;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.deck-bins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+  gap: 0.5rem;
+}
+.deck-bin {
+  font: inherit;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-height: 3.25rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+}
+.deck-bin:hover { border-color: var(--accent); }
+.deck-bin:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.deck-bin-label { font-weight: 700; font-size: 0.9rem; }
+.deck-bin-hint { color: var(--muted); font-size: 0.78rem; line-height: 1.3; }
+.deck-skip { align-self: flex-start; }
+.deck-done { margin: 0; color: var(--ok); font-weight: 600; }
+@media (max-width: 640px) {
+  .drag-pool { display: none; }
+}
+/* A session on a phone gives the stage the screen: the breadcrumb is one way
+   back to the hall, and the header the stage already repeats steps aside. */
+@media (max-width: 640px) {
+  .session-crumb > :not(.crumb-hall) { display: none; }
+  /* Alt text "": the arrow is a picture of "back", not a word to read out. */
+  .session-crumb .crumb-hall::before { content: "← " / ""; }
+  .session-crumb .crumb-hall {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* The stage repeats the session's title and names its kind, so on a phone
+     the page header is said once, to a screen reader: visually hidden, still
+     the page's h1 (and still what the tab's title is taken from). */
+  .session-hero {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .deck-card { padding: 0.8rem 0.95rem; font-size: 1rem; }
+}

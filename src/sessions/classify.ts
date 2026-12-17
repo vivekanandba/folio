@@ -24,6 +24,29 @@ function mountClassify(
     ;[poolOrder[i], poolOrder[j]] = [poolOrder[j], poolOrder[i]]
   }
 
+  // The deck (specs/016): one unsorted card at a time, the bins under the
+  // thumb. It follows a CARD, not a position: an index into the shrinking
+  // unsorted list jumped a card after a round of skips, and swapped the card
+  // being read whenever another was filed from the pool or by drag.
+  let currentId: string | null = null
+  /** After a deck tap, put focus back where the learner was working. */
+  let refocus = false
+
+  /** The first unsorted card after `id` in deal order, wrapping round. */
+  const after = (id: string | null): ClassifySession['cards'][number] | undefined => {
+    const unsorted = poolOrder.filter((c) => !assignment.has(c.id))
+    if (!unsorted.length) return undefined
+    const pos = id ? poolOrder.findIndex((c) => c.id === id) : -1
+    return unsorted.find((c) => poolOrder.indexOf(c) > pos) ?? unsorted[0]
+  }
+  /** The card on the deck: the current one while unsorted, else the next. */
+  const deckCard = (): ClassifySession['cards'][number] | undefined => {
+    const still = poolOrder.find((c) => c.id === currentId && !assignment.has(c.id))
+    const card = still ?? after(currentId)
+    currentId = card?.id ?? currentId
+    return card
+  }
+
   const announce = (cardId: string, bucketLabel: string) => {
     const text = session.cards.find((c) => c.id === cardId)?.text ?? 'Card'
     liveAnnounce(`${text} → ${bucketLabel}. ${assignment.size} of ${max} sorted.`)
@@ -41,9 +64,48 @@ function mountClassify(
             style: `width:${(assignment.size / max) * 100}%`,
           }),
         ]),
-        el('span', {}, [`${assignment.size} / ${max} sorted — drag cards into bins`]),
+        el('span', {}, [`${assignment.size} / ${max} sorted`]),
       ]),
     )
+
+    const deck = el('section', { class: 'classify-deck', 'aria-label': 'Sort one card at a time' })
+    const card = deckCard()
+    if (card) {
+      deck.append(
+        el('p', { class: 'deck-count' }, [`Card ${assignment.size + 1} of ${max}`]),
+        // Not a live region: one inserted already holding its text is not
+        // reliably read. The handlers announce, naming the card now showing.
+        el('div', { class: 'deck-card' }, [card.text]),
+      )
+      const bins = el('div', { class: 'deck-bins' })
+      for (const bucket of session.buckets) {
+        const b = el('button', { class: `deck-bin tone-${bucket.tone ?? 'neutral'}`, type: 'button' }, [
+          el('span', { class: 'deck-bin-label' }, [bucket.label]),
+          ...(bucket.hint ? [el('span', { class: 'deck-bin-hint' }, [bucket.hint])] : []),
+        ])
+        b.addEventListener('click', () => {
+          assignment.set(card.id, bucket.id)
+          const next = deckCard()
+          liveAnnounce(`${card.text} → ${bucket.label}. ${assignment.size} of ${max} sorted. ${next ? `Next: ${next.text}` : 'All sorted.'}`)
+          cue('reveal')
+          refocus = true
+          render()
+        })
+        bins.append(b)
+      }
+      const skip = el('button', { class: 'ghost small deck-skip', type: 'button' }, ['Skip for now'])
+      skip.addEventListener('click', () => {
+        const next = after(card.id) ?? card
+        currentId = next.id
+        liveAnnounce(`Skipped. Now: ${next.text}`)
+        refocus = true
+        render()
+      })
+      deck.append(bins, skip)
+    } else {
+      deck.append(el('p', { class: 'deck-done' }, ['All sorted — check your placement below.']))
+    }
+    body.push(deck)
 
     const board = el('div', { class: 'classify-board drag-board' })
     for (const bucket of session.buckets) {
@@ -85,7 +147,10 @@ function mountClassify(
     for (const card of session.cards) {
       const bid = assignment.get(card.id)
       if (!bid) continue
-      const drop = board.querySelector(`[data-bucket="${bid}"] .bucket-drop`)
+      // Bin first, then its drop area: two compound lookups rather than one
+      // descendant selector, which the unit tests' DOM cannot resolve — so
+      // placed cards were never drawn there, and nothing could check it.
+      const drop = board.querySelector(`[data-bucket="${bid}"]`)?.querySelector('.bucket-drop')
       if (!drop) continue
       drop.append(makeChip(card.id, card.text, true))
     }
@@ -144,6 +209,14 @@ function mountClassify(
     body.push(check)
 
     root.replaceChildren(stage('classify', 'Sort bench', session.title, body))
+    if (refocus) {
+      refocus = false
+      // Back on the bins for the next card; with none left, on Check — and
+      // let that one scroll into view, since it sits below the filed bins.
+      const bin = root.querySelector<HTMLElement>('.deck-bin')
+      if (bin) bin.focus({ preventScroll: true })
+      else check.focus()
+    }
   }
 
   function makeChip(id: string, text: string, placed: boolean): HTMLElement {
