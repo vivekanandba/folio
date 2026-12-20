@@ -1,0 +1,29 @@
+# Tasks 017 — What 016 left open
+
+**Plan:** ./plan.md
+
+## PR 1 — the floor
+
+- [x] 1. Probe written first: 38 colliding text pairs on `main` at 360px
+- [x] 2. `tests/floor-layout.test.ts` first, watched fail (CON-PROC-005)
+- [x] 3. `src/floor-layout.ts`; `floor.ts` packs by footprint, wraps plaques
+- [x] 4. e2e: no colliding text per hall at 360/1280 and at fit-all; red on `main`
+       (16 of 16 views crowded at 360px). Also asserts the opened hall draws
+       every one of its own names whole on the canvas. Mutants: no gap in the
+       packing (unit, killed); footprints without the names (e2e, killed —
+       3 views crowded or cut)
+- [x] 5. Baselines recaptured in the container; mutation-check; ship — PR #87,
+       4 rounds. Round 1 (full review): 6 inline findings and 3 in the body;
+       320px found impossible and recorded as out of scope; 360px measured at
+       18px to spare. Rounds 2–3 each found defects in the previous round's
+       fixes, among them the floor painting over a page the learner had left
+       while it waited for fonts. Round 4 found nothing in the core. Mutants
+       killed: no gap in the packing, footprints without the names, a names
+       threshold of 0.4, the route guard disabled
+
+## PR 2 — sessions and day
+
+- [ ] 6. Result stages keep the session title (lab, blueprint)
+- [ ] 7. Tone tokens for kind icons and mastery tags; contrast.py pairs
+- [ ] 8. e2e: the theme switch
+- [ ] 9. Baselines; mutation-check; ship

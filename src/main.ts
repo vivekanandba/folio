@@ -127,7 +127,13 @@ function notFound(): void {
   )
 }
 
+// Which navigation is current. A page that finishes after the learner has
+// moved on must not set the title, move focus or announce itself over the
+// page they are on now (review of PR #87).
+let routeGen = 0
+
 onRoute(async (route) => {
+  const gen = ++routeGen
   paintTabs(tabs, route)
   shell.classList.toggle('in-session', route.name === 'session')
   const render = async (): Promise<void> => {
@@ -184,6 +190,8 @@ onRoute(async (route) => {
   } else {
     await render()
   }
+
+  if (gen !== routeGen) return
 
   // Central focus + document.title management on every route change.
   const heading = main.querySelector('h1')

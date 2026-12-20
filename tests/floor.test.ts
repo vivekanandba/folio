@@ -29,7 +29,8 @@ const content = await import('../src/content.ts')
 type Node = { textContent: string; getAttribute(k: string): string | null; querySelectorAll(s: string): Node[] }
 
 test('zoomed out: halls by number only, and no concept names', () => {
-  // 0.3 is a phone's fit-all, 0.43 a desktop's: both are "zoomed out".
+  // Below the threshold is "zoomed out": a packed museum's fit-all (~0.17 on
+  // a phone, ~0.3 on a desktop), and 0.43, which the old 0.4 threshold named.
   for (const scale of [0.3, 0.43, 0.74]) {
     assert.deepEqual(floor.labelPolicy(scale), { hallTitle: false, conceptNames: false }, `at ${scale}`)
   }
@@ -66,4 +67,46 @@ test('every hall colour token is a #rrggbb the floor can read, or the canvas fal
   const tokens = [...css.matchAll(/--hall-(finance|ai|software|math|other):\s*([^;]+);/g)]
   assert.ok(tokens.length >= 5, `found ${tokens.length} hall tokens`)
   for (const [, tone, value] of tokens) assert.match(value.trim(), /^#[0-9a-f]{6}$/i, `--hall-${tone}: ${value}`)
+})
+
+test('a floor still waiting for its fonts does not paint over the page the learner went to (review of PR #87)', async () => {
+  const doc = document as unknown as { fonts?: unknown }
+  // load() is called once per font (and again after ready): release them all.
+  const resolvers: (() => void)[] = []
+  const release = (): void => { for (const r of resolvers) r() }
+  // Resolves when the render is parked on the fonts — no fixed sleep, so the
+  // test does not depend on how fast the catalog loads (CON-VER-008).
+  let parked: () => void = () => {}
+  const isParked = new Promise<void>((resolve) => { parked = resolve })
+  doc.fonts = {
+    load: () => {
+      parked()
+      return new Promise<unknown[]>((resolve) => { resolvers.push(() => resolve([{}])) })
+    },
+    ready: Promise.resolve(),
+  }
+  try {
+    location.hash = '#/floor'
+    const el = document.createElement('div') as unknown as HTMLElement & Node
+    const done = floor.renderFloor(el)
+    await isParked
+    location.hash = '#/review'
+    const t0 = Date.now()
+    release()
+    await done
+    assert.ok(Date.now() - t0 < 1000, 'the render waited out the timer instead of the fonts it was released by')
+    assert.equal(el.querySelectorAll('.floor-canvas').length, 0, 'the floor painted after the learner left it')
+  } finally {
+    delete doc.fonts
+  }
+})
+
+test('a floor whose catalog loads after the learner left does not paint either', async () => {
+  location.hash = '#/floor'
+  const el = document.createElement('div') as unknown as HTMLElement & Node
+  const done = floor.renderFloor(el)
+  // Leave before the first await has returned: the hash is read on entry.
+  location.hash = '#/review'
+  await done
+  assert.equal(el.querySelectorAll('.floor-canvas').length, 0, 'the floor painted after the learner left during the catalog load')
 })
