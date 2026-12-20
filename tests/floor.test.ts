@@ -72,17 +72,22 @@ test('every hall colour token is a #rrggbb the floor can read, or the canvas fal
 test('a floor still waiting for its fonts does not paint over the page the learner went to (review of PR #87)', async () => {
   const doc = document as unknown as { fonts?: unknown }
   let release: () => void = () => {}
+  // Resolves when the render is parked on the fonts — no fixed sleep, so the
+  // test does not depend on how fast the catalog loads (CON-VER-008).
+  let parked: () => void = () => {}
+  const isParked = new Promise<void>((resolve) => { parked = resolve })
   doc.fonts = {
-    load: () => new Promise<unknown[]>((resolve) => { release = () => resolve([{}]) }),
+    load: () => {
+      parked()
+      return new Promise<unknown[]>((resolve) => { release = () => resolve([{}]) })
+    },
     ready: Promise.resolve(),
   }
   try {
     location.hash = '#/floor'
     const el = document.createElement('div') as unknown as HTMLElement & Node
     const done = floor.renderFloor(el)
-    // Give the catalog loads their turn, so the render is parked on the fonts.
-    for (let i = 0; i < 50 && !(el.textContent ?? '').length; i++) await new Promise((r) => setTimeout(r, 0))
-    await new Promise((r) => setTimeout(r, 20))
+    await isParked
     location.hash = '#/review'
     release()
     await done
@@ -90,4 +95,14 @@ test('a floor still waiting for its fonts does not paint over the page the learn
   } finally {
     delete doc.fonts
   }
+})
+
+test('a floor whose catalog loads after the learner left does not paint either', async () => {
+  location.hash = '#/floor'
+  const el = document.createElement('div') as unknown as HTMLElement & Node
+  const done = floor.renderFloor(el)
+  // Leave before the first await has returned: the hash is read on entry.
+  location.hash = '#/review'
+  await done
+  assert.equal(el.querySelectorAll('.floor-canvas').length, 0, 'the floor painted after the learner left during the catalog load')
 })

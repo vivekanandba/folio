@@ -107,6 +107,10 @@ const BAND_GLOW: Record<FloorNode['band'], number> = {
 
 
 export async function renderFloor(root: HTMLElement): Promise<void> {
+  // Where the learner asked to be, read before anything is awaited: a floor
+  // that finishes loading after they left must not paint over their page.
+  const wantedAt = location.hash
+  const left = (): boolean => location.hash !== wantedAt
   root.replaceChildren(el('p', { class: 'muted' }, [loadingLine('floor')]))
   const catalog = await loadCatalog()
   const metas = await Promise.all(catalog.packs.map((ref) => loadPackMeta(ref.path)))
@@ -126,19 +130,21 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   // the set to settle as well, inside the same bound.
   const fonts = (document as Document & { fonts?: FontFaceSet }).fonts
   if (fonts?.load) {
-    const wantedAt = location.hash
+    const both = (): Promise<FontFace[][]> => Promise.all([fonts.load(plaqueFont(10)), fonts.load(labelFont(9))])
     let timer: ReturnType<typeof setTimeout> | undefined
     await Promise.race([
-      Promise.all([fonts.load(plaqueFont(10)), fonts.load(labelFont(9))])
-        .then((found) => (found.some((f) => f.length === 0) ? fonts.ready : undefined))
+      both()
+        // ready settling does not itself load a face nothing has used yet:
+        // ask again once the stylesheet's faces are known.
+        .then((found) => (found.some((f) => f.length === 0) ? fonts.ready.then(both) : undefined))
         .catch(() => undefined),
       new Promise((resolve) => { timer = setTimeout(resolve, 1500) }),
     ])
     clearTimeout(timer)
-    // The learner may have left while the floor waited: painting now would
-    // put the floor over the page they went to (review of PR #87).
-    if (location.hash !== wantedAt) return
   }
+  // The learner may have left while the floor loaded or waited: painting now
+  // would put the floor over the page they went to (review of PR #87).
+  if (left()) return
 
   // ---- layout: concepts on a ring per hall, halls packed by footprint -----
   // Text width in WORLD units at the names threshold. That is the worst case:
