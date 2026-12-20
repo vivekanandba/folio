@@ -1342,16 +1342,26 @@ try {
     }
   })
 
-  await check('the floor draws names only up close, opens a hall readable on a 360px phone, and its chips wear the hall colours (specs/016)', async () => {
+  await check('the floor draws names only up close, opens every hall readable with no text over another, and its chips wear the hall colours (specs/016, 017)', async () => {
     const page = await browser.newPage()
     try {
       await page.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 780, deviceScaleFactor: 2, mobile: true })
-      // Record what the canvas WRITES: the label policy is only a pure
-      // function until draw() is seen obeying it.
+      // Record what the canvas WRITES, and where: the label policy is only a
+      // pure function until draw() is seen obeying it, and "no text over
+      // another" (specs/017) is a property of the pixels' boxes, measured with
+      // the canvas's own measureText — not of the layout maths that promise it.
       await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
         window.__drawn = []
+        window.__boxes = []
         const orig = CanvasRenderingContext2D.prototype.fillText
-        CanvasRenderingContext2D.prototype.fillText = function (t, ...rest) { window.__drawn.push(String(t)); return orig.call(this, t, ...rest) }
+        CanvasRenderingContext2D.prototype.fillText = function (t, x, y, ...rest) {
+          const m = this.measureText(t)
+          const d = this.getTransform().a
+          const left = this.textAlign === 'center' ? x - m.width / 2 : (this.textAlign === 'right' || this.textAlign === 'end') ? x - m.width : x
+          window.__drawn.push(String(t))
+          window.__boxes.push({ t: String(t), x0: left, x1: left + m.width, y0: y - m.actualBoundingBoxAscent, y1: y + m.actualBoundingBoxDescent, cw: this.canvas.width / d, ch: this.canvas.height / d })
+          return orig.call(this, t, x, y, ...rest)
+        }
       })()` })
       await page.goto(`${origin}/index.html?floor360=1#/floor`)
       await page.waitFor('!!document.querySelector(".floor-canvas") && document.querySelectorAll(".floor-chip").length > 1', { label: 'floor at 360px' })
@@ -1371,6 +1381,43 @@ try {
         return out
       }
       const step = async (label, fn) => { try { return await fn() } catch (e) { throw new Error(`${label}: ${e.message}`) } }
+      // Open every hall in turn, and the whole museum: no two drawn texts may
+      // intersect (on main before specs/017, 38 pairs did at 360px), and the
+      // opened hall's every concept name is drawn whole on the canvas — the
+      // names it owns are read off the list mirror, hall by hall.
+      const everyHall = async (where) => {
+        const out = JSON.parse(await step(`every hall at ${where}`, () => page.evaluate(`(() => {
+          const overlaps = (vis) => {
+            const hits = []
+            for (let a = 0; a < vis.length; a++) for (let b = a + 1; b < vis.length; b++) {
+              const p = vis[a], q = vis[b]
+              if (p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1) hits.push(p.t + ' × ' + q.t)
+            }
+            return hits
+          }
+          const onCanvas = (b) => b.x1 > 0 && b.x0 < b.cw && b.y1 > 0 && b.y0 < b.ch
+          const owned = [...document.querySelectorAll('.floor-mirror .floor-list')].map((ul) => [...ul.querySelectorAll('a')].map((a) => a.textContent))
+          const chips = [...document.querySelectorAll('.floor-chip')]
+          const views = chips.map((c, i) => ({ c, label: /hall-/.test(c.className) ? 'hall ' + (i + 1) : 'whole museum', names: /hall-/.test(c.className) ? owned[i] : [] }))
+          let drawn = 0
+          const bad = []
+          for (const v of views) {
+            window.__boxes = []
+            v.c.click()
+            const vis = window.__boxes.filter(onCanvas)
+            drawn += vis.length
+            const hits = overlaps(vis)
+            if (hits.length) bad.push(v.label + ': ' + hits.slice(0, 3).join(' | '))
+            const whole = window.__boxes.filter((b) => b.x0 >= 0 && b.x1 <= b.cw && b.y0 >= 0 && b.y1 <= b.ch).map((b) => b.t)
+            const missing = v.names.filter((n) => !whole.includes(n))
+            if (missing.length) bad.push(v.label + ' does not show its own ' + missing.slice(0, 3).join(', '))
+          }
+          return JSON.stringify({ drawn, views: views.length, owned: owned.length, bad })
+        })()`)))
+        assert(out.owned >= 15 && out.views >= 16, `expected 15 halls and the whole museum, found ${out.owned} halls in the list and ${out.views} chips`)
+        assert(!out.bad.length, `at ${where}, ${out.bad.length} view(s) crowded or cut: ${out.bad.slice(0, 4).join(' ;; ')}`)
+        return out.drawn
+      }
       const whole = JSON.parse(await step('fit-all', () => after(`[...document.querySelectorAll('.floor-chip')].find((c) => c.textContent === 'Whole museum').click()`)))
       assert(whole.length > 0, 'fit-all drew nothing at all')
       const notPlaques = whole.filter((t) => !/^HALL \d\d$/.test(t))
@@ -1390,6 +1437,7 @@ try {
       assert(chips.length >= 15, `expected a chip per hall, found ${chips.length}`)
       const off = chips.filter((c) => c.mark !== c.want || c.width !== '3px')
       assert(!off.length, `chips not wearing their hall colour: ${JSON.stringify(off.slice(0, 2))}`)
+      const crowded = await everyHall('360px')
       await uncaughtErrors(page, 'on the floor at 360px')
       // And a desktop's fit-all (~0.43): the scale the OLD threshold (0.4)
       // drew every name at. A phone's fit-all (~0.3) cannot tell them apart.
@@ -1399,7 +1447,9 @@ try {
       const wide = JSON.parse(await step('desktop fit-all', () => after(`[...document.querySelectorAll('.floor-chip')].find((c) => c.textContent === 'Whole museum').click()`)))
       const wideNames = wide.filter((t) => !/^HALL \d\d$/.test(t))
       assert(wide.length > 0 && !wideNames.length, `desktop fit-all drew names: ${wideNames.slice(0, 4).join(', ')}`)
-      return `fit-all (360 and 1280): plaques only; Hall 01 opens with names at 360px; ${chips.length} chips in colour`
+      const wideCrowded = await everyHall('1280px')
+      return `fit-all (360 and 1280): plaques only; Hall 01 opens with names at 360px; ${chips.length} chips in colour; ` +
+        `every hall opened at 360 and 1280: no text over another, every name of the opened hall on the canvas (${crowded} and ${wideCrowded} texts drawn)`
     } finally {
       await page.close()
     }

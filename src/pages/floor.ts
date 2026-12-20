@@ -2,6 +2,7 @@ import { prefersReducedMotion } from '../a11y'
 import { loadCatalog, loadContentIndex, loadPackMeta } from '../content'
 import { arrivalLine, loadingLine } from '../curator'
 import { el, prettyId } from '../dom'
+import { packHalls, wrapWords, type Footprint } from '../floor-layout'
 import { hallCategory, hallTone, type HallTone } from '../halls'
 import { getConceptState, loadProgress } from '../progress'
 import { href } from '../router'
@@ -36,6 +37,10 @@ interface Hall {
   x: number
   y: number
   r: number
+  /** What the hall occupies with every name drawn, from its centre. */
+  foot: Footprint
+  /** The plaque, wrapped to the hall's width. */
+  lines: string[]
 }
 
 /**
@@ -50,6 +55,16 @@ export function labelPolicy(scale: number): { hallTitle: boolean; conceptNames: 
   const near = scale >= NAMES_MIN_SCALE
   return { hallTitle: near, conceptNames: near }
 }
+
+/** Text sizes on screen at a zoom: a floor so names stay legible zoomed out. */
+const plaquePx = (scale: number): number => Math.max(10, 11 * scale)
+const labelPx = (scale: number): number => Math.max(9, 11 * scale)
+const plaqueFont = (px: number): string => `500 ${px}px "IBM Plex Mono", ui-monospace, monospace`
+const labelFont = (px: number): string => `600 ${px}px "DM Sans", system-ui, sans-serif`
+/** Plaque lines sit this far apart, in font sizes. */
+const LINE_GAP = 1.25
+/** World units kept clear between two halls' footprints. */
+export const HALL_GAP = 24
 
 /**
  * A hall colour as rgba(), read from the stylesheet's token (one copy of the
@@ -88,42 +103,81 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   const catalog = await loadCatalog()
   const metas = await Promise.all(catalog.packs.map((ref) => loadPackMeta(ref.path)))
 
-  // ---- layout: halls on a ring, concepts on rings around their hall ------
+  const canvas = document.createElement('canvas')
+  canvas.className = 'floor-canvas'
+  canvas.setAttribute('aria-hidden', 'true')
+  const ctx = canvas.getContext('2d')
+
+  // ---- layout: concepts on a ring per hall, halls packed by footprint -----
+  // Text width in WORLD units at the names threshold. That is the worst case:
+  // below it only "HALL nn" is drawn, and above it the font grows no faster
+  // than the zoom (size = max(floor, k·scale)), so text takes fewer world units.
+  // Measured with the canvas when there is one; a 0.6em average otherwise.
+  // The 10% margin absorbs a webfont that arrives after this measurement
+  // and draws slightly wider than the fallback it was measured in.
+  const S = NAMES_MIN_SCALE
+  const worldWidth = (text: string, font: string, px: number): number => {
+    let w = text.length * px * 0.6
+    if (ctx) {
+      ctx.font = font
+      w = ctx.measureText(text).width
+    }
+    return (w * 1.1) / S
+  }
   const halls: Hall[] = []
   const nodes: FloorNode[] = []
   const t = today()
-  // Wide enough that one hall's plaque doesn't caption a neighbour's lamps.
-  const hallRingR = metas.length > 1 ? 350 : 0
+  const local: { hall: number; dx: number; dy: number; node: FloorNode }[] = []
 
   metas.forEach((meta, i) => {
-    const angle = (i / metas.length) * Math.PI * 2 - Math.PI / 2
-    const hx = Math.cos(angle) * hallRingR
-    const hy = Math.sin(angle) * hallRingR
     const conceptR = 68 + meta.concepts.length * 9
-    halls.push({
-      packId: meta.id,
-      title: meta.title,
-      num: String(i + 1).padStart(2, '0'),
-      tone: hallTone(hallCategory(meta)),
-      x: hx,
-      y: hy,
-      r: conceptR + 34,
-    })
+    const r = conceptR + 34
+    const num = String(i + 1).padStart(2, '0')
+    const pPx = plaquePx(S)
+    const lPx = labelPx(S)
+    const lines = wrapWords(`HALL ${num} — ${meta.title.toUpperCase()}`, 2 * r, (s) => worldWidth(s, plaqueFont(pPx), pPx))
+    const plaqueW = Math.max(...lines.map((l) => worldWidth(l, plaqueFont(pPx), pPx)))
+    const foot: Footprint = {
+      left: Math.max(r, plaqueW / 2),
+      right: Math.max(r, plaqueW / 2),
+      // Last line's baseline 8px above the circle; earlier lines above it.
+      top: r + (8 + (lines.length - 1) * LINE_GAP * pPx + pPx) / S,
+      bottom: r,
+    }
     meta.concepts.forEach((cid, j) => {
       const a = (j / meta.concepts.length) * Math.PI * 2 - Math.PI / 2 + i
+      const dx = Math.cos(a) * conceptR
+      const dy = Math.sin(a) * conceptR
+      const label = prettyId(cid)
+      // A name is drawn centred 13px below its lamp (radius 10 world units).
+      const half = worldWidth(label, labelFont(lPx), lPx) / 2
+      foot.left = Math.max(foot.left, half - dx)
+      foot.right = Math.max(foot.right, dx + half)
+      foot.bottom = Math.max(foot.bottom, dy + 10 + (13 + 0.3 * lPx) / S)
       const st = getConceptState(meta.id, cid)
       const band = st?.learnedAt || (st?.reviewCount ?? 0) > 0 ? masteryBand(st!.mastery) : 'unvisited'
-      nodes.push({
+      const node: FloorNode = {
         packId: meta.id,
         conceptId: cid,
-        label: prettyId(cid),
-        x: hx + Math.cos(a) * conceptR,
-        y: hy + Math.sin(a) * conceptR,
+        label,
+        x: 0,
+        y: 0,
         band,
         due: !!st && (st.reviewCount > 0 || !!st.learnedAt) && st.due <= t,
-      })
+      }
+      nodes.push(node)
+      local.push({ hall: i, dx, dy, node })
     })
+    halls.push({ packId: meta.id, title: meta.title, num, tone: hallTone(hallCategory(meta)), x: 0, y: 0, r, foot, lines })
   })
+  packHalls(halls.map((h) => h.foot), HALL_GAP).forEach((p, i) => {
+    halls[i].x = p.x
+    halls[i].y = p.y
+  })
+  for (const { hall, dx, dy, node } of local) {
+    node.x = halls[hall].x + dx
+    node.y = halls[hall].y + dy
+  }
 
   // ---- edges, precomputed ------------------------------------------------
   // Previously this fetched every concept's markdown to find cross-links:
@@ -139,10 +193,6 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   }
 
   // ---- canvas -------------------------------------------------------------
-  const canvas = document.createElement('canvas')
-  canvas.className = 'floor-canvas'
-  canvas.setAttribute('aria-hidden', 'true')
-  const ctx = canvas.getContext('2d')
   const reduced = prefersReducedMotion()
 
   // view transform: screen = world * scale + offset
@@ -159,8 +209,8 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
 
   function fitAll(): void {
     const pad = 60
-    const xs = [...nodes.map((n) => n.x), ...halls.map((h) => h.x - h.r), ...halls.map((h) => h.x + h.r)]
-    const ys = [...nodes.map((n) => n.y), ...halls.map((h) => h.y - h.r), ...halls.map((h) => h.y + h.r)]
+    const xs = [...halls.map((h) => h.x - h.foot.left), ...halls.map((h) => h.x + h.foot.right)]
+    const ys = [...halls.map((h) => h.y - h.foot.top), ...halls.map((h) => h.y + h.foot.bottom)]
     const minX = Math.min(...xs) - pad
     const maxX = Math.max(...xs) + pad
     const minY = Math.min(...ys) - pad
@@ -177,13 +227,16 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
     const w = canvas.width / dpr
     const h = canvas.height / dpr
     const pad = 44
-    const fit = Math.min((w - pad) / (hall.r * 2), (h - pad) / (hall.r * 2))
+    const fw = hall.foot.left + hall.foot.right
+    const fh = hall.foot.top + hall.foot.bottom
+    const fit = Math.min((w - pad) / fw, (h - pad) / fh)
     // Opening a hall is asking to read it: never below the names threshold.
     // The biggest hall (r≈192) fits a 360px phone at 0.73, which would have
     // opened it nameless; at 0.75 its 288px diameter still fits the canvas.
     scale = Math.min(Math.max(fit, NAMES_MIN_SCALE), 2.2)
-    ox = w / 2 - hall.x * scale
-    oy = h / 2 - hall.y * scale
+    // Centre the footprint, not the circle: the plaque above is part of it.
+    ox = w / 2 - (hall.x + (hall.foot.right - hall.foot.left) / 2) * scale
+    oy = h / 2 - (hall.y + (hall.foot.bottom - hall.foot.top) / 2) * scale
     draw(performance.now())
   }
 
@@ -233,19 +286,24 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
       ctx.stroke()
       ctx.setLineDash([])
       ctx.fillStyle = hallRgba(hall.tone, 0.95, wrap)
-      ctx.font = `500 ${Math.max(10, 11 * scale)}px "IBM Plex Mono", ui-monospace, monospace`
+      const px = plaquePx(scale)
+      ctx.font = plaqueFont(px)
       ctx.textAlign = 'center'
-      // Zoomed out, a hall is its number (labelPolicy); nudge the plaque
-      // inside the canvas when its hall is in view, but never drag a far-off
-      // hall's plaque into the frame (it would caption someone else's lamps).
-      const plaque = names.hallTitle ? `HALL ${hall.num} — ${hall.title.toUpperCase()}` : `HALL ${hall.num}`
-      const tw = ctx.measureText(plaque).width
+      // Zoomed out, a hall is its number (labelPolicy); up close, its plaque,
+      // wrapped to the hall's width at layout. Nudge the plaque inside the
+      // canvas when its hall is in view, but never drag a far-off hall's
+      // plaque into the frame (it would caption someone else's lamps).
+      const plaque = names.hallTitle ? hall.lines : [`HALL ${hall.num}`]
+      let tw = 0
+      for (const line of plaque) tw = Math.max(tw, ctx.measureText(line).width)
       const anchorX = sx(hall.x)
       const anchorY = sy(hall.y - hall.r) - 8
       const tx = Math.min(Math.max(anchorX, tw / 2 + 6), cw - tw / 2 - 6)
       const ch = canvas.height / dpr
       if (Math.abs(tx - anchorX) < 90 && anchorY > -20 && anchorY < ch + 20) {
-        ctx.fillText(plaque, tx, anchorY)
+        for (let k = 0; k < plaque.length; k++) {
+          ctx.fillText(plaque[k], tx, anchorY - (plaque.length - 1 - k) * LINE_GAP * px)
+        }
       }
     }
 
@@ -291,7 +349,7 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
       // label — culled when zoomed out (the lamps stay; names come with zoom)
       if (names.conceptNames || n === hovered) {
         ctx.fillStyle = n === hovered ? '#f2ede4' : 'rgba(197, 189, 177, 0.85)'
-        ctx.font = `600 ${Math.max(9, 11 * scale)}px "DM Sans", system-ui, sans-serif`
+        ctx.font = labelFont(labelPx(scale))
         ctx.textAlign = 'center'
         ctx.fillText(n.label, x, y + r + 13)
       }
@@ -353,7 +411,7 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   let pinchDist = 0
 
   const applyZoom = (factor: number, cx: number, cy: number): void => {
-    const next = Math.max(0.3, Math.min(3.5, scale * factor))
+    const next = Math.max(0.1, Math.min(3.5, scale * factor))
     const applied = next / scale
     scale = next
     // keep the point under the gesture fixed
