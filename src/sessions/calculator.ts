@@ -99,7 +99,10 @@ function mountCalculator(
 
   const renderJudgment = () => {
     root.replaceChildren(
-      stage('calculator', 'Judgment call', session.judgmentPrompt, [
+      // Named for the session, the question in the body: this is the screen
+      // that ends it, and a phone hides the page header (specs/017).
+      stage('calculator', 'Judgment call', session.title, [
+        el('p', { class: 'stage-lead' }, [session.judgmentPrompt]),
         mountMCQ({
           choices: session.judgmentChoices,
           answerIndex: session.judgmentAnswerIndex,

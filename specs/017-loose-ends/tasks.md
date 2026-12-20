@@ -24,7 +24,8 @@
 ## PR 2 — sessions and day
 
 - [x] 6. Result stages keep the session title (lab, blueprint, and after
-       review sequence, classify, audit); the verdict leads the result card.
+       review sequence, classify, audit, calculator — whose old test clicked a
+       selector that matched nothing and never reached the judgment); the verdict leads the result card.
        Tests first, red, then green
 - [x] 7. Tone tokens for kind icons and mastery tags; contrast.py pairs (9 tones
        × 2 themes, lowest 5.17:1); the in-page audit stays green (3016 texts).
