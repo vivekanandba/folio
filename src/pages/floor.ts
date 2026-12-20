@@ -66,8 +66,8 @@ const plaqueFont = (px: number): string => `500 ${px}px "IBM Plex Mono", ui-mono
 const labelFont = (px: number): string => `600 ${px}px "DM Sans", system-ui, sans-serif`
 /** Plaque lines sit this far apart, in font sizes. */
 const LINE_GAP = 1.25
-/** A concept name wraps past this many world units: long names on the side
- *  lamps otherwise widen a hall past a 320px phone. */
+/** A concept name wraps past this many world units, so a long name on a
+ *  side lamp does not widen its hall's footprint past its ring. */
 const LABEL_MAX = 120
 /** A hovered lamp grows to this radius (world units); the footprint uses it. */
 const LAMP_R_HOVER = 13
@@ -263,8 +263,9 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
     const fh = hall.foot.top + hall.foot.bottom
     const fit = Math.min((w - pad) / fw, (h - pad) / fh)
     // Opening a hall is asking to read it: never below the names threshold.
-    // Long names wrap (LABEL_MAX), so the widest footprint stays inside a
-    // 320px phone's canvas at 0.75; e2e opens every hall at 320 to hold this.
+    // e2e opens every hall at 360px and requires all its names on the canvas.
+    // The widest (Hall 01, twelve concepts) has 18px to spare either side there (measured); it is
+    // wider than a 320px phone's canvas, where the learner pans (specs/017).
     scale = Math.min(Math.max(fit, NAMES_MIN_SCALE), 2.2)
     // Centre the footprint, not the circle: the plaque above is part of it.
     ox = w / 2 - (hall.x + (hall.foot.right - hall.foot.left) / 2) * scale

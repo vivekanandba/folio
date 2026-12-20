@@ -51,6 +51,12 @@ specs/016 shipped with these known gaps (`specs/016-at-a-glance/tasks.md`):
   `apple-mobile-web-app-status-bar-style` when the installed app launches;
   `applyTheme` updates the meta, but whether iOS honours a change after launch
   cannot be checked without an iPhone. Recorded, not claimed (CON-VER-007).
+- **Phones narrower than 360px.** Hall 01 has twelve concepts. At the names
+  threshold its ring is about 315px across, wider than a 320px phone's canvas,
+  so there the learner pans to read it. Fixing that needs a different shape for
+  big halls (two rings of lamps), not packing. At 360px the e2e requires every
+  hall to open with all its names on the canvas, and Hall 01 has 18px to spare on
+  each side (measured). If a hall grows past that, the check fails and says which names are cut.
 - Trying it on a real phone, sound and haptics: the owner's checks
   (016 task 17).
 

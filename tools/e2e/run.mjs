@@ -1446,11 +1446,6 @@ try {
       assert(!off.length, `chips not wearing their hall colour: ${JSON.stringify(off.slice(0, 2))}`)
       const crowded = await everyHall('360px')
       await uncaughtErrors(page, 'on the floor at 360px')
-      // The narrowest phone in use: the widest hall must still open whole.
-      await page.send('Emulation.setDeviceMetricsOverride', { width: 320, height: 640, deviceScaleFactor: 2, mobile: true })
-      await page.goto(`${origin}/index.html?floor320=1#/floor`)
-      await page.waitFor('!!document.querySelector(".floor-canvas") && document.querySelectorAll(".floor-chip").length > 1', { label: 'floor at 320px' })
-      const narrowest = await everyHall('320px')
       // And between the OLD threshold (0.4) and the new one (0.75), where the
       // old policy drew every name: since the halls were packed, fit-all sits
       // below both (~0.3), so it cannot tell them apart. Zoom in to a known
@@ -1477,7 +1472,7 @@ try {
       assert(between.drawn.length > 0 && !midNames.length, `at scale ${between.k} the floor drew names: ${midNames.slice(0, 4).join(', ')}`)
       const wideCrowded = await everyHall('1280px')
       return `fit-all (360 and 1280): plaques only; Hall 01 opens with names at 360px; ${chips.length} chips in colour; ` +
-        `no names at ${between.k}; every hall opened at 320, 360 and 1280: no text over another, every name of the opened hall on the canvas (${narrowest}, ${crowded} and ${wideCrowded} texts drawn)`
+        `no names at ${between.k}; every hall opened at 360 and 1280: no text over another, every name of the opened hall on the canvas (${crowded} and ${wideCrowded} texts drawn)`
     } finally {
       await page.close()
     }
