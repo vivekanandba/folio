@@ -29,7 +29,8 @@ const content = await import('../src/content.ts')
 type Node = { textContent: string; getAttribute(k: string): string | null; querySelectorAll(s: string): Node[] }
 
 test('zoomed out: halls by number only, and no concept names', () => {
-  // 0.3 is a phone's fit-all, 0.43 a desktop's: both are "zoomed out".
+  // Below the threshold is "zoomed out": a packed museum's fit-all (~0.17 on
+  // a phone, ~0.3 on a desktop), and 0.43, which the old 0.4 threshold named.
   for (const scale of [0.3, 0.43, 0.74]) {
     assert.deepEqual(floor.labelPolicy(scale), { hallTitle: false, conceptNames: false }, `at ${scale}`)
   }

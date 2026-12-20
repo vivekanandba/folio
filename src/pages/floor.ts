@@ -23,6 +23,8 @@ interface FloorNode {
   packId: string
   conceptId: string
   label: string
+  /** The name, wrapped to at most LABEL_MAX world units a line. */
+  lines: string[]
   x: number
   y: number
   band: 'unvisited' | 'shaky' | 'developing' | 'solid'
@@ -44,11 +46,12 @@ interface Hall {
 }
 
 /**
- * Which names the floor draws at a zoom (specs/016). Zoomed out — a phone's
- * fit-all is ~0.3, a desktop's ~0.43 — fifteen hall circles overlap, their
- * centres ~63px apart on screen, so no name fits: a hall is its number, in its
- * colour, and the chips under the canvas say which number is which. Names
- * come with zoom.
+ * Which names the floor draws at a zoom (specs/016). Zoomed out — a whole
+ * museum's fit-all is ~0.17 on a phone and ~0.3 on a desktop since the halls
+ * were packed (specs/017) — names would be a few pixels high: a hall is its
+ * number, in its colour, and the chips under the canvas say which number is
+ * which. Names come with zoom, and the halls are packed so that from this
+ * scale up no name reaches another hall's.
  */
 export const NAMES_MIN_SCALE = 0.75
 export function labelPolicy(scale: number): { hallTitle: boolean; conceptNames: boolean } {
@@ -63,6 +66,11 @@ const plaqueFont = (px: number): string => `500 ${px}px "IBM Plex Mono", ui-mono
 const labelFont = (px: number): string => `600 ${px}px "DM Sans", system-ui, sans-serif`
 /** Plaque lines sit this far apart, in font sizes. */
 const LINE_GAP = 1.25
+/** A concept name wraps past this many world units: long names on the side
+ *  lamps otherwise widen a hall past a 320px phone. */
+const LABEL_MAX = 120
+/** A hovered lamp grows to this radius (world units); the footprint uses it. */
+const LAMP_R_HOVER = 13
 /** World units kept clear between two halls' footprints. */
 export const HALL_GAP = 24
 
@@ -108,6 +116,18 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   canvas.setAttribute('aria-hidden', 'true')
   const ctx = canvas.getContext('2d')
 
+  // Measure in the fonts that will draw. The webfonts arrive with
+  // display=swap, so measuring on first paint would size every footprint in
+  // the fallback; wait for them, but never longer than a moment (offline,
+  // or the font host unreachable: the fallback is then what draws).
+  const fonts = (document as Document & { fonts?: FontFaceSet }).fonts
+  if (fonts?.load) {
+    await Promise.race([
+      Promise.all([fonts.load(plaqueFont(10)), fonts.load(labelFont(9))]).catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, 1500)),
+    ])
+  }
+
   // ---- layout: concepts on a ring per hall, halls packed by footprint -----
   // Text width in WORLD units at the names threshold. That is the worst case:
   // below it only "HALL nn" is drawn, and above it the font grows no faster
@@ -149,17 +169,20 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
       const dx = Math.cos(a) * conceptR
       const dy = Math.sin(a) * conceptR
       const label = prettyId(cid)
-      // A name is drawn centred 13px below its lamp (radius 10 world units).
-      const half = worldWidth(label, labelFont(lPx), lPx) / 2
+      const lines = wrapWords(label, LABEL_MAX, (w) => worldWidth(w, labelFont(lPx), lPx))
+      // A name is drawn centred 13px below its lamp, a line per LINE_GAP;
+      // the lamp is at its largest when hovered.
+      const half = Math.max(...lines.map((l) => worldWidth(l, labelFont(lPx), lPx))) / 2
       foot.left = Math.max(foot.left, half - dx)
       foot.right = Math.max(foot.right, dx + half)
-      foot.bottom = Math.max(foot.bottom, dy + 10 + (13 + 0.3 * lPx) / S)
+      foot.bottom = Math.max(foot.bottom, dy + LAMP_R_HOVER + (13 + (lines.length - 1) * LINE_GAP * lPx + 0.3 * lPx) / S)
       const st = getConceptState(meta.id, cid)
       const band = st?.learnedAt || (st?.reviewCount ?? 0) > 0 ? masteryBand(st!.mastery) : 'unvisited'
       const node: FloorNode = {
         packId: meta.id,
         conceptId: cid,
         label,
+        lines,
         x: 0,
         y: 0,
         band,
@@ -207,7 +230,8 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   const wrap = el('div', { class: 'floor-wrap' })
   const tip = el('div', { class: 'floor-tip', hidden: 'true' })
 
-  function fitAll(): void {
+  /** The whole museum in view: the scale and offsets fitAll would set. */
+  function fitView(): { scale: number; ox: number; oy: number } {
     const pad = 60
     const xs = [...halls.map((h) => h.x - h.foot.left), ...halls.map((h) => h.x + h.foot.right)]
     const ys = [...halls.map((h) => h.y - h.foot.top), ...halls.map((h) => h.y + h.foot.bottom)]
@@ -217,10 +241,18 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
     const maxY = Math.max(...ys) + pad
     const w = canvas.width / dpr
     const h = canvas.height / dpr
-    scale = Math.min(w / (maxX - minX), h / (maxY - minY))
-    ox = w / 2 - ((minX + maxX) / 2) * scale
-    oy = h / 2 - ((minY + maxY) / 2) * scale
+    const k = Math.min(w / (maxX - minX), h / (maxY - minY))
+    return { scale: k, ox: w / 2 - ((minX + maxX) / 2) * k, oy: h / 2 - ((minY + maxY) / 2) * k }
   }
+  function fitAll(): void {
+    const v = fitView()
+    scale = v.scale
+    ox = v.ox
+    oy = v.oy
+  }
+  /** Zooming out stops at the whole museum: further out, even the "HALL nn"
+   *  numbers are wider than the halls they name (review of PR #87). */
+  const minScale = (): number => Math.min(0.3, fitView().scale)
 
   /** Fly the view to one hall — the phone way to walk the museum. */
   function focusHall(hall: Hall): void {
@@ -231,8 +263,8 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
     const fh = hall.foot.top + hall.foot.bottom
     const fit = Math.min((w - pad) / fw, (h - pad) / fh)
     // Opening a hall is asking to read it: never below the names threshold.
-    // The biggest hall (r≈192) fits a 360px phone at 0.73, which would have
-    // opened it nameless; at 0.75 its 288px diameter still fits the canvas.
+    // Long names wrap (LABEL_MAX), so the widest footprint stays inside a
+    // 320px phone's canvas at 0.75; e2e opens every hall at 320 to hold this.
     scale = Math.min(Math.max(fit, NAMES_MIN_SCALE), 2.2)
     // Centre the footprint, not the circle: the plaque above is part of it.
     ox = w / 2 - (hall.x + (hall.foot.right - hall.foot.left) / 2) * scale
@@ -267,6 +299,9 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   function draw(now: number): void {
     if (!ctx) return
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    // The zoom, readable from outside: the e2e checks the label policy at a
+    // known scale rather than at whatever fit-all happens to give.
+    canvas.dataset.scale = scale.toFixed(3)
     ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr)
     const sx = (x: number): number => x * scale + ox
     const sy = (y: number): number => y * scale + oy
@@ -290,15 +325,17 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
       ctx.font = plaqueFont(px)
       ctx.textAlign = 'center'
       // Zoomed out, a hall is its number (labelPolicy); up close, its plaque,
-      // wrapped to the hall's width at layout. Nudge the plaque inside the
-      // canvas when its hall is in view, but never drag a far-off hall's
-      // plaque into the frame (it would caption someone else's lamps).
+      // wrapped to the hall's width at layout. A number is nudged inside the
+      // canvas when its hall is in view (never a far-off hall's, which would
+      // caption someone else's lamps). A titled plaque is never nudged: its
+      // place is part of the hall's footprint, and moving it would carry it
+      // onto a neighbour's names (review of PR #87).
       const plaque = names.hallTitle ? hall.lines : [`HALL ${hall.num}`]
       let tw = 0
       for (const line of plaque) tw = Math.max(tw, ctx.measureText(line).width)
       const anchorX = sx(hall.x)
       const anchorY = sy(hall.y - hall.r) - 8
-      const tx = Math.min(Math.max(anchorX, tw / 2 + 6), cw - tw / 2 - 6)
+      const tx = names.hallTitle ? anchorX : Math.min(Math.max(anchorX, tw / 2 + 6), cw - tw / 2 - 6)
       const ch = canvas.height / dpr
       if (Math.abs(tx - anchorX) < 90 && anchorY > -20 && anchorY < ch + 20) {
         for (let k = 0; k < plaque.length; k++) {
@@ -321,7 +358,7 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
 
     // lamps
     for (const n of nodes) {
-      const r = (n === hovered ? 13 : 10) * scale
+      const r = (n === hovered ? LAMP_R_HOVER : 10) * scale
       const x = sx(n.x)
       const y = sy(n.y)
       // due pulse ring
@@ -346,12 +383,15 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
       ctx.strokeStyle = n.band === 'unvisited' ? '#57534e' : 'rgba(242, 237, 228, 0.5)'
       ctx.lineWidth = 1.2
       ctx.stroke()
-      // label — culled when zoomed out (the lamps stay; names come with zoom)
-      if (names.conceptNames || n === hovered) {
+      // label — culled when zoomed out (the lamps stay; names come with zoom).
+      // Zoomed out, a hovered lamp is named by the tooltip instead: drawn at
+      // that scale its name would be wider than the halls it crosses.
+      if (names.conceptNames) {
+        const px = labelPx(scale)
         ctx.fillStyle = n === hovered ? '#f2ede4' : 'rgba(197, 189, 177, 0.85)'
-        ctx.font = labelFont(labelPx(scale))
+        ctx.font = labelFont(px)
         ctx.textAlign = 'center'
-        ctx.fillText(n.label, x, y + r + 13)
+        for (let k = 0; k < n.lines.length; k++) ctx.fillText(n.lines[k], x, y + r + 13 + k * LINE_GAP * px)
       }
     }
   }
@@ -411,7 +451,7 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   let pinchDist = 0
 
   const applyZoom = (factor: number, cx: number, cy: number): void => {
-    const next = Math.max(0.1, Math.min(3.5, scale * factor))
+    const next = Math.max(minScale(), Math.min(3.5, scale * factor))
     const applied = next / scale
     scale = next
     // keep the point under the gesture fixed

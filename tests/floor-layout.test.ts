@@ -73,3 +73,9 @@ test('wrapWords keeps every line within the width unless the line is one word', 
   assert.deepEqual(wrapWords('HALL 01', 200, width), ['HALL 01'])
   assert.deepEqual(wrapWords('SUPERCALIFRAGILISTIC', 40, width), ['SUPERCALIFRAGILISTIC'])
 })
+
+test('a footprint that can never clear is refused, not searched for forever', () => {
+  assert.throws(() => packHalls([{ left: 1, right: 1, top: 1, bottom: 1 }, { left: Number.NaN, right: 1, top: 1, bottom: 1 }], 24), /extent of NaN/)
+  assert.throws(() => packHalls([{ left: 1, right: Infinity, top: 1, bottom: 1 }], 24), /extent of Infinity/)
+  assert.throws(() => packHalls([{ left: 1, right: 1, top: 1, bottom: 1 }], Number.NaN), /gap/)
+})

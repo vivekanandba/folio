@@ -1398,7 +1398,11 @@ try {
           const onCanvas = (b) => b.x1 > 0 && b.x0 < b.cw && b.y1 > 0 && b.y0 < b.ch
           const owned = [...document.querySelectorAll('.floor-mirror .floor-list')].map((ul) => [...ul.querySelectorAll('a')].map((a) => a.textContent))
           const chips = [...document.querySelectorAll('.floor-chip')]
-          const views = chips.map((c, i) => ({ c, label: /hall-/.test(c.className) ? 'hall ' + (i + 1) : 'whole museum', names: /hall-/.test(c.className) ? owned[i] : [] }))
+          // A name two halls share cannot be attributed to one of them by its
+          // text, so it is not counted for either — and the count says so.
+          const all = owned.flat()
+          const shared = new Set(all.filter((n, i) => all.indexOf(n) !== i))
+          const views = chips.map((c, i) => ({ c, hall: /hall-/.test(c.className), label: /hall-/.test(c.className) ? 'hall ' + (i + 1) : 'whole museum', names: /hall-/.test(c.className) ? owned[i].filter((n) => !shared.has(n)) : [] }))
           let drawn = 0
           const bad = []
           for (const v of views) {
@@ -1406,17 +1410,20 @@ try {
             v.c.click()
             const vis = window.__boxes.filter(onCanvas)
             drawn += vis.length
+            if (!vis.length) bad.push(v.label + ' drew nothing')
             const hits = overlaps(vis)
             if (hits.length) bad.push(v.label + ': ' + hits.slice(0, 3).join(' | '))
-            const whole = window.__boxes.filter((b) => b.x0 >= 0 && b.x1 <= b.cw && b.y0 >= 0 && b.y1 <= b.ch).map((b) => b.t)
-            const missing = v.names.filter((n) => !whole.includes(n))
+            // A long name is drawn as consecutive lines: join what was drawn
+            // WHOLE on the canvas, in drawing order, and look for each name.
+            const whole = ' ' + window.__boxes.filter((b) => b.x0 >= 0 && b.x1 <= b.cw && b.y0 >= 0 && b.y1 <= b.ch).map((b) => b.t).join(' ') + ' '
+            const missing = v.names.filter((n) => !whole.includes(' ' + n + ' '))
             if (missing.length) bad.push(v.label + ' does not show its own ' + missing.slice(0, 3).join(', '))
           }
-          return JSON.stringify({ drawn, views: views.length, owned: owned.length, bad })
+          return JSON.stringify({ drawn, views: views.length, owned: owned.length, shared: shared.size, bad })
         })()`)))
         assert(out.owned >= 15 && out.views >= 16, `expected 15 halls and the whole museum, found ${out.owned} halls in the list and ${out.views} chips`)
         assert(!out.bad.length, `at ${where}, ${out.bad.length} view(s) crowded or cut: ${out.bad.slice(0, 4).join(' ;; ')}`)
-        return out.drawn
+        return `${out.drawn}${out.shared ? ` (${out.shared} shared name(s) not attributable)` : ''}`
       }
       const whole = JSON.parse(await step('fit-all', () => after(`[...document.querySelectorAll('.floor-chip')].find((c) => c.textContent === 'Whole museum').click()`)))
       assert(whole.length > 0, 'fit-all drew nothing at all')
@@ -1439,17 +1446,38 @@ try {
       assert(!off.length, `chips not wearing their hall colour: ${JSON.stringify(off.slice(0, 2))}`)
       const crowded = await everyHall('360px')
       await uncaughtErrors(page, 'on the floor at 360px')
-      // And a desktop's fit-all (~0.43): the scale the OLD threshold (0.4)
-      // drew every name at. A phone's fit-all (~0.3) cannot tell them apart.
+      // The narrowest phone in use: the widest hall must still open whole.
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 320, height: 640, deviceScaleFactor: 2, mobile: true })
+      await page.goto(`${origin}/index.html?floor320=1#/floor`)
+      await page.waitFor('!!document.querySelector(".floor-canvas") && document.querySelectorAll(".floor-chip").length > 1', { label: 'floor at 320px' })
+      const narrowest = await everyHall('320px')
+      // And between the OLD threshold (0.4) and the new one (0.75), where the
+      // old policy drew every name: since the halls were packed, fit-all sits
+      // below both (~0.3), so it cannot tell them apart. Zoom in to a known
+      // scale, read back from the canvas, and look there (review of PR #87).
       await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
       await page.goto(`${origin}/index.html?floor1280=1#/floor`)
       await page.waitFor('!!document.querySelector(".floor-canvas") && document.querySelectorAll(".floor-chip").length > 1', { label: 'floor at 1280px' })
       const wide = JSON.parse(await step('desktop fit-all', () => after(`[...document.querySelectorAll('.floor-chip')].find((c) => c.textContent === 'Whole museum').click()`)))
       const wideNames = wide.filter((t) => !/^HALL \d\d$/.test(t))
       assert(wide.length > 0 && !wideNames.length, `desktop fit-all drew names: ${wideNames.slice(0, 4).join(', ')}`)
+      const scaleNow = async () => Number(await page.evaluate(`document.querySelector('.floor-canvas').dataset.scale`))
+      let between = null
+      for (let i = 0; i < 12 && between === null; i++) {
+        const k = await scaleNow()
+        if (k >= 0.4 && k < 0.75) {
+          // pointerleave redraws the canvas where it stands.
+          between = { k, drawn: JSON.parse(await step('redraw between thresholds', () => after(`document.querySelector('.floor-canvas').dispatchEvent(new Event('pointerleave'))`))) }
+        } else {
+          await page.evaluate(`document.querySelector('.floor-controls button[aria-label="${k < 0.4 ? 'Zoom in' : 'Zoom out'}"]').click()`)
+        }
+      }
+      assert(between, `could not reach a scale between 0.4 and 0.75 with the zoom buttons (at ${await scaleNow()})`)
+      const midNames = between.drawn.filter((t) => !/^HALL \d\d$/.test(t))
+      assert(between.drawn.length > 0 && !midNames.length, `at scale ${between.k} the floor drew names: ${midNames.slice(0, 4).join(', ')}`)
       const wideCrowded = await everyHall('1280px')
       return `fit-all (360 and 1280): plaques only; Hall 01 opens with names at 360px; ${chips.length} chips in colour; ` +
-        `every hall opened at 360 and 1280: no text over another, every name of the opened hall on the canvas (${crowded} and ${wideCrowded} texts drawn)`
+        `no names at ${between.k}; every hall opened at 320, 360 and 1280: no text over another, every name of the opened hall on the canvas (${narrowest}, ${crowded} and ${wideCrowded} texts drawn)`
     } finally {
       await page.close()
     }

@@ -26,6 +26,14 @@ export interface Footprint {
  * Deterministic: the spiral is a fixed sequence of points.
  */
 export function packHalls(feet: Footprint[], gap: number): { x: number; y: number }[] {
+  // A NaN or infinite extent can never clear anything, and the search below
+  // would spin forever on the main thread: refuse it here, loudly.
+  if (!Number.isFinite(gap) || gap < 0) throw new Error(`packHalls: gap must be finite and >= 0, got ${gap}`)
+  feet.forEach((f, i) => {
+    for (const v of [f.left, f.right, f.top, f.bottom]) {
+      if (!Number.isFinite(v) || v < 0) throw new Error(`packHalls: hall ${i} has a footprint extent of ${v}`)
+    }
+  })
   const placed: { x0: number; y0: number; x1: number; y1: number }[] = []
   const out: { x: number; y: number }[] = []
   // A step an eighth of the smallest footprint keeps the search fine enough to
