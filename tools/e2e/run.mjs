@@ -1413,10 +1413,14 @@ try {
             if (!vis.length) bad.push(v.label + ' drew nothing')
             const hits = overlaps(vis)
             if (hits.length) bad.push(v.label + ': ' + hits.slice(0, 3).join(' | '))
-            // A long name is drawn as consecutive lines: join what was drawn
-            // WHOLE on the canvas, in drawing order, and look for each name.
-            const whole = ' ' + window.__boxes.filter((b) => b.x0 >= 0 && b.x1 <= b.cw && b.y0 >= 0 && b.y1 <= b.ch).map((b) => b.t).join(' ') + ' '
-            const missing = v.names.filter((n) => !whole.includes(' ' + n + ' '))
+            // A long name is drawn as consecutive lines. Each name must EQUAL
+            // a run of consecutive texts drawn whole on the canvas — not merely
+            // appear inside the joined text, where "Cache" would be found in
+            // "Cache Invalidation" (review of PR #87).
+            const whole = window.__boxes.filter((b) => b.x0 >= 0 && b.x1 <= b.cw && b.y0 >= 0 && b.y1 <= b.ch).map((b) => b.t)
+            const runs = new Set()
+            for (let a = 0; a < whole.length; a++) for (let k = 1; k <= 4 && a + k <= whole.length; k++) runs.add(whole.slice(a, a + k).join(' '))
+            const missing = v.names.filter((n) => !runs.has(n))
             if (missing.length) bad.push(v.label + ' does not show its own ' + missing.slice(0, 3).join(', '))
           }
           return JSON.stringify({ drawn, views: views.length, owned: owned.length, shared: shared.size, bad })

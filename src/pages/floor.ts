@@ -120,12 +120,24 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   // display=swap, so measuring on first paint would size every footprint in
   // the fallback; wait for them, but never longer than a moment (offline,
   // or the font host unreachable: the fallback is then what draws).
+  //
+  // On a cold first load the font stylesheet itself may not have arrived, so
+  // the set holds no such face and load() answers [] at once: then wait for
+  // the set to settle as well, inside the same bound.
   const fonts = (document as Document & { fonts?: FontFaceSet }).fonts
   if (fonts?.load) {
+    const wantedAt = location.hash
+    let timer: ReturnType<typeof setTimeout> | undefined
     await Promise.race([
-      Promise.all([fonts.load(plaqueFont(10)), fonts.load(labelFont(9))]).catch(() => undefined),
-      new Promise((resolve) => setTimeout(resolve, 1500)),
+      Promise.all([fonts.load(plaqueFont(10)), fonts.load(labelFont(9))])
+        .then((found) => (found.some((f) => f.length === 0) ? fonts.ready : undefined))
+        .catch(() => undefined),
+      new Promise((resolve) => { timer = setTimeout(resolve, 1500) }),
     ])
+    clearTimeout(timer)
+    // The learner may have left while the floor waited: painting now would
+    // put the floor over the page they went to (review of PR #87).
+    if (location.hash !== wantedAt) return
   }
 
   // ---- layout: concepts on a ring per hall, halls packed by footprint -----
@@ -452,7 +464,9 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   let pinchDist = 0
 
   const applyZoom = (factor: number, cx: number, cy: number): void => {
-    const next = Math.max(minScale(), Math.min(3.5, scale * factor))
+    // Never let the floor push a zoom the other way: after a rotation the
+    // whole-museum scale can sit above where the learner already is.
+    const next = Math.max(Math.min(minScale(), scale), Math.min(3.5, scale * factor))
     const applied = next / scale
     scale = next
     // keep the point under the gesture fixed

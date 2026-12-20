@@ -68,3 +68,26 @@ test('every hall colour token is a #rrggbb the floor can read, or the canvas fal
   assert.ok(tokens.length >= 5, `found ${tokens.length} hall tokens`)
   for (const [, tone, value] of tokens) assert.match(value.trim(), /^#[0-9a-f]{6}$/i, `--hall-${tone}: ${value}`)
 })
+
+test('a floor still waiting for its fonts does not paint over the page the learner went to (review of PR #87)', async () => {
+  const doc = document as unknown as { fonts?: unknown }
+  let release: () => void = () => {}
+  doc.fonts = {
+    load: () => new Promise<unknown[]>((resolve) => { release = () => resolve([{}]) }),
+    ready: Promise.resolve(),
+  }
+  try {
+    location.hash = '#/floor'
+    const el = document.createElement('div') as unknown as HTMLElement & Node
+    const done = floor.renderFloor(el)
+    // Give the catalog loads their turn, so the render is parked on the fonts.
+    for (let i = 0; i < 50 && !(el.textContent ?? '').length; i++) await new Promise((r) => setTimeout(r, 0))
+    await new Promise((r) => setTimeout(r, 20))
+    location.hash = '#/review'
+    release()
+    await done
+    assert.equal(el.querySelectorAll('.floor-canvas').length, 0, 'the floor painted after the learner left it')
+  } finally {
+    delete doc.fonts
+  }
+})
