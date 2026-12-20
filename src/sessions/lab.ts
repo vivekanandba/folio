@@ -64,8 +64,11 @@ function mountLab(
     done = true
     handle?.pause()
     root.replaceChildren(
-      stage('lab', 'Machine room', score === session.goals.length ? 'Machine mastered' : 'Machine survives you — for now', [
+      // Titled with the session, not the verdict: on a phone the page header
+      // steps aside because the stage names the session (specs/017).
+      stage('lab', 'Machine room', session.title, [
         el('div', { class: 'result-card pop-in' }, [
+          el('p', { class: 'result-verdict' }, [score === session.goals.length ? 'Machine mastered' : 'Machine survives you — for now']),
           el('p', { class: 'score-hero' }, [`${score} / ${session.goals.length}`]),
           richBlock(session.debrief),
         ]),

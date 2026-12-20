@@ -179,6 +179,16 @@ PAIRS: list[tuple[str, str, float, str]] = [
     # visit calendar: each level a meaningful mark on the raised panel
     ("heat-2", "surface", 3.0, "visit calendar, a middling day on the card"),
     ("heat-3", "surface", 3.0, "visit calendar, busiest day on the card"),
+    # kind icons and mastery tags (specs/017): the tag is text, so 4.5 for all
+    ("tone-blue", "tone-blue-bg", 4.5, "blue kind icon / mastery tag on its tint"),
+    ("tone-gold", "tone-gold-bg", 4.5, "gold kind icon / mastery tag on its tint"),
+    ("tone-amber", "tone-amber-bg", 4.5, "amber kind icon / mastery tag on its tint"),
+    ("tone-violet", "tone-violet-bg", 4.5, "violet kind icon / mastery tag on its tint"),
+    ("tone-orchid", "tone-orchid-bg", 4.5, "orchid kind icon / mastery tag on its tint"),
+    ("tone-teal", "tone-teal-bg", 4.5, "teal kind icon / mastery tag on its tint"),
+    ("tone-orange", "tone-orange-bg", 4.5, "orange kind icon / mastery tag on its tint"),
+    ("tone-pink", "tone-pink-bg", 4.5, "pink kind icon / mastery tag on its tint"),
+    ("tone-sky", "tone-sky-bg", 4.5, "sky kind icon / mastery tag on its tint"),
 ]
 
 # aspirational (report, don't fail): muted should ideally hit 7:1 on main surfaces
