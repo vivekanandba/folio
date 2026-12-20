@@ -74,8 +74,8 @@ specs/016 shipped with these known gaps (`specs/016-at-a-glance/tasks.md`):
   `measureText`). Proven red against `main`'s layout.
 - **AC3** unit: the final stages of lab, blueprint, sequence, classify, audit
   and calculator (every kind whose final screen used to replace the title)
-  contain the session title. Every other `stage(` call in `src/sessions` already
-  passes `session.title`.
+  contain the session title. Every other session module's `stage(` calls already
+  pass `session.title` (flashcard.ts is a helper that is handed its title).
 - **AC4** `tools/contrast.py` checks every tone pair in both palettes; the
   in-page audit stays green by day and by night.
 - **AC5** e2e: the theme switch flips `data-theme`, `aria-pressed` and
