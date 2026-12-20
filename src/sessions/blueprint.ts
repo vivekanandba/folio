@@ -254,8 +254,11 @@ function mountBlueprint(
 
   function finish(passed: number): void {
     root.replaceChildren(
-      stage('blueprint', 'Drafting table', passed === session.rules.length ? 'Blueprint approved' : 'Back to the drawing board', [
+      // Titled with the session, not the verdict: on a phone the page header
+      // steps aside because the stage names the session (specs/017).
+      stage('blueprint', 'Drafting table', session.title, [
         el('div', { class: 'result-card pop-in' }, [
+          el('p', { class: 'result-verdict' }, [passed === session.rules.length ? 'Blueprint approved' : 'Back to the drawing board']),
           el('p', { class: 'score-hero' }, [`${passed} / ${session.rules.length}`]),
           richBlock(session.debrief),
         ]),

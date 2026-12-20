@@ -196,8 +196,10 @@ function mountClassify(
       if (score === max) burst(check)
       else shake(check)
       root.replaceChildren(
-        stage('classify', 'Sort bench', 'Bench cleared', [
+        // Named for the session: a phone hides the page header (specs/017).
+        stage('classify', 'Sort bench', session.title, [
           el('div', { class: 'result-card pop-in' }, [
+            el('p', { class: 'result-verdict' }, ['Bench cleared']),
             el('p', { class: 'score-hero' }, [`${score} / ${max}`]),
             richBlock(session.debrief),
             review,

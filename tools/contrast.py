@@ -179,6 +179,16 @@ PAIRS: list[tuple[str, str, float, str]] = [
     # visit calendar: each level a meaningful mark on the raised panel
     ("heat-2", "surface", 3.0, "visit calendar, a middling day on the card"),
     ("heat-3", "surface", 3.0, "visit calendar, busiest day on the card"),
+    # kind icons and mastery tags (specs/017): the tag is text, so 4.5 for all
+    ("tone-blue", "tone-blue-bg", 4.5, "blue kind icon / mastery tag on its tint"),
+    ("tone-gold", "tone-gold-bg", 4.5, "gold kind icon / mastery tag on its tint"),
+    ("tone-amber", "tone-amber-bg", 4.5, "amber kind icon / mastery tag on its tint"),
+    ("tone-violet", "tone-violet-bg", 4.5, "violet kind icon / mastery tag on its tint"),
+    ("tone-orchid", "tone-orchid-bg", 4.5, "orchid kind icon / mastery tag on its tint"),
+    ("tone-teal", "tone-teal-bg", 4.5, "teal kind icon / mastery tag on its tint"),
+    ("tone-orange", "tone-orange-bg", 4.5, "orange kind icon / mastery tag on its tint"),
+    ("tone-pink", "tone-pink-bg", 4.5, "pink kind icon / mastery tag on its tint"),
+    ("tone-sky", "tone-sky-bg", 4.5, "sky kind icon / mastery tag on its tint"),
 ]
 
 # aspirational (report, don't fail): muted should ideally hit 7:1 on main surfaces
@@ -190,7 +200,7 @@ SOFT_PAIRS: list[tuple[str, str, float, str]] = [
 
 def srgb_channel(c: float) -> float:
     c /= 255.0
-    return c / 12.92 if c <= 0.04045 * 12.92 else ((c + 0.055) / 1.055) ** 2.4
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
 
 def luminance(hex_color: str) -> float:
@@ -204,8 +214,21 @@ def ratio(fg: str, bg: str) -> float:
     return (l1 + 0.05) / (l2 + 0.05)
 
 
+def self_test() -> None:
+    """Known WCAG values, so a wrong formula fails the tool instead of
+    flattering the palette. Until specs/017 the sRGB threshold here was
+    0.04045 * 12.92 (0.52, not 0.04045): every channel below ~133/255 took the
+    linear branch, every ratio read high, and the day Finance progress fill
+    passed at a reported 4.5:1 while measuring 2.76:1 (review of PR #88)."""
+    for fg, bg, want in (("#777777", "#ffffff", 4.48), ("#595959", "#ffffff", 7.0), ("#000000", "#ffffff", 21.0), ("#767676", "#ffffff", 4.54)):
+        got = ratio(fg, bg)
+        if abs(got - want) > 0.01:
+            sys.exit(f"contrast: self-test failed: {fg} on {bg} is {want}:1 by WCAG, this tool says {got:.2f}:1")
+
+
 def main() -> int:
     global TOKENS
+    self_test()
     failures = 0
     for name, palette in PALETTES.items():
         TOKENS = palette

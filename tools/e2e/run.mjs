@@ -1597,6 +1597,52 @@ try {
     }
   })
 
+  await check('the theme switch flips the museum, says so, and is remembered (specs/017)', async () => {
+    const page = await browser.newPage()
+    try {
+      // A night device, so the switch has a default to move away from.
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] })
+      await page.goto(`${origin}/index.html?themesw=1#/`)
+      await page.waitFor('!!document.querySelector(".theme-toggle") && !!document.querySelector("main h1")', { label: 'today with the theme switch' })
+      const state = async () => JSON.parse(await page.evaluate(`JSON.stringify({
+        theme: document.documentElement.dataset.theme,
+        pressed: document.querySelector('.theme-toggle').getAttribute('aria-pressed'),
+        chrome: document.querySelector('meta[name="theme-color"]').getAttribute('content'),
+        bg: getComputedStyle(document.body).backgroundColor,
+        stored: localStorage.getItem('folio-theme'),
+      })`))
+      const before = await state()
+      assert(before.theme === 'night' && before.pressed === 'false' && before.stored === null,
+        `a night device should open at night, unpressed, with nothing stored: ${JSON.stringify(before)}`)
+      await page.evaluate(`document.querySelector('.theme-toggle').click()`)
+      const day = await state()
+      assert(day.theme === 'day', `clicking the switch left data-theme at ${day.theme}`)
+      assert(day.pressed === 'true', `the switch did not report itself pressed: ${day.pressed}`)
+      assert(day.chrome === '#f4f1ea', `the browser chrome colour stayed ${day.chrome}`)
+      assert(day.bg !== before.bg, `the page background did not change (${day.bg})`)
+      assert(day.stored === 'day', `the choice was not remembered: ${day.stored}`)
+      // The choice outlives the page — and beats the device's own setting.
+      await page.evaluate(`document.body.dataset.beforeReload = '1'`)
+      await page.goto(`${origin}/index.html?themesw=2#/`)
+      await page.waitFor('!document.body?.dataset.beforeReload && !!document.querySelector(".theme-toggle")', { label: 'reloaded with the switch' })
+      const again = await state()
+      assert(again.theme === 'day' && again.pressed === 'true' && again.chrome === '#f4f1ea',
+        `after a reload on a night device the day choice was lost: ${JSON.stringify(again)}`)
+      // And back.
+      await page.evaluate(`document.querySelector('.theme-toggle').click()`)
+      const back = await state()
+      assert(back.theme === 'night' && back.pressed === 'false' && back.chrome === '#141210' && back.stored === 'night',
+        `switching back did not restore night: ${JSON.stringify(back)}`)
+      await uncaughtErrors(page, 'while switching themes')
+      return 'night → day (pressed, chrome #f4f1ea, stored) → survives a reload on a night device → night'
+    } finally {
+      // Storage is shared by every page this browser opens: a remembered
+      // choice would override prefers-color-scheme in every later check.
+      try { await page.evaluate(`localStorage.removeItem('folio-theme')`) } catch { /* page gone */ }
+      await page.close()
+    }
+  })
+
   await check('the aurora tears itself down when its context is lost', async () => {
     const page = await browser.newPage()
     try {

@@ -55,6 +55,26 @@
   --heat-1: #1e4a44;
   --heat-2: #2c8f86;
   --heat-3: #4fd1c5;
+  /* Tones for kind icons and mastery tags (specs/017): one name, a night and
+     a day value, so a chip on paper is not a night chip pasted onto it. */
+  --tone-blue: #8ab4f8;
+  --tone-blue-bg: #182236;
+  --tone-gold: #e2c064;
+  --tone-gold-bg: #2a2312;
+  --tone-amber: #e5b567;
+  --tone-amber-bg: #2a2312;
+  --tone-violet: #c4b5fd;
+  --tone-violet-bg: #241d38;
+  --tone-orchid: #cf9bf5;
+  --tone-orchid-bg: #291d33;
+  --tone-teal: #4fd1c5;
+  --tone-teal-bg: #16302d;
+  --tone-orange: #f4a26b;
+  --tone-orange-bg: #2e1d12;
+  --tone-pink: #f490a8;
+  --tone-pink-bg: #321820;
+  --tone-sky: #7cc7ef;
+  --tone-sky-bg: #14242f;
   --bg-glow-1: #1a2b26;   /* faint teal wash, top-left */
   --bg-glow-2: #2a2118;   /* faint amber wash, bottom-right */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
@@ -102,7 +122,7 @@
   --shadow-2: 0 6px 18px rgba(60, 45, 20, 0.1);
   --shadow-3: 0 12px 32px rgba(60, 45, 20, 0.12);
   --shadow-4: 0 24px 60px rgba(60, 45, 20, 0.16);
-  --hall-finance: #b97a00;
+  --hall-finance: #a06a00;
   --hall-ai: #6250d6;
   --hall-software: #1a8a5c;
   --hall-math: #d2501f;
@@ -116,6 +136,24 @@
   --heat-1: #b9e0d9;
   --heat-2: #4c9f95;
   --heat-3: #0a6b62;
+  --tone-blue: #2f5ea8;
+  --tone-blue-bg: #e4ecf8;
+  --tone-gold: #725400;
+  --tone-gold-bg: #f6eed3;
+  --tone-amber: #835300;
+  --tone-amber-bg: #f8ecd5;
+  --tone-violet: #5a44c0;
+  --tone-violet-bg: #ece8fa;
+  --tone-orchid: #7d3aa8;
+  --tone-orchid-bg: #f2e7f9;
+  --tone-teal: #0a6b62;
+  --tone-teal-bg: #dcefeb;
+  --tone-orange: #a4441a;
+  --tone-orange-bg: #fbe8dc;
+  --tone-pink: #a8284f;
+  --tone-pink-bg: #fae4ea;
+  --tone-sky: #1d6487;
+  --tone-sky-bg: #e1f0f7;
 }
 
 * {
@@ -683,15 +721,15 @@ input[type='range'] {
   height: 28px;
 }
 
-.kind-icon.kind-detective { color: #8ab4f8; background: #182236; }
-.kind-icon.kind-decision { color: #e2c064; background: #2a2312; }
-.kind-icon.kind-audit { color: #c4b5fd; background: #241d38; }
-.kind-icon.kind-calculator { color: #4fd1c5; background: #16302d; }
-.kind-icon.kind-classify { color: #f4a26b; background: #2e1d12; }
-.kind-icon.kind-quiz { color: #f490a8; background: #321820; }
-.kind-icon.kind-sequence { color: #7cc7ef; background: #14242f; }
-.kind-icon.kind-estimate { color: #e5b567; background: #2a2312; }
-.kind-icon.kind-hotspot { color: #cf9bf5; background: #291d33; }
+.kind-icon.kind-detective { color: var(--tone-blue); background: var(--tone-blue-bg); }
+.kind-icon.kind-decision { color: var(--tone-gold); background: var(--tone-gold-bg); }
+.kind-icon.kind-audit { color: var(--tone-violet); background: var(--tone-violet-bg); }
+.kind-icon.kind-calculator { color: var(--tone-teal); background: var(--tone-teal-bg); }
+.kind-icon.kind-classify { color: var(--tone-orange); background: var(--tone-orange-bg); }
+.kind-icon.kind-quiz { color: var(--tone-pink); background: var(--tone-pink-bg); }
+.kind-icon.kind-sequence { color: var(--tone-sky); background: var(--tone-sky-bg); }
+.kind-icon.kind-estimate { color: var(--tone-amber); background: var(--tone-amber-bg); }
+.kind-icon.kind-hotspot { color: var(--tone-orchid); background: var(--tone-orchid-bg); }
 
 .session-hero {
   display: flex;
@@ -936,18 +974,6 @@ input[type='range'] {
   align-items: start;
   padding: 0.7rem 0;
   border-bottom: 1px solid var(--line);
-}
-
-.fact-index {
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 999px;
-  background: #182236;
-  color: #8ab4f8;
-  display: grid;
-  place-items: center;
-  font-size: 0.75rem;
-  font-weight: 700;
 }
 
 .fact-body {
@@ -1677,6 +1703,14 @@ input[type='range'] {
 .pack-card-body { padding: 1.1rem 1.2rem 1.2rem; }
 
 .stage .score-hero { color: #5eead4; }
+/* The verdict leads the result card now that the stage keeps the session's
+   title (specs/017). */
+.result-verdict {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
 
 @media (max-width: 760px) {
   .detective-layout,
@@ -2361,7 +2395,7 @@ details.deeper[open] > summary { border-bottom: 1px solid var(--line); margin-bo
 /* Explainer stage */
 .explainer-body { margin: 0.5rem 0 1rem; }
 .stage-explainer .stage-glow { background: radial-gradient(ellipse at 40% 0%, rgba(45,212,191,0.32), transparent 55%); }
-.kind-icon.kind-explainer { color: #4fd1c5; background: #16302d; }
+.kind-icon.kind-explainer { color: var(--tone-teal); background: var(--tone-teal-bg); }
 
 /* Widgets rendered on the dark explainer stage */
 .stage .viz-slot.widget-mounted {
@@ -2616,7 +2650,7 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
   background: radial-gradient(ellipse at 30% 0%, rgba(45, 212, 191, 0.3), transparent 55%),
     radial-gradient(ellipse at 80% 10%, rgba(245, 158, 11, 0.22), transparent 50%);
 }
-.kind-icon.kind-lab { color: #4fd1c5; background: #16302d; }
+.kind-icon.kind-lab { color: var(--tone-teal); background: var(--tone-teal-bg); }
 
 .lab-machine-room { display: grid; gap: 0.85rem; }
 .lab-sim {
@@ -2670,7 +2704,7 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
   background: radial-gradient(ellipse at 25% 0%, rgba(96, 165, 250, 0.3), transparent 55%),
     radial-gradient(ellipse at 75% 10%, rgba(45, 212, 191, 0.2), transparent 50%);
 }
-.kind-icon.kind-blueprint { color: #8ab4f8; background: #182236; }
+.kind-icon.kind-blueprint { color: var(--tone-blue); background: var(--tone-blue-bg); }
 
 .bp-tray {
   display: flex;
@@ -2894,8 +2928,8 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
 }
 
 .report-lamp .tag { text-transform: capitalize; }
-.tag.band-shaky { background: #2a2312; color: #e5b567; }
-.tag.band-developing { background: #182236; color: #8ab4f8; }
+.tag.band-shaky { background: var(--tone-amber-bg); color: var(--tone-amber); }
+.tag.band-developing { background: var(--tone-blue-bg); color: var(--tone-blue); }
 .tag.band-solid { background: var(--accent-soft); color: var(--accent); }
 
 .streak-grid {

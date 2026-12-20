@@ -257,6 +257,11 @@ test('giving up on a lab still ends it, with partial credit for what was held', 
   assert.equal(scores[0][1], session.goals.length, 'out of the number of goals')
   assert.ok(scores[0][0] >= 0 && scores[0][0] <= session.goals.length, 'with a score inside that range')
   assert.ok(node(host).querySelector('.score-hero'), 'and a result screen with the tally')
+  // On a phone the page header is hidden because the stage says the title
+  // (specs/017): the result stage must still say which session this was.
+  assert.equal(node(host).querySelector('.stage-title')?.textContent, (session as unknown as { title: string }).title,
+    'the result stage is titled with the session')
+  assert.ok(node(host).querySelector('.result-verdict')?.textContent, 'and keeps its verdict')
 })
 
 test('a lab that has ended cannot end again', () => {
@@ -360,6 +365,8 @@ test('a sequence can be reordered from the keyboard, and scored', () => {
   node(host).querySelectorAll('.primary').find((b) => /lock the order/i.test(b.textContent))!.click()
   assert.equal(scores.length, 1, 'locking the order reports a score')
   assert.equal(scores[0][1], session.steps.length, 'out of the number of steps')
+  assert.equal(node(host).querySelector('.stage-title')?.textContent, (session as unknown as { title: string }).title, 'the result stage names the session (specs/017)')
+  assert.equal(node(host).querySelector('.result-verdict')?.textContent, 'Order locked')
 })
 
 /* ------------------------------------------------------------ blueprint --- */
@@ -546,6 +553,9 @@ test('a blueprint wired to its spec inspects to a pass, and completes', async ()
   assert.equal(scores[0][0], session.rules.length, 'scoring every rule')
   assert.equal(scores[0][1], session.rules.length, 'out of every rule')
   assert.ok(node(host).querySelector('.score-hero'), 'and the result screen carries the tally')
+  assert.equal(node(host).querySelector('.stage-title')?.textContent, (session as unknown as { title: string }).title,
+    'the result stage is titled with the session (specs/017)')
+  assert.equal(node(host).querySelector('.result-verdict')?.textContent, 'Blueprint approved', 'and keeps its verdict')
 })
 
 test('a wire can be cut, and a component armed and let go', () => {

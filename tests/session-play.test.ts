@@ -91,6 +91,10 @@ test('classify: placing every card correctly scores full marks', async () => {
   const text = host.textContent
   assert.ok(text.includes('Correct'), 'a fully correct placement must be reported as such')
   assert.ok(!text.includes('Belongs in:'), 'nothing should be reported as misplaced')
+  // A phone hides the page header because the stage names the session
+  // (specs/017): the result stage must still do so.
+  assert.equal(host.querySelector('.stage-title')?.textContent, (session as unknown as { title: string }).title, 'the result stage names the session')
+  assert.equal(host.querySelector('.result-verdict')?.textContent, 'Bench cleared')
 })
 
 test('classify: the deck shows one card, and a tap on a bin files it and shows the next (specs/016)', async () => {
@@ -321,7 +325,8 @@ test('hotspot: clicking a bar reports whether it was the anomaly', async () => {
 })
 
 test('audit: scoring every pillar produces an overall verdict', async () => {
-  const { host } = mount('audit')
+  const session = samples('audit')[0] as { title: string }
+  const { host } = mount('audit', session)
   for (let pass = 0; pass < 12; pass++) {
     const buttons = host.querySelectorAll('.score-btn')
     if (!buttons.length) break
@@ -330,7 +335,8 @@ test('audit: scoring every pillar produces an overall verdict', async () => {
   }
   host.querySelector('.primary')?.click()
   await tick()
-  assert.ok(host.textContent.length > 0)
+  assert.ok(host.querySelector('.stage-kicker')?.textContent === 'Gap report', 'the gap report is shown')
+  assert.equal(host.querySelector('.stage-title')?.textContent, session.title, 'the gap report names the session (specs/017)')
 })
 
 test('decision: every branch walks to an ending', async () => {
@@ -379,15 +385,30 @@ test('flashcards: the deck can be graded to the end', async () => {
 })
 
 test('calculator: adjusting holdings and judging produces a verdict', async () => {
-  const { host } = mount('calculator')
+  const session = samples('calculator')[0] as { title: string; judgmentPrompt: string }
+  const { host, done } = mount('calculator', session)
   for (const input of host.querySelectorAll('input')) {
     input.value = '50'
     input.dispatchEvent({ type: 'input', target: input })
   }
   await tick()
-  host.querySelectorAll('.choice-btn')[0]?.click()
+  // Lock the lab and go to the judgment — the screen that ends the session.
+  const lock = host.querySelectorAll('.primary').find((b) => /judgment/i.test(b.textContent))
+  assert.ok(lock, 'the lab offers the way to the judgment')
+  lock!.click()
   await tick()
-  assert.ok(host.textContent.length > 0)
+  assert.equal(host.querySelector('.stage-kicker')?.textContent, 'Judgment call')
+  // Named for the session, with the question in the body: a phone hides the
+  // page header (specs/017).
+  assert.equal(host.querySelector('.stage-title')?.textContent, session.title, 'the judgment stage names the session')
+  assert.ok(host.textContent.includes(session.judgmentPrompt), 'and still asks its question')
+  // The judgment is a grid of tiles. The previous version of this test clicked
+  // '.choice-btn', matched nothing, and passed without ever judging.
+  const tile = host.querySelectorAll('.choice-tile')[0]
+  assert.ok(tile, 'the judgment offers its choices')
+  tile.click()
+  await tick()
+  assert.equal(done.length, 1, 'judging ends the session')
 })
 
 test('lab: moving every knob keeps the machine running', async () => {
