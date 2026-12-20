@@ -103,7 +103,9 @@ function mountAudit(
       }
       reportBody.push(richBlock(session.debrief))
       burst(finish)
-      root.replaceChildren(stage('audit', 'Gap report', 'Your gap report', reportBody))
+      // Named for the session (the kicker says it is the gap report): a phone
+      // hides the page header (specs/017).
+      root.replaceChildren(stage('audit', 'Gap report', session.title, reportBody))
       onComplete(total, max)
     })
     body.push(finish)

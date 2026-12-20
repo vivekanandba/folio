@@ -365,6 +365,8 @@ test('a sequence can be reordered from the keyboard, and scored', () => {
   node(host).querySelectorAll('.primary').find((b) => /lock the order/i.test(b.textContent))!.click()
   assert.equal(scores.length, 1, 'locking the order reports a score')
   assert.equal(scores[0][1], session.steps.length, 'out of the number of steps')
+  assert.equal(node(host).querySelector('.stage-title')?.textContent, (session as unknown as { title: string }).title, 'the result stage names the session (specs/017)')
+  assert.equal(node(host).querySelector('.result-verdict')?.textContent, 'Order locked')
 })
 
 /* ------------------------------------------------------------ blueprint --- */

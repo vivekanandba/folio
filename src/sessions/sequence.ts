@@ -99,7 +99,9 @@ function mountSequence(
       if (score === max) burst(check)
       else shake(check)
       root.replaceChildren(
-        stage('sequence', 'Put it in order', 'Order locked', [
+        // Named for the session: a phone hides the page header (specs/017).
+        stage('sequence', 'Put it in order', session.title, [
+          el('p', { class: 'result-verdict' }, ['Order locked']),
           el('p', { class: 'score-hero' }, [`${score} / ${max}`]),
           review,
           richBlock(session.debrief),

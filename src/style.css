@@ -122,7 +122,7 @@
   --shadow-2: 0 6px 18px rgba(60, 45, 20, 0.1);
   --shadow-3: 0 12px 32px rgba(60, 45, 20, 0.12);
   --shadow-4: 0 24px 60px rgba(60, 45, 20, 0.16);
-  --hall-finance: #b97a00;
+  --hall-finance: #a06a00;
   --hall-ai: #6250d6;
   --hall-software: #1a8a5c;
   --hall-math: #d2501f;
@@ -974,18 +974,6 @@ input[type='range'] {
   align-items: start;
   padding: 0.7rem 0;
   border-bottom: 1px solid var(--line);
-}
-
-.fact-index {
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 999px;
-  background: #182236;
-  color: #8ab4f8;
-  display: grid;
-  place-items: center;
-  font-size: 0.75rem;
-  font-weight: 700;
 }
 
 .fact-body {

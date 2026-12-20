@@ -91,6 +91,10 @@ test('classify: placing every card correctly scores full marks', async () => {
   const text = host.textContent
   assert.ok(text.includes('Correct'), 'a fully correct placement must be reported as such')
   assert.ok(!text.includes('Belongs in:'), 'nothing should be reported as misplaced')
+  // A phone hides the page header because the stage names the session
+  // (specs/017): the result stage must still do so.
+  assert.equal(host.querySelector('.stage-title')?.textContent, (session as unknown as { title: string }).title, 'the result stage names the session')
+  assert.equal(host.querySelector('.result-verdict')?.textContent, 'Bench cleared')
 })
 
 test('classify: the deck shows one card, and a tap on a bin files it and shows the next (specs/016)', async () => {
@@ -321,7 +325,8 @@ test('hotspot: clicking a bar reports whether it was the anomaly', async () => {
 })
 
 test('audit: scoring every pillar produces an overall verdict', async () => {
-  const { host } = mount('audit')
+  const session = samples('audit')[0] as { title: string }
+  const { host } = mount('audit', session)
   for (let pass = 0; pass < 12; pass++) {
     const buttons = host.querySelectorAll('.score-btn')
     if (!buttons.length) break
@@ -330,7 +335,8 @@ test('audit: scoring every pillar produces an overall verdict', async () => {
   }
   host.querySelector('.primary')?.click()
   await tick()
-  assert.ok(host.textContent.length > 0)
+  assert.ok(host.querySelector('.stage-kicker')?.textContent === 'Gap report', 'the gap report is shown')
+  assert.equal(host.querySelector('.stage-title')?.textContent, session.title, 'the gap report names the session (specs/017)')
 })
 
 test('decision: every branch walks to an ending', async () => {

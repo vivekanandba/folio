@@ -23,9 +23,15 @@
 
 ## PR 2 — sessions and day
 
-- [x] 6. Result stages keep the session title (lab, blueprint); the verdict
-       leads the result card. Tests first, red, then green
+- [x] 6. Result stages keep the session title (lab, blueprint, and after
+       review sequence, classify, audit); the verdict leads the result card.
+       Tests first, red, then green
 - [x] 7. Tone tokens for kind icons and mastery tags; contrast.py pairs (9 tones
-       × 2 themes, lowest 6.04:1); the in-page audit stays green (3016 texts)
+       × 2 themes, lowest 5.17:1); the in-page audit stays green (3016 texts).
+       Review found contrast.py's sRGB threshold wrong since #16 (0.04045 ×
+       12.92): every ratio read high (#777 on white: 12.19 for 4.48). Fixed,
+       with a self-test of known WCAG values (mutant: killed); the one pair
+       that then failed, day Finance fill on its track (2.76:1), is now
+       #a06a00 (3.55:1). The in-page audit had the right formula all along
 - [x] 8. e2e: the theme switch. Mutant (theme-color not updated): killed
 - [ ] 9. Baselines (pack-math-day 0.45%, the day kind icons); ship

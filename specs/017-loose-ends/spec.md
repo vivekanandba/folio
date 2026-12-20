@@ -22,9 +22,11 @@ specs/016 shipped with these known gaps (`specs/016-at-a-glance/tasks.md`):
    longest plaque ("HALL 15 — VECTORS, SPACE & UNCERTAINTY — CLASS XII,
    CHAPTERS 10–13") is wider than the phone.
 2. **A finished session can lose its name on a phone.** The phone hides the
-   page header because the stage repeats the title — but the lab and blueprint
-   result screens replace that title with a verdict ("Machine mastered"), so
-   nothing on screen says which session was finished.
+   page header because the stage repeats the title, but five kinds' result
+   screens replace that title: lab ("Machine mastered"), blueprint, sequence
+   ("Order locked"), classify ("Bench cleared") and audit ("Your gap report").
+   On those screens nothing says which session was finished. (The first draft
+   of this spec named only two; review of PR #88 found the other three.)
 3. **Dark chips by day.** Kind icons and the shaky/developing mastery tags keep
    night colours (literal hex) on the paper-white day theme.
 4. **No browser test clicks the theme switch.** The boot script and
@@ -69,7 +71,9 @@ specs/016 shipped with these known gaps (`specs/016-at-a-glance/tasks.md`):
 - **AC2** e2e at 360px and 1280px: opening each of the 15 halls, and the fit-all
   view, draws no two intersecting texts (boxes from the canvas's own
   `measureText`). Proven red against `main`'s layout.
-- **AC3** unit: the lab and blueprint result stages contain the session title.
+- **AC3** unit: the result stages of lab, blueprint, sequence, classify and
+  audit — every kind whose result screen used to replace the title — contain
+  the session title.
 - **AC4** `tools/contrast.py` checks every tone pair in both palettes; the
   in-page audit stays green by day and by night.
 - **AC5** e2e: the theme switch flips `data-theme`, `aria-pressed` and
