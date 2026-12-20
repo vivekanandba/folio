@@ -12,7 +12,14 @@
        every one of its own names whole on the canvas. Mutants: no gap in the
        packing (unit, killed); footprints without the names (e2e, killed —
        3 views crowded or cut)
-- [ ] 5. Baselines recaptured in the container; mutation-check; ship
+- [x] 5. Baselines recaptured in the container; mutation-check; ship — PR #87,
+       4 rounds. Round 1 (full review): 6 inline findings and 3 in the body;
+       320px found impossible and recorded as out of scope; 360px measured at
+       18px to spare. Rounds 2–3 each found defects in the previous round's
+       fixes, among them the floor painting over a page the learner had left
+       while it waited for fonts. Round 4 found nothing in the core. Mutants
+       killed: no gap in the packing, footprints without the names, a names
+       threshold of 0.4, the route guard disabled
 
 ## PR 2 — sessions and day
 

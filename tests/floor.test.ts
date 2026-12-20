@@ -71,7 +71,9 @@ test('every hall colour token is a #rrggbb the floor can read, or the canvas fal
 
 test('a floor still waiting for its fonts does not paint over the page the learner went to (review of PR #87)', async () => {
   const doc = document as unknown as { fonts?: unknown }
-  let release: () => void = () => {}
+  // load() is called once per font (and again after ready): release them all.
+  const resolvers: (() => void)[] = []
+  const release = (): void => { for (const r of resolvers) r() }
   // Resolves when the render is parked on the fonts — no fixed sleep, so the
   // test does not depend on how fast the catalog loads (CON-VER-008).
   let parked: () => void = () => {}
@@ -79,7 +81,7 @@ test('a floor still waiting for its fonts does not paint over the page the learn
   doc.fonts = {
     load: () => {
       parked()
-      return new Promise<unknown[]>((resolve) => { release = () => resolve([{}]) })
+      return new Promise<unknown[]>((resolve) => { resolvers.push(() => resolve([{}])) })
     },
     ready: Promise.resolve(),
   }
@@ -89,8 +91,10 @@ test('a floor still waiting for its fonts does not paint over the page the learn
     const done = floor.renderFloor(el)
     await isParked
     location.hash = '#/review'
+    const t0 = Date.now()
     release()
     await done
+    assert.ok(Date.now() - t0 < 1000, 'the render waited out the timer instead of the fonts it was released by')
     assert.equal(el.querySelectorAll('.floor-canvas').length, 0, 'the floor painted after the learner left it')
   } finally {
     delete doc.fonts
