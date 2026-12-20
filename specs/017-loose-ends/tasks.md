@@ -35,4 +35,7 @@
        that then failed, day Finance fill on its track (2.76:1), is now
        #a06a00 (3.55:1). The in-page audit had the right formula all along
 - [x] 8. e2e: the theme switch. Mutant (theme-color not updated): killed
-- [ ] 9. Baselines (pack-math-day 0.45%, the day kind icons); ship
+- [x] 9. Baselines (pack-math-day 0.45%, the day kind icons; halls-day and
+       floor-day for the Finance colour); ship — PR #88, 3 rounds. Round 1
+       found three more kinds without titles and contrast.py's formula; round 2
+       the calculator (and its vacuous test); round 3 nothing in the core
