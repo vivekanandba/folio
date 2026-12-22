@@ -141,7 +141,7 @@ test('mission-loop blueprint: the pipeline wins, both shortcuts fail', () => {
   assert.ok(passCount(s, nodes, [...chain, [4, 6]]) < s.rules.length, 'orient→commit is refused')
 })
 
-test('video-site edge blueprint: the layered front wins, both shortcuts and a lone gateway fail', () => {
+test('video-site edge blueprint: the described front wins; every other wire and any loose gateway fails', () => {
   const s = loadRules('sysarch-data-2026/sessions/07-edge-blueprint.json')
   const nodes = [
     N(1, 'user'), N(2, 'gslb'), N(3, 'lb'), N(4, 'gateway'), N(5, 'gateway'),
@@ -149,11 +149,34 @@ test('video-site edge blueprint: the layered front wins, both shortcuts and a lo
   ]
   const wires: Edge[] = [[1, 2], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [6, 7], [7, 8], [1, 9]]
   assert.equal(passCount(s, nodes, wires), s.rules.length)
-  assert.equal(passCount(s, nodes, [...wires, [1, 6]]), s.rules.length - 1, 'going round the gateway is refused')
-  assert.equal(passCount(s, nodes, [...wires, [6, 8]]), s.rules.length - 1, 'waiting on the encoder is refused')
-  assert.equal(passCount(s, nodes, [...wires, [3, 6]]), s.rules.length - 1, 'the load balancer skipping the gateway is refused')
-  const lone = nodes.filter((n) => n.uid !== 5)
-  assert.equal(passCount(s, lone, wires.filter(([a, b]) => a !== 5 && b !== 5)), s.rules.length - 1, 'one gateway is refused')
+  // Every wire that is not in the solution, one at a time.
+  const has = new Set(wires.map(([a, b]) => `${a}-${b}`))
+  let tried = 0
+  for (let a = 1; a <= 9; a++) {
+    for (let b = a + 1; b <= 9; b++) {
+      if (has.has(`${a}-${b}`)) continue
+      tried += 1
+      assert.ok(passCount(s, nodes, [...wires, [a, b]]) < s.rules.length, `${nodes[a - 1].part}-${nodes[b - 1].part} is refused`)
+    }
+  }
+  assert.equal(tried, 36 - wires.length)
+  // And no wire of the solution can be left out.
+  for (const w of wires) {
+    assert.ok(passCount(s, nodes, wires.filter((x) => x !== w)) < s.rules.length, `${w.join('-')} is needed`)
+  }
+  assert.ok(passCount(s, nodes.filter((n) => n.uid !== 5), wires.filter(([a, b]) => a !== 5 && b !== 5)) < s.rules.length, 'one gateway is refused')
+})
+
+test('eachConnected wants every instance wired, onlyWires refuses what is not listed', () => {
+  const nodes = [N(1, 'a'), N(2, 'a'), N(3, 'b'), N(4, 'c')]
+  const each = { rule: 'eachConnected', a: 'a', b: 'b', label: '' } as const
+  assert.deepEqual(evalRule(each, nodes, [[1, 3]]), { ok: false, offenders: [2] })
+  assert.equal(evalRule(each, nodes, [[1, 3], [3, 2]]).ok, true)
+  assert.equal(evalRule(each, [N(3, 'b')], []).ok, false, 'none placed is not "all wired"')
+  const only = { rule: 'onlyWires', pairs: [['a', 'b']] as [string, string][], label: '' } as const
+  assert.equal(evalRule(only, nodes, [[3, 1]]).ok, true, 'direction does not matter')
+  assert.deepEqual(evalRule(only, nodes, [[1, 3], [4, 2]]), { ok: false, offenders: [4, 2] })
+  assert.equal(evalRule(only, nodes, [[1, 2]]).ok, false, 'two of a kind need a pair too')
 })
 
 test('shortestHops + connectivityAvailability behave analytically', () => {

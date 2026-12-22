@@ -65,22 +65,22 @@
       "label": "The region's load balancer takes over"
     },
     {
-      "rule": "connected",
-      "a": "lb",
-      "b": "gateway",
-      "label": "It spreads requests over the gateways"
-    },
-    {
       "rule": "minCount",
       "part": "gateway",
       "count": 2,
-      "label": "At least two gateways on the board"
+      "label": "At least two gateways"
     },
     {
-      "rule": "connected",
+      "rule": "eachConnected",
+      "a": "gateway",
+      "b": "lb",
+      "label": "The load balancer feeds every gateway"
+    },
+    {
+      "rule": "eachConnected",
       "a": "gateway",
       "b": "service",
-      "label": "The gateway routes inwards"
+      "label": "Every gateway routes inwards"
     },
     {
       "rule": "noDirect",
@@ -93,12 +93,6 @@
       "a": "lb",
       "b": "service",
       "label": "The load balancer does not skip the gateway"
-    },
-    {
-      "rule": "noDirect",
-      "a": "gslb",
-      "b": "service",
-      "label": "Neither does the global balancer"
     },
     {
       "rule": "connected",
@@ -123,7 +117,41 @@
       "a": "user",
       "b": "cdn",
       "label": "Films come from nearby"
+    },
+    {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "user",
+          "gslb"
+        ],
+        [
+          "gslb",
+          "lb"
+        ],
+        [
+          "lb",
+          "gateway"
+        ],
+        [
+          "gateway",
+          "service"
+        ],
+        [
+          "service",
+          "broker"
+        ],
+        [
+          "broker",
+          "encoder"
+        ],
+        [
+          "user",
+          "cdn"
+        ]
+      ],
+      "label": "No other shortcuts"
     }
   ],
-  "debrief": "Some wires were forbidden, and they are the ones people add under pressure. **Anything → service** that skips the gateway ties that caller to your internals. **Service → encoder** is quick to write, and makes every upload as slow and as fragile as the slowest encoder.\n\nWhat this inspection did *not* prove: it counted two gateways without checking that the second one is wired in, and there is still one load balancer and one global balancer on the board. In production each of those is several machines behind one address."
+  "debrief": "Every wire outside the briefing was refused, and two of them are the ones people add under pressure. **Going round the gateway** ties that caller to your internals. **Service → encoder** is quick to write, and makes every upload as slow and as fragile as the slowest encoder.\n\nWhat this inspection did *not* prove: there is still one load balancer and one global balancer on this board. In production each of those is several machines behind one address."
 }

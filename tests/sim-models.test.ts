@@ -278,5 +278,6 @@ test('failover lab: only waiting for near followers wins, whatever is changed or
   assert.equal(attempt({ sync: 1 }, 2), false, 'killing the last follower does not make a far write quick')
   assert.equal(attempt({ sync: 1, followers: 1 }), false, 'nor does having only one')
   assert.equal(attempt({ sync: 1 }, 1, { sync: 0, followerReads: 0 }), false, 'nor does switching back afterwards')
+  assert.equal(attempt({ lagMs: 50 }, 1, { sync: 1 }), false, 'nor does starting to wait once the writes are gone')
   assert.equal(attempt({ sync: 1, lagMs: 50 }), true)
 })

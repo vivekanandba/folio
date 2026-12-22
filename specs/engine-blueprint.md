@@ -16,6 +16,12 @@ Declarative rules over an undirected graph of placed part-instances:
 - `pathExists from to` — any path between instances of the types.
 - `survivesKill from to` — for EVERY single node not of the endpoint types,
   removing it must leave a from→to path. Offenders are the SPOFs.
+- `eachConnected a b` — EVERY placed `a` touches some `b`; the offenders are the
+  loose ones. (`connected` is content with a single wired instance, so a spare
+  box could sit on the board unwired and pass.)
+- `onlyWires pairs` — any wire between part types not listed is refused.
+  Prefer it when a briefing describes one exact structure: a list of forbidden
+  wires always leaves one out (PR #89, two review rounds).
 
 ## Invariants
 
