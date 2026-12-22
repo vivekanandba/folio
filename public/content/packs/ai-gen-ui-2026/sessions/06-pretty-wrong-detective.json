@@ -1,0 +1,46 @@
+{
+  "id": "pretty-wrong-detective",
+  "kind": "detective",
+  "title": "The beautiful wrong chart",
+  "conceptIds": [
+    "controlled-ui"
+  ],
+  "intro": "Finance finds that a chart in the assistant shows 14% growth. The accounts say 4%.",
+  "meterLabel": "Evidence for where the error arose",
+  "facts": [
+    {
+      "label": "The component",
+      "value": "Draws exactly the numbers it is given.",
+      "signal": 3
+    },
+    {
+      "label": "The agent's log",
+      "value": "It read the figure from a long table in its context and typed it into the call.",
+      "signal": 4
+    },
+    {
+      "label": "The same question again",
+      "value": "Shows 4% this time.",
+      "signal": 4
+    },
+    {
+      "label": "The data source",
+      "value": "Correct and up to date.",
+      "signal": 2
+    },
+    {
+      "label": "The description of the chart",
+      "value": "Clear. It picked the right component.",
+      "signal": 1
+    }
+  ],
+  "question": "How do you prevent this for good?",
+  "choices": [
+    "Ask the agent to be more careful",
+    "Let the component fetch the figures itself; the agent passes only which report and period",
+    "Use a different kind of chart",
+    "Show the chart only to finance"
+  ],
+  "answerIndex": 1,
+  "debrief": "The agent **copied** a number and slipped. It chose the right chart and the source was right; the mistake happened in between, where a language model was used as a copying machine. That it goes well the next time makes it worse, not better.\n\nHave it pass \"growth, Q3\" and let the component fetch the value. The agent then decides *what* to show and never touches *how much*. A request to be careful lowers the odds and leaves the hole."
+}

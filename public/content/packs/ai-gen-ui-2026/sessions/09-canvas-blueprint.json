@@ -1,0 +1,117 @@
+{
+  "id": "canvas-blueprint",
+  "kind": "blueprint",
+  "title": "Wire a shared to-do app",
+  "conceptIds": [
+    "shared-canvas",
+    "gen-ui-spectrum"
+  ],
+  "intro": "The user and the agent share a list, and there is a guard at the dangerous door.",
+  "briefing": "The **user** works in the **app**. The app and the **agent** talk through the **event stream**, never directly. The **task list** belongs to the app. Deleting everything goes from the app to a **confirmation**, which is the only thing that can reach the **delete action**.",
+  "parts": [
+    {
+      "id": "user",
+      "label": "User",
+      "fixed": true
+    },
+    {
+      "id": "app",
+      "label": "App (screen)",
+      "max": 1
+    },
+    {
+      "id": "stream",
+      "label": "Event stream",
+      "max": 1
+    },
+    {
+      "id": "agent",
+      "label": "Agent",
+      "max": 1
+    },
+    {
+      "id": "list",
+      "label": "Task list",
+      "max": 1
+    },
+    {
+      "id": "confirm",
+      "label": "Confirmation",
+      "max": 1
+    },
+    {
+      "id": "delete",
+      "label": "Delete everything",
+      "max": 1
+    }
+  ],
+  "rules": [
+    {
+      "rule": "connected",
+      "a": "user",
+      "b": "app",
+      "label": "The user works in the app"
+    },
+    {
+      "rule": "connected",
+      "a": "app",
+      "b": "list",
+      "label": "The app owns the list"
+    },
+    {
+      "rule": "connected",
+      "a": "app",
+      "b": "stream",
+      "label": "The app sends and receives events"
+    },
+    {
+      "rule": "connected",
+      "a": "stream",
+      "b": "agent",
+      "label": "…and so does the agent"
+    },
+    {
+      "rule": "connected",
+      "a": "app",
+      "b": "confirm",
+      "label": "A dangerous wish leads to a question"
+    },
+    {
+      "rule": "connected",
+      "a": "confirm",
+      "b": "delete",
+      "label": "Only a yes gets through"
+    },
+    {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "user",
+          "app"
+        ],
+        [
+          "app",
+          "list"
+        ],
+        [
+          "app",
+          "stream"
+        ],
+        [
+          "stream",
+          "agent"
+        ],
+        [
+          "app",
+          "confirm"
+        ],
+        [
+          "confirm",
+          "delete"
+        ]
+      ],
+      "label": "No side doors"
+    }
+  ],
+  "debrief": "Two wires are missing on purpose. **Agent → task list**: if the agent changed it behind the app's back, the screen and the truth would drift apart. Its changes arrive as events, and the app applies them. **Agent → delete**: whatever the prompt says, there is no way there except past a person.\n\nThis board is an interface design, not a security system: the server must check the same rights again."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "ai-gen-ui-2026",
+  "title": "Generative UI — Agents You Can Click",
+  "subject": "ai-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'Build Interactive Agents with Generative UI' (DeepLearning.AI × CopilotKit, own completion). Vendor-taught course. Not affiliated; for personal revision only.",
+  "summary": "When a paragraph is the wrong answer: three ways to let an agent show something instead of saying it, how to choose between them, and how agent and user can work on the same screen.",
+  "tags": [
+    "generative-ui",
+    "agents",
+    "frontend",
+    "react",
+    "ag-ui",
+    "a2ui",
+    "mcp-apps",
+    "shared-state"
+  ],
+  "concepts": [
+    "gen-ui-spectrum",
+    "controlled-ui",
+    "declarative-ui",
+    "shared-canvas"
+  ],
+  "sessions": [
+    "01-spectrum-explainer.json",
+    "02-spectrum-classify.json",
+    "03-controlled-explainer.json",
+    "04-render-sequence.json",
+    "05-looser-explainer.json",
+    "06-pretty-wrong-detective.json",
+    "07-canvas-explainer.json",
+    "08-tool-or-state-classify.json",
+    "09-canvas-blueprint.json",
+    "10-genui-quiz.json"
+  ]
+}

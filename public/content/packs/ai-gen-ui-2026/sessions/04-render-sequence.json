@@ -1,0 +1,41 @@
+{
+  "id": "render-sequence",
+  "kind": "sequence",
+  "title": "From question to clickable card",
+  "conceptIds": [
+    "controlled-ui"
+  ],
+  "intro": "Someone types: \"Find me a flight to Istanbul on Friday.\"",
+  "prompt": "Put the steps in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "The flight card is registered with name, description and data shape"
+    },
+    {
+      "id": "s2",
+      "text": "The agent searches for flights with an ordinary tool"
+    },
+    {
+      "id": "s3",
+      "text": "It calls the flight card tool with the results"
+    },
+    {
+      "id": "s4",
+      "text": "The call is passed to the browser"
+    },
+    {
+      "id": "s5",
+      "text": "The data is checked, and your card is drawn"
+    },
+    {
+      "id": "s6",
+      "text": "The user clicks \"Select\" on one of the flights"
+    },
+    {
+      "id": "s7",
+      "text": "The choice returns to the agent as the tool's result, and it continues"
+    }
+  ],
+  "debrief": "Registration comes first, before anybody asks anything: the agent can only choose from what it has been told exists. And note where the work happens: searching runs on the server, drawing in the browser. For the agent both look the same, two tools."
+}

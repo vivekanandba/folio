@@ -1,0 +1,68 @@
+{
+  "id": "spectrum-classify",
+  "kind": "classify",
+  "title": "Which approach would you use?",
+  "conceptIds": [
+    "gen-ui-spectrum",
+    "declarative-ui"
+  ],
+  "intro": "Seven requests at an online shop. Choose the cheapest approach that is good enough.",
+  "buckets": [
+    {
+      "id": "control",
+      "label": "Controlled",
+      "hint": "Seen by everyone; must be right",
+      "tone": "cool"
+    },
+    {
+      "id": "decl",
+      "label": "Declarative",
+      "hint": "Many variants, few users each",
+      "tone": "warm"
+    },
+    {
+      "id": "open",
+      "label": "Open-ended",
+      "hint": "Nobody could plan for it",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "The payment form",
+      "bucketId": "control"
+    },
+    {
+      "id": "c2",
+      "text": "The product card in search results",
+      "bucketId": "control"
+    },
+    {
+      "id": "c3",
+      "text": "Internal dashboards that each team wants differently",
+      "bucketId": "decl"
+    },
+    {
+      "id": "c4",
+      "text": "Forty kinds of service form, each used a few times a month",
+      "bucketId": "decl"
+    },
+    {
+      "id": "c5",
+      "text": "The same summary on the web, on phones and in a chat app",
+      "bucketId": "decl"
+    },
+    {
+      "id": "c6",
+      "text": "\"Show me with an animation how this lock works\"",
+      "bucketId": "open"
+    },
+    {
+      "id": "c7",
+      "text": "Sketch on the whiteboard app that the team already uses",
+      "bucketId": "open"
+    }
+  ],
+  "debrief": "Two questions: **how many people see it?** and **how many different ones are there?** Many people, few kinds: build it. Few people, many kinds: blocks. One person, once: let it improvise.\n\nPayment is controlled for one more reason: nothing in it should be a surprise."
+}

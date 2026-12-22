@@ -273,6 +273,12 @@ test('feedback-analyser blueprint: helpers need the method, and only the main ag
       ['interviews', 'skill'], ['surveys', 'skill'], ['main', 'report']])
 })
 
+test('shared to-do blueprint: changes go through the app, deletion through a person', () => {
+  onlyThisWins('ai-gen-ui-2026/sessions/09-canvas-blueprint.json',
+    ['user', 'app', 'stream', 'agent', 'list', 'confirm', 'delete'],
+    [['user', 'app'], ['app', 'list'], ['app', 'stream'], ['stream', 'agent'], ['app', 'confirm'], ['confirm', 'delete']])
+})
+
 test('shortestHops + connectivityAvailability behave analytically', () => {
   const nodes = [N(1, 'a'), N(2, 'm'), N(3, 'm'), N(4, 'b')]
   const parallel: Edge[] = [[1, 2], [2, 4], [1, 3], [3, 4]]

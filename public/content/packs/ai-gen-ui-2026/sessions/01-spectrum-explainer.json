@@ -1,0 +1,54 @@
+{
+  "id": "spectrum-explainer",
+  "kind": "explainer",
+  "title": "Who holds the pen?",
+  "conceptIds": [
+    "gen-ui-spectrum"
+  ],
+  "intro": "You ask for flights. The agent sends eleven lines of text. There must be a better way.",
+  "steps": [
+    {
+      "title": "Show, don't tell",
+      "body": "A table to compare, a form to fill in, a chart to explore. Some answers are not sentences."
+    },
+    {
+      "title": "You hold the pen",
+      "body": "**Controlled.** You draw the flight card. The agent decides to use it and fills in the times. It always looks right, and someone had to build it."
+    },
+    {
+      "title": "You share the pen",
+      "body": "**Declarative.** You provide blocks and a style. The agent puts a page together from them. Rarely beautiful, nearly always good enough."
+    },
+    {
+      "title": "It holds the pen",
+      "body": "**Open-ended.** The agent writes the interface. Sometimes wonderful, sometimes odd, always slower.",
+      "viz": {
+        "type": "annotated",
+        "title": "What does one more screen cost you?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Controlled",
+            "value": 4,
+            "note": "A component: design, build, test."
+          },
+          {
+            "label": "Declarative",
+            "value": 1,
+            "note": "Nothing, if the blocks are there."
+          },
+          {
+            "label": "Open-ended",
+            "value": 1,
+            "note": "Nothing, except the surprise."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Most products use all three",
+      "body": "Hand-built for the screens everyone sees, blocks for the long tail, and the open end for what nobody expected."
+    }
+  ],
+  "recap": "**Controlled, declarative, open-ended: the pen moves from you to the agent.**\n\n- More freedom means less certainty, more time, more cost.\n- Hand-build what most people see.\n- Agents need a stream of events both ways, not request and reply."
+}

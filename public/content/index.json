@@ -22,6 +22,10 @@
       "ai-agent-skills-2026::writing-a-skill"
     ],
     [
+      "ai-agent-skills-2026::writing-a-skill",
+      "ai-gen-ui-2026::controlled-ui"
+    ],
+    [
       "ai-agentic-engg-2026::agent-foundations",
       "ai-agentic-engg-2026::agentic-mcp"
     ],
@@ -84,6 +88,18 @@
     [
       "ai-fast-inf-2026::memory-wall",
       "ai-vllm-inf-2026::quantization"
+    ],
+    [
+      "ai-gen-ui-2026::controlled-ui",
+      "ai-gen-ui-2026::declarative-ui"
+    ],
+    [
+      "ai-gen-ui-2026::gen-ui-spectrum",
+      "ai-mcp-2026::mcp-architecture"
+    ],
+    [
+      "ai-gen-ui-2026::shared-canvas",
+      "ai-voice-2026::voice-in-an-app"
     ],
     [
       "ai-mcp-2026::mcp-architecture",

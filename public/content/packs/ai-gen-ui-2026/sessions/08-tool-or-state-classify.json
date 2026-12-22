@@ -1,0 +1,67 @@
+{
+  "id": "tool-or-state-classify",
+  "kind": "classify",
+  "title": "Action or shared thing?",
+  "conceptIds": [
+    "shared-canvas"
+  ],
+  "intro": "A project-planning app with an agent inside. How should each be connected?",
+  "buckets": [
+    {
+      "id": "tool",
+      "label": "Front-end tool",
+      "hint": "Something that is done once",
+      "tone": "cool"
+    },
+    {
+      "id": "state",
+      "label": "Shared state",
+      "hint": "Something both keep changing",
+      "tone": "warm"
+    },
+    {
+      "id": "confirm",
+      "label": "Needs a person's yes",
+      "hint": "Costly or not to be undone",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Open the calendar panel",
+      "bucketId": "tool"
+    },
+    {
+      "id": "c2",
+      "text": "Highlight overdue tasks for a moment",
+      "bucketId": "tool"
+    },
+    {
+      "id": "c3",
+      "text": "The list of tasks and who does them",
+      "bucketId": "state"
+    },
+    {
+      "id": "c4",
+      "text": "The filter that is currently set",
+      "bucketId": "state"
+    },
+    {
+      "id": "c5",
+      "text": "The text of the project description",
+      "bucketId": "state"
+    },
+    {
+      "id": "c6",
+      "text": "Delete the project",
+      "bucketId": "confirm"
+    },
+    {
+      "id": "c7",
+      "text": "Email the plan to the client",
+      "bucketId": "confirm"
+    }
+  ],
+  "debrief": "A tool is a **verb**, state is a **noun**. If both of you need to know how it stands right now, it is state. And some verbs should not be left to the agent alone: ask whether you would let a new colleague do it unasked on the first day."
+}
