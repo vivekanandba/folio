@@ -1,0 +1,73 @@
+{
+  "id": "read-or-act-classify",
+  "kind": "classify",
+  "title": "Read, act, or ask first?",
+  "conceptIds": [
+    "seeing-and-clicking",
+    "trust-on-the-web"
+  ],
+  "intro": "Eight tasks for a browser agent. What does each need?",
+  "buckets": [
+    {
+      "id": "read",
+      "label": "Reading is enough",
+      "hint": "One page, nothing changes",
+      "tone": "cool"
+    },
+    {
+      "id": "act",
+      "label": "Clicking, without asking",
+      "hint": "It takes clicks, but nothing changes for good",
+      "tone": "warm"
+    },
+    {
+      "id": "ask",
+      "label": "Ask before the last click",
+      "hint": "It would be hard to undo",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "List all prices on this page",
+      "bucketId": "read"
+    },
+    {
+      "id": "c2",
+      "text": "Is there an opening time here?",
+      "bucketId": "read"
+    },
+    {
+      "id": "c3",
+      "text": "Find the cheapest of the hotels, going through all the result pages",
+      "bucketId": "act"
+    },
+    {
+      "id": "c4",
+      "text": "Open the third course and summarise its lessons",
+      "bucketId": "act"
+    },
+    {
+      "id": "c5",
+      "text": "Set the filter to \"free of charge\" and count the results",
+      "bucketId": "act"
+    },
+    {
+      "id": "c6",
+      "text": "Book the room",
+      "bucketId": "ask"
+    },
+    {
+      "id": "c7",
+      "text": "Send the application form",
+      "bucketId": "ask"
+    },
+    {
+      "id": "c8",
+      "text": "Cancel my subscription",
+      "bucketId": "ask"
+    }
+  ],
+  "debrief": "The line between the second and the third group isn't the number of clicks but the question: **what if it was wrong?** Set a filter wrongly, and you set it again. A wrong application is out in the world.\n\nIn the third group the agent can do nearly everything beforehand: find, fill in, show. Only the last click is yours."
+}

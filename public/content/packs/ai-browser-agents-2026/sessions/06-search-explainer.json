@@ -1,0 +1,49 @@
+{
+  "id": "search-explainer",
+  "kind": "explainer",
+  "title": "The second-best restaurant",
+  "conceptIds": [
+    "trying-before-choosing"
+  ],
+  "intro": "You always go to the first good restaurant you found. The best one is a street further on. You will never know.",
+  "steps": [
+    {
+      "title": "Exploit",
+      "body": "Take what is good as far as you know. Quick, and sometimes second best."
+    },
+    {
+      "title": "Explore",
+      "body": "Try something new. Costs time, and sometimes finds something better."
+    },
+    {
+      "title": "Both, in the right mixture",
+      "body": "Go often where it was good. Now and then where you've hardly ever been."
+    },
+    {
+      "title": "Tree search",
+      "body": "Try paths, carry back how they ended, and next time choose a little better.",
+      "viz": {
+        "type": "annotated",
+        "title": "What gets carried back?",
+        "prompt": "The task: find the course. Tap each.",
+        "points": [
+          {
+            "label": "This path led to the course page",
+            "value": 4,
+            "note": "All steps along it gain in value."
+          },
+          {
+            "label": "This one ended in a forum discussion",
+            "value": 1,
+            "note": "Right subject, wrong kind of page. The steps lose value."
+          }
+        ]
+      }
+    },
+    {
+      "title": "And learn from it",
+      "body": "\"This click was better than that one.\" Thousands of such pairs, and the agent needs to search less."
+    }
+  ],
+  "recap": "**Good paths more often, unknown ones now and then.**\n\n- Choose, extend, play through, carry back.\n- A critic compares; pairs train the agent.\n- Searching on live pages does real things.\n- One website isn't proof."
+}

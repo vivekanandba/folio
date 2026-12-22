@@ -1,0 +1,62 @@
+{
+  "id": "ahead-or-open-classify",
+  "kind": "classify",
+  "title": "Before or on opening?",
+  "conceptIds": [
+    "photo-feed",
+    "typeahead"
+  ],
+  "intro": "Seven results that someone wants to see. Work them out in advance or only when asked?",
+  "buckets": [
+    {
+      "id": "ahead",
+      "label": "In advance",
+      "hint": "Read often and changes seldom, or must be instant",
+      "tone": "cool"
+    },
+    {
+      "id": "open",
+      "label": "On request",
+      "hint": "Rarely read, different every time, or too many copies to write",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "The ten best-selling books, on the front page",
+      "bucketId": "ahead"
+    },
+    {
+      "id": "c2",
+      "text": "Suggestions for the first letters of a search",
+      "bucketId": "ahead"
+    },
+    {
+      "id": "c3",
+      "text": "Your timeline, which you open thirty times a day",
+      "bucketId": "ahead"
+    },
+    {
+      "id": "c4",
+      "text": "A tax statement that is downloaded once a year",
+      "bucketId": "open"
+    },
+    {
+      "id": "c5",
+      "text": "The route from here to an address you just typed",
+      "bucketId": "open"
+    },
+    {
+      "id": "c6",
+      "text": "Posts by a singer with 50 million followers, for each fan's list",
+      "bucketId": "open"
+    },
+    {
+      "id": "c7",
+      "text": "A search with seven filters that nobody has ever combined before",
+      "bucketId": "open"
+    }
+  ],
+  "debrief": "In advance pays when **many readings share one piece of work**. The singer's posts look as if they belonged there too: they are read very often. But it isn't **one** piece of work, it is 50 million separate entries. Store it once and let people fetch it, and the many readings share that one."
+}

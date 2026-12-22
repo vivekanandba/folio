@@ -1,0 +1,72 @@
+{
+  "id": "watch-classify",
+  "kind": "classify",
+  "title": "What does this tell you?",
+  "conceptIds": [
+    "going-out-carefully"
+  ],
+  "intro": "Eight measurements from production. Which question does each answer?",
+  "buckets": [
+    {
+      "id": "run",
+      "label": "Is it running?",
+      "hint": "Technical",
+      "tone": "cool"
+    },
+    {
+      "id": "good",
+      "label": "Is it good?",
+      "hint": "Quality",
+      "tone": "warm"
+    },
+    {
+      "id": "safe",
+      "label": "Is it safe?",
+      "hint": "Harm",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "95% of answers arrive within 1.8 seconds",
+      "bucketId": "run"
+    },
+    {
+      "id": "c2",
+      "text": "0.3% of requests end with an error",
+      "bucketId": "run"
+    },
+    {
+      "id": "c3",
+      "text": "Cost per 1,000 requests",
+      "bucketId": "run"
+    },
+    {
+      "id": "c4",
+      "text": "Of 50 answers checked by experts, 44 are right",
+      "bucketId": "good"
+    },
+    {
+      "id": "c5",
+      "text": "28% of customers ask the same thing again right away",
+      "bucketId": "good"
+    },
+    {
+      "id": "c6",
+      "text": "Blocked answers have doubled since Monday",
+      "bucketId": "safe"
+    },
+    {
+      "id": "c7",
+      "text": "A phone number appeared in an answer",
+      "bucketId": "safe"
+    },
+    {
+      "id": "c8",
+      "text": "Number of answers with instructions for something dangerous",
+      "bucketId": "safe"
+    }
+  ],
+  "debrief": "The first group comes for free from every server, so it is what most dashboards show. And precisely it can be perfect while the answers are nonsense: fast, free of errors, cheap and wrong.\n\n\"They ask the same thing again right away\" is a lovely measure: nobody has to rate anything, and it still says whether the answer helped."
+}

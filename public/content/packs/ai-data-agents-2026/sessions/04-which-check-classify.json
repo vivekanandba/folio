@@ -1,0 +1,67 @@
+{
+  "id": "which-check-classify",
+  "kind": "classify",
+  "title": "What would find this error?",
+  "conceptIds": [
+    "right-query-wrong-answer"
+  ],
+  "intro": "Seven wrong answers from a data agent. Which check finds each?",
+  "buckets": [
+    {
+      "id": "calc",
+      "label": "Calculate it a second way",
+      "hint": "The query is wrong",
+      "tone": "cool"
+    },
+    {
+      "id": "data",
+      "label": "Compare with other data",
+      "hint": "The data is not what it seems",
+      "tone": "warm"
+    },
+    {
+      "id": "ask",
+      "label": "Ask the person back",
+      "hint": "The question was understood wrongly",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "The filter left out the last day of the month",
+      "bucketId": "calc"
+    },
+    {
+      "id": "c2",
+      "text": "Joining two tables counted each order twice",
+      "bucketId": "calc"
+    },
+    {
+      "id": "c3",
+      "text": "A sensor recorded 0 while it was broken",
+      "bucketId": "data"
+    },
+    {
+      "id": "c4",
+      "text": "One shop hasn't delivered figures since May, and turnover \"falls\"",
+      "bucketId": "data"
+    },
+    {
+      "id": "c5",
+      "text": "For three weeks prices were entered in cents instead of euros",
+      "bucketId": "data"
+    },
+    {
+      "id": "c6",
+      "text": "\"Best customer\" was read as \"most orders\"; turnover was meant",
+      "bucketId": "ask"
+    },
+    {
+      "id": "c7",
+      "text": "\"Last month\" was read as the last 30 days",
+      "bucketId": "ask"
+    }
+  ],
+  "debrief": "Each check has its blind spot. A second calculation over the same broken sensor gives the same wrong value. A comparison finds nothing if the question was a different one.\n\nNo calculation finds the third group: only the person knows what was meant. That is why it is worth showing with the answer how the question was understood."
+}

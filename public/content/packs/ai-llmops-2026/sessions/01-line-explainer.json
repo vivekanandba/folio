@@ -1,0 +1,49 @@
+{
+  "id": "line-explainer",
+  "kind": "explainer",
+  "title": "The model has been retired",
+  "conceptIds": [
+    "the-production-line"
+  ],
+  "intro": "An email from the provider: your base model is being switched off in three months. You tuned it last year. How exactly?",
+  "steps": [
+    {
+      "title": "By hand: archaeology",
+      "body": "Which data? Which settings? In whose notebook? The colleague has left."
+    },
+    {
+      "title": "On the line: one setting",
+      "body": "Enter the new base model, start, compare the results."
+    },
+    {
+      "title": "What is on the line?",
+      "body": "Fetch data, divide, tune, evaluate, release. Each a step with an input and an output."
+    },
+    {
+      "title": "If a step fails",
+      "body": "Repeat only this one. The results of the others are still there."
+    },
+    {
+      "title": "Not for everything",
+      "body": "For a first trial a notebook is quicker. For the second time, no longer.",
+      "viz": {
+        "type": "annotated",
+        "title": "Automate?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Never done it before",
+            "value": 1,
+            "note": "First by hand. You don't know yet what the steps are."
+          },
+          {
+            "label": "Third time by hand",
+            "value": 4,
+            "note": "High time."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Written down, runs by itself, repeatable.**\n\n- Automation: nobody presses the buttons.\n- Orchestration: something knows the order.\n- Pass on places, not data.\n- First by hand, then on the line."
+}

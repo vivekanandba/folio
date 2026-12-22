@@ -131,6 +131,26 @@
     {
       "id": "ai-cloud-to-local-2026",
       "path": "packs/ai-cloud-to-local-2026"
+    },
+    {
+      "id": "sysarch-cases-2026",
+      "path": "packs/sysarch-cases-2026"
+    },
+    {
+      "id": "ai-browser-agents-2026",
+      "path": "packs/ai-browser-agents-2026"
+    },
+    {
+      "id": "ai-build-with-agents-2026",
+      "path": "packs/ai-build-with-agents-2026"
+    },
+    {
+      "id": "ai-data-agents-2026",
+      "path": "packs/ai-data-agents-2026"
+    },
+    {
+      "id": "ai-llmops-2026",
+      "path": "packs/ai-llmops-2026"
     }
   ]
 }

@@ -1,0 +1,46 @@
+{
+  "id": "pipeline-sequence",
+  "kind": "sequence",
+  "title": "One round on the line",
+  "conceptIds": [
+    "the-production-line",
+    "data-with-a-birth-certificate"
+  ],
+  "intro": "New quarter, new model. The line is started.",
+  "prompt": "Put the steps in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "Filter and join the raw data in the warehouse"
+    },
+    {
+      "id": "s2",
+      "text": "Put the instruction before each question"
+    },
+    {
+      "id": "s3",
+      "text": "Divide the finished questions, instruction included, into a training part and a test part"
+    },
+    {
+      "id": "s4",
+      "text": "Store both as files with name and date"
+    },
+    {
+      "id": "s5",
+      "text": "Tune the model with the training part"
+    },
+    {
+      "id": "s6",
+      "text": "Evaluate it with the test part"
+    },
+    {
+      "id": "s7",
+      "text": "Release it to a small share of the users"
+    },
+    {
+      "id": "s8",
+      "text": "Watch it, and collect data for the next round"
+    }
+  ],
+  "debrief": "Dividing comes **before** tuning, so that the test part really is unknown. Storing comes before tuning too: so it is certain which files the model has seen.\n\nThe last step leads back to the first. That is why it is a loop and not a project."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "chain-estimate",
+  "kind": "estimate",
+  "title": "Ten steps",
+  "conceptIds": [
+    "errors-add-up"
+  ],
+  "intro": "An agent does each step right 90% of the time. The task has 10 steps. No error is noticed or put right.",
+  "prompt": "What percentage of tasks succeeds?",
+  "unit": "%",
+  "min": 0,
+  "max": 100,
+  "step": 0.5,
+  "answer": 34.9,
+  "tolerance": 0.03,
+  "debrief": "0.9 multiplied by itself ten times: **about 35%**.\n\nWith a check after each step that notices every error, and one second attempt each time, a step succeeds in 0.9 + 0.1 × 0.9 = 99% of cases, and the task in 0.99¹⁰ = 90%. The same model, the same steps. All that's new is that somebody looks."
+}

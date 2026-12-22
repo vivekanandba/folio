@@ -1,0 +1,33 @@
+{
+  "id": "one-feature-sequence",
+  "kind": "sequence",
+  "title": "One feature, from start to finish",
+  "conceptIds": [
+    "small-steps"
+  ],
+  "intro": "The app works. Now it should get a search box.",
+  "prompt": "Put the steps in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "Save the working state and start a new conversation"
+    },
+    {
+      "id": "s2",
+      "text": "Describe the search box, with an example and what must stay"
+    },
+    {
+      "id": "s3",
+      "text": "Read through the changes it makes"
+    },
+    {
+      "id": "s4",
+      "text": "Try it in the app: a hit, no hit, an empty search"
+    },
+    {
+      "id": "s5",
+      "text": "Save the new state"
+    }
+  ],
+  "debrief": "Saving frames the whole thing: first so that you can go back, at the end so that the next feature can. Trying it comes after reading, because reading tells you **what** you should try."
+}

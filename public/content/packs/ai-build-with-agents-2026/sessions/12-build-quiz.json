@@ -1,0 +1,125 @@
+{
+  "id": "build-quiz",
+  "kind": "quiz",
+  "title": "Building with agents — check what stuck",
+  "conceptIds": [
+    "say-what-you-mean",
+    "small-steps",
+    "look-for-yourself",
+    "context-and-tools",
+    "live-is-not-ready"
+  ],
+  "intro": "Ten questions, two for each topic.",
+  "questions": [
+    {
+      "prompt": "\"Make it simpler.\" Which addition protects you best?",
+      "choices": [
+        "\"Please\"",
+        "\"Do not remove any functionality\"",
+        "\"Quickly\"",
+        "\"As you like\""
+      ],
+      "answerIndex": 1,
+      "explanation": "Otherwise simpler may mean less."
+    },
+    {
+      "prompt": "You draw a sketch with a red pen. What should you add?",
+      "choices": [
+        "Nothing",
+        "Which parts of it count: the position, not the colour",
+        "The brand of the pen",
+        "A second sketch"
+      ],
+      "answerIndex": 1,
+      "explanation": "Otherwise the red ends up in the app."
+    },
+    {
+      "prompt": "The agent has completely misunderstood you. What now?",
+      "choices": [
+        "Correct it until it fits",
+        "Go back to before the request and put it more clearly",
+        "Start the project again",
+        "Accept it"
+      ],
+      "answerIndex": 1,
+      "explanation": "So the wrong attempts vanish from files and conversation."
+    },
+    {
+      "prompt": "What belongs in a report of a fault?",
+      "choices": [
+        "\"Doesn't work\"",
+        "How it should be, how it is, and the actual message",
+        "Your opinion of the agent",
+        "The whole project history"
+      ],
+      "answerIndex": 1,
+      "explanation": "Then it doesn't have to guess."
+    },
+    {
+      "prompt": "A model tells you with great confidence what was wrong. What does that prove?",
+      "choices": [
+        "That it is right",
+        "Nothing about whether it is right",
+        "That it has tested it",
+        "That the bug is fixed"
+      ],
+      "answerIndex": 1,
+      "explanation": "It sounds the same either way."
+    },
+    {
+      "prompt": "A failing test is \"repaired\" by changing the expected value. Is that all right?",
+      "choices": [
+        "Always",
+        "Only if it has been shown that the test was wrong",
+        "Never",
+        "If all tests are green afterwards"
+      ],
+      "answerIndex": 1,
+      "explanation": "Work it out, then decide."
+    },
+    {
+      "prompt": "You want every place that uses `sendInvoice`. Which search?",
+      "choices": [
+        "By meaning",
+        "Text search",
+        "On the web",
+        "None"
+      ],
+      "answerIndex": 1,
+      "explanation": "You know the exact word and want all of them."
+    },
+    {
+      "prompt": "Which command should never run without asking?",
+      "choices": [
+        "List files",
+        "Run tests",
+        "Delete or publish",
+        "Show a file"
+      ],
+      "answerIndex": 2,
+      "explanation": "What can't be undone."
+    },
+    {
+      "prompt": "You change something after deploying. Who sees it?",
+      "choices": [
+        "Everybody at once",
+        "Nobody, until you deploy again",
+        "Only friends",
+        "Only on phones"
+      ],
+      "answerIndex": 1,
+      "explanation": "A deployment is a snapshot."
+    },
+    {
+      "prompt": "A visitor may enter any address, and your server fetches it. What is the danger?",
+      "choices": [
+        "It gets slow",
+        "The server can be sent to places only it can reach",
+        "None",
+        "The page looks ugly"
+      ],
+      "answerIndex": 1,
+      "explanation": "Your internal network, for example."
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "id": "cases-quiz",
+  "kind": "quiz",
+  "title": "Five systems — check what stuck",
+  "conceptIds": [
+    "photo-feed",
+    "video-service",
+    "messenger",
+    "typeahead",
+    "taxi-app"
+  ],
+  "intro": "Ten questions, two for each system.",
+  "questions": [
+    {
+      "prompt": "Why is a timeline prepared in advance?",
+      "choices": [
+        "It saves space",
+        "It is read much more often than something is posted",
+        "It is more accurate",
+        "Because of the pictures"
+      ],
+      "answerIndex": 1,
+      "explanation": "The work goes on the side where it occurs less often."
+    },
+    {
+      "prompt": "What do you do about an author with 50 million followers?",
+      "choices": [
+        "Write 50 million entries, faster",
+        "Fetch their posts when a follower opens the timeline",
+        "Limit their followers",
+        "Delay their post"
+      ],
+      "answerIndex": 1,
+      "explanation": "One entry instead of 50 million."
+    },
+    {
+      "prompt": "Who decides on the picture quality while streaming?",
+      "choices": [
+        "The server",
+        "The player, piece by piece",
+        "The creator",
+        "The search"
+      ],
+      "answerIndex": 1,
+      "explanation": "It measures how quickly the last piece arrived."
+    },
+    {
+      "prompt": "What is a signed upload address good for?",
+      "choices": [
+        "It never expires",
+        "The large file goes straight to storage and not through your servers",
+        "It encrypts the film",
+        "It makes the film smaller"
+      ],
+      "answerIndex": 1,
+      "explanation": "Limited in time and to this one file."
+    },
+    {
+      "prompt": "Why does a messenger keep a line open?",
+      "choices": [
+        "To save electricity",
+        "So that the server can speak first",
+        "For encryption",
+        "To count users"
+      ],
+      "answerIndex": 1,
+      "explanation": "Otherwise the phone would have to keep asking."
+    },
+    {
+      "prompt": "A message reaches the messenger's server. In what order does it go on?",
+      "choices": [
+        "Deliver, then store",
+        "Store, then deliver",
+        "Only deliver",
+        "Only store"
+      ],
+      "answerIndex": 1,
+      "explanation": "If something crashes in between, the message is still there."
+    },
+    {
+      "prompt": "Suggestions come within milliseconds, because…",
+      "choices": [
+        "the database is large",
+        "the lists are worked out in advance",
+        "only a few people search",
+        "the phone guesses"
+      ],
+      "answerIndex": 1,
+      "explanation": "Asking is only a lookup."
+    },
+    {
+      "prompt": "Why is a sample enough for the ten most frequent searches?",
+      "choices": [
+        "Accuracy is forbidden",
+        "The leaders are far enough ahead that small errors don't change the order",
+        "Samples are always exact",
+        "Because there are only ten"
+      ],
+      "answerIndex": 1,
+      "explanation": "For rare terms it would be different."
+    },
+    {
+      "prompt": "You search only in the customer's own cell. Which drivers do you miss although they are near?",
+      "choices": [
+        "Those with a passenger",
+        "Those just beyond the edge of the cell",
+        "Those standing still",
+        "None"
+      ],
+      "answerIndex": 1,
+      "explanation": "So always look in the neighbours too."
+    },
+    {
+      "prompt": "A Bloom filter says \"definitely not\". May you rely on that?",
+      "choices": [
+        "Yes",
+        "No, it is only a guess",
+        "Only with many bits",
+        "Only at night"
+      ],
+      "answerIndex": 0,
+      "explanation": "Its \"no\" is always right. Its \"perhaps\" isn't."
+    }
+  ]
+}

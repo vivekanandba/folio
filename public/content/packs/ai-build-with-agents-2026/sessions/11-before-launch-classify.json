@@ -1,0 +1,61 @@
+{
+  "id": "before-launch-classify",
+  "kind": "classify",
+  "title": "Before the first stranger, or later?",
+  "conceptIds": [
+    "live-is-not-ready"
+  ],
+  "intro": "An app for a sports club is to go online. Members sign in and enter their phone numbers.",
+  "buckets": [
+    {
+      "id": "now",
+      "label": "Before launch",
+      "hint": "Somebody could be harmed",
+      "tone": "cool"
+    },
+    {
+      "id": "later",
+      "label": "Can wait",
+      "hint": "Unattractive, not dangerous",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Without signing in, every phone number can be read",
+      "bucketId": "now"
+    },
+    {
+      "id": "c2",
+      "text": "The password for the database is in the published code",
+      "bucketId": "now"
+    },
+    {
+      "id": "c3",
+      "text": "Trying things out happens in the database with the real members",
+      "bucketId": "now"
+    },
+    {
+      "id": "c4",
+      "text": "There is no backup",
+      "bucketId": "now"
+    },
+    {
+      "id": "c5",
+      "text": "The logo is blurred on large screens",
+      "bucketId": "later"
+    },
+    {
+      "id": "c6",
+      "text": "The list can't be sorted by surname yet",
+      "bucketId": "later"
+    },
+    {
+      "id": "c7",
+      "text": "The old, unused storage code is still there",
+      "bucketId": "later"
+    }
+  ],
+  "debrief": "The question is always: **who is harmed, and can it be put right?** A phone number that was public can't be fetched back. A blurred logo can be replaced next week.\n\nThe agent won't raise this by itself, by the way. It built what you asked for, and you didn't ask for a backup."
+}

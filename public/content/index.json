@@ -7,7 +7,15 @@
     ],
     [
       "ai-agent-ready-web-2026::a-door-for-agents",
+      "ai-browser-agents-2026::seeing-and-clicking"
+    ],
+    [
+      "ai-agent-ready-web-2026::a-door-for-agents",
       "ai-mcp-2026::mcp-architecture"
+    ],
+    [
+      "ai-agent-ready-web-2026::four-gates",
+      "ai-browser-agents-2026::trust-on-the-web"
     ],
     [
       "ai-agent-ready-web-2026::trust-and-payment",
@@ -110,6 +118,10 @@
       "ai-rag-2026::knowledge-graphs"
     ],
     [
+      "ai-build-with-agents-2026::say-what-you-mean",
+      "ai-sdd-2026::feature-cycle"
+    ],
+    [
       "ai-claude-code-2026::cc-features-mcp",
       "ai-mcp-2026::mcp-architecture"
     ],
@@ -142,6 +154,10 @@
       "ai-teamwork-2026::the-moved-bottleneck"
     ],
     [
+      "ai-data-agents-2026::who-writes-the-query",
+      "ai-tool-use-2026::calling-functions"
+    ],
+    [
       "ai-device-memory-2026::memory-as-vectors",
       "ai-rag-2026::rag-pipeline"
     ],
@@ -160,6 +176,10 @@
     [
       "ai-fast-inf-2026::measuring-speed",
       "ai-fast-inf-2026::memory-wall"
+    ],
+    [
+      "ai-fast-inf-2026::measuring-speed",
+      "ai-llmops-2026::going-out-carefully"
     ],
     [
       "ai-fast-inf-2026::memory-wall",
@@ -282,6 +302,10 @@
       "ai-rag-2026::rag-triad"
     ],
     [
+      "ai-rag-2026::rag-pipeline",
+      "sysarch-cases-2026::taxi-app"
+    ],
+    [
       "ai-rag-2026::rag-triad",
       "ai-voice-2026::voice-evals"
     ],
@@ -364,6 +388,18 @@
     [
       "math-xii-2026::inverse-trigonometry",
       "math-xii-2026::relations-functions"
+    ],
+    [
+      "sysarch-cases-2026::messenger",
+      "sysarch-cases-2026::photo-feed"
+    ],
+    [
+      "sysarch-cases-2026::photo-feed",
+      "sysarch-data-2026::edge-gateway-cdn"
+    ],
+    [
+      "sysarch-cases-2026::video-service",
+      "sysarch-data-2026::replication-and-cap"
     ],
     [
       "sysarch-data-2026::architecture-patterns",

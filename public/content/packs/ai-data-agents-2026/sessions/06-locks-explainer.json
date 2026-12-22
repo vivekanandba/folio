@@ -1,0 +1,49 @@
+{
+  "id": "locks-explainer",
+  "kind": "explainer",
+  "title": "Please don't delete",
+  "conceptIds": [
+    "keeping-data-safe"
+  ],
+  "intro": "In the prompt it says: \"Only read, never delete.\" Is that enough?",
+  "steps": [
+    {
+      "title": "A request",
+      "body": "The model usually keeps to it. Until somebody asks very cleverly, or it misunderstands."
+    },
+    {
+      "title": "A lock",
+      "body": "The agent's account may only read. Then a DELETE is simply an error message."
+    },
+    {
+      "title": "A value is not a command",
+      "body": "If you glue a user's text into the query, it can turn into part of the query. In a slot it stays text."
+    },
+    {
+      "title": "Limits",
+      "body": "1,000 rows, 10 seconds. Otherwise a question about \"all\" paralyses the shop."
+    },
+    {
+      "title": "And who is asking?",
+      "body": "The agent may read what this person may read. No more.",
+      "viz": {
+        "type": "annotated",
+        "title": "Ravi asks: \"What does Asha earn?\"",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "The agent has access to everything",
+            "value": 4,
+            "note": "It will tell him, sooner or later."
+          },
+          {
+            "label": "The agent has Ravi's rights",
+            "value": 1,
+            "note": "It can't, whatever he says."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Prompt: what it should. Permissions: what it can.**\n\n- Read-only, and only the tables it needs.\n- Values in slots, never glued.\n- Limits on rows and time.\n- The rights of the person asking."
+}

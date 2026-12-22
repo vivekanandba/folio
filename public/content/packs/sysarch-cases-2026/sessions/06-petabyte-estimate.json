@@ -1,0 +1,17 @@
+{
+  "id": "petabyte-estimate",
+  "kind": "estimate",
+  "title": "A day of pictures",
+  "conceptIds": [
+    "photo-feed"
+  ],
+  "intro": "100 million people each upload one picture a day. An original is 2 MB. In the background each is stored as a small version of 0.2 MB, and the original is thrown away.",
+  "prompt": "How many terabytes a day are added for good?",
+  "unit": "TB",
+  "min": 0,
+  "max": 200,
+  "step": 1,
+  "answer": 20,
+  "tolerance": 0.02,
+  "debrief": "100 million × 0.2 MB = 20 million MB = **20 TB** a day. The originals would have been 200.\n\nOver a year that is 7 petabytes instead of 73. A step in the background that nobody sees decides about a factor of ten in cost. (Whether you may throw away the original is a question for the users, not for the architect.)"
+}

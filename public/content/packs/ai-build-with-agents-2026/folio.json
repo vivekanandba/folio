@@ -1,0 +1,40 @@
+{
+  "id": "ai-build-with-agents-2026",
+  "title": "Building with Agents — Small Steps, Real Apps",
+  "subject": "software-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from three DeepLearning.AI courses: 'Build Apps with Windsurf's AI Coding Agents', 'Vibe Coding 101 with Replit' and 'Pair Programming with a Large Language Model' (Google). Not affiliated; for personal revision only.",
+  "summary": "An app in an hour is easy. An app that does what you meant is a skill: asking precisely, going in small steps, looking for yourself, going back instead of arguing, and knowing what is still missing before strangers use it.",
+  "tags": [
+    "ai-coding",
+    "vibe-coding",
+    "prompting",
+    "debugging",
+    "code-context",
+    "checkpoints",
+    "deployment",
+    "pair-programming"
+  ],
+  "concepts": [
+    "say-what-you-mean",
+    "small-steps",
+    "look-for-yourself",
+    "context-and-tools",
+    "live-is-not-ready"
+  ],
+  "sessions": [
+    "01-say-explainer.json",
+    "02-clear-request-classify.json",
+    "03-back-explainer.json",
+    "04-one-feature-sequence.json",
+    "05-green-tests-detective.json",
+    "06-look-explainer.json",
+    "07-evidence-classify.json",
+    "08-context-tools-explainer.json",
+    "09-search-tool-classify.json",
+    "10-live-explainer.json",
+    "11-before-launch-classify.json",
+    "12-build-quiz.json"
+  ]
+}

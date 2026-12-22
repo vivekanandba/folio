@@ -1,0 +1,49 @@
+{
+  "id": "zero-explainer",
+  "kind": "explainer",
+  "title": "Zero patients",
+  "conceptIds": [
+    "right-query-wrong-answer"
+  ],
+  "intro": "The agent calculates twice, by two methods, and comes to the same result. It is wrong.",
+  "steps": [
+    {
+      "title": "The calculation is right",
+      "body": "The column adds up to 0. By either method."
+    },
+    {
+      "title": "The column isn't",
+      "body": "There is a 0 where nobody reported anything. That is something else than \"nobody came\"."
+    },
+    {
+      "title": "How do you notice?",
+      "body": "Not by calculating again. By looking elsewhere: how many are **in** hospital? 10,000. So people must have been admitted."
+    },
+    {
+      "title": "And the big total?",
+      "body": "It contains the zeros. It is too low, and looks perfectly normal.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which error is more dangerous?",
+        "prompt": "Tap each. (The figure is invented.)",
+        "points": [
+          {
+            "label": "\"Texas: 0\"",
+            "value": 2,
+            "note": "Strange. Somebody asks."
+          },
+          {
+            "label": "\"Whole country: 61,000\" with Texas missing",
+            "value": 4,
+            "note": "Looks right. Nobody asks."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Let it say so",
+      "body": "\"The column has no reports for Texas\" is a good answer."
+    }
+  ],
+  "recap": "**Correctly calculated isn't correct.**\n\n- Empty, zero and unknown are three things.\n- Two methods check the calculation; a second column checks the data.\n- Gaps hide in totals.\n- \"The data doesn't show that\" must be allowed."
+}

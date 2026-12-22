@@ -1,0 +1,49 @@
+{
+  "id": "ask-explainer",
+  "kind": "explainer",
+  "title": "A translator between you and the database",
+  "conceptIds": [
+    "who-writes-the-query"
+  ],
+  "intro": "\"What were our three best days in March?\" The answer is in the database. You don't speak its language.",
+  "steps": [
+    {
+      "title": "The model translates",
+      "body": "It is shown the table names and columns and writes a query."
+    },
+    {
+      "title": "Your code carries it over",
+      "body": "It runs the query and returns the rows. The model makes a sentence of them."
+    },
+    {
+      "title": "It may translate wrongly",
+      "body": "\"Best\": most orders or highest revenue? It chooses, and doesn't tell you."
+    },
+    {
+      "title": "Or you give it phrases",
+      "body": "You write ten queries. It only chooses: number 4, March.",
+      "viz": {
+        "type": "annotated",
+        "title": "What can go wrong?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Free translation",
+            "value": 4,
+            "note": "Anything. But it can also do anything."
+          },
+          {
+            "label": "Fixed phrases",
+            "value": 2,
+            "note": "The wrong phrase or the wrong month. That is easier to check."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Show what was asked",
+      "body": "The query beside the answer. So the misunderstanding is visible."
+    }
+  ],
+  "recap": "**Free to ask or reliable to answer: choose for each question.**\n\n- The model writes, or it picks.\n- Your code runs it.\n- Frequent questions deserve queries of their own.\n- Show the query."
+}

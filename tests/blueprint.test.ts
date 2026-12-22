@@ -309,6 +309,18 @@ test('the learning blueprint: only the described wiring wins, and no wire is spa
     [['agent', 'rules'], ['agent', 'traces'], ['traces', 'analyst'], ['analyst', 'proposal'], ['proposal', 'person'], ['person', 'rules']])
 })
 
+test('messenger, approval and data-agent blueprints: only the described wiring wins', () => {
+  onlyThisWins('sysarch-cases-2026/sessions/08-messenger-blueprint.json',
+    ['ravi', 'asha', 'a', 'b', 'store', 'broker', 'reg'],
+    [['ravi', 'a'], ['asha', 'b'], ['a', 'store'], ['a', 'broker'], ['broker', 'b'], ['a', 'reg'], ['b', 'reg'], ['broker', 'reg']])
+  onlyThisWins('ai-browser-agents-2026/sessions/09-approval-blueprint.json',
+    ['you', 'agent', 'browser', 'sites', 'preview', 'book', 'card'],
+    [['you', 'agent'], ['agent', 'browser'], ['browser', 'sites'], ['agent', 'preview'], ['preview', 'you'], ['you', 'book'], ['book', 'card']])
+  onlyThisWins('ai-data-agents-2026/sessions/08-data-agent-blueprint.json',
+    ['emp', 'agent', 'model', 'runner', 'acct', 'orders', 'sal', 'log'],
+    [['emp', 'agent'], ['agent', 'model'], ['agent', 'runner'], ['runner', 'acct'], ['acct', 'orders'], ['runner', 'log']])
+})
+
 test('shortestHops + connectivityAvailability behave analytically', () => {
   const nodes = [N(1, 'a'), N(2, 'm'), N(3, 'm'), N(4, 'b')]
   const parallel: Edge[] = [[1, 2], [2, 4], [1, 3], [3, 4]]

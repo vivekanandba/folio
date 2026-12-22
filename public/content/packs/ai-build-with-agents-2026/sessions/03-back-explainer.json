@@ -1,0 +1,49 @@
+{
+  "id": "back-explainer",
+  "kind": "explainer",
+  "title": "Don't argue. Go back.",
+  "conceptIds": [
+    "small-steps"
+  ],
+  "intro": "The agent misunderstood you. You correct it. It corrects itself, halfway. You correct again…",
+  "steps": [
+    {
+      "title": "The conversation remembers everything",
+      "body": "The wrong attempts too. They are read again every time."
+    },
+    {
+      "title": "And so do the files",
+      "body": "A bit of attempt one, a bit of attempt two."
+    },
+    {
+      "title": "Go back to before the mistake",
+      "body": "Files and conversation. As if it had never happened."
+    },
+    {
+      "title": "And ask better",
+      "body": "Now you know what it can misunderstand. That was the use of the failed attempt.",
+      "viz": {
+        "type": "annotated",
+        "title": "How far do you go back?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "A wrong colour",
+            "value": 1,
+            "note": "Not at all. Just say so."
+          },
+          {
+            "label": "The whole thing understood wrongly",
+            "value": 4,
+            "note": "To before the request."
+          }
+        ]
+      }
+    },
+    {
+      "title": "That only works if you saved",
+      "body": "So save before every larger request. It takes seconds."
+    }
+  ],
+  "recap": "**Small, look, save, go on.**\n\n- Go back instead of piling repairs on repairs.\n- Conversation and files together.\n- New feature, new conversation.\n- Look for the cause in order, then report it exactly."
+}

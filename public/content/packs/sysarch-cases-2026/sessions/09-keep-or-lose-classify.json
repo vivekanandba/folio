@@ -1,0 +1,67 @@
+{
+  "id": "keep-or-lose-classify",
+  "kind": "classify",
+  "title": "May this get lost?",
+  "conceptIds": [
+    "messenger",
+    "taxi-app"
+  ],
+  "intro": "Eight pieces of data from a messenger and a taxi app. How carefully must each be kept?",
+  "buckets": [
+    {
+      "id": "safe",
+      "label": "Must never get lost",
+      "hint": "Store it safely before you go on",
+      "tone": "cool"
+    },
+    {
+      "id": "loose",
+      "label": "May get lost",
+      "hint": "A new one is on its way, or it can be recalculated",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "A message that shows \"sent\"",
+      "bucketId": "safe"
+    },
+    {
+      "id": "c2",
+      "text": "A trip has been paid for",
+      "bucketId": "safe"
+    },
+    {
+      "id": "c3",
+      "text": "A driver has accepted a trip",
+      "bucketId": "safe"
+    },
+    {
+      "id": "c4",
+      "text": "Who is a member of the group",
+      "bucketId": "safe"
+    },
+    {
+      "id": "c5",
+      "text": "A driver's position right now",
+      "bucketId": "loose"
+    },
+    {
+      "id": "c6",
+      "text": "\"Asha is typing…\"",
+      "bucketId": "loose"
+    },
+    {
+      "id": "c7",
+      "text": "Which server Asha's phone is connected to",
+      "bucketId": "loose"
+    },
+    {
+      "id": "c8",
+      "text": "The list of drivers per cell",
+      "bucketId": "loose"
+    }
+  ],
+  "debrief": "The connection register is a good example: if it gets lost, that is unpleasant, but the phones reconnect and it **fills up again by itself**. The same goes for the cells: after a few seconds every driver has reported again.\n\nWhat can't come back by itself is what a person **has done**: written, accepted, paid. That is where the expensive storage belongs."
+}

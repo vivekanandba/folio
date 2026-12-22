@@ -1,0 +1,49 @@
+{
+  "id": "rollout-explainer",
+  "kind": "explainer",
+  "title": "First for five per cent",
+  "conceptIds": [
+    "going-out-carefully"
+  ],
+  "intro": "The new model is better. In the test. Now 100,000 people are to get it.",
+  "steps": [
+    {
+      "title": "Not all at once",
+      "body": "5% get the new one, 95% the old one. The same day, the same kind of questions."
+    },
+    {
+      "title": "Compare",
+      "body": "Speed, errors, cost. Ratings. Blocked answers."
+    },
+    {
+      "title": "More, or back",
+      "body": "Good? 25%, then 100%. Bad? Back at once, and look for the reason afterwards.",
+      "viz": {
+        "type": "annotated",
+        "title": "What do you need for going back?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "The old model is still running",
+            "value": 1,
+            "note": "A switch. Seconds."
+          },
+          {
+            "label": "The old model has been deleted",
+            "value": 4,
+            "note": "Hours, in the middle of the trouble."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Check before showing",
+      "body": "What the provider blocks, and what you block. For children differently from doctors."
+    },
+    {
+      "title": "Keep on looking",
+      "body": "Users change, and so do their questions. Good in January doesn't mean good in June."
+    }
+  ],
+  "recap": "**A small share, compare, increase, or back.**\n\n- Watch: is it running, is it good, is it safe?\n- The way back has been practised.\n- Your limits, not only the provider's.\n- Save which version answered."
+}

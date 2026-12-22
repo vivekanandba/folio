@@ -1,0 +1,66 @@
+{
+  "id": "ops-or-app-classify",
+  "kind": "classify",
+  "title": "Whose job is it?",
+  "conceptIds": [
+    "the-production-line"
+  ],
+  "intro": "Eight tasks for an assistant with a tuned model. Do they belong to running the model or to the application around it?",
+  "buckets": [
+    {
+      "id": "ops",
+      "label": "Running the model",
+      "hint": "Data, tuning, releasing, watching",
+      "tone": "cool"
+    },
+    {
+      "id": "app",
+      "label": "The application",
+      "hint": "Everything around the model",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Tune again with this quarter's data",
+      "bucketId": "ops"
+    },
+    {
+      "id": "c2",
+      "text": "Compare the new version with the old on the same test questions",
+      "bucketId": "ops"
+    },
+    {
+      "id": "c3",
+      "text": "Give the new version to 5% of users first",
+      "bucketId": "ops"
+    },
+    {
+      "id": "c4",
+      "text": "Move to a successor because the base model is being retired",
+      "bucketId": "ops"
+    },
+    {
+      "id": "c5",
+      "text": "Look up facts in the handbook before asking the model",
+      "bucketId": "app"
+    },
+    {
+      "id": "c6",
+      "text": "The chat window on the phone",
+      "bucketId": "app"
+    },
+    {
+      "id": "c7",
+      "text": "Remember the course of the conversation",
+      "bucketId": "app"
+    },
+    {
+      "id": "c8",
+      "text": "Do two calls in a row: first sort, then answer",
+      "bucketId": "app"
+    }
+  ],
+  "debrief": "The dividing line: is the task about the **model itself** (which version, how good, who gets it first), or about what is built **around** it?\n\nWith a ready-made model there is less of the first kind, but some remains: comparing versions, and moving to a successor when one is retired."
+}

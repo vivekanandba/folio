@@ -1,0 +1,38 @@
+{
+  "id": "feed-explainer",
+  "kind": "explainer",
+  "title": "Fifty million letters",
+  "conceptIds": [
+    "photo-feed"
+  ],
+  "intro": "You open the app and see what your friends have posted. Who put that together, and when?",
+  "steps": [
+    {
+      "title": "First idea: when you open it",
+      "body": "Whom do you follow? 200 people. What have they posted? Collect it, sort it, show it. With every opening."
+    },
+    {
+      "title": "Better: beforehand",
+      "body": "When someone posts, an entry goes into the list of each follower. Opening is then a single look at a list that is ready."
+    },
+    {
+      "title": "Then a star posts",
+      "body": "Fifty million entries for one picture. Until the last fan has it, minutes go by."
+    },
+    {
+      "title": "So: both",
+      "body": "For most, write ahead. For a few stars, fetch on opening. Your list plus five questions.",
+      "viz": {
+        "type": "sim",
+        "model": "timeline",
+        "title": "Try the limit",
+        "caption": "At 10^8 everything is written ahead. At 10^2 everything is fetched: 201 lookups. (Assumed: authors with 200, 50,000 and 50 million followers.)"
+      }
+    },
+    {
+      "title": "The pictures themselves",
+      "body": "…are somewhere else entirely, in large storage and near you. In the list there are only addresses."
+    }
+  ],
+  "recap": "**Do the work where it occurs less often.**\n\n- Reading beats writing: prepare the timeline.\n- Stars are the exception: fetch on opening.\n- The list is a copy and can be out of date.\n- Pictures in storage, addresses in the database."
+}

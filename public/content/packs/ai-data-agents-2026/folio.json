@@ -1,0 +1,34 @@
+{
+  "id": "ai-data-agents-2026",
+  "title": "Data Agents — Asking a Database in Words",
+  "subject": "ai-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'Building Your Own Database Agent' (DeepLearning.AI × Microsoft). Not affiliated; for personal revision only.",
+  "summary": "\"How many people were in hospital in New York in October?\" An agent writes the query, runs it and answers. Who should write the query, why a correct one can still give a wrong answer, and what keeps your data safe.",
+  "tags": [
+    "database-agent",
+    "sql",
+    "text-to-sql",
+    "function-calling",
+    "data-quality",
+    "sql-injection",
+    "least-privilege"
+  ],
+  "concepts": [
+    "who-writes-the-query",
+    "right-query-wrong-answer",
+    "keeping-data-safe"
+  ],
+  "sessions": [
+    "01-ask-explainer.json",
+    "02-who-writes-classify.json",
+    "03-zero-explainer.json",
+    "04-which-check-classify.json",
+    "05-average-estimate.json",
+    "06-locks-explainer.json",
+    "07-ask-or-lock-classify.json",
+    "08-data-agent-blueprint.json",
+    "09-data-quiz.json"
+  ]
+}

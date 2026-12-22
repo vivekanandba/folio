@@ -1,0 +1,49 @@
+{
+  "id": "clicking-explainer",
+  "kind": "explainer",
+  "title": "A visitor without eyes",
+  "conceptIds": [
+    "seeing-and-clicking"
+  ],
+  "intro": "\"Find me a course on retrieval and tell me what it teaches.\" What does the agent do now?",
+  "steps": [
+    {
+      "title": "Read the page",
+      "body": "It receives the structure, perhaps a picture too. For it, the page is a very long text."
+    },
+    {
+      "title": "Choose one action",
+      "body": "Not a plan for everything. One: type \"retrieval\" into the search field."
+    },
+    {
+      "title": "Look again",
+      "body": "After each action the page is a different one. Whoever clicks blindly clicks on what is no longer there."
+    },
+    {
+      "title": "Reading or acting?",
+      "body": "A list from one page: just read. A summary of the course: open its page first.",
+      "viz": {
+        "type": "annotated",
+        "title": "How many pages does it take?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "\"Which courses are on this page?\"",
+            "value": 1,
+            "note": "One. Read it."
+          },
+          {
+            "label": "\"Compare the first three\"",
+            "value": 3,
+            "note": "Four. The list and three more."
+          }
+        ]
+      }
+    },
+    {
+      "title": "And a limit",
+      "body": "After 20 rounds that is it. Better an honest \"I didn't manage\" than clicking all night."
+    }
+  ],
+  "recap": "**Read, one action, look again.**\n\n- Structure and picture each have blind spots.\n- Ask for data in a fixed form.\n- Reading alone is quicker and safer.\n- A limit on the rounds."
+}

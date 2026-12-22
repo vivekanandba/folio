@@ -1,0 +1,49 @@
+{
+  "id": "say-explainer",
+  "kind": "explainer",
+  "title": "The wish and the genie",
+  "conceptIds": [
+    "say-what-you-mean"
+  ],
+  "intro": "You say: \"Make the page simpler.\" The agent makes it simpler. Half of the functions are gone.",
+  "steps": [
+    {
+      "title": "It granted your wish",
+      "body": "Word for word. \"Simpler\" can mean fewer."
+    },
+    {
+      "title": "Say what the result is",
+      "body": "\"Show a summary at the top. The details can be opened.\" Now there is something to see."
+    },
+    {
+      "title": "Say what stays",
+      "body": "\"Do not remove any functionality.\" One sentence that saves an afternoon."
+    },
+    {
+      "title": "Give an example",
+      "body": "\"For the category *Birds* the first word should be *species*.\" Now you both know when it is right.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which request do you want to receive?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "\"Make it nicer\"",
+            "value": 4,
+            "note": "And now?"
+          },
+          {
+            "label": "\"Same content, larger numbers, readable on a phone\"",
+            "value": 1,
+            "note": "You can start."
+          }
+        ]
+      }
+    },
+    {
+      "title": "For whom, and why?",
+      "body": "\"For people who have never heard of this\" changes more than any detail."
+    }
+  ],
+  "recap": "**Result, input, tools, example, and what stays.**\n\n- The words count, not the intention.\n- Fixed role and form, changing task.\n- Say which parts of a sketch matter.\n- Use the expert term, or ask for it."
+}

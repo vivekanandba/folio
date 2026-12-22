@@ -1,0 +1,61 @@
+{
+  "id": "clear-request-classify",
+  "kind": "classify",
+  "title": "Clear enough?",
+  "conceptIds": [
+    "say-what-you-mean"
+  ],
+  "intro": "Seven requests to an agent. Which could you carry out yourself without asking back?",
+  "buckets": [
+    {
+      "id": "clear",
+      "label": "Clear enough",
+      "hint": "You would know when it is done",
+      "tone": "cool"
+    },
+    {
+      "id": "vague",
+      "label": "Too open",
+      "hint": "You would have to ask or guess",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "\"Add a button 'Copy' beside each result; it copies the address\"",
+      "bucketId": "clear"
+    },
+    {
+      "id": "c2",
+      "text": "\"Sort the list by date, newest first; leave everything else as it is\"",
+      "bucketId": "clear"
+    },
+    {
+      "id": "c3",
+      "text": "\"This input crashes: an empty name. Expected: the message 'Please enter a name'\"",
+      "bucketId": "clear"
+    },
+    {
+      "id": "c4",
+      "text": "\"Improve the performance\"",
+      "bucketId": "vague"
+    },
+    {
+      "id": "c5",
+      "text": "\"The login is broken, fix it\"",
+      "bucketId": "vague"
+    },
+    {
+      "id": "c6",
+      "text": "\"Make it look more professional\"",
+      "bucketId": "vague"
+    },
+    {
+      "id": "c7",
+      "text": "\"Simplify the settings page\"",
+      "bucketId": "vague"
+    }
+  ],
+  "debrief": "The test is simple: **how would you see that it's done?** In the first group there is something to look at. In the second only a feeling is described.\n\nVague requests aren't forbidden. \"Make three suggestions for how the settings page could be simpler\" is an excellent one, because then you choose."
+}

@@ -1,0 +1,41 @@
+{
+  "id": "upload-sequence",
+  "kind": "sequence",
+  "title": "From camera to viewer",
+  "conceptIds": [
+    "video-service"
+  ],
+  "intro": "A creator uploads a new film. What happens until the first person watches it?",
+  "prompt": "Put the steps in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "The creator asks for an upload address and is checked"
+    },
+    {
+      "id": "s2",
+      "text": "The film goes straight to storage"
+    },
+    {
+      "id": "s3",
+      "text": "It is converted into several qualities"
+    },
+    {
+      "id": "s4",
+      "text": "Each quality is cut up, encrypted, and listed in a manifest"
+    },
+    {
+      "id": "s5",
+      "text": "The film appears in the search"
+    },
+    {
+      "id": "s6",
+      "text": "A viewer's player fetches the manifest"
+    },
+    {
+      "id": "s7",
+      "text": "The player loads the first pieces and measures how quickly they arrive"
+    }
+  ],
+  "debrief": "The film is announced **after** the last step of preparation, not after the upload. Otherwise people find a film that can't be played yet: the creator's side is one where correct comes before quick."
+}

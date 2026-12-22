@@ -1,0 +1,128 @@
+{
+  "id": "data-agent-blueprint",
+  "kind": "blueprint",
+  "title": "Between the question and the data",
+  "conceptIds": [
+    "keeping-data-safe",
+    "who-writes-the-query"
+  ],
+  "intro": "Employees may ask questions about orders. Build it so that nobody gets at the salaries.",
+  "briefing": "The **employee** asks the **agent**. The agent asks the **model** for a query and hands it to the **query runner**. The runner uses the **read-only account**, and that sees only the **orders**. Every query goes into the **log**. Nothing here is connected to the **salaries**.",
+  "parts": [
+    {
+      "id": "emp",
+      "label": "Employee",
+      "fixed": true
+    },
+    {
+      "id": "agent",
+      "label": "Agent",
+      "max": 1
+    },
+    {
+      "id": "model",
+      "label": "Model",
+      "max": 1
+    },
+    {
+      "id": "runner",
+      "label": "Query runner",
+      "max": 1
+    },
+    {
+      "id": "acct",
+      "label": "Read-only account",
+      "max": 1
+    },
+    {
+      "id": "orders",
+      "label": "Orders",
+      "fixed": true
+    },
+    {
+      "id": "sal",
+      "label": "Salaries",
+      "fixed": true
+    },
+    {
+      "id": "log",
+      "label": "Log",
+      "max": 1
+    }
+  ],
+  "rules": [
+    {
+      "rule": "connected",
+      "a": "emp",
+      "b": "agent",
+      "label": "The employee asks the agent"
+    },
+    {
+      "rule": "connected",
+      "a": "agent",
+      "b": "model",
+      "label": "The model writes the query"
+    },
+    {
+      "rule": "connected",
+      "a": "agent",
+      "b": "runner",
+      "label": "The agent hands it to the runner"
+    },
+    {
+      "rule": "connected",
+      "a": "runner",
+      "b": "acct",
+      "label": "The runner uses the read-only account"
+    },
+    {
+      "rule": "connected",
+      "a": "acct",
+      "b": "orders",
+      "label": "The account sees the orders"
+    },
+    {
+      "rule": "connected",
+      "a": "runner",
+      "b": "log",
+      "label": "Every query is recorded"
+    },
+    {
+      "rule": "noDirect",
+      "a": "acct",
+      "b": "sal",
+      "label": "The account does not see the salaries"
+    },
+    {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "emp",
+          "agent"
+        ],
+        [
+          "agent",
+          "model"
+        ],
+        [
+          "agent",
+          "runner"
+        ],
+        [
+          "runner",
+          "acct"
+        ],
+        [
+          "acct",
+          "orders"
+        ],
+        [
+          "runner",
+          "log"
+        ]
+      ],
+      "label": "No other paths"
+    }
+  ],
+  "debrief": "The model has only one wire, to the agent. It can write whatever it likes: whether something happens is decided further down.\n\nThe salaries stand there without a connection, and that is the whole protection. Not a rule that forbids asking, but a wire that doesn't exist."
+}
