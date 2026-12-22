@@ -33,6 +33,3 @@ tests/baselines/*.current.png
 # personal values the house-gates hook refuses to commit; never tracked
 .house-gates.denylist
 __pycache__/
-
-# personal-data denylist read by the house-gates hook; never committed
-.house-gates.denylist

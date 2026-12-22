@@ -151,6 +151,7 @@ test('video-site edge blueprint: the layered front wins, both shortcuts and a lo
   assert.equal(passCount(s, nodes, wires), s.rules.length)
   assert.equal(passCount(s, nodes, [...wires, [1, 6]]), s.rules.length - 1, 'going round the gateway is refused')
   assert.equal(passCount(s, nodes, [...wires, [6, 8]]), s.rules.length - 1, 'waiting on the encoder is refused')
+  assert.equal(passCount(s, nodes, [...wires, [3, 6]]), s.rules.length - 1, 'the load balancer skipping the gateway is refused')
   const lone = nodes.filter((n) => n.uid !== 5)
   assert.equal(passCount(s, lone, wires.filter(([a, b]) => a !== 5 && b !== 5)), s.rules.length - 1, 'one gateway is refused')
 })

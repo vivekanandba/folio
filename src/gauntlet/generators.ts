@@ -137,7 +137,10 @@ const TEMPLATES: Record<string, Template[]> = {
       id: 'rc-read-quorum',
       make(rand) {
         const n = pick(rand, [3, 5, 7, 9])
-        const w = 1 + Math.floor(rand() * (n - 1))
+        // Never the plain majority: the slider starts in the middle, and there
+        // the middle would be the answer.
+        const majority = (n + 1) / 2
+        const w = pick(rand, Array.from({ length: n - 1 }, (_, i) => i + 1).filter((k) => k !== majority))
         const answer = n - w + 1
         return {
           id: 'rc-read-quorum',
@@ -156,7 +159,7 @@ const TEMPLATES: Record<string, Template[]> = {
       id: 'rc-lost-writes',
       make(rand) {
         const writes = pick(rand, [50, 100, 200, 400])
-        const lagMs = pick(rand, [100, 250, 500, 2000])
+        const lagMs = pick(rand, [100, 200, 500, 2000])
         const answer = (writes * lagMs) / 1000
         return {
           id: 'rc-lost-writes',

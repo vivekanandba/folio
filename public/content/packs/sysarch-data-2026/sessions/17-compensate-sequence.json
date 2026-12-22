@@ -14,11 +14,11 @@
     },
     {
       "id": "s2",
-      "text": "The original event is left exactly where it is"
+      "text": "The bank finds the original event in the log and confirms it"
     },
     {
       "id": "s3",
-      "text": "A new event is added: deposit of ₹2,000, reason \"fraud reversal\""
+      "text": "A new event is added after it: deposit of ₹2,000, reason \"fraud reversal\""
     },
     {
       "id": "s4",

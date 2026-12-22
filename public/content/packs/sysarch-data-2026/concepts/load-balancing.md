@@ -27,7 +27,7 @@ Because then every client depends on your topology. Add, remove or move a server
 
 ## Global load balancing
 
-A hardware or software balancer has to sit next to its servers, so roughly one balancer serves one data centre. The GSLB sits above them: it watches every region, sends each user to a good one, and moves everyone off a region that dies.
+A hardware or software balancer has to sit next to its servers, so roughly one balancer serves one data centre. The GSLB sits above them: it watches every region, sends each user to a good one, and moves everyone off a region that dies. Because it answers through DNS, cached answers still have to expire, so that move takes a little while.
 
 Each data centre runs **several** balancers, all registered with the GSLB. One balancer would be a single point of failure: exactly what you added it to remove. The same reasoning as [availability](#/pack/sysarch-lss-2026/concept/quality-attributes), applied to the front door.
 

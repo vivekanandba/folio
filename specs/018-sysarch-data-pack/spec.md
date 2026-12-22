@@ -62,7 +62,9 @@ Two machines (specs/001):
       gives; the quorum lab has exactly one answer *(sim-models.test.ts)*
 - [x] The blueprint is winnable and both designed traps fail *(blueprint.test.ts)*
 - [x] Registries match the linter's lists *(content-contract.test.ts)*
-- [x] No employer paragraph reaches a pack *(content-contract.test.ts)*
+- [x] No pack file carries the notes' "Practical link" heading
+      *(content-contract.test.ts)*; that no such detail arrives reworded is
+      held by the private denylist and by review
 - [x] The concept page boots with both machines *(smoke)*
 - [x] Knob labels on a concept page read in both themes *(e2e audit)*
 - [x] Drills for the storage concept *(generators.test.ts)*

@@ -7,7 +7,7 @@
     "message-brokers",
     "edge-gateway-cdn"
   ],
-  "intro": "You run a video site. Five needs come up in one week. Hand each to the right building block.",
+  "intro": "You run a video site. Nine needs come up in one week. Hand each to the right building block.",
   "buckets": [
     {
       "id": "gslb",

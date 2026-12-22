@@ -14,7 +14,7 @@
     "followerReads": 100,
     "writes": 200
   },
-  "briefing": "Followers are 800 ms behind and serve every read. Set the system up, then press **Kill the leader** and prove it: a failover must have happened, **no write lost**, **no stale read**, and each write still finished within 60 ms. Losses are counted for good, so if you lose any, fix the settings and press Reset before trying again.",
+  "briefing": "Followers are 800 ms behind and serve every read. Set the system up, then press **Kill the leader** and prove it: a failover must have happened, **no write lost**, **no stale read** while followers still serve every read, and each write done within 60 ms. The failed machine takes about ten seconds to come back as a follower, and you are finished only when two followers are in place again. Losses are counted for good, so if you lose any, fix the settings and press Reset before trying again.",
   "goals": [
     {
       "metric": "failovers",
@@ -39,6 +39,18 @@
       "op": "<=",
       "value": 60,
       "label": "Writes finish within 60 ms"
+    },
+    {
+      "metric": "followerReads",
+      "op": ">=",
+      "value": 100,
+      "label": "Followers still serve every read"
+    },
+    {
+      "metric": "live",
+      "op": ">=",
+      "value": 2,
+      "label": "Two followers in place"
     }
   ],
   "holdSeconds": 4,

@@ -14,7 +14,11 @@
         "type": "sim",
         "model": "queue",
         "title": "Servers behind one address",
-        "caption": "Add servers. Clients notice nothing except that the waiting stops."
+        "caption": "Three servers, too much traffic: the queue grows. Add servers, and clients notice nothing except that the waiting stops.",
+        "params": {
+          "rps": 600,
+          "servers": 3
+        }
       }
     },
     {

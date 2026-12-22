@@ -19,7 +19,7 @@ The usual arrangement: one **leader** takes every write and streams it to **foll
 
 
 ```viz
-{"type": "sim", "model": "replication", "title": "Leader and followers", "caption": "Kill the leader and count the lost writes. Then make writes wait for the followers, and look at what each write now costs."}
+{"type": "sim", "model": "replication", "title": "Leader and followers", "caption": "Kill the leader and count the lost writes. Then make writes wait for the followers, and look at what each write now costs. With no followers nobody can take over: writes stop for 12 seconds while the machine restarts, and here we assume its disk survived."}
 ```
 
 - **Asynchronous:** writes are quick, followers trail, and a dead leader takes the last few confirmed writes with it.
@@ -32,7 +32,7 @@ The usual arrangement: one **leader** takes every write and streams it to **foll
 
 
 ```viz
-{"type": "sim", "model": "quorum", "title": "Turn the quorum knobs", "caption": "Start at W=1, R=1 and watch stale reads. Raise either until the overlap reaches 1. Then kill nodes.", "params": {"n": 3, "w": 1, "r": 1}}
+{"type": "sim", "model": "quorum", "title": "Turn the quorum knobs", "caption": "Start at W=1, R=1 and watch stale reads. Raise either until the overlap reaches 1. Then kill nodes: writes and reads carry on among those still alive, until too few are left.", "params": {"n": 3, "w": 1, "r": 1}}
 ```
 
 > [!warn] The overlap promise is about writes that **finished**. Two clients writing at once, or a write that reached only some copies before failing, still need a rule for which version wins.

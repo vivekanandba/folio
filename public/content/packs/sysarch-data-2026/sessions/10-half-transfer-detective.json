@@ -1,11 +1,11 @@
 {
   "id": "half-transfer-detective",
   "kind": "detective",
-  "title": "The report that was ₹5,000 short",
+  "title": "The report that was ₹5,000 out",
   "conceptIds": [
     "choosing-a-store"
   ],
-  "intro": "Every night a report adds up all account balances. Once or twice a month the total is a little short. By morning it is right again.",
+  "intro": "Every night a report adds up all account balances. Once or twice a month the total is a little off: too low, or too high. By morning it is right again.",
   "meterLabel": "Evidence about the kind of failure",
   "facts": [
     {
@@ -42,5 +42,5 @@
     "Partition tolerance: a replica is cut off"
   ],
   "answerIndex": 1,
-  "debrief": "Nothing is lost and nothing is half applied: every account ends up right, and there were no crashes. That rules out **durability** and **atomicity**. The report simply looked between the debit and the credit, after the money left one account and before it reached the other. That is a missing **isolation** guarantee.\n\nThe fix is to let the report read from a consistent snapshot: the database as it was at one instant. Most relational databases offer that as an isolation level. The default is often weaker, which is why this bug is so common."
+  "debrief": "Nothing is lost and nothing is half applied: every account ends up right, and there were no crashes. That rules out **durability** and **atomicity**. The report reads accounts one after another, and transfers finish while it works. It can read B before the money arrives and A after the money has left, and come out short; the other way round, it counts the money twice. That is a missing **isolation** guarantee.\n\nThe fix is to let the report read from a consistent snapshot: the database as it was at one instant. Most relational databases offer that as an isolation level. The default is often weaker: it hides unfinished transactions, but lets the data change between one read and the next, which is all this bug needs."
 }

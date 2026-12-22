@@ -834,8 +834,11 @@ const glidepath: SimModel = {
  * N copies of every record; a write waits for W of them, a read asks R of
  * them. If R + W > N the two groups must share a node, so a read always meets
  * the latest acknowledged write. Smaller groups survive more dead nodes and
- * can miss it. Stale reads are SAMPLED (random groups of live nodes, no
- * catch-up in between: the worst case); availability is the exact binomial.  */
+ * can miss it. Stale reads are SAMPLED: each read follows a write made to W
+ * random LIVE nodes, with no catch-up in between. So a node dying with the
+ * only new copy is not shown, and killing nodes can lower the figure. When
+ * either side has stopped there is nothing to sample, and the readout is blank.
+ * Availability is the exact binomial.                                        */
 function choose(n: number, k: number): number {
   if (k < 0 || k > n) return 0
   let c = 1
@@ -931,7 +934,8 @@ const quorum: SimModel = {
       if (reads.length > QUORUM_WINDOW) reads.splice(0, reads.length - QUORUM_WINDOW)
     }
 
-    state.scalars.stale = reads.length ? (reads.reduce((a, b) => a + b, 0) / reads.length) * 100 : 0
+    if (reads.length) state.scalars.stale = (reads.reduce((a, b) => a + b, 0) / reads.length) * 100
+    else delete state.scalars.stale
     // Exact chance that r of the live nodes miss the w that took the write.
     state.scalars.staleRisk = canWrite && canRead ? (choose(up - w, r) / choose(up, r)) * 100 : 0
     state.scalars.overlap = r + w - n
@@ -941,7 +945,7 @@ const quorum: SimModel = {
     state.scalars.writeAvail = atLeastUp(n, w, pUp)
     state.scalars.serving = (canRead ? 1 : 0) + (canWrite ? 1 : 0)
     state.scalars.up = up
-    push(state, 'stale', state.scalars.stale)
+    push(state, 'stale', state.scalars.stale ?? 0)
     push(state, 'up', up)
     state.t += dt
   },

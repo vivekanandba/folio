@@ -139,6 +139,14 @@ test('quorum: sampled stale reads match the exact risk, and are never seen when 
   // 400 samples: sigma is 2.4 points; 12 points is five sigma.
   assert.ok(Math.abs(loose.scalars.stale - 200 / 3) < 12, `observed ${loose.scalars.stale}`)
   assert.equal(run('quorum', { n: 5, w: 3, r: 3 }, 30).scalars.stale, 0)
+  // Writes stopped: no reads are sampled, and 0% would read as "all is well".
+  const m = SIM_MODELS.quorum
+  const p = { n: 5, w: 3, r: 1, nodeUp: 99 }
+  const s = m.init(p)
+  for (let i = 0; i < 3; i++) m.actions!.find((a) => a.id === 'kill')!.apply(s, p)
+  m.step(s, p, 0.1)
+  assert.equal(s.scalars.serving, 1)
+  assert.equal(s.scalars.stale, undefined)
 })
 
 test('quorum: killing nodes stops exactly the side that needs more of them', () => {
@@ -239,20 +247,36 @@ test('quorum lab: starts unsolved and has exactly the one answer its debrief giv
   assert.deepEqual(winners, ['5/3/3'])
 })
 
-test('failover lab: neither waiting nor moving closer is enough; both together win', () => {
+test('failover lab: only waiting for near followers wins, whatever is changed or killed later', () => {
   const lab = loadLab('sysarch-data-2026/sessions/13-failover-lab.json')
-  const attempt = (change: Record<string, number>) => {
+  // Won at ANY moment counts: the lab watches continuously, so a test that
+  // looked only at the end missed two back doors (PR #89 review).
+  const attempt = (change: Record<string, number>, kills = 1, after: Record<string, number> = {}) => {
     const m = SIM_MODELS[lab.model]
-    const p = { ...lab.params, ...change }
+    const p: Record<string, number> = { ...lab.params, ...change }
     const s = m.init(p)
     for (let i = 0; i < 100; i++) m.step(s, p, 0.1)
     assert.ok(met(lab, s, p) < lab.goals.length, 'a failover has to happen first')
-    m.actions!.find((a) => a.id === 'kill')!.apply(s, p)
-    for (let i = 0; i < 40; i++) m.step(s, p, 0.1)
-    return met(lab, s, p) === lab.goals.length
+    let won = false
+    const watch = (steps: number) => {
+      for (let i = 0; i < steps; i++) {
+        m.step(s, p, 0.1)
+        if (met(lab, s, p) === lab.goals.length) won = true
+      }
+    }
+    for (let k = 0; k < kills; k++) {
+      m.actions!.find((a) => a.id === 'kill')!.apply(s, p)
+      watch(35)
+    }
+    Object.assign(p, after)
+    watch(200)
+    return won
   }
   assert.equal(attempt({}), false)
   assert.equal(attempt({ sync: 1 }), false, 'waiting for a far follower is too slow')
   assert.equal(attempt({ lagMs: 50 }), false, 'a near follower still loses the last writes')
+  assert.equal(attempt({ sync: 1 }, 2), false, 'killing the last follower does not make a far write quick')
+  assert.equal(attempt({ sync: 1, followers: 1 }), false, 'nor does having only one')
+  assert.equal(attempt({ sync: 1 }, 1, { sync: 0, followerReads: 0 }), false, 'nor does switching back afterwards')
   assert.equal(attempt({ sync: 1, lagMs: 50 }), true)
 })
