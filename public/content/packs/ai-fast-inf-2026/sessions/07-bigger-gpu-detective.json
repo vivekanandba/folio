@@ -15,7 +15,7 @@
     },
     {
       "label": "Processor use",
-      "value": "About 15% while it generates for one user, before and after.",
+      "value": "While it generates for one user: about 15% before, about 8% after.",
       "signal": 4
     },
     {
@@ -42,5 +42,5 @@
     "The model writes answers that are too long"
   ],
   "answerIndex": 2,
-  "debrief": "A processor that is idle 85% of the time will not finish sooner by being idle at twice the speed. For one user, nearly all the time goes on carrying 70 GB in for each token, and that road is as wide as before.\n\nWith 32 users the carrying is shared, arithmetic makes up more of the time, and there the new card earns something. For single users: smaller weights, or faster memory."
+  "debrief": "A processor that was idle 85% of the time gains almost nothing from being faster: it is now idle 92% of it. For one user, nearly all the time goes on carrying 70 GB in for each token, and that road is as wide as before.\n\nWith 32 users the carrying is shared, arithmetic makes up more of the time, and there the new card earns something. For single users: smaller weights, faster memory, or several chips that share the weights."
 }

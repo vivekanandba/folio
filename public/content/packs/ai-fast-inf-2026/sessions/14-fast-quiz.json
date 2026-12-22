@@ -47,12 +47,12 @@
       "prompt": "What does batching improve, and what does it cost?",
       "choices": [
         "Speed for one user; it costs memory bandwidth",
-        "Total output; each user waits a little longer",
+        "Total output; each user waits longer",
         "Quality; it costs time",
         "Nothing; it is free"
       ],
       "answerIndex": 1,
-      "explanation": "One trip with the weights serves many users, and each step takes a little longer."
+      "explanation": "One trip with the weights serves many users, and each step takes longer the more there are."
     },
     {
       "prompt": "How does a wafer-scale chip cope with faulty spots?",

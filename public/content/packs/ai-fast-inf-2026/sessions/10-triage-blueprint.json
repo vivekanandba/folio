@@ -6,7 +6,7 @@
     "engineering-shifts"
   ],
   "intro": "Hundreds of messages an hour. Most don't matter. Build the flow that notices.",
-  "briefing": "Every message goes to the **classifier** first. What doesn't matter goes straight to the **log**. What does goes on: load what you **knew before**, **extract** the new facts, **compare** the two, **decide**, and log the decision.",
+  "briefing": "Every message goes to the **classifier** first. What doesn't matter goes straight to the **log**. What does goes on, one step after another in this order: load what you **knew before**, **extract** the new facts, **compare**, **decide**, and log the decision.",
   "parts": [
     {
       "id": "signal",
@@ -122,5 +122,5 @@
       "label": "No other shortcuts"
     }
   ],
-  "debrief": "The wire that saves the money is **classifier → log**: most messages take it, and cost one short call. The one that protects quality is missing on purpose: nothing goes from the classifier straight to **decide**. A decision that skips the comparison forgets what you believed yesterday, and why.\n\nLoading \"what we knew before\" is an ordinary database lookup, not a model call. Not every step in an AI system needs AI."
+  "debrief": "The wire that saves the money is **classifier → log**: most messages take it, and cost one short call. The one that protects quality is missing on purpose: nothing goes from the classifier straight to **decide**. A decision that skips the comparison forgets what you believed yesterday, and why. (The course lets clearly good news skip it. This board is the careful path.)\n\nLoading \"what we knew before\" is an ordinary database lookup, not a model call. Not every step in an AI system needs AI."
 }

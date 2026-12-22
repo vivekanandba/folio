@@ -26,16 +26,16 @@
     },
     {
       "id": "s5",
-      "text": "Show the difference and commit it once the checks pass"
+      "text": "Once the checks pass, write in the log what was done and what comes next"
     },
     {
       "id": "s6",
-      "text": "Write down what was done and what comes next"
+      "text": "Commit the change and the log together"
     },
     {
       "id": "s7",
       "text": "End the session; the next one starts fresh"
     }
   ],
-  "debrief": "Two orders matter most. **Verify before commit**, so that what is saved is known to work. And **write the log before you end**, because everything not written down disappears with the session."
+  "debrief": "Two orders matter most. **Verify before commit**, so that what is saved is known to work. And **write the log before you commit**, so that the change and its story are saved together. What isn't written down disappears with the session."
 }

@@ -17,12 +17,12 @@
     },
     {
       "title": "Share the trip",
-      "body": "Once the weights are in, use them for thirty readers rather than one. That is **batching**: much more output in total, and a little more waiting for each.",
+      "body": "Once the weights are in, use them for thirty readers rather than one. That is **batching**: much more output in total, and each reader waits longer, here about half as long again.",
       "viz": {
         "type": "sim",
         "model": "llmServe",
         "title": "One trip, many readers",
-        "caption": "Raise the batch size and watch throughput climb while each reader's gap between tokens grows.",
+        "caption": "Raise the batch size and watch throughput climb while each reader's gap between tokens grows. This machine has 1.5 TB/s memory, so its trip takes longer than the 17.5 ms above.",
         "params": {
           "batch": 1
         }

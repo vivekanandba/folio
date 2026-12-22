@@ -63,5 +63,5 @@
       "bucketId": "stay"
     }
   ],
-  "debrief": "These combine. A provider with ordinary GPUs shares and lightens, and does it very well. The third way is the only one that improves a **single** reader's speed without shrinking the model, and it needs special hardware."
+  "debrief": "These combine. A provider with ordinary GPUs shares and lightens, and does it very well. The third attacks the haul itself, and needs special hardware. Ordinary GPUs can speed up a **single** reader as well, by splitting the weights over several chips so that each carries only a part."
 }

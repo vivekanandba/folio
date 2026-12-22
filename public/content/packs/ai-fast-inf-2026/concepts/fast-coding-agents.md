@@ -15,7 +15,7 @@
 
 ## Memory lives in files
 
-Context fills in seconds, and quality slips as it fills. The course's rule of thumb: crisp below about a third, drifting beyond half, start afresh from about 80%. So the state lives outside the conversation:
+Context fills in seconds, and quality slips as it fills. The course's rule of thumb: crisp below about 30%, small slips up to 60%, early instructions fading after that, and start afresh from 80%. So the state lives outside the conversation:
 
 | File | Holds |
 |---|---|

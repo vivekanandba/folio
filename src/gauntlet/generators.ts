@@ -296,7 +296,7 @@ const TEMPLATES: Record<string, Template[]> = {
           ...sliderFor(answer),
           answer,
           tolerance: 0.06,
-          debrief: `${bandwidth.toLocaleString('en')} ÷ ${weightsGB} = **${answer} tokens a second**, however fast the processor is. To go faster for one reader: smaller weights, or faster memory.`,
+          debrief: `${bandwidth.toLocaleString('en')} ÷ ${weightsGB} = **${answer} tokens a second**, however fast the processor is. To go faster for one reader: smaller weights, faster memory, or more chips sharing the weights.`,
         }
       },
     },

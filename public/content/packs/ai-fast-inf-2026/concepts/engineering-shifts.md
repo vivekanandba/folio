@@ -13,7 +13,7 @@
 
 ## Chains are where it shows
 
-A support flow with four steps (classify, summarise, reply, follow up) took about 1.5 seconds on the fast service in the course and about 6 on the slow one. One is a pause. The other is a coffee.
+A support flow with four steps (classify, summarise, reply, follow up) took about 1.5 seconds on the fast service in the course and about 6 on the slow one (with two different models). One is a pause. In the other, people switch tabs.
 
 > [!tip] Before you speed up a chain, ask whether its steps really depend on each other. Independent ones can run side by side on any hardware.
 

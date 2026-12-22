@@ -2,7 +2,7 @@
 
 > Most of the time, the calculator is waiting for the numbers to arrive.
 
-> [!key] To produce **one** token, a model uses **all** its weights. On a GPU those weights sit in memory beside the chip and must be carried in, for every token. The carrying takes longer than the arithmetic. That is what "**memory-bound**" means, and it is why faster maths alone does not give faster text.
+> [!key] To produce **one** token, a model uses **all** its weights (or, if it is a mixture of experts, all the active ones). On a GPU those weights sit in memory beside the chip and must be carried in, for every token. The carrying takes longer than the arithmetic. That is what "**memory-bound**" means, and it is why faster maths alone does not give faster text.
 
 ## A sum worth remembering
 
@@ -16,7 +16,7 @@ A model with 140 GB of weights, and memory that delivers 8 TB per second: 140 ÷
 
 ## Three ways out
 
-- **Share the trip.** Carry the weights in once and use them for many readers: **batching**. Better total output, and each reader waits a little longer.
+- **Share the trip.** Carry the weights in once and use them for many readers: **batching**. Better total output, and each reader waits longer: on the machine above, about half as long again at a batch of 30, and double at 64.
 - **Carry less.** Smaller numbers ([quantisation](#/pack/ai-vllm-inf-2026/concept/quantization)), or a model that uses only part of itself for each token.
 - **Don't carry.** Keep the weights **on the chip**, beside the arithmetic. That needs a very large chip.
 

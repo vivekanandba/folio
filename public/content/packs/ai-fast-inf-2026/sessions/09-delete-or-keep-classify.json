@@ -62,5 +62,5 @@
       "bucketId": "keep"
     }
   ],
-  "debrief": "Ask of each part: *would I need this if the model were instant?* Spinners and polling, no. Time limits, fallbacks, checks and durable queues, yes: they are about **failure**, and speed does not cure failure."
+  "debrief": "Ask of each part: *would I need this if the model were instant?* Spinners and polling, no. Time limits, fallbacks, checks and durable queues, yes: they are about **failure**, cost and abuse, and speed cures none of these."
 }
