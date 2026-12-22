@@ -92,7 +92,7 @@
         "It is shorter",
         "So that a value can never become a command",
         "It is prettier",
-        "Because of the accents"
+        "Because the database is old"
       ],
       "answerIndex": 1,
       "explanation": "That is protection against SQL injection."

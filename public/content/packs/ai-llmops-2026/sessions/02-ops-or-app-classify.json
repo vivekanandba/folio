@@ -62,5 +62,5 @@
       "bucketId": "app"
     }
   ],
-  "debrief": "The dividing line: would the task still be there if you used a ready-made model that somebody else runs? If yes, it belongs to the application.\n\nMost teams today do only the second part, and that is perfectly sensible. They need the first as soon as they tune or run models themselves."
+  "debrief": "The dividing line: is the task about the **model itself** (which version, how good, how it reaches the users), or about what is built **around** it?\n\nWith a ready-made model there is less of the first kind, but some remains: comparing versions, and moving to a successor when one is retired."
 }

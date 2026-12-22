@@ -28,7 +28,7 @@ A **Bloom filter** answers in a tiny space: "**definitely not**" or "**perhaps**
 {"type": "what-if", "title": "How often does it suspect wrongly?", "compute": "bloomMaybe", "inputs": [{"key": "bits", "label": "Bits per entry", "min": 2, "max": 20, "step": 1, "value": 8}, {"key": "hashes", "label": "Marks per entry", "min": 1, "max": 12, "step": 1, "value": 4}], "output": {"label": "Wrong \"perhaps\"", "unit": "%", "decimals": 2}, "caption": "More bits always help. More marks help up to a point; then the filter is full of marks."}
 ```
 
-> [!warn] Where the driver **was** doesn't need to be kept safe: in four seconds there's a new position. That the trip was **ordered and paid for** does. Don't put both into the same store with the same care.
+> [!warn] Where a free driver **is** right now doesn't need to be kept safe: in a few seconds there's a new position. That a trip was **ordered and paid for** does, and so does the track of a trip under way: the fare comes from it. Don't put both into the same store with the same care.
 
 > [!more] A trip as a list of events
 > Ordered, accepted, picked up, arrived, paid. If you keep the events instead of only the last state, you can always say how it came about, and that is worth a lot in a dispute about the fare.

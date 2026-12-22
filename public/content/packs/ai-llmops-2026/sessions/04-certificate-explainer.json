@@ -45,5 +45,5 @@
       }
     }
   ],
-  "recap": "**Data with name, date and origin.**\n\n- Filter in the warehouse, take out only what is needed.\n- Files are never changed, only replaced by new ones.\n- A fixed random division.\n- One or two changes per trial."
+  "recap": "**Data with name, date and origin.**\n\n- Filter in the warehouse, take out only what is needed.\n- Files are never changed, only replaced by new ones.\n- A fixed random division.\n- One change per trial."
 }

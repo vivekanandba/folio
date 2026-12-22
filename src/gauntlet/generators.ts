@@ -554,7 +554,7 @@ const TEMPLATES: Record<string, Template[]> = {
           step: 0.5,
           answer,
           tolerance: 0.05,
-          debrief: `${(p / 100).toFixed(2)}^${steps} = **${answer.toFixed(0)}%**. All steps must succeed, so the chances multiply. Fewer steps, or a check after the important ones, often help more than a slightly better model.`,
+          debrief: `${(p / 100).toFixed(2)}^${steps} = **${answer.toFixed(0)}%**. All steps must succeed, so the chances multiply. Halving the steps helps about as much as halving the errors, and a check after the important ones helps too.`,
         }
       },
     },

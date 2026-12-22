@@ -25,7 +25,7 @@
     },
     {
       "title": "Twice is better than never",
-      "body": "If the line breaks at the wrong moment, it is sent again. The number shows: I already have that.",
+      "body": "If the line breaks at the wrong moment, it is sent again. The sender's phone gave the message a number of its own, and that shows: I already have this one.",
       "viz": {
         "type": "annotated",
         "title": "Which mistake is worse?",
@@ -45,5 +45,5 @@
       }
     }
   ],
-  "recap": "**An open line, a register, store first.**\n\n- The server must be able to speak first.\n- The register says who hangs on which server.\n- Stored before delivered.\n- Numbers against duplicates and for the order."
+  "recap": "**An open line, a register, store first.**\n\n- The server must be able to speak first.\n- The register says who hangs on which server.\n- Stored before delivered.\n- The sender's number against duplicates, the server's for the order."
 }

@@ -45,5 +45,5 @@
       "body": "\"s\" is a hundred times as frequent as \"x\". Divide by load, not by alphabet."
     }
   ],
-  "recap": "**Calculate beforehand, look up at once.**\n\n- One finished list per beginning.\n- Looking up and collecting are separate and may fail separately.\n- A sample is enough for the top ten.\n- Spread by load."
+  "recap": "**Calculate beforehand, look up at once.**\n\n- One finished list per beginning.\n- Looking up and collecting are separate and may fail separately.\n- For common beginnings a sample is enough.\n- Spread by load."
 }

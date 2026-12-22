@@ -10,26 +10,22 @@
   "steps": [
     {
       "id": "s1",
-      "text": "Save the working state"
+      "text": "Save the working state and start a new conversation"
     },
     {
       "id": "s2",
-      "text": "Start a new conversation"
-    },
-    {
-      "id": "s3",
       "text": "Describe the search box, with an example and what must stay"
     },
     {
-      "id": "s4",
+      "id": "s3",
       "text": "Read through the changes it makes"
     },
     {
-      "id": "s5",
+      "id": "s4",
       "text": "Try it in the app: a hit, no hit, an empty search"
     },
     {
-      "id": "s6",
+      "id": "s5",
       "text": "Save the new state"
     }
   ],

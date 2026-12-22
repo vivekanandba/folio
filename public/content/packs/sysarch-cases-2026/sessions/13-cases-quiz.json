@@ -67,7 +67,7 @@
       "explanation": "Otherwise the phone would have to keep asking."
     },
     {
-      "prompt": "In what order?",
+      "prompt": "A message reaches the messenger's server. In what order does it go on?",
       "choices": [
         "Deliver, then store",
         "Store, then deliver",
@@ -100,12 +100,12 @@
       "explanation": "For rare terms it would be different."
     },
     {
-      "prompt": "You search only in the customer's own cell. What is missing?",
+      "prompt": "You search only in the customer's own cell. Which drivers do you miss although they are near?",
       "choices": [
-        "Drivers far away",
-        "Drivers just beyond the edge of the cell",
-        "Drivers on a break",
-        "Nothing"
+        "Those with a passenger",
+        "Those just beyond the edge of the cell",
+        "Those standing still",
+        "None"
       ],
       "answerIndex": 1,
       "explanation": "So always look in the neighbours too."

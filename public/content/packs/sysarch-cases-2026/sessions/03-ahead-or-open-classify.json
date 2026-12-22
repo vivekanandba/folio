@@ -11,13 +11,13 @@
     {
       "id": "ahead",
       "label": "In advance",
-      "hint": "Read often, changes seldom, or must be instant",
+      "hint": "Read often and changes seldom, or must be instant",
       "tone": "cool"
     },
     {
       "id": "open",
       "label": "On request",
-      "hint": "Rarely read, or different every time",
+      "hint": "Rarely read, different every time, or too many copies to write",
       "tone": "warm"
     }
   ],

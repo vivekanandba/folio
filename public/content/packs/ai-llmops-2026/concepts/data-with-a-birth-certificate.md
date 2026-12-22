@@ -18,7 +18,7 @@
 {"type": "annotated", "title": "Which file name helps you in a year?", "prompt": "Tap each.", "points": [{"label": "data_final_new2.jsonl", "value": 4, "note": "Nobody knows. You don’t either."}, {"label": "questions-python_20261222-1405.jsonl", "value": 1, "note": "What it is and when. And it sorts correctly."}, {"label": "questions-python_14-05-22-12-2026.jsonl", "value": 2, "note": "The same information, but it sorts by the time of day."}]}
 ```
 
-> [!warn] Change **one or two** things for each trial. New data, a new prompt and new settings at once: it got better, and you don't know why.
+> [!warn] Change **one** thing for each trial. New data, a new prompt and new settings at once: it got better, and you don't know why.
 
 > [!more] What else belongs on the certificate?
 > The query with which the data was fetched, the number of rows, the date, and whether personal data was removed. The last one is easiest at this point and hardest once the model has been trained.

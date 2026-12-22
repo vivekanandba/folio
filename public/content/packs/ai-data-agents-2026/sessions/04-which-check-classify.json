@@ -63,5 +63,5 @@
       "bucketId": "ask"
     }
   ],
-  "debrief": "Each check has its blind spot. A second calculation over the same broken sensor gives the same wrong value. A comparison finds nothing if the question was a different one.\n\nThe third group can't be found by any computer. That is why it is worth showing with the answer how the question was understood."
+  "debrief": "Each check has its blind spot. A second calculation over the same broken sensor gives the same wrong value. A comparison finds nothing if the question was a different one.\n\nNo calculation finds the third group: only the person knows what was meant. That is why it is worth showing with the answer how the question was understood."
 }

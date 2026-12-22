@@ -2,7 +2,7 @@
 
 > 95% right at each step sounds excellent. After twenty steps it's a coin toss, and a poor one.
 
-> [!key] In a task with many steps, **all** of them have to succeed. The chances multiply: 0.95 twenty times over is 36%. So with long tasks it helps less to be a little cleverer than to **have fewer steps**, to **notice** an error and to **go back** to where things were still fine.
+> [!key] In a task with many steps, **all** of them have to succeed. The chances multiply: 0.95 twenty times over is 36%. So with long tasks don't wait for a cleverer model: **have fewer steps**, **notice** an error, and **go back** to where things were still fine.
 
 
 

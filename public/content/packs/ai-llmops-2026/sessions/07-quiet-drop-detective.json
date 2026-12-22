@@ -42,5 +42,5 @@
     "The servers are overloaded"
   ],
   "answerIndex": 1,
-  "debrief": "Model unchanged, evaluation unchanged, ratings lower: so the cause lies **between** the user and the model. The tidying-up shortened the beginning, and the model gets a form it has never practised.\n\nThe evaluation couldn't see it, because it builds its own prompts with the old template. Two things to repair: bring back the template, and have the evaluation go the same way as real requests."
+  "debrief": "Model unchanged, evaluation unchanged, ratings lower: so the cause lies **between** the user and the model. The tidying-up shortened the beginning, and the model gets a form it has never practised.\n\nThe evaluation couldn't see it, because it builds its own prompts with the old template. One file for all prompts was a good idea; training and evaluation had just been left out of it. Two things to repair: bring back the template, and have the evaluation go the same way as real requests."
 }

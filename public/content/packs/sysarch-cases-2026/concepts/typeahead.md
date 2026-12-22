@@ -12,7 +12,7 @@
 
 ## Two halves that hardly know each other
 
-**Looking up:** tiny, extremely fast, for every key press. **Collecting:** large, slow, at leisure. It counts what was searched for, calculates new lists and swaps the old ones for them. If collecting fails, the suggestions are a little out of date. Nobody notices.
+**Looking up:** tiny, extremely fast, while you type. **Collecting:** large, slow, at leisure. It counts what was searched for, calculates new lists and swaps the old ones for them. If collecting fails, the suggestions are a little out of date. Hardly anybody notices, except with breaking news.
 
 
 
@@ -23,7 +23,7 @@
 > [!warn] Spread the beginnings by first letter, and the server with "s" suffocates while "x" sleeps. So divide by **load**, and give a beginning that suddenly becomes hot several copies.
 
 > [!more] Not everything needs counting
-> For "which ten are the most frequent?" a **sample** is enough. Whether "weather" was searched for 80 million times or 81 changes nothing about its place. For rare completions it does matter, but they aren't in the top ten.
+> For "which ten are the most frequent?" a **sample** is enough. Whether "weather" was searched for 80 million times or 81 changes nothing about its place. For a rare beginning, whose completions were each searched for only a few times, a sample can mix up the order. Few people ever see that list.
 
 ## Architect's move
 

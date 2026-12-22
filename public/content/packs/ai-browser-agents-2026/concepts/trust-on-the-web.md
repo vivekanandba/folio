@@ -6,7 +6,7 @@
 
 | Action | Rule |
 |---|---|
-| Read, scroll, search | Free |
+| Read, scroll, search | Free, on allowed sites |
 | Fill in a form | Free, but show it before sending |
 | Send, order, book, delete | Ask, **with what exactly** |
 | Enter a password or card number | Never the agent |

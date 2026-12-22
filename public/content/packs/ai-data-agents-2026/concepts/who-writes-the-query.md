@@ -13,7 +13,7 @@
 
 
 ```viz
-{"type": "annotated", "title": "Which way?", "prompt": "Three questions. Tap each.", "points": [{"label": "\"How many orders today?\", 500 times a day", "value": 1, "note": "Your own query. Always the same, always right."}, {"label": "\"Is there something odd about the returns?\"", "value": 4, "note": "Let the model write. Nobody can foresee that."}, {"label": "One file, one afternoon", "value": 3, "note": "Let it write a small program over the file, in a sandbox."}]}
+{"type": "annotated", "title": "Which way?", "prompt": "Three questions. Tap each.", "points": [{"label": "\"How many orders today?\", 500 times a day", "value": 1, "note": "Your own query. Always the same, and checked once by you."}, {"label": "\"Is there something odd about the returns?\"", "value": 4, "note": "Let the model write. Nobody can foresee that."}, {"label": "One file, one afternoon", "value": 3, "note": "Let it write a small program over the file, in a sandbox."}]}
 ```
 
 ## The round trip

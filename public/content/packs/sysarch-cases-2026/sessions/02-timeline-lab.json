@@ -11,7 +11,7 @@
     "limit": 8,
     "speed": 20
   },
-  "briefing": "At the moment it takes over 40 minutes until the last follower has the post. Get it to **at most 10 seconds**, with **at most 10 lookups** on opening, and **no more than 20 thousand entries** a second.",
+  "briefing": "Three assumed kinds of author: 200, 50,000 and 50 million followers. At the moment it takes over 40 minutes until the last follower has the post. Get it to **at most 10 seconds**, with **at most 10 lookups** on opening, and **no more than 20 thousand entries** a second.",
   "goals": [
     {
       "metric": "wait",
@@ -33,5 +33,5 @@
     }
   ],
   "holdSeconds": 4,
-  "debrief": "Speed alone doesn't do it: at 20 thousand a second, 50 million entries take 2,500 seconds, and even at fifty thousand it would be 1,000.\n\nPut the limit at 10^5, 10^6 or 10^7, and the five stars are fetched on opening: six lookups instead of one. The wait is now determined by the 50,000-follower accounts, and for those a speed of 5 thousand is enough. **Lower** than that, at 10^4, the accounts of medium size are fetched too, and it is 21 lookups.\n\nNobody has to know the exact limit. There is wide open country between \"well known\" and \"world famous\", and the line can go anywhere in it."
+  "debrief": "Speed alone doesn't do it: at 20 thousand a second, 50 million entries take 2,500 seconds, and even at fifty thousand it would be 1,000.\n\nPut the limit at 10^5, 10^6 or 10^7, and the five stars are fetched on opening: six lookups instead of one. The wait is now determined by the 50,000-follower accounts, and for those a speed of 5 thousand is enough. **Lower** than that, at 10^4, the accounts of medium size are fetched too, and it is 21 lookups.\n\nIn this machine there is nobody between 50,000 and 50 million followers, so 10^5, 10^6 and 10^7 all give the same result. In reality there is. At 20 thousand entries a second, 10 seconds are enough for 200,000 followers, and that is how you find the line: from the speed and the promise."
 }

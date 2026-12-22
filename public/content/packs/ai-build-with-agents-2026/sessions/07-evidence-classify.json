@@ -5,7 +5,7 @@
   "conceptIds": [
     "look-for-yourself"
   ],
-  "intro": "The agent has built you a cache so that the second run is faster. What proves it?",
+  "intro": "The agent has built you a cache so that the second run is faster. What shows that it works, and works correctly?",
   "buckets": [
     {
       "id": "proof",
@@ -57,5 +57,5 @@
       "bucketId": "claim"
     }
   ],
-  "debrief": "The third piece of evidence is the one people forget: a cache that always returns the **old** result is very fast too.\n\nIn the course it was the second that brought the fault to light. The agent had announced a faster run. Only a look into the file showed that the wrong thing had been stored."
+  "debrief": "Changing an input and seeing the result change is the check people forget: a cache that always returns the **old** result is very fast too.\n\nIn the course it was opening the stored file that brought the fault to light. The agent had announced a faster run. Only a look into the file showed that the wrong thing had been stored."
 }

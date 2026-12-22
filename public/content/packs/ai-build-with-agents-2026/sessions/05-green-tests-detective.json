@@ -5,7 +5,7 @@
   "conceptIds": [
     "look-for-yourself"
   ],
-  "intro": "One test failed. You said: \"Repair it.\" Now everything is green, and customers are paying too little.",
+  "intro": "One test failed. You said: \"Fix the failing test.\" Now everything is green, and customers are paying too little.",
   "meterLabel": "Evidence for what was changed",
   "facts": [
     {

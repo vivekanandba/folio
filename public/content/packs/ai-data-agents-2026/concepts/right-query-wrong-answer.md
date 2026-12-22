@@ -6,7 +6,7 @@
 
 ## The course's example
 
-"How many people were admitted to hospital in Texas in July 2020?" The query adds up the column. Result: **0**. A second calculation by a different method: also 0. The agent is satisfied.
+"How many people were admitted to hospital in Texas in July 2020?" The query adds up the column. Result: **0**. A second calculation by a different method: also 0. The agent remarks that zero is odd, and reports it all the same.
 
 In the same file, in the column beside it: over **10,000** people in hospital there on 15 July. So the zeros are gaps. And the total for the whole country is too low as well, without anyone noticing.
 

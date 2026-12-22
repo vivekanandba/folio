@@ -34,7 +34,7 @@ That the value comes from the **model** makes it no better. The model got it fro
 
 ## Architect's move
 
-- Log in with the agent's account yourself and try to delete something. The refusal is your test.
+- Log in with the agent's account yourself and try to delete a row from a **test table made for this**. The refusal is your proof.
 - Rights for the agent: those of the person asking, never more.
 
 

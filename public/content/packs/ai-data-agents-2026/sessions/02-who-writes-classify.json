@@ -5,7 +5,7 @@
   "conceptIds": [
     "who-writes-the-query"
   ],
-  "intro": "Seven uses in a company. Your own query, or may the model write?",
+  "intro": "Six uses in a company. Your own query, or may the model write?",
   "buckets": [
     {
       "id": "own",

@@ -19,7 +19,7 @@
     },
     {
       "id": "s3",
-      "text": "Divide into a training part and a test part"
+      "text": "Divide the finished questions, instruction included, into a training part and a test part"
     },
     {
       "id": "s4",

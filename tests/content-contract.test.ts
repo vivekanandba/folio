@@ -88,3 +88,24 @@ test('an untouched estimate slider is never already right', () => {
     assert.ok(Math.abs(start - answer) > tolerance * (max - min), `${pack}/${file}: starts at ${start}, answer ${answer} ± ${tolerance * (max - min)}`)
   }
 })
+
+test('card sorts and quizzes: a count in the intro is the count; a debrief never points at a card by position', () => {
+  // Cards are shuffled on every visit, so "the last card" names a different
+  // one each time; and a card added or dropped left "Seven uses" over six.
+  const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+  let counted = 0
+  for (const { pack, file, data } of allSessions()) {
+    if (data.kind !== 'classify' && data.kind !== 'quiz') continue
+    const items = (data.kind === 'classify' ? data.cards : data.questions) as unknown[]
+    const said = words.indexOf(String(data.intro).split(' ')[0].toLowerCase())
+    // Up to five may count the groups instead ("Three ways to run it").
+    if (said > 5) {
+      counted++
+      assert.equal(items.length, said, `${pack}/${file}: "${String(data.intro).slice(0, 40)}…"`)
+    }
+    if (data.kind === 'classify') {
+      assert.doesNotMatch(String(data.debrief), /\b(first|second|third|fourth|fifth|last|next) (card|piece of evidence)\b/i, `${pack}/${file}`)
+    }
+  }
+  assert.ok(counted >= 20, `${counted} counted intros`)
+})
