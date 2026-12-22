@@ -1,0 +1,38 @@
+{
+  "id": "retrieval-explainer",
+  "kind": "explainer",
+  "title": "Search with a needle, read with a lamp",
+  "conceptIds": [
+    "better-retrieval"
+  ],
+  "intro": "A small chunk is easy to find and says too little. A large one says enough and is hard to find.",
+  "steps": [
+    {
+      "title": "One size, two jobs",
+      "body": "Plain RAG uses the same chunk to **match** the question and to **inform** the model. Those want opposite sizes."
+    },
+    {
+      "title": "Sentence window",
+      "body": "Match on a single sentence. Then hand over that sentence **with its neighbours**. Sharp search, full context.",
+      "viz": {
+        "type": "sim",
+        "model": "retrieval",
+        "title": "Widen the window",
+        "caption": "The passage is seven sentences long. Watch when it becomes whole, and what each extra sentence costs. (A simplified model with made-up odds, not a measurement.)"
+      }
+    },
+    {
+      "title": "Auto-merging",
+      "body": "Cut the text into a tree. Search the leaves. If three of one parent's four leaves come back, stop collecting scraps and hand over **the parent**."
+    },
+    {
+      "title": "Rerank",
+      "body": "The first search is fast and careless. Take more than you need, let a careful model sort them, and keep the best two."
+    },
+    {
+      "title": "More is not better",
+      "body": "Every extra chunk costs tokens, and past some point it distracts the model. On the one failing question the course follows, groundedness was best at a window of 3 and lower at 5."
+    }
+  ],
+  "recap": "**Search small, read wide, keep few.**\n\n- Window: one sentence found, its surroundings read.\n- Auto-merge: many small hits become one passage.\n- Rerank: fetch 6, keep 2.\n- Both too little and too much context hurt."
+}

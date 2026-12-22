@@ -67,6 +67,10 @@
     {
       "id": "sysarch-streams-2026",
       "path": "packs/sysarch-streams-2026"
+    },
+    {
+      "id": "ai-rag-2026",
+      "path": "packs/ai-rag-2026"
     }
   ]
 }

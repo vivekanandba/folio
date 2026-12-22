@@ -1,0 +1,54 @@
+{
+  "id": "graph-explainer",
+  "kind": "explainer",
+  "title": "Things and arrows",
+  "conceptIds": [
+    "knowledge-graphs"
+  ],
+  "intro": "Some answers are not written down anywhere. They are in how things connect.",
+  "steps": [
+    {
+      "title": "Two ingredients",
+      "body": "**Nodes** are things: people, films, companies. **Relationships** are arrows between them: ACTED_IN, FILED, KNOWS."
+    },
+    {
+      "title": "Everything can carry facts",
+      "body": "A node has a **label** (Person) and **properties** (name, born). A relationship has a **type**, a **direction**, and properties of its own: KNOWS, *since 2024*."
+    },
+    {
+      "title": "Ask by drawing",
+      "body": "You write the shape you are looking for:\n\n`(:Person)-[:ACTED_IN]->(:Movie)`\n\nThe database finds every place where that shape occurs."
+    },
+    {
+      "title": "Follow two arrows",
+      "body": "Who has acted with Tom Hanks? From him to a film, and back to other people. Two arrows. In tables it takes several joins, and each further step makes them slower to write and to run.",
+      "viz": {
+        "type": "annotated",
+        "title": "One more arrow each time",
+        "prompt": "Tap to extend the path.",
+        "points": [
+          {
+            "label": "His films",
+            "value": 1,
+            "note": "(tom)-[:ACTED_IN]->(film)"
+          },
+          {
+            "label": "His co-actors",
+            "value": 2,
+            "note": "…(film)<-[:ACTED_IN]-(other)"
+          },
+          {
+            "label": "Their other films",
+            "value": 3,
+            "note": "…(other)-[:ACTED_IN]->(film2). Each question adds an arrow to the picture."
+          }
+        ]
+      }
+    },
+    {
+      "title": "MERGE, not CREATE",
+      "body": "Loading the same file twice should not give you two of everybody. **MERGE** creates only what is missing."
+    }
+  ],
+  "recap": "**Nodes, relationships, properties; ask with a picture.**\n\n- Labels group nodes; relationships have a type and a direction.\n- Let relationships say what people do; keep labels for what they are.\n- MERGE can be repeated safely; CREATE cannot."
+}

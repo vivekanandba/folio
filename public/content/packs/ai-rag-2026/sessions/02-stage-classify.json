@@ -1,0 +1,72 @@
+{
+  "id": "stage-classify",
+  "kind": "classify",
+  "title": "Which stage is this?",
+  "conceptIds": [
+    "rag-pipeline"
+  ],
+  "intro": "Eight jobs inside a RAG system. Put each in the stage where it happens.",
+  "buckets": [
+    {
+      "id": "ingest",
+      "label": "Ingest",
+      "hint": "Once per document",
+      "tone": "cool"
+    },
+    {
+      "id": "retrieve",
+      "label": "Retrieve",
+      "hint": "Per question, before the model",
+      "tone": "warm"
+    },
+    {
+      "id": "synth",
+      "label": "Synthesise",
+      "hint": "The model writes",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Split a report into overlapping pieces",
+      "bucketId": "ingest"
+    },
+    {
+      "id": "c2",
+      "text": "Embed 40,000 chunks overnight",
+      "bucketId": "ingest"
+    },
+    {
+      "id": "c3",
+      "text": "Store each chunk with its page number",
+      "bucketId": "ingest"
+    },
+    {
+      "id": "c4",
+      "text": "Embed the user's question",
+      "bucketId": "retrieve"
+    },
+    {
+      "id": "c5",
+      "text": "Fetch the six nearest chunks",
+      "bucketId": "retrieve"
+    },
+    {
+      "id": "c6",
+      "text": "Reorder them with a more careful model and keep two",
+      "bucketId": "retrieve"
+    },
+    {
+      "id": "c7",
+      "text": "Fill the prompt with the chunks and the question",
+      "bucketId": "synth"
+    },
+    {
+      "id": "c8",
+      "text": "Say \"I don't know\" when the pages do not contain the answer",
+      "bucketId": "synth"
+    }
+  ],
+  "debrief": "The line between ingest and retrieve is **when**: ingest runs when documents change, retrieve runs for every question. That is why slow, careful work belongs in ingest where you can, and why a reranker looks at six chunks and not at forty thousand."
+}

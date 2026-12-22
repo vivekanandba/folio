@@ -1,0 +1,47 @@
+{
+  "id": "confident-apple-detective",
+  "kind": "detective",
+  "title": "The bot that described the wrong company",
+  "conceptIds": [
+    "rag-triad",
+    "rag-pipeline"
+  ],
+  "intro": "A bot answers questions about company filings. Asked \"Tell me about Apple\", it replies with a smooth paragraph about data storage.",
+  "meterLabel": "Evidence for the broken link",
+  "facts": [
+    {
+      "label": "The index",
+      "value": "It holds the filings of one company, a storage maker.",
+      "signal": 4
+    },
+    {
+      "label": "The retrieved chunks",
+      "value": "Four paragraphs about storage products. Their similarity scores are the lowest of the day.",
+      "signal": 4
+    },
+    {
+      "label": "The answer",
+      "value": "Every statement in it can be found in those four paragraphs.",
+      "signal": 3
+    },
+    {
+      "label": "The prompt",
+      "value": "\"Use the context to answer the question.\" Nothing about what to do if it doesn't fit.",
+      "signal": 3
+    },
+    {
+      "label": "The model",
+      "value": "The same model answers questions about the storage maker perfectly.",
+      "signal": 1
+    }
+  ],
+  "question": "Which score would have caught this, and what is the repair?",
+  "choices": [
+    "Groundedness; use a stronger model",
+    "Context relevance; let it say \"I don't know\" when the pages don't fit",
+    "Answer relevance; increase the number of chunks",
+    "None; this cannot be detected automatically"
+  ],
+  "answerIndex": 1,
+  "debrief": "Nearest-neighbour search always returns the nearest thing, **even when nothing is near**. The answer was fully grounded in the pages, so groundedness would have scored it well. The break is between the question and the pages.\n\nTwo repairs work together: tell the model it may say it doesn't know, and stop before the model when the best match is poor. Fetching more chunks would only have brought more paragraphs about storage."
+}

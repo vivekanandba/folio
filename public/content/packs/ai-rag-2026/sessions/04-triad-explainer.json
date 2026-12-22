@@ -1,0 +1,54 @@
+{
+  "id": "triad-explainer",
+  "kind": "explainer",
+  "title": "Three questions, one culprit",
+  "conceptIds": [
+    "rag-triad"
+  ],
+  "intro": "Somebody says the bot's answer was wrong. What do you change?",
+  "steps": [
+    {
+      "title": "Three links in a chain",
+      "body": "Question → pages → answer. Any link can break. The triad checks each of them."
+    },
+    {
+      "title": "Did it fetch the right pages?",
+      "body": "**Context relevance** compares the question with the chunks. Low? The model was handed the wrong book. No prompt puts the right page in front of it; at best it teaches the model to say \"I don't know\"."
+    },
+    {
+      "title": "Did it stick to the pages?",
+      "body": "**Groundedness** takes the answer apart, statement by statement, and looks for support in the chunks. Unsupported statements are hallucinations, even when they happen to be true."
+    },
+    {
+      "title": "Did it answer the question?",
+      "body": "**Answer relevance** compares the answer with the question. Accurate and beside the point still fails.",
+      "viz": {
+        "type": "annotated",
+        "title": "Diagnose three patterns",
+        "prompt": "Tap each pattern.",
+        "points": [
+          {
+            "label": "Context low, grounded low",
+            "value": 4,
+            "note": "Wrong or thin pages, so it filled in the rest. Fix retrieval."
+          },
+          {
+            "label": "Context high, grounded low",
+            "value": 3,
+            "note": "Good pages, ignored. Tighten the prompt; check that there isn't too much context."
+          },
+          {
+            "label": "Both high, answer low",
+            "value": 2,
+            "note": "It explained the pages and forgot the question. Look at the prompt."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Improve one thing at a time",
+      "body": "Fixed questions, one change, new scores. Then open the worst records and read them. The reason is always in the record, never in the average."
+    }
+  ],
+  "recap": "**Context relevance, groundedness, answer relevance.**\n\n- Each one points at a different repair.\n- Thin context usually causes invented answers: fix retrieval first.\n- A model can do the scoring, if you also ask for its reasons.\n- Same questions every time, one change at a time."
+}

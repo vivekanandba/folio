@@ -1,0 +1,38 @@
+{
+  "id": "improve-sequence",
+  "kind": "sequence",
+  "title": "Improve a RAG system without fooling yourself",
+  "conceptIds": [
+    "rag-triad",
+    "better-retrieval"
+  ],
+  "intro": "You suspect a sentence window would help. How do you find out?",
+  "prompt": "Put the steps in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "Write a fixed set of real questions"
+    },
+    {
+      "id": "s2",
+      "text": "Score the plain pipeline you already have: that is your baseline"
+    },
+    {
+      "id": "s3",
+      "text": "Change one thing: add a sentence window"
+    },
+    {
+      "id": "s4",
+      "text": "Score again with the same questions"
+    },
+    {
+      "id": "s5",
+      "text": "Open the records that got worse and read them"
+    },
+    {
+      "id": "s6",
+      "text": "Keep the change only if quality is worth its tokens"
+    }
+  ],
+  "debrief": "The step people skip is the baseline. Without it, every change \"feels better\". The second most skipped is reading single records: an average can rise while the one question your customers ask most gets worse."
+}

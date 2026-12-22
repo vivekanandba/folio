@@ -1,0 +1,94 @@
+{
+  "id": "sec-blueprint",
+  "kind": "blueprint",
+  "title": "Connect a paragraph to its investors",
+  "conceptIds": [
+    "knowledge-graphs",
+    "graph-rag"
+  ],
+  "intro": "Vector search finds a paragraph. The question is about investors. Build the path between them.",
+  "briefing": "You have paragraphs (**chunks**) from an annual report, the report itself (**form**), the **company** and its investors (**managers**). Each paragraph belongs to the form. The company filed the form. Managers own shares in the company. Wire the graph so that a search landing on **any** paragraph can walk to the investors.",
+  "parts": [
+    {
+      "id": "chunk",
+      "label": "Chunk",
+      "max": 3
+    },
+    {
+      "id": "form",
+      "label": "Form (annual report)",
+      "max": 1
+    },
+    {
+      "id": "company",
+      "label": "Company",
+      "max": 1
+    },
+    {
+      "id": "manager",
+      "label": "Manager (investor)",
+      "max": 3
+    }
+  ],
+  "rules": [
+    {
+      "rule": "minCount",
+      "part": "chunk",
+      "count": 2,
+      "label": "At least two chunks"
+    },
+    {
+      "rule": "minCount",
+      "part": "manager",
+      "count": 2,
+      "label": "At least two managers"
+    },
+    {
+      "rule": "eachConnected",
+      "a": "chunk",
+      "b": "form",
+      "label": "Every chunk is PART_OF the form"
+    },
+    {
+      "rule": "connected",
+      "a": "company",
+      "b": "form",
+      "label": "The company FILED the form"
+    },
+    {
+      "rule": "eachConnected",
+      "a": "manager",
+      "b": "company",
+      "label": "Every manager OWNS_STOCK_IN the company"
+    },
+    {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "chunk",
+          "form"
+        ],
+        [
+          "company",
+          "form"
+        ],
+        [
+          "manager",
+          "company"
+        ],
+        [
+          "chunk",
+          "chunk"
+        ]
+      ],
+      "label": "Only relationships that are true in the world"
+    },
+    {
+      "rule": "pathExists",
+      "from": "chunk",
+      "to": "manager",
+      "label": "A paragraph can reach the investors"
+    }
+  ],
+  "debrief": "Three arrows take you from a paragraph to its investors: part of a **form**, filed by a **company**, owned by **managers**. No paragraph lists them. The graph knows because each fact was attached where it belongs.\n\nThe tempting shortcut is to tie managers directly to chunks. It would work for this question, and be false: nobody owns shares in a paragraph. With honest relationships, the same graph also answers questions you have not thought of yet.\n\nChunk-to-chunk wires were allowed but not required. That is `NEXT`, which lets a search widen to the neighbouring paragraphs."
+}

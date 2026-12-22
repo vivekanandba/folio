@@ -1,0 +1,17 @@
+{
+  "id": "chunk-estimate",
+  "kind": "estimate",
+  "title": "How many chunks?",
+  "conceptIds": [
+    "rag-pipeline"
+  ],
+  "intro": "A splitter makes chunks of 2,000 characters, each overlapping the one before by 200. Assume it cuts at exactly those sizes.",
+  "prompt": "A report section is 36,200 characters long. About how many chunks does it become?",
+  "unit": "chunks",
+  "min": 0,
+  "max": 50,
+  "step": 1,
+  "answer": 20,
+  "tolerance": 0.05,
+  "debrief": "The first chunk covers 2,000 characters. Every further one adds only 2,000 − 200 = **1,800** new ones. So 1 + (36,200 − 2,000) ÷ 1,800 = 1 + 19 = **20 chunks**.\n\nThose 20 chunks hold 40,000 characters of text from a section of 36,200: overlap means storing and embedding about a tenth more. A real splitter tries to cut at paragraph ends, so its count will differ a little."
+}

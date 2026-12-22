@@ -43,7 +43,11 @@
    always sees it. Bursts are spaced so that no window touches two. Each is
    counted once, at the edge that settles it, and moving a knob starts afresh, so a catch never vouches for settings it was not made under.
    *(sim-models: "windows")*
-10. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
+10. `retrieval`: chance of finding the passage rises with the candidates
+    searched and is unaffected by the window; tokens are exactly kept ×
+    (2·window + 1) × 25; the odds are declared assumptions, and the pages that
+    embed it say so. *(sim-models: "retrieval")*
+11. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
    model's teachable window must survive that (e.g. sipVsLump runs at 1s ≈ 3
    months for this reason). *(convention; enforced by authoring review)*
 

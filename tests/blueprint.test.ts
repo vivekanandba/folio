@@ -194,6 +194,20 @@ test('lambda blueprint: both roads win, and every refused wire fails', () => {
   assert.ok(passCount(s, nodes, wires.filter(([a, b]) => !(a === 1 && b === 5))) < s.rules.length)
 })
 
+test('filings blueprint: honest relationships win; a shortcut or a loose node fails', () => {
+  const s = loadRules('ai-rag-2026/sessions/13-sec-blueprint.json')
+  const nodes = [N(1, 'chunk'), N(2, 'chunk'), N(3, 'form'), N(4, 'company'), N(5, 'manager'), N(6, 'manager')]
+  const wires: Edge[] = [[1, 3], [2, 3], [4, 3], [5, 4], [6, 4]]
+  assert.equal(passCount(s, nodes, wires), s.rules.length)
+  assert.equal(passCount(s, nodes, [...wires, [1, 2]]), s.rules.length, 'NEXT between chunks is allowed')
+  for (const bad of [[1, 5], [1, 4], [3, 5], [5, 6]] as Edge[]) {
+    assert.ok(passCount(s, nodes, [...wires, bad]) < s.rules.length, `wire ${bad.join('-')} is refused`)
+  }
+  for (const w of wires) {
+    assert.ok(passCount(s, nodes, wires.filter((x) => x !== w)) < s.rules.length, `wire ${w.join('-')} is needed`)
+  }
+})
+
 test('shortestHops + connectivityAvailability behave analytically', () => {
   const nodes = [N(1, 'a'), N(2, 'm'), N(3, 'm'), N(4, 'b')]
   const parallel: Edge[] = [[1, 2], [2, 4], [1, 3], [3, 4]]

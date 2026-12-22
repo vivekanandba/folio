@@ -6,7 +6,7 @@ const concepts = drillableConcepts()
 
 test('at least one drillable concept per pack', () => {
   const packs = new Set(concepts.map((k) => k.split('::')[0]))
-  for (const p of ['sysarch-lss-2026', 'sysarch-data-2026', 'sysarch-streams-2026', 'ai-vllm-inf-2026', 'finance-mfi-2026-07', 'equity-wi-2026-07']) {
+  for (const p of ['sysarch-lss-2026', 'sysarch-data-2026', 'sysarch-streams-2026', 'ai-rag-2026', 'ai-vllm-inf-2026', 'finance-mfi-2026-07', 'equity-wi-2026-07']) {
     assert.ok(packs.has(p), `${p} has drills`)
   }
 })
@@ -60,6 +60,8 @@ const FROM_PROMPT: Record<string, (n: number[]) => number> = {
   'rc-lost-writes': ([writes, ms]) => (writes * ms) / 1000,
   'sw-copies': ([size, hop]) => size / hop,
   'sw-split': ([limit]) => 2 * limit,
+  'rag-chunks': ([length, size, overlap]) => 1 + (length - size) / (size - overlap),
+  'rag-window-tokens': ([keep, window, perSentence]) => keep * (2 * window + 1) * perSentence,
 }
 
 test('the drills listed above follow from the numbers in their prompts, and no slider starts on one', () => {

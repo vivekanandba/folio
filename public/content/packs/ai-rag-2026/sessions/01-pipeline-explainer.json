@@ -1,0 +1,54 @@
+{
+  "id": "pipeline-explainer",
+  "kind": "explainer",
+  "title": "An open-book exam",
+  "conceptIds": [
+    "rag-pipeline"
+  ],
+  "intro": "A model knows a great deal and nothing about your company. RAG hands it the right page.",
+  "steps": [
+    {
+      "title": "The gap",
+      "body": "Your contracts, tickets and handbooks were never in its training. Ask about them and it can only guess, politely and in full sentences."
+    },
+    {
+      "title": "You cannot send it all",
+      "body": "Your documents may run to hundreds of millions of tokens. The model reads a few hundred thousand, perhaps a million, and you pay for each. So: pick the few pages that matter for **this** question."
+    },
+    {
+      "title": "Ingest: once",
+      "body": "Cut documents into chunks. Turn each into an **embedding**, a point on a map of meaning. Store text and point together."
+    },
+    {
+      "title": "Retrieve: per question",
+      "body": "Put the question on the same map. Take the chunks nearest to it. No keywords have to match; the meaning does."
+    },
+    {
+      "title": "Synthesise: answer from the pages",
+      "body": "One prompt: *\"Here is some context. Using it, answer this question.\"* The model explains the pages rather than remembering the internet.",
+      "viz": {
+        "type": "annotated",
+        "title": "Where did it go wrong?",
+        "prompt": "Tap each complaint.",
+        "points": [
+          {
+            "label": "Answer cut off mid-table",
+            "value": 2,
+            "note": "Ingest. The chunker sliced the table."
+          },
+          {
+            "label": "Answer about the wrong product",
+            "value": 4,
+            "note": "Retrieve. The wrong chunks came back."
+          },
+          {
+            "label": "Right pages, invented number",
+            "value": 3,
+            "note": "Synthesise. The model added something."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Ingest → retrieve → synthesise.**\n\n- The model never sees what retrieval did not fetch.\n- Embeddings compare meaning, not words.\n- Same embedding model for documents and questions.\n- When it fails, look at the chunks first."
+}
