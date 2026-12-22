@@ -21,7 +21,7 @@
     },
     {
       "title": "Its only source: your words",
-      "body": "It never sees the code. If the description doesn't say that angles from 180 to 360 make a sad mouth, it can't know.",
+      "body": "It never sees the code. If the description doesn't say that angles from 0 to 180 make a sad mouth, it can't know.",
       "viz": {
         "type": "annotated",
         "title": "Which description will work?",

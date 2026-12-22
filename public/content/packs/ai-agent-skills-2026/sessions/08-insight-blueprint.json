@@ -127,5 +127,5 @@
       "label": "Nothing else is connected"
     }
   ],
-  "debrief": "The wires people forget are the ones from the **helpers to the method**. Subagents don't inherit what the main agent knows. Without the skill, each sorts the feedback in its own way, and the main agent gets two lists that cannot be combined.\n\nThe main agent does not touch the drive itself. The raw interviews would fill exactly the context we wanted to keep clear."
+  "debrief": "The wires people forget are the ones from the **helpers to the method**. Subagents don't start with the skills the main agent has loaded. Without the method, each sorts the feedback in its own way, and the main agent gets two lists that may not fit together.\n\nThe main agent does not touch the drive itself. The raw interviews would fill exactly the context we wanted to keep clear."
 }

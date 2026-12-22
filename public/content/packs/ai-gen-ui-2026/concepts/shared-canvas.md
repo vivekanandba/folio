@@ -22,7 +22,7 @@ The agent adds five tasks. You tick one and rename another. Ask "what's left?", 
 
 ## When both write
 
-Two hands on one list will collide. Decide beforehand: a person's edit **wins** over the agent's, changes are small (this task, not the whole list), and everything the agent does can be **undone**.
+Two hands on one list will collide. Decide beforehand: a person's edit **wins** over the agent's, changes are small (this task, not the whole list), and every change the agent makes to the list can be **undone**.
 
 > [!warn] Whatever the user could do wrongly, the agent can do faster. Things that cost money, delete or send need a **confirmation** in the interface. An instruction in the prompt is a request, not a lock.
 

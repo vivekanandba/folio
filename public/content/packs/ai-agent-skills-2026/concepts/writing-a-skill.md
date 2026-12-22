@@ -28,7 +28,7 @@ Too little freedom makes a skill brittle. Too much makes it unpredictable. Ask: 
 ## Keeping it short
 
 - The body under about 500 lines. Everyday things in it, rarities in `references/`.
-- References **one step** away. A file that points to a file that points to a file will not be followed.
+- References **one step** away. A file that points to a file that points to a file is easily missed.
 - For each script say whether to **run** it or **read** it.
 - Exact work, such as sums, dates and file formats, goes in a script. The model decides; the script calculates.
 

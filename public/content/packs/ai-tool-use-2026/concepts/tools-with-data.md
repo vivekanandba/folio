@@ -2,7 +2,7 @@
 
 > "Let the model write the SQL" is one sentence, and a security decision.
 
-> [!key] A model can answer questions about your data in two ways. **It writes the query itself:** very flexible, and it can do whatever its login can. **It picks from prepared queries:** `most_expensive()`, `items_between(low, high)`. Less flexible, and it can do nothing you have not foreseen. Start with the second.
+> [!key] A model can answer questions about your data in two ways. **It writes the query itself:** very flexible, and it can do whatever its login can. **It picks from prepared queries:** `most_expensive()`, `items_between(low, high)`. Less flexible, and it can do nothing you have not foreseen, provided its arguments are passed as bound parameters and never pasted into the SQL text. Start with the second.
 
 | | **Free SQL** | **Prepared queries** |
 |---|---|---|
@@ -17,7 +17,7 @@ If you do need free SQL: a login that can **only read**, only the tables needed,
 
 ## From conversations to answers
 
-The two courses' ideas meet in one pipeline: read hundreds of support chats, [extract](#/pack/ai-tool-use-2026/concept/extracting-facts) order number and mood from each into a table, then ask that table *"how many customers were frustrated?"*. The model does the reading. **The database does the counting**, and unlike the model it counts correctly.
+The function-calling course ends with one pipeline: read hundreds of support chats, [extract](#/pack/ai-tool-use-2026/concept/extracting-facts) order number and mood from each into a table, then ask that table *"how many customers were frustrated?"*. The model does the reading. **The database does the counting**, and unlike the model it counts correctly.
 
 
 

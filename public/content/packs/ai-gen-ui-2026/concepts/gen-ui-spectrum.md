@@ -2,14 +2,14 @@
 
 > Text-only agents are the command line of this decade.
 
-> [!key] **Generative UI** lets an agent answer with something to look at or act on: a chart, a card, a form. There are three ways, and they differ in **who holds the pen**. **Controlled:** you build the components, the agent picks one and fills it. **Declarative:** you supply building blocks, the agent arranges them. **Open-ended:** the agent writes the interface itself.
+> [!key] **Generative UI** lets an agent answer with something to look at or act on: a chart, a card, a form. There are three ways, and they differ in **who holds the pen**. **Controlled:** you build the components, the agent picks one and fills it. **Declarative:** you supply building blocks, the agent arranges them. **Open-ended:** the agent writes the interface itself, or brings in a whole outside app.
 
 | | **Controlled** | **Declarative** | **Open-ended** |
 |---|---|---|---|
 | The agent decides | Which component, with what data | How to arrange your blocks | Everything |
 | Looks | Exactly as designed | Consistent, not perfect | Anything, for better or worse |
 | Speed and reliability | Highest | Middle | Lowest |
-| Every new need costs | A new component | Usually nothing | Nothing |
+| Every new need costs | A new component | Usually nothing | No building, but the most generation time and tokens |
 | Best for | The few screens everyone uses | The many that few people use | One-off and experimental |
 
 

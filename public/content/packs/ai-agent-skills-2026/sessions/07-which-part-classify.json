@@ -22,7 +22,7 @@
     {
       "id": "sub",
       "label": "A helper (a subagent)",
-      "hint": "It drowns in detail, or should work in parallel",
+      "hint": "It drowns in detail, should work in parallel, or needs a fresh view",
       "tone": "neutral"
     }
   ],
@@ -68,5 +68,5 @@
       "bucketId": "sub"
     }
   ],
-  "debrief": "The last one is easy to miss. A subagent is useful not only for space and speed but for **independence**: a reviewer who has not followed the whole conversation sees the code as it is."
+  "debrief": "The reviewer card is easy to miss. A subagent is useful not only for space and speed but for **independence**: a reviewer who has not followed the whole conversation sees the code as it is."
 }

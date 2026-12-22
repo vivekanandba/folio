@@ -273,7 +273,7 @@ test('feedback-analyser blueprint: helpers need the method, and only the main ag
       ['interviews', 'skill'], ['surveys', 'skill'], ['main', 'report']])
 })
 
-test('shared to-do blueprint: changes go through the app, deletion through a person', () => {
+test('shared to-do blueprint: changes go through the app, deletion through a confirmation', () => {
   onlyThisWins('ai-gen-ui-2026/sessions/09-canvas-blueprint.json',
     ['user', 'app', 'stream', 'agent', 'list', 'confirm', 'delete'],
     [['user', 'app'], ['app', 'list'], ['app', 'stream'], ['stream', 'agent'], ['app', 'confirm'], ['confirm', 'delete']])

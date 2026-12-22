@@ -26,4 +26,4 @@ A pack, `ai-gen-ui-2026`, AI hall: 4 concepts, 10 sessions:
 - [x] Only the described wiring passes the blueprint; every wire is needed
       *(blueprint.test.ts, `onlyThisWins`)*
 - [x] Pack registers cleanly *(lint:content)* · renders and plays
-      *(session-mount)* · reads in both themes *(e2e)*
+      *(session-mount)* · every kind reads in both themes *(e2e, sampled)*

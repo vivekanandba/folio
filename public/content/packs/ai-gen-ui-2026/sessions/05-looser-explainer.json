@@ -34,7 +34,7 @@
           {
             "label": "Layout from your bricks",
             "value": 1,
-            "note": "An ugly page."
+            "note": "An ugly page, or wrong figures in it. No foreign code."
           },
           {
             "label": "An outside app in a frame",

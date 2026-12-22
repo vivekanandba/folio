@@ -5,7 +5,7 @@
   "conceptIds": [
     "tools-with-data"
   ],
-  "intro": "Your assistant may write its own SQL. Which measures hold when the model makes a mistake or is tricked?",
+  "intro": "Your assistant answers questions from a database. Which measures hold when the model makes a mistake or is tricked?",
   "buckets": [
     {
       "id": "holds",
@@ -28,7 +28,7 @@
     },
     {
       "id": "c2",
-      "text": "A view that leaves out the salary column",
+      "text": "The login can read only a view that leaves out the salary column",
       "bucketId": "holds"
     },
     {

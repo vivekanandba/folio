@@ -69,12 +69,12 @@
       "prompt": "You give a reviewer subagent its task. It ignores the team's checklist, which the main agent knows. Why?",
       "choices": [
         "Subagents cannot use skills",
-        "It only has the skills listed for it",
+        "The checklist skill was never loaded for it",
         "The checklist is too long",
         "It needs the same model"
       ],
       "answerIndex": 1,
-      "explanation": "Nothing is inherited. List the skill for the subagent."
+      "explanation": "The main agent's loaded skills are not passed on. List the skill for the subagent."
     },
     {
       "prompt": "Which skill should not start by itself?",
@@ -88,7 +88,7 @@
       "explanation": "What cannot be undone waits for a person."
     },
     {
-      "prompt": "A skill works when started by name and never by itself. Where do you look?",
+      "prompt": "Automatic starting is on. A skill works when started by name and never by itself. Where do you look?",
       "choices": [
         "At the scripts",
         "At the description",

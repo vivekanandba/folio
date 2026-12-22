@@ -27,7 +27,7 @@
 
 In the course a marketing skill first read a spreadsheet. Later the data came from a database, through MCP. The instructions for **getting** the data changed; the method did not. Keep the two apart inside a skill, and it survives the next change as well.
 
-> [!warn] Subagents do not automatically know what the main agent knows. In Claude Code, a subagent gets **only the skills you list for it**.
+> [!warn] Subagents start without what the main agent has loaded. In Claude Code, **list a skill for the subagent** to have it loaded from the start; otherwise it must find it by itself.
 
 > [!more] Which way round?
 > You can give a subagent a skill: a reviewer who knows your checklist. Or let a skill always run in a subagent of its own: research that reads fifty pages and returns one. Choose the first when the *worker* is the fixed part, the second when the *task* is.

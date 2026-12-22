@@ -39,8 +39,8 @@
           },
           {
             "label": "Open-ended",
-            "value": 1,
-            "note": "Nothing, except the surprise."
+            "value": 2,
+            "note": "Nothing to build, but every answer is slow and expensive to generate."
           }
         ]
       }

@@ -35,7 +35,7 @@
     },
     {
       "id": "c2",
-      "text": "What kind of file it produces",
+      "text": "\"Creates quarterly review decks from sales data\"",
       "bucketId": "meta"
     },
     {
@@ -69,5 +69,5 @@
       "bucketId": "res"
     }
   ],
-  "debrief": "Ask **when** the agent needs it. To decide whether this is the right skill: description. For every quarterly report: instructions. Only for some, or too long to read each time: resources.\n\nThe line about currencies belongs in the instructions, though it is about a special case: it is the signpost, and without it the resource is never opened."
+  "debrief": "Ask **when** the agent needs it. To decide whether this is the right skill: description. For every quarterly report: instructions. Only for some, too long to read each time, or a file to use or run rather than read: resources.\n\nThe line about currencies belongs in the instructions, though it is about a special case: it is the signpost, and without it the resource is never opened."
 }

@@ -33,7 +33,7 @@
             "note": "In the description: say when to use each."
           },
           {
-            "label": "Shows last year's figures",
+            "label": "Miscopies a figure",
             "value": 4,
             "note": "In the data: let the component fetch them by identifier."
           },

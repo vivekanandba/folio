@@ -28,7 +28,7 @@ The course's largest example researches an unfamiliar tool with several helpers 
 > [!tip] **Strong model to lead, small ones to help.** The one that plans and judges needs the ability. Helpers who read and summarise do well on a cheaper model.
 
 > [!more] Why didn't it fire?
-> In this order: is it in the right folder, with a name that matches? Was the agent restarted since? Does the description use the words you used? Start it by name: if that works, the description is the problem.
+> In this order: is it in the right folder, with a name that matches? Was the agent restarted since? Does the description use the words you used? Start it by name: if that works, and automatic starting is on, the description is the problem.
 
 ## Architect's move
 

@@ -21,7 +21,7 @@
     },
     {
       "title": "Collisions",
-      "body": "Both change the same task at the same moment. Rules agreed beforehand: the person wins, changes are small, everything can be undone."
+      "body": "Both change the same task at the same moment. Rules agreed beforehand: the person wins, changes are small, list changes can be undone."
     },
     {
       "title": "Locks, not requests",
@@ -39,7 +39,7 @@
           {
             "label": "In the interface",
             "value": 4,
-            "note": "Always followed, whoever pressed the button."
+            "note": "Holds for everything that goes through the interface. The server must check too."
           }
         ]
       }

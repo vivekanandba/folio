@@ -7,7 +7,7 @@
     "tools-with-data"
   ],
   "intro": "\"How many customers were frustrated last week?\" The answer lies in 4,000 conversations.",
-  "briefing": "The **conversations** go to an **extractor** that fills in a form for each. A **check** compares the form with the text before anything enters the **table**. The **manager** asks the **assistant**, which may use only **prepared queries**, and only those read the table.",
+  "briefing": "The **conversations** go to an **extractor** that fills in a form for each and passes it on together with the text. A **check** compares the two before anything enters the **table**. The **manager** asks the **assistant**, which may use only **prepared queries**, and only those read the table.",
   "parts": [
     {
       "id": "chats",
@@ -50,7 +50,7 @@
       "rule": "connected",
       "a": "chats",
       "b": "extract",
-      "label": "Each conversation is read once"
+      "label": "Conversations go to the extractor"
     },
     {
       "rule": "connected",

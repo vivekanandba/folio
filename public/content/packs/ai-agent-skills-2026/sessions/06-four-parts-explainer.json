@@ -50,5 +50,5 @@
       }
     }
   ],
-  "recap": "**Tool: can do. MCP: can reach. Skill: knows how. Subagent: works apart.**\n\n- They combine; they don't compete.\n- Skills cost little context until opened.\n- Subagents only get the skills you list.\n- Name the failure, then pick the part."
+  "recap": "**Tool: can do. MCP: can reach. Skill: knows how. Subagent: works apart.**\n\n- They combine; they don't compete.\n- Skills cost little context until opened.\n- List the skills a subagent must have from the start.\n- Name the failure, then pick the part."
 }
