@@ -278,8 +278,8 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
     ox = v.ox
     oy = v.oy
   }
-  /** Zooming out stops at the whole museum: further out, even the
-   *  numbers are wider than the halls they name (review of PR #87). */
+  /** Zooming out stops at the whole museum: further out there is nothing more
+   *  to see. */
   const minScale = (): number => Math.min(0.3, fitView().scale)
 
   /** Fly the view to one hall — the phone way to walk the museum. */

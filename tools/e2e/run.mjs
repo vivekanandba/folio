@@ -1472,7 +1472,7 @@ try {
         }
       }
       assert(between, `could not reach a scale between 0.4 and 0.75 with the zoom buttons (at ${await scaleNow()})`)
-      const midNames = between.drawn.filter((t) => !/^(HALL )?\d\d$/.test(t))
+      const midNames = between.drawn.filter((t) => !/^HALL \d\d$/.test(t))
       assert(between.drawn.length > 0 && !midNames.length, `at scale ${between.k} the floor drew names: ${midNames.slice(0, 4).join(', ')}`)
       const wideCrowded = await everyHall('1280px')
       return `fit-all (360 and 1280): plaques only; Hall 01 opens with names at 360px; ${chips.length} chips in colour; ` +
