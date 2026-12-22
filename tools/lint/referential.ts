@@ -32,7 +32,7 @@ export const SIM_MODELS = new Set([
   'queue', 'failover', 'compound', 'retention',
   'sipVsLump', 'retryStorm', 'fanout', 'marketCycle',
   'llmServe', 'kvcache', 'glidepath',
-  'quorum', 'replication', 'windows', 'retrieval',
+  'quorum', 'replication', 'windows', 'retrieval', 'voiceTurn',
 ])
 const LAB_OPS = new Set(['<', '<=', '>', '>='])
 

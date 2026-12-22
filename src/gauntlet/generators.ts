@@ -302,6 +302,29 @@ const TEMPLATES: Record<string, Template[]> = {
     },
   ],
 
+  // ——— Voice agents ———
+  'ai-voice-2026::voice-architectures': [
+    {
+      id: 'va-silence',
+      make(rand) {
+        const wait = pick(rand, [400, 500, 600, 800])
+        const stt = pick(rand, [200, 300])
+        const llm = pick(rand, [600, 900, 1400, 2000])
+        const tts = pick(rand, [100, 200])
+        const answer = wait + stt + llm + tts
+        return {
+          id: 'va-silence',
+          prompt: `A voice agent waits for ${wait} ms of quiet, needs ${stt} ms to transcribe, ${llm} ms to think and ${tts} ms to begin speaking. How long is the silence, with no filler sentence?`,
+          unit: 'ms',
+          ...sliderFor(answer),
+          answer,
+          tolerance: 0.06,
+          debrief: `One after another: ${wait} + ${stt} + ${llm} + ${tts} = **${answer} ms**. ${answer > 2000 ? 'Over two seconds, and many callers think the line is dead.' : 'Noticeable, though most callers will stay.'} A short "let me check" would cut it to about ${wait + tts} ms.`,
+        }
+      },
+    },
+  ],
+
   // ——— LLM Inference (vLLM) ———
   'ai-vllm-inf-2026::kv-cache-memory': [
     {

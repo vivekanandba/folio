@@ -90,6 +90,10 @@
       "sysarch-lss-2026::quality-attributes"
     ],
     [
+      "ai-mcp-2026::mcp-primitives",
+      "ai-voice-2026::voice-for-agents"
+    ],
+    [
       "ai-media-agents-2026::agents-building-agents",
       "ai-media-agents-2026::media-agents"
     ],
@@ -136,6 +140,10 @@
     [
       "ai-rag-2026::rag-pipeline",
       "ai-rag-2026::rag-triad"
+    ],
+    [
+      "ai-rag-2026::rag-triad",
+      "ai-voice-2026::voice-evals"
     ],
     [
       "ai-sdd-2026::constitution-and-roadmap",

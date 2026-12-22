@@ -1,0 +1,47 @@
+{
+  "id": "silent-regression-detective",
+  "kind": "detective",
+  "title": "All tests green, callers leaving",
+  "conceptIds": [
+    "voice-evals",
+    "voice-architectures"
+  ],
+  "intro": "After Monday's release, twice as many callers hang up in the first minute. All automated tests pass.",
+  "meterLabel": "Evidence for the cause",
+  "facts": [
+    {
+      "label": "The tests",
+      "value": "They compare transcripts with expected answers. All correct.",
+      "signal": 3
+    },
+    {
+      "label": "The release",
+      "value": "A larger, more accurate language model behind the voice.",
+      "signal": 4
+    },
+    {
+      "label": "The recordings",
+      "value": "Hang-ups come during a silence after the second question.",
+      "signal": 4
+    },
+    {
+      "label": "Time to first sound",
+      "value": "Nobody measures it.",
+      "signal": 4
+    },
+    {
+      "label": "The transcripts of the lost calls",
+      "value": "The answers were right. The callers never heard them.",
+      "signal": 2
+    }
+  ],
+  "question": "What happened?",
+  "choices": [
+    "The new model gives wrong answers",
+    "The larger model is slower, and the silence drives people away",
+    "The new voice sounds unpleasant",
+    "The telephone provider has a fault"
+  ],
+  "answerIndex": 1,
+  "debrief": "Better answers, delivered too late. The tests read transcripts, and a transcript has no clock.\n\nRight now: a bridge line, or the faster model for the first turns. For the future: measure time to first sound, and let a release fail when it gets worse. That is the step that turns this accident into a test."
+}

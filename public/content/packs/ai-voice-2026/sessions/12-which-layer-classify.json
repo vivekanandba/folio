@@ -1,0 +1,61 @@
+{
+  "id": "which-layer-classify",
+  "kind": "classify",
+  "title": "Number or judge?",
+  "conceptIds": [
+    "voice-evals"
+  ],
+  "intro": "Which layer should catch each problem?",
+  "buckets": [
+    {
+      "id": "num",
+      "label": "Numbers",
+      "hint": "Can be calculated exactly",
+      "tone": "cool"
+    },
+    {
+      "id": "judge",
+      "label": "Judge",
+      "hint": "Needs someone to listen",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "First sound now takes 1.9 s instead of 0.6",
+      "bucketId": "num"
+    },
+    {
+      "id": "c2",
+      "text": "It booked the 13th; the caller said the 30th",
+      "bucketId": "num"
+    },
+    {
+      "id": "c3",
+      "text": "One call in ten now ends without a goodbye or a result",
+      "bucketId": "num"
+    },
+    {
+      "id": "c4",
+      "text": "Names are misheard twice as often since the update",
+      "bucketId": "num"
+    },
+    {
+      "id": "c5",
+      "text": "It sounds impatient with slow speakers",
+      "bucketId": "judge"
+    },
+    {
+      "id": "c6",
+      "text": "After being interrupted, it starts again from the beginning",
+      "bucketId": "judge"
+    },
+    {
+      "id": "c7",
+      "text": "It delivers bad news in a sunny voice",
+      "bucketId": "judge"
+    }
+  ],
+  "debrief": "If you can write down the right answer beforehand, use a number: it is cheap, exact and can stop a release by itself. If you would have to listen to know, use the judge, and turn what it finds into a new test case."
+}

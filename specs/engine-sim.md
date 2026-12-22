@@ -47,7 +47,11 @@
     searched and is unaffected by the window; tokens are exactly kept ×
     (2·window + 1) × 25; the odds are declared assumptions, and the pages that
     embed it say so. *(sim-models: "retrieval")*
-11. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
+11. `voiceTurn`: the share cut off falls exactly as exp(−wait ÷ 200 ms);
+    silence is the longer of the gap before the first sound and any gap after
+    the bridge line; the bridge line never changes when the answer begins. The
+    figures are declared assumptions. *(sim-models: "voiceTurn")*
+12. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
    model's teachable window must survive that (e.g. sipVsLump runs at 1s ≈ 3
    months for this reason). *(convention; enforced by authoring review)*
 

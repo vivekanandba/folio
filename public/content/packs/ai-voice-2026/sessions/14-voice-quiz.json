@@ -1,0 +1,113 @@
+{
+  "id": "voice-quiz",
+  "kind": "quiz",
+  "title": "Voice agents — check what stuck",
+  "conceptIds": [
+    "voice-architectures",
+    "voice-in-an-app",
+    "voice-for-agents",
+    "voice-evals"
+  ],
+  "intro": "Nine questions. A few follow the course's own final quiz.",
+  "questions": [
+    {
+      "prompt": "What is the main trade between a cascade and a voice-to-voice model?",
+      "choices": [
+        "Price against quality",
+        "Control and reliability against speed",
+        "Language support against accuracy",
+        "There is none"
+      ],
+      "answerIndex": 1,
+      "explanation": "The cascade can be checked at every step and adds delay at every step. The direct model is quick and hard to steer."
+    },
+    {
+      "prompt": "What does turning speech into text throw away?",
+      "choices": [
+        "The language",
+        "How it was said: tone, pace, hesitation",
+        "The names",
+        "Nothing important"
+      ],
+      "answerIndex": 1,
+      "explanation": "\"Fine\" and \"Fine…\" become the same word."
+    },
+    {
+      "prompt": "You halve the silence you wait for before answering. What else changes?",
+      "choices": [
+        "Nothing; it is only faster",
+        "You interrupt more people who had merely paused",
+        "The transcript gets better",
+        "The answers get shorter"
+      ],
+      "answerIndex": 1,
+      "explanation": "Every pause longer than your wait looks like the end of a turn."
+    },
+    {
+      "prompt": "What does a bridge line change?",
+      "choices": [
+        "The time until the answer",
+        "The silence, not the time until the answer",
+        "The quality of the answer",
+        "The cost of the model"
+      ],
+      "answerIndex": 1,
+      "explanation": "The work takes as long as before. The caller just knows that it is going on."
+    },
+    {
+      "prompt": "In a voice-enabled app, who should own the state?",
+      "choices": [
+        "The language model",
+        "The app",
+        "The user",
+        "Both keep a copy"
+      ],
+      "answerIndex": 1,
+      "explanation": "The app knows it exactly. Models lose track over many turns."
+    },
+    {
+      "prompt": "Why does the browser get a short-lived token instead of the key?",
+      "choices": [
+        "Tokens are faster",
+        "Anyone using the page could read the key and use it",
+        "Browsers cannot store keys",
+        "It is required for sound"
+      ],
+      "answerIndex": 1,
+      "explanation": "What reaches the browser is public. A token soon expires; a key does not."
+    },
+    {
+      "prompt": "Why must the phone tool require a purpose?",
+      "choices": [
+        "To make billing easier",
+        "The caller's fixed instructions don't say why it is calling this person",
+        "The model would refuse otherwise",
+        "To shorten the call"
+      ],
+      "answerIndex": 1,
+      "explanation": "Character is fixed, purpose changes with every call. Without one, it has nothing to say."
+    },
+    {
+      "prompt": "Your judge gives every call 9 out of 10. What is the first suspect?",
+      "choices": [
+        "The agent is excellent",
+        "The objective is too vague to fail",
+        "The recordings are too short",
+        "The judge needs a bigger model"
+      ],
+      "answerIndex": 1,
+      "explanation": "Without something specific to check, it grades the mood."
+    },
+    {
+      "prompt": "When is a fault in a voice agent repaired?",
+      "choices": [
+        "When the prompt has been changed",
+        "When the transcript looks right",
+        "When a new call does better on the same objective",
+        "When nobody complains for a week"
+      ],
+      "answerIndex": 2,
+      "explanation": "Old calls can't be replayed with the new prompt. You need a fresh one, and ideally several."
+    }
+  ]
+}

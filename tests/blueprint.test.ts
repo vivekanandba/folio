@@ -222,6 +222,23 @@ test('triage blueprint: the sorted flow wins; deciding without comparing fails',
   for (const part of s.parts) assert.ok(part.fixed || part.max === 1, `${part.id} is unique`)
 })
 
+test('two-agent voice blueprint: the described design is the only one that passes', () => {
+  const s = loadRules('ai-voice-2026/sessions/09-concierge-blueprint.json')
+  const nodes = ['caller', 'voice', 'agent', 'kb', 'orders', 'log', 'evals'].map((p, i) => N(i + 1, p))
+  const wires: Edge[] = [[1, 2], [2, 3], [3, 4], [3, 5], [2, 6], [6, 7]]
+  assert.equal(passCount(s, nodes, wires), s.rules.length)
+  const has = new Set(wires.map(([a, b]) => `${a}-${b}`))
+  for (let a = 1; a <= 7; a++) {
+    for (let b = a + 1; b <= 7; b++) {
+      if (!has.has(`${a}-${b}`)) assert.ok(passCount(s, nodes, [...wires, [a, b]]) < s.rules.length, `${a}-${b} is refused`)
+    }
+  }
+  for (const w of wires) {
+    assert.ok(passCount(s, nodes, wires.filter((x) => x !== w)) < s.rules.length, `wire ${w.join('-')} is needed`)
+  }
+  for (const part of s.parts) assert.ok(part.fixed || part.max === 1, `${part.id} is unique`)
+})
+
 test('shortestHops + connectivityAvailability behave analytically', () => {
   const nodes = [N(1, 'a'), N(2, 'm'), N(3, 'm'), N(4, 'b')]
   const parallel: Edge[] = [[1, 2], [2, 4], [1, 3], [3, 4]]

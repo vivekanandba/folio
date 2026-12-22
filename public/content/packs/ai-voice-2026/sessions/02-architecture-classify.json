@@ -1,0 +1,62 @@
+{
+  "id": "architecture-classify",
+  "kind": "classify",
+  "title": "Which design would you choose?",
+  "conceptIds": [
+    "voice-architectures"
+  ],
+  "intro": "Six projects and what matters most to each.",
+  "buckets": [
+    {
+      "id": "cascade",
+      "label": "Cascade",
+      "hint": "Control every word",
+      "tone": "cool"
+    },
+    {
+      "id": "direct",
+      "label": "Voice-to-voice",
+      "hint": "Quick and natural, little logic",
+      "tone": "warm"
+    },
+    {
+      "id": "two",
+      "label": "Two agents",
+      "hint": "Natural talk and real work",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Read out legally fixed terms; every sentence must be logged and checked",
+      "bucketId": "cascade"
+    },
+    {
+      "id": "c2",
+      "text": "Dictate notes, then file them; nobody is waiting for a reply",
+      "bucketId": "cascade"
+    },
+    {
+      "id": "c3",
+      "text": "A language partner for relaxed small talk",
+      "bucketId": "direct"
+    },
+    {
+      "id": "c4",
+      "text": "A character in a game who jokes back at once",
+      "bucketId": "direct"
+    },
+    {
+      "id": "c5",
+      "text": "Support that chats naturally and also looks up orders and makes refunds",
+      "bucketId": "two"
+    },
+    {
+      "id": "c6",
+      "text": "Give your existing, well-tested text agent a phone number",
+      "bucketId": "two"
+    }
+  ],
+  "debrief": "Two questions settle most cases. **Does a person wait for each reply?** If not, the cascade's delay costs nothing. **Does it need your data and rules?** If not, a voice-to-voice model on its own is the simplest thing that works. When both answers are yes, you need two agents."
+}

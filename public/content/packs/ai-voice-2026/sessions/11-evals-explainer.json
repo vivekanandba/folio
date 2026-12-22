@@ -1,0 +1,49 @@
+{
+  "id": "evals-explainer",
+  "kind": "explainer",
+  "title": "You cannot diff a phone call",
+  "conceptIds": [
+    "voice-evals"
+  ],
+  "intro": "You improve the prompt. The transcript looks good. Are the calls better?",
+  "steps": [
+    {
+      "title": "What a transcript hides",
+      "body": "The three-second pause. The cheerful tone at the wrong moment. The two people talking at once. On paper, all of them look perfect."
+    },
+    {
+      "title": "Layer one: numbers",
+      "body": "Time to first sound. Words misheard. The right tool with the right arguments. Calls that reached the end. A computer can check these every time and refuse a release."
+    },
+    {
+      "title": "Layer two: a listener",
+      "body": "A model that hears the recording and judges it against an **objective**: did it do what it was meant to, and how did it feel?"
+    },
+    {
+      "title": "The objective is everything",
+      "body": "\"A pleasant call\" is nearly always true. \"Appointment confirmed, or new time noted\" is either true or not.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which objective teaches you something?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "\"Be helpful\"",
+            "value": 1,
+            "note": "Everything passes."
+          },
+          {
+            "label": "\"Confirm the time or record a new one, in under two minutes\"",
+            "value": 4,
+            "note": "Clear, checkable, and it can fail."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Then call again",
+      "body": "The repair counts when a **new** call scores better on the same objective. Try it on the awkward cases too: voicemail, noise, someone who changes their mind."
+    }
+  ],
+  "recap": "**Numbers to block, a judge to explain, and always a fresh call.**\n\n- Transcripts miss timing, tone and overlap.\n- Late is wrong.\n- No objective, no evaluation.\n- A set of situations, not one good call."
+}
