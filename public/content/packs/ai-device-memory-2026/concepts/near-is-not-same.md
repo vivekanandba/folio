@@ -18,9 +18,9 @@ Collect pairs that belong together and pairs that don't, and look at the scores.
 
 > [!warn] Six real matches are very few. The seventh may score 0.79. With small samples leave a margin, and look again once you have more.
 
-## Every model has its own scale
+## Every comparison has its own scale
 
-Texts: a threshold of 0.6. Photos: 0.23. That doesn't mean photos are recognised worse. **Scores from different models can't be compared**, any more than marks out of 10 with marks out of 100. So: one threshold for each.
+Searching notes with words: a threshold of 0.6. Searching photos **with words**: 0.23. Comparing **photo with photo**, as above: 0.80. That doesn't mean words find photos badly. **Scores from different models, or different kinds of comparison, can't be compared**, any more than marks out of 10 with marks out of 100. So: a threshold for each model **and each kind of comparison**.
 
 ## Which mistake hurts more?
 

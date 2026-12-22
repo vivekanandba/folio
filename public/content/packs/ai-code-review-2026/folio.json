@@ -5,7 +5,7 @@
   "category": "Software",
   "type": "course",
   "source": "Personal study notes paraphrased from 'AI Code Review' (DeepLearning.AI × Qodo). Vendor-taught: measurements are the vendor's own, on small sets. Not affiliated; for personal revision only.",
-  "summary": "More code is written than people can read. What a machine reviewer is good at, why context matters more than the model, and how to keep people from nodding everything through.",
+  "summary": "More code is written than people can read. What a machine reviewer is good at, why what it is shown matters so much, and how to keep people from nodding everything through.",
   "tags": [
     "code-review",
     "software-quality",

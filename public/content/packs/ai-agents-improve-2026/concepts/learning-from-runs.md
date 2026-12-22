@@ -17,7 +17,7 @@ Turning experience into procedure is the step that saves most. In the course's e
 
 ## Look for the pattern
 
-One failure is an accident. In the course, four of five first drafts failed on the **same** criterion, with almost the same feedback. That isn't four mistakes. It is one gap in the instructions. After one approved change all five passed the first time.
+One failure is an accident. In the course, four of five first drafts failed on the **same** criterion, with almost the same feedback. That isn't four mistakes. It is one gap in the instructions. After one approved change all five passed the first time. (The bill hardly moved, by the way: fewer attempts, but longer ones.)
 
 
 
@@ -34,7 +34,7 @@ One failure is an accident. In the course, four of five first drafts failed on t
 > [!warn] Measure before and after on the **same** tasks, and then on new ones. Otherwise you have tuned the agent to five documents.
 
 > [!more] A graph instead of a longer memory
-> In a large code base the difficulty is **finding** the right files. Searching by word misses files that belong together without sharing a word. A graph of imports, calls and "always changed together" finds them. In the course's test, tasks took about a sixth less time and fewer tokens. See [knowledge graphs](#/pack/ai-rag-2026/concept/knowledge-graphs).
+> In a large code base the difficulty is **finding** the right files. Searching by word misses files that belong together without sharing a word. A graph of imports, calls and "always changed together" finds them. In the course's own test of ten tasks, the typical one took about a tenth less time; three of the ten took longer. See [knowledge graphs](#/pack/ai-rag-2026/concept/knowledge-graphs).
 
 ## Architect's move
 

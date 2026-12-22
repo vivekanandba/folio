@@ -40,5 +40,5 @@
     }
   ],
   "holdSeconds": 4,
-  "debrief": "The line alone gives you a choice of mistakes. To make **both** small, the scores have to move apart: better pictures, more views, a better model. In this machine that takes a gap of 33 or more, with the line at 59 or a little higher.\n\nNow look at **precision**. Even with only 1% of strangers admitted, roughly one in eleven of those who get in is a stranger, because there are nine times as many of them at the door. The rarer the real thing, the more false alarms you see for each hit. That is true for doors, for medical tests and for fraud alarms.\n\nThe curves are assumptions. The connection is not."
+  "debrief": "The line alone gives you a choice of mistakes. To make **both** small, the scores have to move apart: better pictures, more views, a better model. In this machine that takes a gap of at least 33. There the line has to be at exactly 59; a wider gap leaves more room.\n\nNow look at **precision**. Even with only 1% of strangers admitted, roughly one in twelve of those who get in is a stranger, because there are nine times as many of them at the door. The rarer the real thing, the more false alarms you see for each hit. That is true for doors, for medical tests and for fraud alarms.\n\nThe curves are assumptions. The connection is not."
 }

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { SIM_MODELS, type SimState } from '../src/sim/models.ts'
 
@@ -563,4 +564,25 @@ test('threshold lab: the line alone cannot win, and its debrief names what can',
   assert.equal(Math.min(...winners.map((w) => w.gap)), 33)
   assert.equal(Math.min(...winners.map((w) => w.line)), 59)
   assert.ok(winners.some((w) => w.gap === 33 && w.line === 59))
+})
+
+test('threshold: every page that embeds it says the curves are assumed', () => {
+  const packs = new URL('../public/content/packs', import.meta.url).pathname
+  let seen = 0
+  const check = (spec: { type?: string; model?: string; caption?: string }, text: string, where: string) => {
+    if (spec?.type !== 'sim' || spec.model !== 'threshold') return
+    seen++
+    assert.match(`${spec.caption} ${text}`, /assumed/, where)
+  }
+  for (const pack of readdirSync(packs)) {
+    for (const f of readdirSync(join(packs, pack, 'concepts'))) {
+      const md = readFileSync(join(packs, pack, 'concepts', f), 'utf8')
+      for (const m of md.matchAll(/```viz\s*\n([\s\S]*?)```/g)) check(JSON.parse(m[1]), md, `${pack}/${f}`)
+    }
+    for (const f of readdirSync(join(packs, pack, 'sessions'))) {
+      const s = JSON.parse(readFileSync(join(packs, pack, 'sessions', f), 'utf8'))
+      for (const step of s.steps ?? []) check(step.viz, step.body ?? '', `${pack}/${f}`)
+    }
+  }
+  assert.ok(seen >= 4, `${seen} embeds found`)
 })

@@ -18,7 +18,7 @@
 
 ## Compare fairly
 
-The same small app, the same plan, the same tests; only one part changed. Otherwise you compare three things at once and learn nothing.
+Keep the app, the plan and the tests the same and change only **one** part. Otherwise you compare three things at once and learn nothing.
 
 > [!warn] One run is an anecdote. The course's figures (and yours) vary from run to run by more than you would think. Repeat before you switch a team over.
 

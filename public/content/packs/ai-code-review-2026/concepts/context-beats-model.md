@@ -2,7 +2,7 @@
 
 > Shown only the change, even a genius sees only the change.
 
-> [!key] What a reviewer finds depends mostly on **what it is shown**: the ticket with its acceptance criteria, the conventions of the code base, the code that is affected. With context, real faults turn up that are **invisible** in the change itself. But not *everything*: too much drowns the important part. **Select.**
+> [!key] What a reviewer finds often depends more on **what it is shown** than on how clever it is: the ticket with its acceptance criteria, the conventions of the code base, the code that is affected. With context, real faults turn up that are **invisible** in the change itself. But not *everything*: too much drowns the important part. **Select.**
 
 ## The missing line
 
@@ -21,7 +21,7 @@ In a second test the **15 most relevant** pieces of code did better than all 99,
 {"type": "annotated", "title": "What did it have to know?", "prompt": "Four findings. Tap each.", "points": [{"label": "Capture allowed though the payment is under review", "value": 4, "note": "The ticket: \"must be refused with 409\"."}, {"label": "Missing login check", "value": 4, "note": "The other endpoints."}, {"label": "Variable never used", "value": 1, "note": "Nothing. The change is enough."}, {"label": "Another service relies on the old field", "value": 4, "note": "The other repository."}]}
 ```
 
-> [!warn] Fifteen invented changes are an indication, not proof. Try it with your own: take ten old changes in which a fault was found **later**, and see whether the reviewer finds it.
+> [!warn] Fifteen invented changes are an indication, not proof. And the course compared different **contexts**, never different models: that context beats a better model is the thesis of its maker, who sells context. Try it with your own: take twenty old changes in which a fault was found **later**, and see whether the reviewer finds it.
 
 ## A thin ticket helps nobody
 

@@ -34,7 +34,7 @@
     },
     {
       "id": "c2",
-      "text": "It doesn't know that your team releases on Thursdays only",
+      "text": "It releases straight away, though it should always ask first",
       "bucketId": "behave"
     },
     {

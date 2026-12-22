@@ -63,5 +63,5 @@
       "bucketId": "place"
     }
   ],
-  "debrief": "Privacy depends on the **place**, and not on whether a model is called \"open\". An open model at an outside provider sees your code just the same.\n\nAnd the wish to work on the train has consequences for the model: only one that fits on the laptop comes into question. The dials can be turned separately, but not entirely without regard for one another."
+  "debrief": "Privacy depends first on the **place** (and on what the agent may send), and not on whether a model is called \"open\". An open model at an outside provider sees your code just the same.\n\nAnd the wish to work on the train has consequences for the model: only one that fits on the laptop comes into question. The dials can be turned separately, but not entirely without regard for one another."
 }

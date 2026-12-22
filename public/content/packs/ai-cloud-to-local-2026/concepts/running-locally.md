@@ -20,7 +20,7 @@ Fewer bits: smaller, and a little less exact. See [quantisation](#/pack/ai-vllm-
 
 A long context takes memory and makes everything slower. So: small tasks, fresh starts, 40,000 tokens instead of 200,000. What sounds like a limit is a good habit anyway.
 
-> [!warn] **Local isn't automatically safe.** The model runs at home, but the agent can still call web pages and send files. Privacy depends on **both**. And a model from an unknown source is a program from an unknown source.
+> [!warn] **Local isn't automatically safe.** The model runs at home, but the agent can still call web pages and send files. Privacy depends on **both**. And some model files can run code when they are loaded: take them only from sources you trust.
 
 > [!more] Half and half
 > Often the best compromise: plan in the cloud with a strong model, carry out locally. But then the plan, and whatever the large model reads for it, does leave the building. If that mustn't happen, half and half isn't an option.

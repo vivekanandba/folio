@@ -57,5 +57,5 @@
       "bucketId": "more"
     }
   ],
-  "debrief": "The left group can be found by any tool, often without AI. The right group is what you want a clever reviewer for, and it is precisely the one it can't find if you show it nothing but the change.\n\nNotice how many of them have to do with something that is **not there**."
+  "debrief": "Much of the first group can be found by ordinary tools, without AI. The second group is what you want a clever reviewer for, and it is precisely the one it can't find if you show it nothing but the change.\n\nNotice how many of them have to do with something that is **not there**."
 }

@@ -65,15 +65,15 @@
       "explanation": "You exchange one mistake for the other."
     },
     {
-      "prompt": "Text gets 0.6 and photos 0.23. What does that tell you?",
+      "prompt": "Searching notes with words gets a threshold of 0.6, searching photos with words 0.23. What does that tell you?",
       "choices": [
         "Photos are worse",
-        "The two models use different scales",
+        "The two comparisons use different scales",
         "A mistake was made",
         "Photos are always uncertain"
       ],
       "answerIndex": 1,
-      "explanation": "Scores can only be compared within one model."
+      "explanation": "Scores can only be compared within one model and one kind of comparison."
     },
     {
       "prompt": "Known faces are rare at your door. What follows?",

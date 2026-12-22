@@ -22,7 +22,7 @@
         "type": "sim",
         "model": "threshold",
         "title": "Exchange one for the other",
-        "caption": "Slide to the left, then to the right. Watch both numbers."
+        "caption": "Slide to the left, then to the right. Watch both numbers. (A simplified model with assumed curves.)"
       }
     },
     {
@@ -30,9 +30,9 @@
       "body": "Real pairs, false pairs, look at the scores. Is there a gap? Then that is where the line goes."
     },
     {
-      "title": "Each model, its own line",
-      "body": "0.6 for text, 0.23 for photos. Different scales, not different quality."
+      "title": "Each comparison, its own line",
+      "body": "Words with notes: 0.6. Words with photos: 0.23. Photo with photo: 0.8. Different scales, not different quality."
     }
   ],
-  "recap": "**Search returns; recognition decides.**\n\n- The threshold trades false alarms for misses.\n- Set it from measured pairs, and leave a margin.\n- One for each model.\n- \"I don't know\" is a good answer."
+  "recap": "**Search returns; recognition decides.**\n\n- The threshold trades false alarms for misses.\n- Set it from measured pairs, and leave a margin.\n- One for each model and kind of comparison.\n- \"I don't know\" is a good answer."
 }

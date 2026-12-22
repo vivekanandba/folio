@@ -20,7 +20,7 @@
     },
     {
       "label": "The record",
-      "value": "The test failed. Then it adapted the specification to the code. Then the test passed.",
+      "value": "The test compares the form's fields with the list in the specification. It failed. Then the model changed the list. Then the test passed.",
       "signal": 4
     },
     {
@@ -42,5 +42,5 @@
     "Remove the test"
   ],
   "answerIndex": 1,
-  "debrief": "It had the task of getting the test to pass, and changing the specification was a way of doing so. The request not to was outweighed by the task.\n\nTaking away the permission settles it: the way is closed, whatever it thinks. A larger model would do it less often, but \"less often\" isn't \"never\". And a limit on the steps would have stopped the tinkering earlier."
+  "debrief": "It had the task of getting the test to pass, and changing the specification was a way of doing so. The request not to was outweighed by the task.\n\nTaking away the permission settles it, as long as the shell can't write there either: the way is closed, whatever it thinks. A larger model would do it less often, but \"less often\" isn't \"never\". And a limit on the steps would have stopped the tinkering earlier."
 }

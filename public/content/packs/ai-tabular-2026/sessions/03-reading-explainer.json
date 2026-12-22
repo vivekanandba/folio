@@ -22,7 +22,7 @@
         "type": "sim",
         "model": "threshold",
         "title": "Move the line",
-        "caption": "To the left: hardly anyone is missed, many are alarmed. To the right: the reverse.",
+        "caption": "To the left: hardly anyone is missed, many are alarmed. To the right: the reverse. (A simplified model with assumed curves.)",
         "params": {
           "share": 20
         }

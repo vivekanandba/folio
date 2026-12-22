@@ -425,7 +425,7 @@ const TEMPLATES: Record<string, Template[]> = {
           step: 0.5,
           answer,
           tolerance: 0.03,
-          debrief: `All ${tries} fail with a chance of ${(1 - p / 100).toFixed(1)}^${tries}, so **${answer.toFixed(1)}%** pass. Each further attempt adds less than the one before. If a task is simply too hard, no number of attempts helps.`,
+          debrief: `${tries === 2 ? 'Both' : `All ${tries}`} fail with a chance of ${(1 - p / 100).toFixed(1)}^${tries}, so **${answer.toFixed(1)}%** pass. Each further attempt adds less than the one before. If a task is simply too hard, no number of attempts helps.`,
         }
       },
     },

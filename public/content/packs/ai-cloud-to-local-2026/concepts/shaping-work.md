@@ -15,7 +15,7 @@
 
 
 ```viz
-{"type": "annotated", "title": "Request or rule?", "prompt": "The same wish, twice. Tap each.", "points": [{"label": "\"Please don’t change specs/\"", "value": 2, "note": "A request. It usually works."}, {"label": "No write permission for specs/", "value": 4, "note": "A rule. It always works."}]}
+{"type": "annotated", "title": "Request or rule?", "prompt": "The same wish, twice. Tap each.", "points": [{"label": "\"Please don’t change specs/\"", "value": 2, "note": "A request. It usually works."}, {"label": "No write permission for specs/, in the shell either", "value": 4, "note": "A rule. It doesn’t depend on whether the model listens."}]}
 ```
 
 ## Stage by stage

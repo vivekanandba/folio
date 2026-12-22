@@ -19,7 +19,7 @@ The same recipe makes very different agents. Give it `list_dir`, `make_dir`, `mo
 {"type": "annotated", "title": "Whose job is it?", "prompt": "Tap each task.", "points": [{"label": "Which file goes where?", "value": 2, "note": "The model. That needs judgement."}, {"label": "Actually moving the file", "value": 3, "note": "The harness. It runs the tool."}, {"label": "Stopping after 30 rounds", "value": 4, "note": "The harness. A model that is lost doesn’t notice."}, {"label": "Remembering last week", "value": 4, "note": "The harness. The model starts every call from nothing."}]}
 ```
 
-> [!warn] What you leave out protects you too. The course's file organiser has **no delete tool**. The worst it can do is put something in the wrong folder.
+> [!warn] What you leave out protects you too. The course's file organiser has **no delete tool**. It can't lose your files; at worst one lands in the wrong folder. It can still **read** too much, and that is what the borders are for.
 
 > [!more] Prompt, context, harness, loop
 > Four rings, each around the last. The **prompt** says what you want. The **context** is what it sees at this moment. The **harness** is what it can do and what stops it. The **loops** outside decide when it runs, whether the result is good enough, and how it gets better.

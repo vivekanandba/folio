@@ -2992,8 +2992,8 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
 }
 
 /* Hall tiles (the halls page): a short coloured vitrine with the hall's
-   number and emblem, then the title and its progress. A phone gets one
-   compact row per hall instead (below). */
+   number and emblem, then the title and its progress. A phone gets two
+   compact tiles abreast instead (below). */
 .hall-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
   gap: 0.75rem;

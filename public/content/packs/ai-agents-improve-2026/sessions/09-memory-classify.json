@@ -74,5 +74,5 @@
       "bucketId": "proc"
     }
   ],
-  "debrief": "Three test questions. Does it have a **date**? Episodic. Is it a statement about **how things are**? Semantic. Could you follow it as **steps**? Procedural.\n\nLearning often means turning one into another: from three episodes about failed deployments comes one procedure."
+  "debrief": "Four test questions. Is it needed only **right now**? Working. Does it have a **date**? Episodic. Is it a statement about **how things are**? Semantic. Could you follow it as **steps**? Procedural.\n\nLearning often means turning one into another: from three episodes about failed deployments comes one procedure."
 }

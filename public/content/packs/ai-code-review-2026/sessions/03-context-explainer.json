@@ -34,7 +34,7 @@
           {
             "label": "Only the change",
             "value": 1,
-            "note": "It sees typing errors."
+            "note": "It sees what is wrong in the lines, not what is missing."
           },
           {
             "label": "The change, the ticket, similar places",
@@ -50,5 +50,5 @@
       }
     }
   ],
-  "recap": "**Many faults are gaps, and gaps need something to compare with.**\n\n- Ticket, conventions, affected code.\n- Select; don't pour everything in.\n- Better context usually beats a better model.\n- Unwritten rules can't be checked."
+  "recap": "**Many faults are gaps, and gaps need something to compare with.**\n\n- Ticket, conventions, affected code.\n- Select; don't pour everything in.\n- Better context can be worth more than a better model.\n- Unwritten rules can't be checked."
 }
