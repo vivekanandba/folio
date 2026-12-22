@@ -1,0 +1,67 @@
+{
+  "id": "which-clock-matters-classify",
+  "kind": "classify",
+  "title": "Which number should improve?",
+  "conceptIds": [
+    "measuring-speed"
+  ],
+  "intro": "Eight complaints and wishes. Which measurement is each really about?",
+  "buckets": [
+    {
+      "id": "ttft",
+      "label": "Time to first token",
+      "hint": "Nothing happens at first",
+      "tone": "cool"
+    },
+    {
+      "id": "tps",
+      "label": "Tokens per second",
+      "hint": "It flows too slowly",
+      "tone": "warm"
+    },
+    {
+      "id": "total",
+      "label": "Total time of the flow",
+      "hint": "Something needs the complete result",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "\"I press Enter and wonder whether it heard me\"",
+      "bucketId": "ttft"
+    },
+    {
+      "id": "c2",
+      "text": "A voice assistant leaves an awkward silence before it speaks",
+      "bucketId": "ttft"
+    },
+    {
+      "id": "c3",
+      "text": "\"It types more slowly than I read\"",
+      "bucketId": "tps"
+    },
+    {
+      "id": "c4",
+      "text": "A long report crawls down the screen for a minute",
+      "bucketId": "tps"
+    },
+    {
+      "id": "c5",
+      "text": "A tool call cannot run until the last bracket has arrived",
+      "bucketId": "total"
+    },
+    {
+      "id": "c6",
+      "text": "Eight agents in a row take two minutes",
+      "bucketId": "total"
+    },
+    {
+      "id": "c7",
+      "text": "A page needs all the fields before it can be drawn",
+      "bucketId": "total"
+    }
+  ],
+  "debrief": "Ask who is waiting, and for what. A person waits for a sign of life, then for the text to keep up with their eyes. A program waits for the **end**. The same model can satisfy one and fail the other."
+}

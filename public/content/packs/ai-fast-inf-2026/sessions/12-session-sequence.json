@@ -1,0 +1,41 @@
+{
+  "id": "session-sequence",
+  "kind": "sequence",
+  "title": "One good session",
+  "conceptIds": [
+    "fast-coding-agents"
+  ],
+  "intro": "The plan exists. A fast agent begins a new session.",
+  "prompt": "Put the steps in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "Read the house rules, the plan and the progress log"
+    },
+    {
+      "id": "s2",
+      "text": "Pick the next unfinished item, and only that"
+    },
+    {
+      "id": "s3",
+      "text": "Make the change, kept small"
+    },
+    {
+      "id": "s4",
+      "text": "Run the commands in VERIFY.md"
+    },
+    {
+      "id": "s5",
+      "text": "Show the difference and commit it once the checks pass"
+    },
+    {
+      "id": "s6",
+      "text": "Write down what was done and what comes next"
+    },
+    {
+      "id": "s7",
+      "text": "End the session; the next one starts fresh"
+    }
+  ],
+  "debrief": "Two orders matter most. **Verify before commit**, so that what is saved is known to work. And **write the log before you end**, because everything not written down disappears with the session."
+}

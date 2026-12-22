@@ -56,6 +56,11 @@ test('simpleIncome', () => {
   close(COMPUTES.simpleIncome({ principal: 1000000, yield: 7.5 }), 75000)
 })
 
+test('answerTime: first token plus the flow', () => {
+  close(COMPUTES.answerTime({ ttft: 0.5, tokens: 600, tps: 80 }), 8)
+  close(COMPUTES.answerTime({ ttft: 0.5, tokens: 600, tps: 1200 }), 1)
+})
+
 test('tripTime: trips times one-way time', () => {
   close(COMPUTES.tripTime({ trips: 16, ms: 200 }), 3200)
   close(COMPUTES.tripTime({ trips: 16, ms: 50 }), 800)

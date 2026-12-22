@@ -260,6 +260,48 @@ const TEMPLATES: Record<string, Template[]> = {
     },
   ],
 
+  // ——— Fast inference ———
+  'ai-fast-inf-2026::measuring-speed': [
+    {
+      id: 'fi-chain',
+      make(rand) {
+        const calls = pick(rand, [3, 4, 5, 8])
+        const tps = pick(rand, [50, 100, 200])
+        const seconds = pick(rand, [2, 4, 6])
+        const tokens = tps * seconds
+        const answer = calls * COMPUTES.answerTime({ ttft: 0.5, tokens, tps })
+        return {
+          id: 'fi-chain',
+          prompt: `An agent makes ${calls} calls, one after another. Each takes 0.5 s to its first token, then writes ${tokens} tokens at ${tps} a second. How long is the chain?`,
+          unit: 's',
+          ...sliderFor(answer),
+          answer,
+          tolerance: 0.06,
+          debrief: `One call: 0.5 + ${tokens} ÷ ${tps} = ${0.5 + seconds} s. Times ${calls}: **${answer} s**. In a chain every delay is paid once per step, so shortening the chain is worth as much as a faster model.`,
+        }
+      },
+    },
+  ],
+  'ai-fast-inf-2026::memory-wall': [
+    {
+      id: 'fi-road',
+      make(rand) {
+        const weightsGB = pick(rand, [10, 20, 40, 80])
+        const bandwidth = pick(rand, [1000, 2000, 4000, 8000])
+        const answer = bandwidth / weightsGB
+        return {
+          id: 'fi-road',
+          prompt: `A model has ${weightsGB} GB of weights and memory delivers ${bandwidth.toLocaleString('en')} GB a second. Every token needs all the weights once. What is the most tokens per second one reader can get?`,
+          unit: 'tok/s',
+          ...sliderFor(answer),
+          answer,
+          tolerance: 0.06,
+          debrief: `${bandwidth.toLocaleString('en')} ÷ ${weightsGB} = **${answer} tokens a second**, however fast the processor is. To go faster for one reader: smaller weights, or faster memory.`,
+        }
+      },
+    },
+  ],
+
   // ——— LLM Inference (vLLM) ———
   'ai-vllm-inf-2026::kv-cache-memory': [
     {

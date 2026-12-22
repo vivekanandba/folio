@@ -43,7 +43,27 @@
     ],
     [
       "ai-claude-code-2026::cc-workflow",
+      "ai-fast-inf-2026::fast-coding-agents"
+    ],
+    [
+      "ai-claude-code-2026::cc-workflow",
       "ai-sdd-2026::feature-cycle"
+    ],
+    [
+      "ai-fast-inf-2026::engineering-shifts",
+      "sysarch-data-2026::message-brokers"
+    ],
+    [
+      "ai-fast-inf-2026::fast-coding-agents",
+      "ai-sdd-2026::feature-cycle"
+    ],
+    [
+      "ai-fast-inf-2026::measuring-speed",
+      "ai-fast-inf-2026::memory-wall"
+    ],
+    [
+      "ai-fast-inf-2026::memory-wall",
+      "ai-vllm-inf-2026::quantization"
     ],
     [
       "ai-mcp-2026::mcp-architecture",

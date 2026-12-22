@@ -1,0 +1,67 @@
+{
+  "id": "way-out-classify",
+  "kind": "classify",
+  "title": "Share, lighten, or stay home?",
+  "conceptIds": [
+    "memory-wall"
+  ],
+  "intro": "Every trick against the memory wall does one of three things.",
+  "buckets": [
+    {
+      "id": "share",
+      "label": "Share the trip",
+      "hint": "One haul, many readers",
+      "tone": "cool"
+    },
+    {
+      "id": "less",
+      "label": "Carry less",
+      "hint": "Fewer bytes for each token",
+      "tone": "warm"
+    },
+    {
+      "id": "stay",
+      "label": "Don't carry",
+      "hint": "Weights stay beside the maths",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Answer 32 people in the same pass",
+      "bucketId": "share"
+    },
+    {
+      "id": "c2",
+      "text": "Let new requests join the group that is already running",
+      "bucketId": "share"
+    },
+    {
+      "id": "c3",
+      "text": "Store the weights in 4 bits instead of 16",
+      "bucketId": "less"
+    },
+    {
+      "id": "c4",
+      "text": "Use a model that wakes only some of its experts for each token",
+      "bucketId": "less"
+    },
+    {
+      "id": "c5",
+      "text": "Choose a smaller model that is good enough",
+      "bucketId": "less"
+    },
+    {
+      "id": "c6",
+      "text": "Leave the wafer uncut, with 44 GB of fast memory on it",
+      "bucketId": "stay"
+    },
+    {
+      "id": "c7",
+      "text": "Place each layer's weights on the cores that use them",
+      "bucketId": "stay"
+    }
+  ],
+  "debrief": "These combine. A provider with ordinary GPUs shares and lightens, and does it very well. The third way is the only one that improves a **single** reader's speed without shrinking the model, and it needs special hardware."
+}

@@ -1,0 +1,59 @@
+{
+  "id": "coding-explainer",
+  "kind": "explainer",
+  "title": "Fifteen times faster, same you",
+  "conceptIds": [
+    "fast-coding-agents"
+  ],
+  "intro": "The model now writes faster than you can read. What changes?",
+  "steps": [
+    {
+      "title": "Writing is no longer the slow part",
+      "body": "Deciding what to build, and checking what came out, are. Both are yours."
+    },
+    {
+      "title": "Plan with one, build with another",
+      "body": "The strongest model writes the plan and the checks. The fast one takes **one item**, does it, proves it, and stops."
+    },
+    {
+      "title": "Verify as you go",
+      "body": "When tests take seconds and code takes seconds, test after every step. A mistake found one step later is easy to see. Found twenty steps later, it is archaeology."
+    },
+    {
+      "title": "Fences",
+      "body": "Changes under 150 lines. No commit until the tests pass. Nothing that deletes. Two or three sessions, on work that does not touch."
+    },
+    {
+      "title": "Write the state down",
+      "body": "It fills its memory in half a minute. So plan, progress, and the way to verify live in files. Every session can start fresh and know everything.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which file?",
+        "prompt": "Tap each line.",
+        "points": [
+          {
+            "label": "\"Use tabs. Never touch /legacy.\"",
+            "value": 2,
+            "note": "AGENTS.md: the house rules."
+          },
+          {
+            "label": "\"3 of 7 done; item 4 failed on dates\"",
+            "value": 3,
+            "note": "PROGRESS.md: where we are."
+          },
+          {
+            "label": "\"npm test && npm run lint\"",
+            "value": 4,
+            "note": "VERIFY.md: how to prove it."
+          },
+          {
+            "label": "\"Item 5: import calendars. Done when…\"",
+            "value": 3,
+            "note": "PLAN.md: what is left, and what done means."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Plan slowly, build quickly, check always.**\n\n- Strong model plans; fast model does one item at a time.\n- Verify after each step, not at the end.\n- Few sessions, firm fences.\n- State lives in files, not in the context."
+}

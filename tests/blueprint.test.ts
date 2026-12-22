@@ -208,6 +208,20 @@ test('filings blueprint: honest relationships win; a shortcut or a loose node fa
   }
 })
 
+test('triage blueprint: the sorted flow wins; deciding without comparing fails', () => {
+  const s = loadRules('ai-fast-inf-2026/sessions/10-triage-blueprint.json')
+  const nodes = ['signal', 'classify', 'memory', 'extract', 'compare', 'decide', 'log'].map((p, i) => N(i + 1, p))
+  const wires: Edge[] = [[1, 2], [2, 7], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7]]
+  assert.equal(passCount(s, nodes, wires), s.rules.length)
+  for (const bad of [[2, 6], [1, 7], [4, 6], [1, 6]] as Edge[]) {
+    assert.ok(passCount(s, nodes, [...wires, bad]) < s.rules.length, `wire ${bad.join('-')} is refused`)
+  }
+  for (const w of wires) {
+    assert.ok(passCount(s, nodes, wires.filter((x) => x !== w)) < s.rules.length, `wire ${w.join('-')} is needed`)
+  }
+  for (const part of s.parts) assert.ok(part.fixed || part.max === 1, `${part.id} is unique`)
+})
+
 test('shortestHops + connectivityAvailability behave analytically', () => {
   const nodes = [N(1, 'a'), N(2, 'm'), N(3, 'm'), N(4, 'b')]
   const parallel: Edge[] = [[1, 2], [2, 4], [1, 3], [3, 4]]

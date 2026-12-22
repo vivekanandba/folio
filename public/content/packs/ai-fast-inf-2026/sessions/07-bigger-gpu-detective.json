@@ -1,0 +1,46 @@
+{
+  "id": "bigger-gpu-detective",
+  "kind": "detective",
+  "title": "The upgrade that changed nothing",
+  "conceptIds": [
+    "memory-wall"
+  ],
+  "intro": "A team replaces its accelerator with one that does arithmetic twice as fast. Speed for a single user barely moves.",
+  "meterLabel": "Evidence for the bottleneck",
+  "facts": [
+    {
+      "label": "The model",
+      "value": "70 GB of weights, used in full for every token.",
+      "signal": 3
+    },
+    {
+      "label": "Processor use",
+      "value": "About 15% while it generates for one user, before and after.",
+      "signal": 4
+    },
+    {
+      "label": "Memory speed",
+      "value": "Practically the same on both cards.",
+      "signal": 4
+    },
+    {
+      "label": "The network",
+      "value": "Users are in the same building. A few milliseconds.",
+      "signal": 1
+    },
+    {
+      "label": "With 32 users at once",
+      "value": "Total output **did** improve on the new card.",
+      "signal": 3
+    }
+  ],
+  "question": "What limits the single user?",
+  "choices": [
+    "The network",
+    "The arithmetic; they need a still faster processor",
+    "Moving the weights from memory, which is no faster than before",
+    "The model writes answers that are too long"
+  ],
+  "answerIndex": 2,
+  "debrief": "A processor that is idle 85% of the time will not finish sooner by being idle at twice the speed. For one user, nearly all the time goes on carrying 70 GB in for each token, and that road is as wide as before.\n\nWith 32 users the carrying is shared, arithmetic makes up more of the time, and there the new card earns something. For single users: smaller weights, or faster memory."
+}

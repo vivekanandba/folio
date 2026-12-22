@@ -1,0 +1,71 @@
+{
+  "id": "speed-explainer",
+  "kind": "explainer",
+  "title": "Three clocks",
+  "conceptIds": [
+    "measuring-speed"
+  ],
+  "intro": "Two services answer the same question. One begins at once and dawdles; the other pauses and then pours. Which is faster?",
+  "steps": [
+    {
+      "title": "Clock one: when does it start?",
+      "body": "**Time to first token.** It decides whether people think the thing is working."
+    },
+    {
+      "title": "Clock two: how fast does it flow?",
+      "body": "**Tokens per second.** For a reader, anything above reading speed feels the same. For a program that needs all of it, every bit counts."
+    },
+    {
+      "title": "Clock three: when is it done?",
+      "body": "**Total time** ≈ first token + the rest at the flowing speed.",
+      "viz": {
+        "type": "what-if",
+        "title": "Start against flow",
+        "compute": "answerTime",
+        "inputs": [
+          {
+            "key": "ttft",
+            "label": "Time to first token",
+            "min": 0.1,
+            "max": 5,
+            "step": 0.1,
+            "value": 0.5,
+            "unit": "s",
+            "decimals": 1
+          },
+          {
+            "key": "tokens",
+            "label": "Tokens in the answer",
+            "min": 50,
+            "max": 8000,
+            "step": 50,
+            "value": 100
+          },
+          {
+            "key": "tps",
+            "label": "Tokens per second",
+            "min": 20,
+            "max": 2000,
+            "step": 10,
+            "value": 80
+          }
+        ],
+        "output": {
+          "label": "Total time",
+          "unit": "s",
+          "decimals": 1
+        },
+        "caption": "Try 100 tokens, then 4,000."
+      }
+    },
+    {
+      "title": "Agents multiply it",
+      "body": "Ten calls, each waiting for the last. A two-second answer becomes a twenty-second flow. That is why speed became a race once models began to reason and act."
+    },
+    {
+      "title": "Time it honestly",
+      "body": "Same prompt, same length, your own stopwatch, several runs. And stream, or there is no first token to catch."
+    }
+  ],
+  "recap": "**Start, flow, finish.**\n\n- TTFT is for people; total time is for programs.\n- Total ≈ TTFT + tokens ÷ speed.\n- Chains multiply every delay.\n- Benchmarks age quickly: measure your own case."
+}

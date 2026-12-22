@@ -43,6 +43,8 @@ export const COMPUTES: Record<string, (v: Record<string, number>) => number> = {
   gpusNeeded: (v) => Math.ceil((v.gb ?? 0) / (v.gpuGB || 80)),
   // Concurrent requests of `gb` each that fit in a `poolGB` cache pool.
   usersFit: (v) => Math.floor((v.poolGB ?? 180) / Math.max(0.01, v.gb ?? 1)),
+  // Seconds until a whole answer has arrived: first token, then the flow.
+  answerTime: (v) => (v.ttft ?? 0) + (v.tokens ?? 0) / Math.max(1, v.tps ?? 1),
   // Total network time for `trips` one-way trips of `ms` each.
   tripTime: (v) => (v.trips ?? 0) * (v.ms ?? 0),
 }

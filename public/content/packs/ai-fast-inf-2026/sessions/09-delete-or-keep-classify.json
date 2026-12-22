@@ -1,0 +1,66 @@
+{
+  "id": "delete-or-keep-classify",
+  "kind": "classify",
+  "title": "Delete it, or keep it?",
+  "conceptIds": [
+    "engineering-shifts"
+  ],
+  "intro": "Your model now answers in 300 ms. Which parts of the app can go?",
+  "buckets": [
+    {
+      "id": "delete",
+      "label": "Can go",
+      "hint": "It was only there to hide the wait",
+      "tone": "cool"
+    },
+    {
+      "id": "keep",
+      "label": "Must stay",
+      "hint": "It protects you from something else",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "A page that asks \"is it ready yet?\" every two seconds",
+      "bucketId": "delete"
+    },
+    {
+      "id": "c2",
+      "text": "The \"generating your answer…\" animation",
+      "bucketId": "delete"
+    },
+    {
+      "id": "c3",
+      "text": "A nightly job that prepares a greeting for every user, just in case",
+      "bucketId": "delete"
+    },
+    {
+      "id": "c4",
+      "text": "A time limit on the call",
+      "bucketId": "keep"
+    },
+    {
+      "id": "c5",
+      "text": "A second provider for when the first is down",
+      "bucketId": "keep"
+    },
+    {
+      "id": "c6",
+      "text": "A queue holding payments that must survive a restart",
+      "bucketId": "keep"
+    },
+    {
+      "id": "c7",
+      "text": "Checks on what the model returned",
+      "bucketId": "keep"
+    },
+    {
+      "id": "c8",
+      "text": "A limit on how many calls one user can make",
+      "bucketId": "keep"
+    }
+  ],
+  "debrief": "Ask of each part: *would I need this if the model were instant?* Spinners and polling, no. Time limits, fallbacks, checks and durable queues, yes: they are about **failure**, and speed does not cure failure."
+}
