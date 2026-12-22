@@ -188,7 +188,7 @@ test('lambda blueprint: both roads win, and every refused wire fails', () => {
   const wires: Edge[] = [[1, 2], [2, 3], [3, 4], [1, 5], [5, 6], [6, 7], [4, 8], [7, 8], [8, 9]]
   assert.equal(passCount(s, nodes, wires), s.rules.length)
   for (const bad of [[9, 7], [9, 4], [6, 4]] as Edge[]) {
-    assert.equal(passCount(s, nodes, [...wires, bad]), s.rules.length - 1, `wire ${bad.join('-')} is refused`)
+    assert.equal(passCount(s, nodes, [...wires, bad]), s.rules.length - 2, `wire ${bad.join('-')} is refused by name and by the allow-list`)
   }
   // One road only is not a lambda architecture.
   assert.ok(passCount(s, nodes, wires.filter(([a, b]) => !(a === 1 && b === 5))) < s.rules.length)

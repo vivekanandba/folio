@@ -28,6 +28,9 @@ One machine, **`windows`**: length, hop, limit; a burst aimed at an edge.
 - As in specs/018, workplace paragraphs in the notes stay out.
 - The quiz replays the course's own grace-period and watermark example, whose
   two policies give opposite answers for the same event.
+- **The seventeenth hall broke the halls page.** Two tiles abreast on a phone
+  came to 3.1 screens, over the three that specs/016 allows, with a dozen packs
+  still to come. The limit stands; on a phone each hall is now one compact row.
 - Moving a knob restarts the machine's count. Otherwise a burst caught under
   one setting would win the lab under another.
 
@@ -45,4 +48,5 @@ A machine for watermarks; the quiz covers the arithmetic.
       *(blueprint.test.ts)*
 - [x] Every decision path reaches an ending *(lint:content)*
 - [x] Drills for windows *(generators.test.ts)*
+- [x] Halls page within three phone screens *(e2e, unchanged limit)*
 - [x] Renders, plays and reads in both themes *(session-mount, e2e)*

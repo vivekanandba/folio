@@ -122,6 +122,48 @@
       "label": "…nor the old half alone"
     },
     {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "events",
+          "raw"
+        ],
+        [
+          "raw",
+          "batch"
+        ],
+        [
+          "batch",
+          "bviews"
+        ],
+        [
+          "events",
+          "broker"
+        ],
+        [
+          "broker",
+          "speed"
+        ],
+        [
+          "speed",
+          "sviews"
+        ],
+        [
+          "bviews",
+          "serving"
+        ],
+        [
+          "sviews",
+          "serving"
+        ],
+        [
+          "serving",
+          "dash"
+        ]
+      ],
+      "label": "No other wires"
+    },
+    {
       "rule": "noDirect",
       "a": "speed",
       "b": "bviews",
