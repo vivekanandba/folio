@@ -279,6 +279,12 @@ test('shared to-do blueprint: changes go through the app, deletion through a per
     [['user', 'app'], ['app', 'list'], ['app', 'stream'], ['stream', 'agent'], ['app', 'confirm'], ['confirm', 'delete']])
 })
 
+test('chat-table blueprint: facts are checked, and the assistant never touches the table', () => {
+  onlyThisWins('ai-tool-use-2026/sessions/08-chat-table-blueprint.json',
+    ['chats', 'extract', 'check', 'table', 'queries', 'assistant', 'manager'],
+    [['chats', 'extract'], ['extract', 'check'], ['check', 'table'], ['table', 'queries'], ['queries', 'assistant'], ['assistant', 'manager']])
+})
+
 test('shortestHops + connectivityAvailability behave analytically', () => {
   const nodes = [N(1, 'a'), N(2, 'm'), N(3, 'm'), N(4, 'b')]
   const parallel: Edge[] = [[1, 2], [2, 4], [1, 3], [3, 4]]

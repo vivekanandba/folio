@@ -1,0 +1,37 @@
+{
+  "id": "loop-sequence",
+  "kind": "sequence",
+  "title": "One question, one tool",
+  "conceptIds": [
+    "calling-functions"
+  ],
+  "intro": "\"Is it warmer in Pune or in Delhi right now?\"",
+  "prompt": "Put the steps in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "The question goes to the model together with the function descriptions"
+    },
+    {
+      "id": "s2",
+      "text": "The model returns two calls, one for each city"
+    },
+    {
+      "id": "s3",
+      "text": "Your code checks the arguments"
+    },
+    {
+      "id": "s4",
+      "text": "Your code runs both calls, at the same time"
+    },
+    {
+      "id": "s5",
+      "text": "Both results are sent back to the model"
+    },
+    {
+      "id": "s6",
+      "text": "The model compares them and answers in a sentence"
+    }
+  ],
+  "debrief": "The model appears twice, at the beginning and the end, and your code does all the acting in between. The two calls can run together because neither needs the other. And the check comes **before** running: afterwards it would only be a report."
+}

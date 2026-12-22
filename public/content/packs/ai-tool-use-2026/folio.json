@@ -1,0 +1,39 @@
+{
+  "id": "ai-tool-use-2026",
+  "title": "Tool Use — From Words to Calls",
+  "subject": "ai-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from two DeepLearning.AI short courses: 'Function-Calling and Data Extraction with LLMs' (Nexusflow) and 'Functions, Tools and Agents with LangChain' (own completion). Not affiliated; for personal revision only.",
+  "summary": "How a model that only writes text gets things done: describing functions it can ask for, reading structured facts out of messy prose, touching a database without handing over the keys, and the loop that turns calls into an agent.",
+  "tags": [
+    "function-calling",
+    "tool-use",
+    "structured-output",
+    "extraction",
+    "agents",
+    "sql",
+    "langchain",
+    "schemas"
+  ],
+  "concepts": [
+    "calling-functions",
+    "call-shapes",
+    "extracting-facts",
+    "tools-with-data",
+    "the-agent-loop"
+  ],
+  "sessions": [
+    "01-calling-explainer.json",
+    "02-loop-sequence.json",
+    "03-shape-classify.json",
+    "04-nested-list-detective.json",
+    "05-extract-explainer.json",
+    "06-sql-safety-classify.json",
+    "07-data-explainer.json",
+    "08-chat-table-blueprint.json",
+    "09-loop-explainer.json",
+    "10-endless-agent-detective.json",
+    "11-tools-quiz.json"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "extract-explainer",
+  "kind": "explainer",
+  "title": "Read this and fill in the form",
+  "conceptIds": [
+    "extracting-facts"
+  ],
+  "intro": "Four hundred support emails. You want order number, product and mood of each.",
+  "steps": [
+    {
+      "title": "Borrow the trick",
+      "body": "A model fills in arguments from text. So invent a function `ticket(order, product, mood)` and force it to \"call\" it. You never run it; you keep the arguments."
+    },
+    {
+      "title": "Tag or extract?",
+      "body": "One verdict on the whole text: **tagging**. All items of a kind: **extraction**, usually a list."
+    },
+    {
+      "title": "Give the form the shape of the facts",
+      "body": "Several products in one email? Then a list of products, each with its own number. Not two lists side by side."
+    },
+    {
+      "title": "Allow gaps",
+      "body": "No order number in the email? Then the right answer is \"none\".",
+      "viz": {
+        "type": "annotated",
+        "title": "What does the field's design cause?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Required",
+            "value": 1,
+            "note": "An invented order number that looks real."
+          },
+          {
+            "label": "Optional, \"leave empty if not stated\"",
+            "value": 4,
+            "note": "A gap you can see and deal with."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Check it",
+      "body": "Does the order number occur in the email, character for character? One line of code, and it catches the worst mistakes."
+    }
+  ],
+  "recap": "**A forced call that nobody runs is a form-filling machine.**\n\n- Tag the whole, or extract each.\n- Records, not parallel lists.\n- Optional fields, \"don't guess\", empty lists welcome.\n- Compare with the source."
+}

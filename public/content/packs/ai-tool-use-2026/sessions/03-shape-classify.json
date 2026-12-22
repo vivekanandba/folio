@@ -1,0 +1,78 @@
+{
+  "id": "shape-classify",
+  "kind": "classify",
+  "title": "What shape is this request?",
+  "conceptIds": [
+    "call-shapes"
+  ],
+  "intro": "You offer: search flights, book a flight, get the weather. What should the model return?",
+  "buckets": [
+    {
+      "id": "one",
+      "label": "One call",
+      "hint": "A single function does it",
+      "tone": "cool"
+    },
+    {
+      "id": "par",
+      "label": "Several at once",
+      "hint": "Independent of each other",
+      "tone": "warm"
+    },
+    {
+      "id": "dep",
+      "label": "One after the other",
+      "hint": "The second needs the first",
+      "tone": "neutral"
+    },
+    {
+      "id": "none",
+      "label": "No call",
+      "hint": "Words are enough",
+      "tone": "cool"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "\"What is the weather in Goa?\"",
+      "bucketId": "one"
+    },
+    {
+      "id": "c2",
+      "text": "\"Show me flights to Goa on Friday\"",
+      "bucketId": "one"
+    },
+    {
+      "id": "c3",
+      "text": "\"Weather in Goa, Pune and Delhi, please\"",
+      "bucketId": "par"
+    },
+    {
+      "id": "c4",
+      "text": "\"Flights to Goa, and what will the weather be there?\"",
+      "bucketId": "par"
+    },
+    {
+      "id": "c5",
+      "text": "\"Book the cheapest flight to Goa on Friday\"",
+      "bucketId": "dep"
+    },
+    {
+      "id": "c6",
+      "text": "\"Find a flight to Goa and book it if it costs under ₹5,000\"",
+      "bucketId": "dep"
+    },
+    {
+      "id": "c7",
+      "text": "\"Thanks, that was all!\"",
+      "bucketId": "none"
+    },
+    {
+      "id": "c8",
+      "text": "\"What is the difference between a visa and a passport?\"",
+      "bucketId": "none"
+    }
+  ],
+  "debrief": "Test for dependence: *could I start the second one now?* The cheapest flight has to be found before it can be booked. Flights and weather for the same city sound related, but neither needs the other's answer.\n\nThe requests that need **no** call are the ones to test most. A model surrounded by tools likes to use them."
+}

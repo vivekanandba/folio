@@ -42,6 +42,10 @@
       "ai-media-agents-2026::media-agents"
     ],
     [
+      "ai-agentic-engg-2026::agent-foundations",
+      "ai-tool-use-2026::the-agent-loop"
+    ],
+    [
       "ai-agentic-engg-2026::agentic-mcp",
       "ai-mcp-2026::mcp-architecture"
     ],
@@ -118,6 +122,10 @@
       "ai-sdd-2026::sdd-anywhere"
     ],
     [
+      "ai-mcp-2026::mcp-architecture",
+      "ai-tool-use-2026::calling-functions"
+    ],
+    [
       "ai-mcp-2026::mcp-clients",
       "ai-mcp-2026::mcp-primitives"
     ],
@@ -192,6 +200,14 @@
     [
       "ai-sdd-2026::constitution-and-roadmap",
       "ai-sdd-2026::vibe-coding-vs-sdd"
+    ],
+    [
+      "ai-tool-use-2026::calling-functions",
+      "ai-tool-use-2026::extracting-facts"
+    ],
+    [
+      "ai-tool-use-2026::extracting-facts",
+      "ai-tool-use-2026::tools-with-data"
     ],
     [
       "equity-wi-2026-07::wealth-creators",
