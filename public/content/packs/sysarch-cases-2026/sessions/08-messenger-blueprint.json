@@ -1,0 +1,136 @@
+{
+  "id": "messenger-blueprint",
+  "kind": "blueprint",
+  "title": "Ravi writes to Asha",
+  "conceptIds": [
+    "messenger"
+  ],
+  "intro": "Two phones on two different servers.",
+  "briefing": "**Ravi's phone** has a line to **server A**, **Asha's phone** one to **server B**. Server A puts each message into the **message store**. It passes it on through a **message broker**, which delivers to server B. Both servers enter in the **connection register** who is connected to them, and the broker looks there. Phones talk to their own server only.",
+  "parts": [
+    {
+      "id": "ravi",
+      "label": "Ravi’s phone",
+      "fixed": true
+    },
+    {
+      "id": "asha",
+      "label": "Asha’s phone",
+      "fixed": true
+    },
+    {
+      "id": "a",
+      "label": "Server A",
+      "max": 1
+    },
+    {
+      "id": "b",
+      "label": "Server B",
+      "max": 1
+    },
+    {
+      "id": "store",
+      "label": "Message store",
+      "max": 1
+    },
+    {
+      "id": "broker",
+      "label": "Message broker",
+      "max": 1
+    },
+    {
+      "id": "reg",
+      "label": "Connection register",
+      "max": 1
+    }
+  ],
+  "rules": [
+    {
+      "rule": "connected",
+      "a": "ravi",
+      "b": "a",
+      "label": "Ravi’s phone holds a line to server A"
+    },
+    {
+      "rule": "connected",
+      "a": "asha",
+      "b": "b",
+      "label": "Asha’s phone holds a line to server B"
+    },
+    {
+      "rule": "connected",
+      "a": "a",
+      "b": "store",
+      "label": "Server A stores the message"
+    },
+    {
+      "rule": "connected",
+      "a": "a",
+      "b": "broker",
+      "label": "Server A passes it on"
+    },
+    {
+      "rule": "connected",
+      "a": "broker",
+      "b": "b",
+      "label": "The broker delivers to server B"
+    },
+    {
+      "rule": "connected",
+      "a": "a",
+      "b": "reg",
+      "label": "Server A registers its phones"
+    },
+    {
+      "rule": "connected",
+      "a": "b",
+      "b": "reg",
+      "label": "Server B registers its phones"
+    },
+    {
+      "rule": "connected",
+      "a": "broker",
+      "b": "reg",
+      "label": "The broker looks up who is where"
+    },
+    {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "ravi",
+          "a"
+        ],
+        [
+          "asha",
+          "b"
+        ],
+        [
+          "a",
+          "store"
+        ],
+        [
+          "a",
+          "broker"
+        ],
+        [
+          "broker",
+          "b"
+        ],
+        [
+          "a",
+          "reg"
+        ],
+        [
+          "b",
+          "reg"
+        ],
+        [
+          "broker",
+          "reg"
+        ]
+      ],
+      "label": "No shortcuts"
+    }
+  ],
+  "debrief": "The servers don't know each other, and that is the point: with a thousand of them there would otherwise be half a million connections. The broker is the only one who needs to know where the register is and whom to tell.\n\nIn reality Asha answers too, so server B also needs a wire to the message store and into the broker. Here only Ravi is writing."
+}

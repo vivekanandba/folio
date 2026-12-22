@@ -1,0 +1,37 @@
+{
+  "id": "search-sequence",
+  "kind": "sequence",
+  "title": "One round of tree search",
+  "conceptIds": [
+    "trying-before-choosing"
+  ],
+  "intro": "The search has already tried a few paths. Now comes one more round.",
+  "prompt": "Put the movements in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "From the start, follow the most promising path so far"
+    },
+    {
+      "id": "s2",
+      "text": "At its end, add a step not tried before"
+    },
+    {
+      "id": "s3",
+      "text": "Play on from there until it is clear how it ends"
+    },
+    {
+      "id": "s4",
+      "text": "Judge the ending: goal reached or not?"
+    },
+    {
+      "id": "s5",
+      "text": "Carry the judgement back to every step on this path"
+    },
+    {
+      "id": "s6",
+      "text": "Begin again at the start, with updated values"
+    }
+  ],
+  "debrief": "Carrying back is the heart of it: a good ending makes not only the last step more valuable but the whole path, right back to the first click. And the next round then chooses differently, because the values have changed."
+}

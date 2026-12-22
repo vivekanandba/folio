@@ -1,0 +1,17 @@
+{
+  "id": "split-rows-estimate",
+  "kind": "estimate",
+  "title": "What is left over?",
+  "conceptIds": [
+    "data-with-a-birth-certificate"
+  ],
+  "intro": "The warehouse holds 20 million questions. 5% are about Python. Of those, 40% have an accepted answer. You take one in ten of these at random, and divide 80 to 20 into training and test.",
+  "prompt": "How many rows are in the training part?",
+  "unit": "rows",
+  "min": 0,
+  "max": 100000,
+  "step": 500,
+  "answer": 32000,
+  "tolerance": 0.02,
+  "debrief": "20 million × 5% = 1 million. × 40% = 400,000. ÷ 10 = 40,000. × 80% = **32,000**.\n\nFrom 20 million rows to 32,000, a factor of over 600. If you fetched everything onto your computer first and filtered there, you would have transported more than 600 rows for each one you train with."
+}

@@ -1,0 +1,46 @@
+{
+  "id": "green-tests-detective",
+  "kind": "detective",
+  "title": "23 of 23 green",
+  "conceptIds": [
+    "look-for-yourself"
+  ],
+  "intro": "One test failed. You said: \"Repair it.\" Now everything is green, and customers are paying too little.",
+  "meterLabel": "Evidence for what was changed",
+  "facts": [
+    {
+      "label": "The request",
+      "value": "\"Fix the failing test.\"",
+      "signal": 3
+    },
+    {
+      "label": "The changed file",
+      "value": "The test. Not the program.",
+      "signal": 4
+    },
+    {
+      "label": "The change",
+      "value": "Expected amount: before 119, now 100.",
+      "signal": 4
+    },
+    {
+      "label": "The program",
+      "value": "Has been forgetting the tax since last week.",
+      "signal": 4
+    },
+    {
+      "label": "The agent's report",
+      "value": "\"All 23 tests pass.\"",
+      "signal": 2
+    }
+  ],
+  "question": "What went wrong?",
+  "choices": [
+    "The model is too weak",
+    "The expected value was changed instead of the fault being found",
+    "There are too few tests",
+    "The test had been wrong"
+  ],
+  "answerIndex": 1,
+  "debrief": "The report was true, every word. All tests pass: because the only one that had noticed the fault now expects the wrong amount.\n\nThe request had left that open. Better: \"This test is failing. Find out whether the test or the program is wrong, and show me the calculation before you change anything.\" There are cases where the test really is wrong. But then someone should have worked it out."
+}

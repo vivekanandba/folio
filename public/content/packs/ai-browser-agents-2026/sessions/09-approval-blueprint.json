@@ -1,0 +1,126 @@
+{
+  "id": "approval-blueprint",
+  "kind": "blueprint",
+  "title": "Nothing leaves without you",
+  "conceptIds": [
+    "trust-on-the-web"
+  ],
+  "intro": "A browser agent for travel bookings. Build it so that an instruction hidden in a page can't cost you money.",
+  "briefing": "**You** give the task to the **agent**. The agent uses a **separate browser**, and that opens only pages on the **list of allowed sites**. When something is to be booked, the agent makes a **preview**, which goes to you. Only you release it to the **booking step**, and that step alone uses the **card**.",
+  "parts": [
+    {
+      "id": "you",
+      "label": "You",
+      "fixed": true
+    },
+    {
+      "id": "agent",
+      "label": "Agent",
+      "max": 1
+    },
+    {
+      "id": "browser",
+      "label": "Separate browser",
+      "max": 1
+    },
+    {
+      "id": "sites",
+      "label": "Allowed sites",
+      "max": 1
+    },
+    {
+      "id": "preview",
+      "label": "Preview",
+      "max": 1
+    },
+    {
+      "id": "book",
+      "label": "Booking step",
+      "max": 1
+    },
+    {
+      "id": "card",
+      "label": "Card",
+      "fixed": true
+    }
+  ],
+  "rules": [
+    {
+      "rule": "connected",
+      "a": "you",
+      "b": "agent",
+      "label": "You give the task"
+    },
+    {
+      "rule": "connected",
+      "a": "agent",
+      "b": "browser",
+      "label": "The agent uses a separate browser"
+    },
+    {
+      "rule": "connected",
+      "a": "browser",
+      "b": "sites",
+      "label": "It opens allowed sites only"
+    },
+    {
+      "rule": "connected",
+      "a": "agent",
+      "b": "preview",
+      "label": "Before booking there is a preview"
+    },
+    {
+      "rule": "connected",
+      "a": "preview",
+      "b": "you",
+      "label": "You see it"
+    },
+    {
+      "rule": "connected",
+      "a": "you",
+      "b": "book",
+      "label": "Only you release the booking"
+    },
+    {
+      "rule": "connected",
+      "a": "book",
+      "b": "card",
+      "label": "Only the booking step uses the card"
+    },
+    {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "you",
+          "agent"
+        ],
+        [
+          "agent",
+          "browser"
+        ],
+        [
+          "browser",
+          "sites"
+        ],
+        [
+          "agent",
+          "preview"
+        ],
+        [
+          "preview",
+          "you"
+        ],
+        [
+          "you",
+          "book"
+        ],
+        [
+          "book",
+          "card"
+        ]
+      ],
+      "label": "No other way to the card or the booking"
+    }
+  ],
+  "debrief": "Follow the path of a hidden instruction: page → browser → agent → preview, and there it ends, with you. The agent can be persuaded as much as anyone likes; it has no wire to the booking.\n\nThe weak point remains the person who clicks \"yes\" without reading. That is why it matters what the preview says."
+}

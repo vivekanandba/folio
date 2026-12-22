@@ -66,6 +66,11 @@ export const COMPUTES: Record<string, (v: Record<string, number>) => number> = {
     const alarms = ((v.falseAlarm ?? 0) / 100) * ((v.people ?? 0) - (v.cases ?? 0))
     return hits + alarms > 0 ? (hits / (hits + alarms)) * 100 : 0
   },
+  // Chance (%) that `steps` independent steps, each p% right, all succeed.
+  chainPass: (v) => Math.pow((v.p ?? 0) / 100, v.steps ?? 1) * 100,
+  // Bloom filter: chance (%) of a wrong "perhaps", at `bits` per entry and
+  // `hashes` marks per entry (the usual approximation, (1 − e^(−k/b))^k).
+  bloomMaybe: (v) => Math.pow(1 - Math.exp(-(v.hashes ?? 1) / Math.max(1e-9, v.bits ?? 1)), v.hashes ?? 1) * 100,
   // Total network time for `trips` one-way trips of `ms` each.
   tripTime: (v) => (v.trips ?? 0) * (v.ms ?? 0),
 }

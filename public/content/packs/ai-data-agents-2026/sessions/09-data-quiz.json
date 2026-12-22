@@ -1,0 +1,112 @@
+{
+  "id": "data-quiz",
+  "kind": "quiz",
+  "title": "Data agents — check what stuck",
+  "conceptIds": [
+    "who-writes-the-query",
+    "right-query-wrong-answer",
+    "keeping-data-safe"
+  ],
+  "intro": "Nine questions across all three topics.",
+  "questions": [
+    {
+      "prompt": "What is the advantage if you write the queries yourself?",
+      "choices": [
+        "More questions can be answered",
+        "The answers are more predictable",
+        "It is less work",
+        "The model gets smarter"
+      ],
+      "answerIndex": 1,
+      "explanation": "In return, only what you planned for can be answered."
+    },
+    {
+      "prompt": "Who runs the query?",
+      "choices": [
+        "The model",
+        "Your code",
+        "The user",
+        "Nobody"
+      ],
+      "answerIndex": 1,
+      "explanation": "The model only writes text."
+    },
+    {
+      "prompt": "Why show the query along with the answer?",
+      "choices": [
+        "It looks professional",
+        "So that misunderstandings become visible",
+        "It is required by law",
+        "To save time"
+      ],
+      "answerIndex": 1,
+      "explanation": "\"Last month\" can mean two things."
+    },
+    {
+      "prompt": "Two methods give the same result. What does that prove?",
+      "choices": [
+        "That the answer is true",
+        "That the calculation is probably right",
+        "That the data is complete",
+        "Nothing at all"
+      ],
+      "answerIndex": 1,
+      "explanation": "Both looked at the same data, gaps included."
+    },
+    {
+      "prompt": "A column shows 0 for a whole month. What do you check first?",
+      "choices": [
+        "The font",
+        "Whether 0 means \"none\" or \"not reported\"",
+        "The speed",
+        "The model's version"
+      ],
+      "answerIndex": 1,
+      "explanation": "A related column often tells you."
+    },
+    {
+      "prompt": "A database skips empty cells when averaging. Two missing values are entered as 0. What happens to the average (all others are positive)?",
+      "choices": [
+        "It rises",
+        "It falls",
+        "It stays the same",
+        "An error appears"
+      ],
+      "answerIndex": 1,
+      "explanation": "Now they count as real zeros."
+    },
+    {
+      "prompt": "What reliably prevents an agent from deleting?",
+      "choices": [
+        "A rule in the prompt",
+        "An account without the right to delete",
+        "A larger model",
+        "A warning to the user"
+      ],
+      "answerIndex": 1,
+      "explanation": "What it isn't able to do, it can't be persuaded to do."
+    },
+    {
+      "prompt": "Why pass values in slots?",
+      "choices": [
+        "It is shorter",
+        "So that a value can never become a command",
+        "It is prettier",
+        "Because of the accents"
+      ],
+      "answerIndex": 1,
+      "explanation": "That is protection against SQL injection."
+    },
+    {
+      "prompt": "With whose rights should the agent read?",
+      "choices": [
+        "The administrator's",
+        "Those of the person asking",
+        "Everybody's",
+        "The model's"
+      ],
+      "answerIndex": 1,
+      "explanation": "Otherwise it becomes a way round every restriction."
+    }
+  ]
+}

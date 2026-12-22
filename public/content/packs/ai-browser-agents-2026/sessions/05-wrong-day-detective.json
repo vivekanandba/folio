@@ -1,0 +1,46 @@
+{
+  "id": "wrong-day-detective",
+  "kind": "detective",
+  "title": "Booked perfectly, for the wrong day",
+  "conceptIds": [
+    "errors-add-up"
+  ],
+  "intro": "You wanted a table for Friday the 14th. The agent reports success. The confirmation says the 7th.",
+  "meterLabel": "Evidence for the missing check",
+  "facts": [
+    {
+      "label": "Your request",
+      "value": "\"A table for two on Friday the 14th at 7 pm.\"",
+      "signal": 2
+    },
+    {
+      "label": "Step 3",
+      "value": "Clicks \"next week\" in the calendar. The page takes a while.",
+      "signal": 3
+    },
+    {
+      "label": "Step 4",
+      "value": "Clicks \"Friday\", before the new week is shown.",
+      "signal": 4
+    },
+    {
+      "label": "Steps 5 to 11",
+      "value": "All without a mistake.",
+      "signal": 2
+    },
+    {
+      "label": "Checks in between",
+      "value": "None. At the end only: \"Booking confirmed?\" Yes.",
+      "signal": 4
+    }
+  ],
+  "question": "What would have helped most?",
+  "choices": [
+    "A better language model",
+    "After choosing the date, read the date on the page and compare",
+    "More steps",
+    "Repeat the booking at the end"
+  ],
+  "answerIndex": 1,
+  "debrief": "The mistake happened in step 4 and could be **read on the page** right away: it said the 7th. From then on everything was done perfectly for the wrong day, and the final check asked only whether it was booked, not what.\n\nTwo improvements: wait until the page is really there, and after each step whose error is expensive compare what it says now. Repeating at the end would have given you two wrong tables."
+}

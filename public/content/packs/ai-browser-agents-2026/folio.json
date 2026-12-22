@@ -1,0 +1,36 @@
+{
+  "id": "ai-browser-agents-2026",
+  "title": "Browser Agents — Hands on the Web",
+  "subject": "ai-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'Building AI Browser Agents' (DeepLearning.AI × AGI Inc). Results are the authors' own. Not affiliated; for personal revision only.",
+  "summary": "An agent that clicks, types and scrolls for you. How it sees a page, why small errors ruin long tasks, how trying things out in advance helps, and what it must never do without asking.",
+  "tags": [
+    "browser-agents",
+    "web-automation",
+    "tree-search",
+    "mcts",
+    "preference-training",
+    "prompt-injection",
+    "evaluation"
+  ],
+  "concepts": [
+    "seeing-and-clicking",
+    "errors-add-up",
+    "trying-before-choosing",
+    "trust-on-the-web"
+  ],
+  "sessions": [
+    "01-clicking-explainer.json",
+    "02-read-or-act-classify.json",
+    "03-add-up-explainer.json",
+    "04-chain-estimate.json",
+    "05-wrong-day-detective.json",
+    "06-search-explainer.json",
+    "07-search-sequence.json",
+    "08-trust-explainer.json",
+    "09-approval-blueprint.json",
+    "10-browser-quiz.json"
+  ]
+}

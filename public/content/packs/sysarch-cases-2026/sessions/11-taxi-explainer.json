@@ -1,0 +1,49 @@
+{
+  "id": "taxi-explainer",
+  "kind": "explainer",
+  "title": "A map made of drawers",
+  "conceptIds": [
+    "taxi-app"
+  ],
+  "intro": "You order a taxi. Out of two million drivers, three are near. How do you find those without looking at all of them?",
+  "steps": [
+    {
+      "title": "Drawers",
+      "body": "The map is divided into cells. Each driver is in exactly one, and moves to another when crossing the line."
+    },
+    {
+      "title": "Yours and those around it",
+      "body": "Nine drawers instead of two million drivers. Without the neighbours you would miss the one across the street."
+    },
+    {
+      "title": "Names like postcodes",
+      "body": "\"tdr1y7\" lies in \"tdr1y\", which lies in \"tdr1\". Shorter means larger."
+    },
+    {
+      "title": "Coarse, then fine",
+      "body": "First the distance, then the real travel time, and only for a few. The river doesn't show up in the distance."
+    },
+    {
+      "title": "A filter with small mistakes",
+      "body": "Has this driver been asked already? \"Definitely not\", or \"perhaps\". That is all it can say, and it needs hardly any space.",
+      "viz": {
+        "type": "annotated",
+        "title": "Where is \"perhaps\" good enough?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Skip a driver who was perhaps asked already",
+            "value": 1,
+            "note": "Yes. There are others."
+          },
+          {
+            "label": "Skip a payment that was perhaps made already",
+            "value": 4,
+            "note": "No! Look it up properly."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Cells, neighbours, then calculate exactly.**\n\n- Don't compare with everyone; look in the right drawer.\n- Always include the neighbouring cells.\n- Distance chooses, travel time decides.\n- A Bloom filter never misses, but sometimes suspects wrongly."
+}

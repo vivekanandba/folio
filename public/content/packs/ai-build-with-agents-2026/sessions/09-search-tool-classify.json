@@ -1,0 +1,67 @@
+{
+  "id": "search-tool-classify",
+  "kind": "classify",
+  "title": "How should it look?",
+  "conceptIds": [
+    "context-and-tools"
+  ],
+  "intro": "Seven questions about a large code base. Which search suits each?",
+  "buckets": [
+    {
+      "id": "text",
+      "label": "Text search",
+      "hint": "You know the exact word",
+      "tone": "cool"
+    },
+    {
+      "id": "sense",
+      "label": "Search by meaning",
+      "hint": "You know only what it is about",
+      "tone": "warm"
+    },
+    {
+      "id": "web",
+      "label": "Outside the code",
+      "hint": "The answer isn't in here",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Where is `calculateTax` called?",
+      "bucketId": "text"
+    },
+    {
+      "id": "c2",
+      "text": "In which files does the message \"Session expired\" occur?",
+      "bucketId": "text"
+    },
+    {
+      "id": "c3",
+      "text": "Where do we decide whether a customer gets a discount?",
+      "bucketId": "sense"
+    },
+    {
+      "id": "c4",
+      "text": "Is there already something here that shortens long texts?",
+      "bucketId": "sense"
+    },
+    {
+      "id": "c5",
+      "text": "What is the newest version of this framework?",
+      "bucketId": "web"
+    },
+    {
+      "id": "c6",
+      "text": "What changed in the library between version 2 and 3?",
+      "bucketId": "web"
+    },
+    {
+      "id": "c7",
+      "text": "Is there a known problem with this error message in the browser?",
+      "bucketId": "web"
+    }
+  ],
+  "debrief": "Text search finds everything with the word and nothing without it. Search by meaning finds the similar and sometimes misses the exact. So for \"**all** calls\" always use text search.\n\nAnd everything about \"newest\" belongs outside: the model's memory ends on a certain date, and your code only knows what you have."
+}

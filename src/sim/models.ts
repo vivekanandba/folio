@@ -1445,6 +1445,50 @@ const threshold: SimModel = {
   },
 }
 
+/* --------------------------------------------------------------- timeline --
+ * A photo feed's two ways of working: copy each post into every follower's
+ * list (ahead), or fetch it when a follower opens the app. Authors with more
+ * than 10^limit followers are fetched. ASSUMED, not measured: three kinds of
+ * author, and a reader who follows FOLLOWED of each. `wait` is how long the
+ * largest author still copied ahead takes to reach the last follower; a
+ * fetched post is there at the next opening. Everything follows from those.  */
+const FOLLOWERS = [200, 50_000, 50_000_000]
+const FOLLOWED = [180, 15, 5]
+const timeline: SimModel = {
+  id: 'timeline',
+  title: 'Ahead or on opening',
+  params: [
+    { key: 'limit', label: 'Copied ahead up to 10^n followers', min: 1, max: 8, step: 1, value: 8 },
+    { key: 'speed', label: 'Entries written (thousand/s)', min: 1, max: 50, step: 1, value: 20 },
+  ],
+  series: [
+    { key: 'wait', label: 'Seconds to the last follower', color: '#f4a26b' },
+    { key: 'lookups', label: 'Lookups on opening', color: '#4fd1c5' },
+  ],
+  readouts: [
+    { key: 'wait', label: 'Seconds to the last follower', decimals: 1 },
+    { key: 'lookups', label: 'Lookups on opening', decimals: 0 },
+  ],
+  init() {
+    return baseState()
+  },
+  step(state, params, dt) {
+    const limit = Math.pow(10, Math.round(params.limit ?? 8))
+    const perSecond = (params.speed ?? 20) * 1000
+    let largest = 0
+    let lookups = 1 // the prepared list itself
+    FOLLOWERS.forEach((n, i) => {
+      if (n <= limit) largest = Math.max(largest, n)
+      else lookups += FOLLOWED[i]
+    })
+    state.scalars.wait = largest / perSecond
+    state.scalars.lookups = lookups
+    push(state, 'wait', state.scalars.wait)
+    push(state, 'lookups', lookups)
+    state.t += dt
+  },
+}
+
 export const SIM_MODELS: Record<string, SimModel> = {
   queue,
   failover,
@@ -1464,4 +1508,5 @@ export const SIM_MODELS: Record<string, SimModel> = {
   voiceTurn,
   reviewQueue,
   threshold,
+  timeline,
 }

@@ -1,0 +1,49 @@
+{
+  "id": "look-explainer",
+  "kind": "explainer",
+  "title": "Right place, wrong detail",
+  "conceptIds": [
+    "look-for-yourself"
+  ],
+  "intro": "The model finds your bug at once. It explains it well. Its repair crashes.",
+  "steps": [
+    {
+      "title": "It was nearly right",
+      "body": "The right function, the right idea. Only the empty list was forgotten."
+    },
+    {
+      "title": "The tone doesn't tell you",
+      "body": "Right and wrong sound the same."
+    },
+    {
+      "title": "So: run it",
+      "body": "The ordinary case. Then the empty one, the huge one, the wrong one."
+    },
+    {
+      "title": "And compare",
+      "body": "The same input into old and new. \"Simplified\" must not mean \"something else comes out\".",
+      "viz": {
+        "type": "annotated",
+        "title": "Old: Mon, Tue, Wed. New: Wed, Tue, Mon.",
+        "prompt": "Tap each claim.",
+        "points": [
+          {
+            "label": "The code is more elegant",
+            "value": 1,
+            "note": "True."
+          },
+          {
+            "label": "It does the same",
+            "value": 4,
+            "note": "No. You see it only if you compare."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Read the explanation",
+      "body": "\"…then it uses `break`.\" There is no `break`. A sign to look more closely."
+    }
+  ],
+  "recap": "**Its report is a lead, not proof.**\n\n- Run, open, click.\n- Empty, huge, wrong.\n- Old against new with the same input.\n- Test or program: which one was wrong?"
+}

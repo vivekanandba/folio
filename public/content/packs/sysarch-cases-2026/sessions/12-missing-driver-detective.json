@@ -1,0 +1,46 @@
+{
+  "id": "missing-driver-detective",
+  "kind": "detective",
+  "title": "The taxi across the street",
+  "conceptIds": [
+    "taxi-app"
+  ],
+  "intro": "A customer sees a free taxi across the street. The app says: \"Nearest driver 6 minutes away.\"",
+  "meterLabel": "Evidence about the search",
+  "facts": [
+    {
+      "label": "The driver",
+      "value": "Free, reported three seconds ago.",
+      "signal": 2
+    },
+    {
+      "label": "The driver's cell",
+      "value": "Entered correctly, and it isn't the customer's.",
+      "signal": 4
+    },
+    {
+      "label": "The customer",
+      "value": "Is standing 8 metres from the edge of their cell.",
+      "signal": 4
+    },
+    {
+      "label": "The search",
+      "value": "Looks in the customer's cell; if it finds someone there, it stops.",
+      "signal": 4
+    },
+    {
+      "label": "Other customers",
+      "value": "It happens to some, always at the same corners.",
+      "signal": 3
+    }
+  ],
+  "question": "Where is the fault?",
+  "choices": [
+    "The driver's position is out of date",
+    "The search leaves out the neighbouring cells",
+    "The travel time is calculated wrongly",
+    "The cells are too large"
+  ],
+  "answerIndex": 1,
+  "debrief": "The driver is in the right drawer, the customer is too, and they are different drawers. The search was satisfied with the six-minute driver in its own.\n\n\"Always at the same corners\" gives it away: edges of cells don't move. Smaller cells would make it **worse**, because then there are more edges. The cure is to look in the eight neighbours as well, always, and only then compare."
+}

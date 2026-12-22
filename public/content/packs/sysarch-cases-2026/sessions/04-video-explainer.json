@@ -1,0 +1,49 @@
+{
+  "id": "video-explainer",
+  "kind": "explainer",
+  "title": "Blurry in the tunnel",
+  "conceptIds": [
+    "video-service"
+  ],
+  "intro": "You are watching a film on the train. The connection drops to a tenth. The film plays on.",
+  "steps": [
+    {
+      "title": "Not one film but many",
+      "body": "The same film in six qualities, each cut into pieces of a few seconds."
+    },
+    {
+      "title": "A table of contents",
+      "body": "The manifest says: these qualities exist, here are the pieces."
+    },
+    {
+      "title": "The player decides",
+      "body": "The last piece arrived slowly? Then the next one smaller. After the tunnel larger again. You notice it in the picture, not as a pause."
+    },
+    {
+      "title": "How it gets in",
+      "body": "Upload, convert, package, announce. One after the other for each film, many films side by side."
+    },
+    {
+      "title": "And past the servers",
+      "body": "50 GB go straight to storage, with an address that is valid for an hour.",
+      "viz": {
+        "type": "annotated",
+        "title": "Who carries the film?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Your web server",
+            "value": 4,
+            "note": "It would be busy carrying all day."
+          },
+          {
+            "label": "Storage, with a signed address",
+            "value": 1,
+            "note": "It is built for that."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Many qualities, short pieces, a list, a player that chooses.**\n\n- Converting happens once; watching millions of times.\n- Uploading: correct. Watching: always.\n- Large files go past your servers.\n- Signed addresses are short-lived and narrow."
+}

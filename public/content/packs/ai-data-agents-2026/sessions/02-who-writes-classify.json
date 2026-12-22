@@ -1,0 +1,56 @@
+{
+  "id": "who-writes-classify",
+  "kind": "classify",
+  "title": "Who should write this query?",
+  "conceptIds": [
+    "who-writes-the-query"
+  ],
+  "intro": "Seven uses in a company. Your own query, or may the model write?",
+  "buckets": [
+    {
+      "id": "own",
+      "label": "A query of your own",
+      "hint": "Known question, mistakes are costly",
+      "tone": "cool"
+    },
+    {
+      "id": "model",
+      "label": "The model writes",
+      "hint": "Open question, someone checks",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Customers ask the chat for the status of their order",
+      "bucketId": "own"
+    },
+    {
+      "id": "c2",
+      "text": "The daily turnover, sent to management automatically",
+      "bucketId": "own"
+    },
+    {
+      "id": "c3",
+      "text": "The remaining holiday that is shown to each employee",
+      "bucketId": "own"
+    },
+    {
+      "id": "c4",
+      "text": "An analyst looks for reasons for the rise in returns",
+      "bucketId": "model"
+    },
+    {
+      "id": "c5",
+      "text": "A developer wants to get to know a strange database",
+      "bucketId": "model"
+    },
+    {
+      "id": "c6",
+      "text": "A one-off question: \"Which products have never been sold together?\"",
+      "bucketId": "model"
+    }
+  ],
+  "debrief": "Two things decide: is the question **known beforehand**, and is there **somebody who checks** the answer? The analyst sees the query and notices nonsense. The customer sees only the sentence.\n\nMany systems do both: fixed queries first, and only if none fits, free writing, marked as such."
+}

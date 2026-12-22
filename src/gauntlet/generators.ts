@@ -516,6 +516,50 @@ const TEMPLATES: Record<string, Template[]> = {
     },
   ],
 
+  // ——— Case studies, browser agents ———
+  'sysarch-cases-2026::photo-feed': [
+    {
+      id: 'cs-storage',
+      make(rand) {
+        const millions = pick(rand, [5, 20, 50, 100, 200])
+        const mb = pick(rand, [0.2, 0.5, 2, 4])
+        const answer = millions * mb // million × MB = TB
+        return {
+          id: 'cs-storage',
+          prompt: `${millions} million people each upload one picture a day. Stored, a picture takes ${mb} MB. How many terabytes are added each day?`,
+          unit: 'TB',
+          min: 0,
+          max: answer * pick(rand, [3, 4, 5, 6]),
+          step: 0.5,
+          answer,
+          tolerance: 0.05,
+          debrief: `A million MB is a terabyte, so ${millions} million × ${mb} MB = **${answer} TB** a day, about ${((answer * 365) / 1000).toFixed(1)} PB a year. One line of arithmetic tells you that pictures don't belong in a database.`,
+        }
+      },
+    },
+  ],
+  'ai-browser-agents-2026::errors-add-up': [
+    {
+      id: 'ba-chain',
+      make(rand) {
+        const p = pick(rand, [80, 90, 95, 98, 99])
+        const steps = pick(rand, [5, 8, 10])
+        const answer = COMPUTES.chainPass({ p, steps })
+        return {
+          id: 'ba-chain',
+          prompt: `An agent gets each step right ${p}% of the time, and no error is noticed. The task has ${steps} steps. What percentage of tasks succeeds?`,
+          unit: '%',
+          min: 0,
+          max: 100,
+          step: 0.5,
+          answer,
+          tolerance: 0.05,
+          debrief: `${(p / 100).toFixed(2)}^${steps} = **${answer.toFixed(0)}%**. All steps must succeed, so the chances multiply. Fewer steps, or a check after the important ones, often help more than a slightly better model.`,
+        }
+      },
+    },
+  ],
+
   // ——— Mutual Fund Insight ———
   'finance-mfi-2026-07::expense-ratio-ter': [
     {

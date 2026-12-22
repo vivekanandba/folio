@@ -1,0 +1,113 @@
+{
+  "id": "llmops-quiz",
+  "kind": "quiz",
+  "title": "LLMOps — check what stuck",
+  "conceptIds": [
+    "the-production-line",
+    "data-with-a-birth-certificate",
+    "same-prompt-both-sides",
+    "going-out-carefully"
+  ],
+  "intro": "Nine questions across all four topics.",
+  "questions": [
+    {
+      "prompt": "What does orchestration mean?",
+      "choices": [
+        "Several models answer together",
+        "Something knows which step comes when",
+        "Nobody has to work",
+        "The model is tuned"
+      ],
+      "answerIndex": 1,
+      "explanation": "Automation takes over the steps, orchestration their order."
+    },
+    {
+      "prompt": "Why do steps pass on where the data is, and not the data?",
+      "choices": [
+        "It is more secret",
+        "Otherwise it would have to fit into each step's memory",
+        "It is prettier",
+        "Data can't be passed on"
+      ],
+      "answerIndex": 1,
+      "explanation": "A place is a line of text."
+    },
+    {
+      "prompt": "Where do you filter a billion rows?",
+      "choices": [
+        "On your laptop",
+        "In the warehouse, where they are",
+        "In the model",
+        "In the front end"
+      ],
+      "answerIndex": 1,
+      "explanation": "Only what you need goes on its way."
+    },
+    {
+      "prompt": "Which name sorts chronologically?",
+      "choices": [
+        "22-12-2026",
+        "20261222",
+        "12-22-2026",
+        "Dec-22"
+      ],
+      "answerIndex": 1,
+      "explanation": "Largest unit first."
+    },
+    {
+      "prompt": "Why put the instruction into a new column?",
+      "choices": [
+        "It is faster",
+        "The original stays unchanged",
+        "Databases require it",
+        "To save space"
+      ],
+      "answerIndex": 1,
+      "explanation": "Tomorrow you may want a different instruction."
+    },
+    {
+      "prompt": "A model was trained with an instruction and now gets only the question. What happens?",
+      "choices": [
+        "An error message",
+        "It answers, probably less well",
+        "It refuses",
+        "Nothing changes"
+      ],
+      "answerIndex": 1,
+      "explanation": "That is the treacherous thing about skew."
+    },
+    {
+      "prompt": "Why doesn't the evaluation notice a wrong template in production?",
+      "choices": [
+        "It is too short",
+        "It builds its prompts itself, with the right template",
+        "It only runs at night",
+        "It measures speed"
+      ],
+      "answerIndex": 1,
+      "explanation": "So test the whole path."
+    },
+    {
+      "prompt": "After a day at 5%, complaints have doubled, with plenty of users. What do you do?",
+      "choices": [
+        "Go to 25% to see more",
+        "Go back, then look for the cause",
+        "Wait a week",
+        "Switch off the ratings"
+      ],
+      "answerIndex": 1,
+      "explanation": "The way back first."
+    },
+    {
+      "prompt": "A harmless programming question gets 0.6 for \"finance\". What does that mean?",
+      "choices": [
+        "It is dangerous",
+        "It seems to have to do with finance; that is no harm",
+        "The model is broken",
+        "It must be blocked"
+      ],
+      "answerIndex": 1,
+      "explanation": "Look at what the score measures."
+    }
+  ]
+}

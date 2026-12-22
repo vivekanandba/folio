@@ -1,0 +1,42 @@
+{
+  "id": "sysarch-cases-2026",
+  "title": "Architecture Case Studies — Five Systems You Use Daily",
+  "subject": "system-design",
+  "category": "Software",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'Software Architecture & System Design: Practical Case Studies' (Michael Pogrebinsky, Udemy). Not affiliated; for personal revision only.",
+  "summary": "A photo feed, a video service, a messenger, a search box that finishes your words, and a taxi app. Each has one hard problem at its centre, and the rest is building blocks you already know.",
+  "tags": [
+    "system-design",
+    "case-study",
+    "fan-out",
+    "cqrs",
+    "video-streaming",
+    "websockets",
+    "typeahead",
+    "geohash",
+    "bloom-filter"
+  ],
+  "concepts": [
+    "photo-feed",
+    "video-service",
+    "messenger",
+    "typeahead",
+    "taxi-app"
+  ],
+  "sessions": [
+    "01-feed-explainer.json",
+    "02-timeline-lab.json",
+    "03-ahead-or-open-classify.json",
+    "04-video-explainer.json",
+    "05-upload-sequence.json",
+    "06-petabyte-estimate.json",
+    "07-messenger-explainer.json",
+    "08-messenger-blueprint.json",
+    "09-keep-or-lose-classify.json",
+    "10-typeahead-explainer.json",
+    "11-taxi-explainer.json",
+    "12-missing-driver-detective.json",
+    "13-cases-quiz.json"
+  ]
+}

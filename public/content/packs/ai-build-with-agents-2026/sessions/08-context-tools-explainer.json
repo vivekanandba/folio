@@ -1,0 +1,54 @@
+{
+  "id": "context-tools-explainer",
+  "kind": "explainer",
+  "title": "What it doesn't know",
+  "conceptIds": [
+    "context-and-tools"
+  ],
+  "intro": "It is a brilliant programmer on their first day. Every day.",
+  "steps": [
+    {
+      "title": "It doesn't know your code",
+      "body": "It has to look for it. Name the file, and it saves the search."
+    },
+    {
+      "title": "It has several ways to search",
+      "body": "By name, by meaning, on the web. Each suits a different question."
+    },
+    {
+      "title": "It sees what you are doing",
+      "body": "Renamed something by hand? \"Carry on\" is enough."
+    },
+    {
+      "title": "It doesn't always have to be the agent",
+      "body": "For two lines, completion is quicker. For ten files, it isn't."
+    },
+    {
+      "title": "And what may it do?",
+      "body": "Tests: always. Deleting: ask.",
+      "viz": {
+        "type": "annotated",
+        "title": "Without asking?",
+        "prompt": "Tap each command.",
+        "points": [
+          {
+            "label": "Run the tests",
+            "value": 1,
+            "note": "Yes."
+          },
+          {
+            "label": "Install a package",
+            "value": 3,
+            "note": "Rather ask: which one, and from whom?"
+          },
+          {
+            "label": "Delete the database",
+            "value": 4,
+            "note": "Never without asking."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Knowledge, attention, tools.**\n\n- Point at things.\n- Match the search to the question.\n- The lightest tool that is enough.\n- \"Always ask\" beats \"always allowed\"."
+}

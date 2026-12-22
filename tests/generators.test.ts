@@ -6,7 +6,7 @@ const concepts = drillableConcepts()
 
 test('at least one drillable concept per pack', () => {
   const packs = new Set(concepts.map((k) => k.split('::')[0]))
-  for (const p of ['sysarch-lss-2026', 'sysarch-data-2026', 'sysarch-streams-2026', 'ai-rag-2026', 'ai-fast-inf-2026', 'ai-voice-2026', 'ai-agents-improve-2026', 'ai-device-memory-2026', 'ai-tabular-2026', 'ai-code-review-2026', 'ai-cloud-to-local-2026', 'ai-vllm-inf-2026', 'finance-mfi-2026-07', 'equity-wi-2026-07']) {
+  for (const p of ['sysarch-lss-2026', 'sysarch-data-2026', 'sysarch-streams-2026', 'ai-rag-2026', 'ai-fast-inf-2026', 'ai-voice-2026', 'ai-agents-improve-2026', 'ai-device-memory-2026', 'ai-tabular-2026', 'ai-code-review-2026', 'ai-cloud-to-local-2026', 'sysarch-cases-2026', 'ai-browser-agents-2026', 'ai-vllm-inf-2026', 'finance-mfi-2026-07', 'equity-wi-2026-07']) {
     assert.ok(packs.has(p), `${p} has drills`)
   }
 })
@@ -68,6 +68,8 @@ const FROM_PROMPT: Record<string, (n: number[]) => number> = {
   'tb-precision': ([people, cases, recall, wrong]) => (100 * recall * cases) / (recall * cases + wrong * (people - cases)),
   'cr-f1': ([p, r]) => (2 * p * r) / (p + r),
   'cl-fits': ([params, bits]) => (params * bits) / 8,
+  'cs-storage': ([millions, mb]) => millions * mb,
+  'ba-chain': ([p, steps]) => 100 * (p / 100) ** steps,
   'rag-chunks': ([length, size, overlap]) => 1 + (length - size) / (size - overlap),
   'rag-window-tokens': ([keep, window, perSentence]) => keep * (2 * window + 1) * perSentence,
 }

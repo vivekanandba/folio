@@ -72,6 +72,16 @@ test('passWithin, freshness, f1, flaggedReal: closed forms', () => {
   close(COMPUTES.flaggedReal({ people: 1000, cases: 0, recall: 0, falseAlarm: 0 }), 0)
 })
 
+test('chainPass and bloomMaybe: closed forms', () => {
+  close(COMPUTES.chainPass({ p: 90, steps: 10 }), 0.9 ** 10 * 100)
+  close(COMPUTES.chainPass({ p: 100, steps: 50 }), 100)
+  // One mark, one bit an entry: 1 − 1/e of the bits are set.
+  close(COMPUTES.bloomMaybe({ bits: 1, hashes: 1 }), (1 - 1 / Math.E) * 100)
+  const at = (bits: number, hashes: number) => COMPUTES.bloomMaybe({ bits, hashes })
+  assert.ok(at(16, 4) < at(8, 4) && at(8, 4) < at(4, 4), 'more bits always help')
+  assert.ok(at(8, 6) < at(8, 1) && at(8, 6) < at(8, 12), 'more marks help up to a point')
+})
+
 test('loraShare and fedTraffic: closed forms', () => {
   // 4096² = 16,777,216 numbers; two 4096 × 32 strips = 262,144 → 1.5625%.
   close(COMPUTES.loraShare({ width: 4096, rank: 32 }), (262144 / 16777216) * 100)

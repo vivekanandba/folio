@@ -1,0 +1,61 @@
+{
+  "id": "evidence-classify",
+  "kind": "classify",
+  "title": "Claim or evidence?",
+  "conceptIds": [
+    "look-for-yourself"
+  ],
+  "intro": "The agent has built you a cache so that the second run is faster. What proves it?",
+  "buckets": [
+    {
+      "id": "proof",
+      "label": "Evidence",
+      "hint": "You have seen it",
+      "tone": "cool"
+    },
+    {
+      "id": "claim",
+      "label": "Only a claim",
+      "hint": "Somebody says so",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "The first run took 40 seconds, the second 1",
+      "bucketId": "proof"
+    },
+    {
+      "id": "c2",
+      "text": "You opened the stored file, and the final results are in it",
+      "bucketId": "proof"
+    },
+    {
+      "id": "c3",
+      "text": "You changed an input, and the result changed as well",
+      "bucketId": "proof"
+    },
+    {
+      "id": "c4",
+      "text": "\"The next run will be much faster now\"",
+      "bucketId": "claim"
+    },
+    {
+      "id": "c5",
+      "text": "\"✓ Cache successfully implemented\"",
+      "bucketId": "claim"
+    },
+    {
+      "id": "c6",
+      "text": "The code has a function called `loadFromCache`",
+      "bucketId": "claim"
+    },
+    {
+      "id": "c7",
+      "text": "The explanation of how the cache works sounds convincing",
+      "bucketId": "claim"
+    }
+  ],
+  "debrief": "The third piece of evidence is the one people forget: a cache that always returns the **old** result is very fast too.\n\nIn the course it was the second that brought the fault to light. The agent had announced a faster run. Only a look into the file showed that the wrong thing had been stored."
+}

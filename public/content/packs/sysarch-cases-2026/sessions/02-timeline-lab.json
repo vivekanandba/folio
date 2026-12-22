@@ -1,0 +1,37 @@
+{
+  "id": "timeline-lab",
+  "kind": "lab",
+  "title": "A star posts",
+  "conceptIds": [
+    "photo-feed"
+  ],
+  "intro": "Everything is written ahead. That works, until somebody with 50 million followers posts.",
+  "model": "timeline",
+  "params": {
+    "limit": 8,
+    "speed": 20
+  },
+  "briefing": "At the moment it takes over 40 minutes until the last follower has the post. Get it to **at most 10 seconds**, with **at most 10 lookups** on opening, and **no more than 20 thousand entries** a second.",
+  "goals": [
+    {
+      "metric": "wait",
+      "op": "<=",
+      "value": 10,
+      "label": "Last follower reached within 10 seconds"
+    },
+    {
+      "metric": "lookups",
+      "op": "<=",
+      "value": 10,
+      "label": "At most 10 lookups on opening"
+    },
+    {
+      "metric": "speed",
+      "op": "<=",
+      "value": 20,
+      "label": "At most 20 thousand entries a second"
+    }
+  ],
+  "holdSeconds": 4,
+  "debrief": "Speed alone doesn't do it: at 20 thousand a second, 50 million entries take 2,500 seconds, and even at fifty thousand it would be 1,000.\n\nPut the limit at 10^5, 10^6 or 10^7, and the five stars are fetched on opening: six lookups instead of one. The wait is now determined by the 50,000-follower accounts, and for those a speed of 5 thousand is enough. **Lower** than that, at 10^4, the accounts of medium size are fetched too, and it is 21 lookups.\n\nNobody has to know the exact limit. There is wide open country between \"well known\" and \"world famous\", and the line can go anywhere in it."
+}

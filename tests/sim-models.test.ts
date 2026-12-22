@@ -590,3 +590,31 @@ test('threshold: every page that embeds it says the curves are assumed', () => {
   }
   assert.ok(seen >= 5, `${seen} embeds found`)
 })
+
+test('timeline: the limit trades waiting for lookups; speed changes the wait alone', () => {
+  const at = (limit: number, speed = 20) => run('timeline', { limit, speed }, 0.1).scalars
+  assert.equal(at(8).wait, 2500)
+  assert.equal(at(8).lookups, 1)
+  assert.equal(at(1).wait, 0)
+  assert.equal(at(1).lookups, 201)
+  for (let limit = 2; limit <= 8; limit++) {
+    assert.ok(at(limit).wait >= at(limit - 1).wait && at(limit).lookups <= at(limit - 1).lookups, `limit ${limit}`)
+    assert.equal(at(limit, 5).lookups, at(limit, 50).lookups)
+    assert.equal(at(limit, 5).wait, at(limit, 50).wait * 10)
+  }
+})
+
+test('timeline lab: exactly the settings its debrief gives', () => {
+  const lab = loadLab('sysarch-cases-2026/sessions/02-timeline-lab.json')
+  assert.ok(met(lab, run(lab.model, lab.params, 1), lab.params) < lab.goals.length)
+  const winners: string[] = []
+  for (let limit = 1; limit <= 8; limit++) {
+    for (let speed = 1; speed <= 50; speed++) {
+      const p = { limit, speed }
+      if (met(lab, run(lab.model, p, 0.1), p) === lab.goals.length) winners.push(`${limit}/${speed}`)
+    }
+  }
+  const want: string[] = []
+  for (const limit of [5, 6, 7]) for (let speed = 5; speed <= 20; speed++) want.push(`${limit}/${speed}`)
+  assert.deepEqual(winners, want)
+})

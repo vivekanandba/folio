@@ -1,0 +1,37 @@
+{
+  "id": "ai-llmops-2026",
+  "title": "LLMOps — Keeping a Model in Production",
+  "subject": "ai-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'LLMOps' (DeepLearning.AI × Google Cloud). Not affiliated; for personal revision only.",
+  "summary": "One tuned model by hand is an experiment. Five of them, renewed each quarter, need a production line: data that can be traced, steps that run by themselves, a prompt that is the same on both sides, and a careful way out to users.",
+  "tags": [
+    "llmops",
+    "mlops",
+    "pipelines",
+    "data-versioning",
+    "orchestration",
+    "training-serving-skew",
+    "canary",
+    "monitoring"
+  ],
+  "concepts": [
+    "the-production-line",
+    "data-with-a-birth-certificate",
+    "same-prompt-both-sides",
+    "going-out-carefully"
+  ],
+  "sessions": [
+    "01-line-explainer.json",
+    "02-ops-or-app-classify.json",
+    "03-pipeline-sequence.json",
+    "04-certificate-explainer.json",
+    "05-split-rows-estimate.json",
+    "06-skew-explainer.json",
+    "07-quiet-drop-detective.json",
+    "08-rollout-explainer.json",
+    "09-watch-classify.json",
+    "10-llmops-quiz.json"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "average-estimate",
+  "kind": "estimate",
+  "title": "The average with holes",
+  "conceptIds": [
+    "right-query-wrong-answer"
+  ],
+  "intro": "Ten shops report their takings. Eight report 1,000 each. Two reported nothing, and the system entered 0 for them.",
+  "prompt": "The query calculates the average over all ten. What comes out?",
+  "unit": "",
+  "min": 0,
+  "max": 2000,
+  "step": 10,
+  "answer": 800,
+  "tolerance": 0.02,
+  "debrief": "8 × 1,000 ÷ 10 = **800**. If the two were left empty, the database would skip them and say 1,000.\n\nNeither figure is wrong as a calculation. The first says: \"two shops took nothing\". The second: \"we know of eight\". Which one is right you can't see from the number, only by knowing what 0 means here."
+}

@@ -1,0 +1,49 @@
+{
+  "id": "messenger-explainer",
+  "kind": "explainer",
+  "title": "Who is holding the other end?",
+  "conceptIds": [
+    "messenger"
+  ],
+  "intro": "Ravi writes to Asha. Half a second later her phone buzzes. How did the server know where she is?",
+  "steps": [
+    {
+      "title": "The phone holds the line",
+      "body": "As long as the app is open, there is a line to one of the servers. Over it, the server can speak without being asked."
+    },
+    {
+      "title": "A thousand servers, a register",
+      "body": "Asha → server 41. It is written down when she connects and deleted when she leaves."
+    },
+    {
+      "title": "Store, then deliver",
+      "body": "The message goes into the database first. If server 41 crashes now, nothing is lost."
+    },
+    {
+      "title": "Not there? Then later",
+      "body": "The message waits. When she returns, her phone asks: \"What have I missed since number 812?\""
+    },
+    {
+      "title": "Twice is better than never",
+      "body": "If the line breaks at the wrong moment, it is sent again. The number shows: I already have that.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which mistake is worse?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Shown twice",
+            "value": 2,
+            "note": "Annoying, and easily avoided with a number."
+          },
+          {
+            "label": "Never arrived",
+            "value": 4,
+            "note": "Unforgivable."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**An open line, a register, store first.**\n\n- The server must be able to speak first.\n- The register says who hangs on which server.\n- Stored before delivered.\n- Numbers against duplicates and for the order."
+}

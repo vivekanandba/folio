@@ -1,0 +1,66 @@
+{
+  "id": "ask-or-lock-classify",
+  "kind": "classify",
+  "title": "Request or lock?",
+  "conceptIds": [
+    "keeping-data-safe"
+  ],
+  "intro": "Eight protective measures. Which hold even if the model doesn't cooperate?",
+  "buckets": [
+    {
+      "id": "lock",
+      "label": "A lock",
+      "hint": "Holds whatever the model does",
+      "tone": "cool"
+    },
+    {
+      "id": "wish",
+      "label": "A request",
+      "hint": "Holds as long as the model follows it",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "The account can only read",
+      "bucketId": "lock"
+    },
+    {
+      "id": "c2",
+      "text": "Values are passed in slots",
+      "bucketId": "lock"
+    },
+    {
+      "id": "c3",
+      "text": "The database stops every query after 10 seconds",
+      "bucketId": "lock"
+    },
+    {
+      "id": "c4",
+      "text": "The salary table isn't visible to this account",
+      "bucketId": "lock"
+    },
+    {
+      "id": "c5",
+      "text": "\"Never use DELETE\" in the instructions",
+      "bucketId": "wish"
+    },
+    {
+      "id": "c6",
+      "text": "\"Check your query before you run it\"",
+      "bucketId": "wish"
+    },
+    {
+      "id": "c7",
+      "text": "\"Only answer questions about orders\"",
+      "bucketId": "wish"
+    },
+    {
+      "id": "c8",
+      "text": "\"Limit results to 100 rows\" in the prompt",
+      "bucketId": "wish"
+    }
+  ],
+  "debrief": "Requests aren't worthless: they prevent most mishaps and make the answers better. But they are not protection against someone who tries on purpose.\n\nCompare \"stops after 10 seconds\" with \"limit results to 100 rows\". Similar purpose, but one is enforced by the database, and the other is up to the model."
+}

@@ -60,7 +60,10 @@
     real ones found, never one without the other; the share of real ones moves
     precision alone. Both crowds are declared assumptions, and the pages that
     embed it say so. *(sim-models: "threshold")*
-14. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
+14. `timeline`: lowering the limit never lengthens the wait and never shortens
+    the list of lookups; speed changes the wait alone. The three kinds of author
+    are declared assumptions. *(sim-models: "timeline")*
+15. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
    model's teachable window must survive that (e.g. sipVsLump runs at 1s ≈ 3
    months for this reason). *(convention; enforced by authoring review)*
 

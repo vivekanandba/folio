@@ -1,0 +1,54 @@
+{
+  "id": "live-explainer",
+  "kind": "explainer",
+  "title": "Now strangers are coming",
+  "conceptIds": [
+    "live-is-not-ready"
+  ],
+  "intro": "An hour ago an idea, now an address on the internet. You send it to friends. One of them passes it on.",
+  "steps": [
+    {
+      "title": "Friends click where they should",
+      "body": "Strangers click everywhere. A few know what they are doing."
+    },
+    {
+      "title": "Your server obeys",
+      "body": "\"Fetch this page\" was meant for shops. It works for your internal network as well."
+    },
+    {
+      "title": "Real data, real mistakes",
+      "body": "If you try things out in the same database, one day you will delete something real."
+    },
+    {
+      "title": "The button leads nowhere",
+      "body": "\"Sign in\" looks finished. Behind it there is nothing.",
+      "viz": {
+        "type": "annotated",
+        "title": "What do you check first?",
+        "prompt": "Tap each question.",
+        "points": [
+          {
+            "label": "Are the colours right?",
+            "value": 1,
+            "note": "Later."
+          },
+          {
+            "label": "Who may see and change what?",
+            "value": 4,
+            "note": "First."
+          },
+          {
+            "label": "What can a stranger make the server do?",
+            "value": 4,
+            "note": "First as well."
+          }
+        ]
+      }
+    },
+    {
+      "title": "And then?",
+      "body": "Limits on requests, a backup, and someone who notices when it breaks."
+    }
+  ],
+  "recap": "**Online in minutes, ready takes longer.**\n\n- Who may do what?\n- Trying out and real use: separate databases.\n- Never let strangers choose addresses freely.\n- A deployment is a snapshot."
+}

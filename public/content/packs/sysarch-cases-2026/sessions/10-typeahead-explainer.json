@@ -1,0 +1,49 @@
+{
+  "id": "typeahead-explainer",
+  "kind": "explainer",
+  "title": "Faster than your finger",
+  "conceptIds": [
+    "typeahead"
+  ],
+  "intro": "Three letters, ten suggestions, within a quarter of a second, for everybody at once.",
+  "steps": [
+    {
+      "title": "There is no time to search",
+      "body": "Going through billions of queries for each key press? Never."
+    },
+    {
+      "title": "So it is all ready",
+      "body": "For \"wea\" there is a finished list. Asking is looking up."
+    },
+    {
+      "title": "Who makes the lists?",
+      "body": "In the background, every half hour, from what people have searched for. At leisure."
+    },
+    {
+      "title": "Out of date is fine",
+      "body": "The list is twenty minutes old. For \"weather\" nothing has changed.",
+      "viz": {
+        "type": "annotated",
+        "title": "What if collecting fails for two hours?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "For the user",
+            "value": 1,
+            "note": "Slightly old suggestions. Nobody notices."
+          },
+          {
+            "label": "For breaking news",
+            "value": 3,
+            "note": "Missing until it runs again. That is why some systems have a second, faster path."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Even load",
+      "body": "\"s\" is a hundred times as frequent as \"x\". Divide by load, not by alphabet."
+    }
+  ],
+  "recap": "**Calculate beforehand, look up at once.**\n\n- One finished list per beginning.\n- Looking up and collecting are separate and may fail separately.\n- A sample is enough for the top ten.\n- Spread by load."
+}

@@ -1,0 +1,49 @@
+{
+  "id": "skew-explainer",
+  "kind": "explainer",
+  "title": "Quietly worse",
+  "conceptIds": [
+    "same-prompt-both-sides"
+  ],
+  "intro": "In the test 91% good answers. In production people complain. No error message, nothing red.",
+  "steps": [
+    {
+      "title": "What it learnt",
+      "body": "\"Answer this question about Python: …\" Ten thousand times, always beginning like that."
+    },
+    {
+      "title": "What it gets",
+      "body": "\"…\" Only the question. Someone forgot the beginning."
+    },
+    {
+      "title": "It answers all the same",
+      "body": "It always answers. Only not quite as well."
+    },
+    {
+      "title": "Why did the test say 91%?",
+      "body": "The test used the right beginning. It tested the model, not the way there.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which test would have noticed?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Model + training template",
+            "value": 1,
+            "note": "No. Everything is fine there."
+          },
+          {
+            "label": "A question through the real app",
+            "value": 4,
+            "note": "Yes."
+          }
+        ]
+      }
+    },
+    {
+      "title": "One place for the template",
+      "body": "Both sides fetch it from there. Then they can't differ."
+    }
+  ],
+  "recap": "**One template, in one place, for both.**\n\n- Skew makes no error message.\n- Test the whole path.\n- Users write differently from your examples.\n- Compare real questions with the training data now and then."
+}

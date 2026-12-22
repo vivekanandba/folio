@@ -1,0 +1,61 @@
+{
+  "id": "add-up-explainer",
+  "kind": "explainer",
+  "title": "95 per cent, twenty times",
+  "conceptIds": [
+    "errors-add-up"
+  ],
+  "intro": "Your agent does each step right 19 times out of 20. Why does it fail at two out of three bookings?",
+  "steps": [
+    {
+      "title": "Every step has to be right",
+      "body": "Two steps: 0.95 × 0.95 = 90%. Five: 77%. Twenty: 36%."
+    },
+    {
+      "title": "A little cleverer",
+      "body": "98% per step: after twenty steps, 67%. Better. Still a third wrong."
+    },
+    {
+      "title": "Shorter",
+      "body": "The same agent at 95%, but only seven steps: 70%. Without a better model.",
+      "viz": {
+        "type": "what-if",
+        "title": "Cleverer or shorter?",
+        "compute": "chainPass",
+        "inputs": [
+          {
+            "key": "p",
+            "label": "Right at each step",
+            "min": 80,
+            "max": 100,
+            "step": 0.5,
+            "value": 95,
+            "unit": "%"
+          },
+          {
+            "key": "steps",
+            "label": "Steps",
+            "min": 1,
+            "max": 50,
+            "step": 1,
+            "value": 7
+          }
+        ],
+        "output": {
+          "label": "Tasks that succeed",
+          "unit": "%",
+          "decimals": 0
+        }
+      }
+    },
+    {
+      "title": "Notice it",
+      "body": "\"Does it say 14 March now?\" Then an error costs one step, not the whole booking."
+    },
+    {
+      "title": "Don't run in circles",
+      "body": "Same page, same click, nothing happens: stop and say so."
+    }
+  ],
+  "recap": "**Chances multiply.**\n\n- Fewer steps often help more than a better model.\n- Check after steps whose error would be expensive.\n- Go back to the last good place.\n- \"Done\" is a claim; a confirmation number is evidence."
+}

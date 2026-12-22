@@ -1,0 +1,46 @@
+{
+  "id": "quiet-drop-detective",
+  "kind": "detective",
+  "title": "Since Tuesday a little worse",
+  "conceptIds": [
+    "same-prompt-both-sides"
+  ],
+  "intro": "A tuned model for support replies has been running well for months. Since Tuesday customers rate it lower. There are no error messages.",
+  "meterLabel": "Evidence for the gap",
+  "facts": [
+    {
+      "label": "The model",
+      "value": "Unchanged since March.",
+      "signal": 3
+    },
+    {
+      "label": "The evaluation",
+      "value": "Still 90%, run again on Wednesday.",
+      "signal": 3
+    },
+    {
+      "label": "Tuesday's release",
+      "value": "\"Tidied up: prompts merged into one file.\"",
+      "signal": 4
+    },
+    {
+      "label": "A real request",
+      "value": "Begins: \"Question:\". The training data begins: \"Support question from a customer:\".",
+      "signal": 4
+    },
+    {
+      "label": "Load and speed",
+      "value": "As always.",
+      "signal": 1
+    }
+  ],
+  "question": "What happened?",
+  "choices": [
+    "The model has worn out",
+    "Since the tidying-up the template differs from the one in training",
+    "The customers have become stricter",
+    "The servers are overloaded"
+  ],
+  "answerIndex": 1,
+  "debrief": "Model unchanged, evaluation unchanged, ratings lower: so the cause lies **between** the user and the model. The tidying-up shortened the beginning, and the model gets a form it has never practised.\n\nThe evaluation couldn't see it, because it builds its own prompts with the old template. Two things to repair: bring back the template, and have the evaluation go the same way as real requests."
+}

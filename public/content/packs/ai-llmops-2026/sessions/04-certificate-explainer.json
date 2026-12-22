@@ -1,0 +1,49 @@
+{
+  "id": "certificate-explainer",
+  "kind": "explainer",
+  "title": "final_final2",
+  "conceptIds": [
+    "data-with-a-birth-certificate"
+  ],
+  "intro": "The new model is worse than the old one. What did you change? You look into the folder: `data_final`, `data_final2`, `data_final_new`.",
+  "steps": [
+    {
+      "title": "A name that says something",
+      "body": "What it is, and when. Year first, so that it sorts."
+    },
+    {
+      "title": "Never change it, make a new one",
+      "body": "Then a file stays what it was when the model learnt from it."
+    },
+    {
+      "title": "Filter where it lies",
+      "body": "The warehouse has a billion rows. You need 10,000. Have it look for them."
+    },
+    {
+      "title": "Keep the original",
+      "body": "The instruction goes into a new column. You may want a different one tomorrow."
+    },
+    {
+      "title": "One change at a time",
+      "body": "Otherwise you know that it is better, but not through what.",
+      "viz": {
+        "type": "annotated",
+        "title": "What have you learnt?",
+        "prompt": "Tap each trial.",
+        "points": [
+          {
+            "label": "New data and new settings: 5% better",
+            "value": 2,
+            "note": "That one of them helped. Or both. Or one did harm and the other outweighed it."
+          },
+          {
+            "label": "Only new data: 3% better",
+            "value": 4,
+            "note": "That the data helped."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Data with name, date and origin.**\n\n- Filter in the warehouse, take out only what is needed.\n- Files are never changed, only replaced by new ones.\n- A fixed random division.\n- One or two changes per trial."
+}
