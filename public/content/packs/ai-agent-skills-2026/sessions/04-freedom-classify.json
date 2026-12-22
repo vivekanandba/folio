@@ -1,0 +1,67 @@
+{
+  "id": "freedom-classify",
+  "kind": "classify",
+  "title": "How much freedom?",
+  "conceptIds": [
+    "writing-a-skill"
+  ],
+  "intro": "For each task, how tightly should the skill hold the agent's hand?",
+  "buckets": [
+    {
+      "id": "high",
+      "label": "High",
+      "hint": "Say the aim; many ways are right",
+      "tone": "cool"
+    },
+    {
+      "id": "medium",
+      "label": "Medium",
+      "hint": "Give a pattern to adapt",
+      "tone": "warm"
+    },
+    {
+      "id": "low",
+      "label": "Low",
+      "hint": "One exact way",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Suggest three names for a project",
+      "bucketId": "high"
+    },
+    {
+      "id": "c2",
+      "text": "Point out unclear passages in a draft",
+      "bucketId": "high"
+    },
+    {
+      "id": "c3",
+      "text": "Write a release note, in the usual three sections",
+      "bucketId": "medium"
+    },
+    {
+      "id": "c4",
+      "text": "Write a test in the style of the existing ones",
+      "bucketId": "medium"
+    },
+    {
+      "id": "c5",
+      "text": "Move customer records to the new table",
+      "bucketId": "low"
+    },
+    {
+      "id": "c6",
+      "text": "Fill in the fields of a customs form",
+      "bucketId": "low"
+    },
+    {
+      "id": "c7",
+      "text": "Convert amounts at today's official rate",
+      "bucketId": "low"
+    }
+  ],
+  "debrief": "The question is not how difficult the task is but **what happens if it is done differently**. A different project name is a gift. A different order of steps in a data migration is an incident. Where only one way is right, don't describe it: put it in a script and say \"run this\"."
+}

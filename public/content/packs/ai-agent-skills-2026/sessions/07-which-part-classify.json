@@ -1,0 +1,72 @@
+{
+  "id": "which-part-classify",
+  "kind": "classify",
+  "title": "Name the missing part",
+  "conceptIds": [
+    "skill-or-tool"
+  ],
+  "intro": "Eight complaints about an agent. What is missing?",
+  "buckets": [
+    {
+      "id": "mcp",
+      "label": "Access (MCP or a tool)",
+      "hint": "It cannot reach or do it",
+      "tone": "cool"
+    },
+    {
+      "id": "skill",
+      "label": "Know-how (a skill)",
+      "hint": "It can, and does it wrongly",
+      "tone": "warm"
+    },
+    {
+      "id": "sub",
+      "label": "A helper (a subagent)",
+      "hint": "It drowns in detail, or should work in parallel",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "It cannot see our ticket system",
+      "bucketId": "mcp"
+    },
+    {
+      "id": "c2",
+      "text": "It writes the invoice and cannot send it",
+      "bucketId": "mcp"
+    },
+    {
+      "id": "c3",
+      "text": "Every report has a different structure",
+      "bucketId": "skill"
+    },
+    {
+      "id": "c4",
+      "text": "It calculates \"churn\" as other companies do, not as we do",
+      "bucketId": "skill"
+    },
+    {
+      "id": "c5",
+      "text": "It keeps forgetting to run the security checklist",
+      "bucketId": "skill"
+    },
+    {
+      "id": "c6",
+      "text": "After reading 60 log files it has forgotten the question",
+      "bucketId": "sub"
+    },
+    {
+      "id": "c7",
+      "text": "Four independent research questions, one after the other, take an hour",
+      "bucketId": "sub"
+    },
+    {
+      "id": "c8",
+      "text": "The reviewer should not be influenced by how the author explained the code",
+      "bucketId": "sub"
+    }
+  ],
+  "debrief": "The last one is easy to miss. A subagent is useful not only for space and speed but for **independence**: a reviewer who has not followed the whole conversation sees the code as it is."
+}

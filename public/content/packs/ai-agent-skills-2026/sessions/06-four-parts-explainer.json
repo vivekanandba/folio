@@ -1,0 +1,54 @@
+{
+  "id": "four-parts-explainer",
+  "kind": "explainer",
+  "title": "Hands, keys, know-how, colleagues",
+  "conceptIds": [
+    "skill-or-tool"
+  ],
+  "intro": "Four ways to make an agent more useful. They solve four different problems.",
+  "steps": [
+    {
+      "title": "Tools are hands",
+      "body": "Read a file, run a command, send a message. Something it can **do**."
+    },
+    {
+      "title": "MCP is a set of keys",
+      "body": "A standard way into your systems. Now it can **reach** the customer database."
+    },
+    {
+      "title": "A skill is know-how",
+      "body": "It is standing in the archive. Which of the ninety columns count as \"active customer\"? That is not a matter of access."
+    },
+    {
+      "title": "A subagent is a colleague",
+      "body": "Fifty interviews would fill the desk. Send somebody else to read them, and get a page back."
+    },
+    {
+      "title": "Start from what goes wrong",
+      "body": "Don't ask \"should we build a skill?\". Ask what fails.",
+      "viz": {
+        "type": "annotated",
+        "title": "Match the failure",
+        "prompt": "Tap each complaint.",
+        "points": [
+          {
+            "label": "\"It says it has no access\"",
+            "value": 3,
+            "note": "MCP or a tool."
+          },
+          {
+            "label": "\"It counts customers wrongly\"",
+            "value": 4,
+            "note": "A skill."
+          },
+          {
+            "label": "\"It forgot the task after reading 50 files\"",
+            "value": 3,
+            "note": "A subagent."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Tool: can do. MCP: can reach. Skill: knows how. Subagent: works apart.**\n\n- They combine; they don't compete.\n- Skills cost little context until opened.\n- Subagents only get the skills you list.\n- Name the failure, then pick the part."
+}

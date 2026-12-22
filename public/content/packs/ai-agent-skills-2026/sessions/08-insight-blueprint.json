@@ -1,0 +1,131 @@
+{
+  "id": "insight-blueprint",
+  "kind": "blueprint",
+  "title": "Build the feedback analyser",
+  "conceptIds": [
+    "skill-or-tool"
+  ],
+  "intro": "Interviews and surveys lie on a shared drive. Marketing wants one clear summary every month.",
+  "briefing": "The **main agent** follows the **method** (a skill). It hands the work to **two helpers**, one for interviews and one for surveys. Each helper reads its material through the **drive connection** (MCP) and also needs the **method**. Only the main agent writes the **report**.",
+  "parts": [
+    {
+      "id": "main",
+      "label": "Main agent",
+      "fixed": true
+    },
+    {
+      "id": "skill",
+      "label": "Method (skill)",
+      "max": 1
+    },
+    {
+      "id": "interviews",
+      "label": "Interview helper",
+      "max": 1
+    },
+    {
+      "id": "surveys",
+      "label": "Survey helper",
+      "max": 1
+    },
+    {
+      "id": "drive",
+      "label": "Drive connection (MCP)",
+      "max": 1
+    },
+    {
+      "id": "report",
+      "label": "Report",
+      "max": 1
+    }
+  ],
+  "rules": [
+    {
+      "rule": "connected",
+      "a": "main",
+      "b": "skill",
+      "label": "The main agent follows the method"
+    },
+    {
+      "rule": "connected",
+      "a": "main",
+      "b": "interviews",
+      "label": "It delegates the interviews"
+    },
+    {
+      "rule": "connected",
+      "a": "main",
+      "b": "surveys",
+      "label": "…and the surveys"
+    },
+    {
+      "rule": "connected",
+      "a": "interviews",
+      "b": "drive",
+      "label": "The interview helper reads the drive"
+    },
+    {
+      "rule": "connected",
+      "a": "surveys",
+      "b": "drive",
+      "label": "So does the survey helper"
+    },
+    {
+      "rule": "connected",
+      "a": "interviews",
+      "b": "skill",
+      "label": "Helpers need the method too: list it for them"
+    },
+    {
+      "rule": "connected",
+      "a": "surveys",
+      "b": "skill",
+      "label": "…both of them"
+    },
+    {
+      "rule": "connected",
+      "a": "main",
+      "b": "report",
+      "label": "One author for the report"
+    },
+    {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "main",
+          "skill"
+        ],
+        [
+          "main",
+          "interviews"
+        ],
+        [
+          "main",
+          "surveys"
+        ],
+        [
+          "interviews",
+          "drive"
+        ],
+        [
+          "surveys",
+          "drive"
+        ],
+        [
+          "interviews",
+          "skill"
+        ],
+        [
+          "surveys",
+          "skill"
+        ],
+        [
+          "main",
+          "report"
+        ]
+      ],
+      "label": "Nothing else is connected"
+    }
+  ],
+  "debrief": "The wires people forget are the ones from the **helpers to the method**. Subagents don't inherit what the main agent knows. Without the skill, each sorts the feedback in its own way, and the main agent gets two lists that cannot be combined.\n\nThe main agent does not touch the drive itself. The raw interviews would fill exactly the context we wanted to keep clear."
+}

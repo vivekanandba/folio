@@ -1,0 +1,42 @@
+{
+  "id": "build-skill-sequence",
+  "kind": "sequence",
+  "title": "From annoyance to skill",
+  "conceptIds": [
+    "writing-a-skill",
+    "what-is-a-skill"
+  ],
+  "intro": "You notice that you have typed the same instructions for the third time.",
+  "prompt": "Put the steps in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "Collect a few real examples, with results you were happy with"
+    },
+    {
+      "id": "s2",
+      "text": "Write down the procedure you kept explaining"
+    },
+    {
+      "id": "s3",
+      "text": "Move long tables and exact calculations into separate files and scripts"
+    },
+    {
+      "id": "s4",
+      "text": "Write the description: what it does and when to use it"
+    },
+    {
+      "id": "s5",
+      "text": "Try it on a new example, with and without the skill"
+    },
+    {
+      "id": "s6",
+      "text": "Try a task it should not answer, and tighten the description"
+    },
+    {
+      "id": "s7",
+      "text": "Commit it, so that the whole team has it"
+    }
+  ],
+  "debrief": "Start from **real** cases, not from an idea of what might be useful: they tell you what to write and later become your tests. The comparison \"with and without\" is the honest one. Sometimes the model already does it well, and you can delete the folder."
+}

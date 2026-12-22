@@ -1,0 +1,54 @@
+{
+  "id": "writing-explainer",
+  "kind": "explainer",
+  "title": "Why your skill never opens",
+  "conceptIds": [
+    "writing-a-skill"
+  ],
+  "intro": "You wrote a good one. The agent ignores it.",
+  "steps": [
+    {
+      "title": "It judges by the cover",
+      "body": "Before opening anything, the agent has your description and nothing else. \"Helps with documents\" fits everything, so it stands for nothing."
+    },
+    {
+      "title": "Say what, and say when",
+      "body": "*\"Fills in PDF forms and reads their fields. Use when the user has a PDF form or asks to complete one.\"* The words your users type should be in there."
+    },
+    {
+      "title": "Loose or strict?",
+      "body": "A friendly summary can be written in a hundred ways: describe the aim. A tax form can be filled in one way: give a script."
+    },
+    {
+      "title": "Keep it light",
+      "body": "Everyday matters in the main file, rarities one click away, never two. Sums and dates belong in scripts.",
+      "viz": {
+        "type": "annotated",
+        "title": "Who should do this?",
+        "prompt": "Tap each task.",
+        "points": [
+          {
+            "label": "Decide which figures matter",
+            "value": 3,
+            "note": "The model."
+          },
+          {
+            "label": "Add up 4,000 rows",
+            "value": 4,
+            "note": "A script. Exact, quick and the same every time."
+          },
+          {
+            "label": "Word the conclusion",
+            "value": 3,
+            "note": "The model."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Prove it",
+      "body": "Run the same task with and without the skill. And try a task it should **not** answer."
+    }
+  ],
+  "recap": "**Description decides whether; body decides how.**\n\n- What it does, and when to use it, in users' words.\n- Freedom to match the risk.\n- One level of references; scripts for exact work.\n- Test that it opens, that it helps, and that it stays closed."
+}

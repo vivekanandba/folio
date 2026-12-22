@@ -1,0 +1,37 @@
+{
+  "id": "ai-agent-skills-2026",
+  "title": "Agent Skills — Teach It Once",
+  "subject": "ai-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'Agent Skills with Anthropic' (DeepLearning.AI × Anthropic, own completion). Not affiliated; for personal revision only.",
+  "summary": "How to stop explaining the same job to an agent every week: what a skill is, why hundreds of them fit in one context window, how to write one that fires at the right moment, and how it works with tools, MCP and subagents.",
+  "tags": [
+    "agent-skills",
+    "claude",
+    "progressive-disclosure",
+    "mcp",
+    "subagents",
+    "prompting",
+    "evaluation"
+  ],
+  "concepts": [
+    "what-is-a-skill",
+    "writing-a-skill",
+    "skill-or-tool",
+    "skills-in-practice"
+  ],
+  "sessions": [
+    "01-skill-explainer.json",
+    "02-layer-classify.json",
+    "03-writing-explainer.json",
+    "04-freedom-classify.json",
+    "05-silent-skill-detective.json",
+    "06-four-parts-explainer.json",
+    "07-which-part-classify.json",
+    "08-insight-blueprint.json",
+    "09-practice-explainer.json",
+    "10-build-skill-sequence.json",
+    "11-skills-quiz.json"
+  ]
+}

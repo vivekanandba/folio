@@ -1,0 +1,54 @@
+{
+  "id": "skill-explainer",
+  "kind": "explainer",
+  "title": "Stop pasting the same instructions",
+  "conceptIds": [
+    "what-is-a-skill"
+  ],
+  "intro": "Every Monday, the same spreadsheet, the same rules, the same explanation.",
+  "steps": [
+    {
+      "title": "The Monday prompt",
+      "body": "Upload the data. Paste the budget rules. Describe the metrics. Describe the report. Forget one of them, and the report comes out differently."
+    },
+    {
+      "title": "Put it in a folder",
+      "body": "`SKILL.md` says how the job is done. The budget rules sit beside it as a reference. Next Monday: *\"Analyse this week's campaign.\"*"
+    },
+    {
+      "title": "Always visible: two lines",
+      "body": "The agent sees only the **name** and **description** of each skill. When a task fits, it opens the folder.",
+      "viz": {
+        "type": "annotated",
+        "title": "What is loaded, and when?",
+        "prompt": "Tap each layer.",
+        "points": [
+          {
+            "label": "Name and description",
+            "value": 1,
+            "note": "Always. A few dozen words."
+          },
+          {
+            "label": "Instructions",
+            "value": 3,
+            "note": "When your request matches."
+          },
+          {
+            "label": "Budget rules, scripts",
+            "value": 4,
+            "note": "When the instructions say so."
+          }
+        ]
+      }
+    },
+    {
+      "title": "So you can have hundreds",
+      "body": "A hundred skills cost a hundred short descriptions. The thick folders stay on the shelf until somebody needs them."
+    },
+    {
+      "title": "They combine",
+      "body": "Brand skill, slides skill, analysis skill: one weekly deck in your colours. Nobody wrote a \"weekly deck in our colours\" agent."
+    }
+  ],
+  "recap": "**A folder, a description, instructions, and extras on demand.**\n\n- Metadata always, instructions when matched, resources when needed.\n- Portable between agents, and combinable.\n- Good candidates: whatever you have pasted three times."
+}

@@ -1,0 +1,49 @@
+{
+  "id": "practice-explainer",
+  "kind": "explainer",
+  "title": "One folder, four doors",
+  "conceptIds": [
+    "skills-in-practice"
+  ],
+  "intro": "You have a good skill. Where can it work?",
+  "steps": [
+    {
+      "title": "In the chat app",
+      "body": "Upload it, or begin with a ready-made one. There is even a skill for writing skills: give it your style guide and see what it makes. Then read the result critically."
+    },
+    {
+      "title": "In your project",
+      "body": "In the repository, next to the code. A colleague clones the project and has the skill. Changes are reviewed like any other."
+    },
+    {
+      "title": "Through the API",
+      "body": "Upload it once, name it in the request. Its scripts run in a sandbox, and the finished file is fetched separately."
+    },
+    {
+      "title": "Who presses the button?",
+      "body": "The agent, when the task fits. For anything you cannot take back, only you.",
+      "viz": {
+        "type": "annotated",
+        "title": "Automatic start?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Apply our writing style",
+            "value": 1,
+            "note": "Yes."
+          },
+          {
+            "label": "Publish the release",
+            "value": 4,
+            "note": "No. A person starts that by name."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Ask for the plan",
+      "body": "Before a long job: *\"Show me your plan first.\"* One sentence now, or fifteen minutes later."
+    }
+  ],
+  "recap": "**The same folder; different ways in, different owners of the button.**\n\n- Project skills live in the repository.\n- API skills produce files that you fetch.\n- Automatic start only for what is harmless.\n- Plan first when the job is long or costly."
+}

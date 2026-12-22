@@ -2,6 +2,26 @@
   "version": 1,
   "edges": [
     [
+      "ai-agent-skills-2026::skill-or-tool",
+      "ai-agent-skills-2026::what-is-a-skill"
+    ],
+    [
+      "ai-agent-skills-2026::skill-or-tool",
+      "ai-mcp-2026::mcp-architecture"
+    ],
+    [
+      "ai-agent-skills-2026::skills-in-practice",
+      "ai-claude-code-2026::cc-features-mcp"
+    ],
+    [
+      "ai-agent-skills-2026::skills-in-practice",
+      "ai-sdd-2026::replanning-and-skills"
+    ],
+    [
+      "ai-agent-skills-2026::what-is-a-skill",
+      "ai-agent-skills-2026::writing-a-skill"
+    ],
+    [
       "ai-agentic-engg-2026::agent-foundations",
       "ai-agentic-engg-2026::agentic-mcp"
     ],

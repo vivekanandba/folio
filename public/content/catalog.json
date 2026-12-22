@@ -79,6 +79,10 @@
     {
       "id": "ai-voice-2026",
       "path": "packs/ai-voice-2026"
+    },
+    {
+      "id": "ai-agent-skills-2026",
+      "path": "packs/ai-agent-skills-2026"
     }
   ]
 }

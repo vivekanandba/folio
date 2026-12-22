@@ -1,0 +1,113 @@
+{
+  "id": "skills-quiz",
+  "kind": "quiz",
+  "title": "Agent skills — check what stuck",
+  "conceptIds": [
+    "what-is-a-skill",
+    "writing-a-skill",
+    "skill-or-tool",
+    "skills-in-practice"
+  ],
+  "intro": "Nine questions across all four topics.",
+  "questions": [
+    {
+      "prompt": "An agent has 200 skills. What is in its context when you say hello?",
+      "choices": [
+        "All instructions",
+        "The 200 names and descriptions",
+        "Nothing",
+        "The most recently used skill"
+      ],
+      "answerIndex": 1,
+      "explanation": "Instructions and resources are loaded only when a task matches."
+    },
+    {
+      "prompt": "Which description will fire most reliably?",
+      "choices": [
+        "\"Data helper\"",
+        "\"A powerful, flexible assistant for all analysis needs\"",
+        "\"Finds unusual values in time series. Use when the user has dated measurements and asks about spikes, drops or anomalies\"",
+        "\"See SKILL.md\""
+      ],
+      "answerIndex": 2,
+      "explanation": "It says what it does, when to use it, and contains the words people use."
+    },
+    {
+      "prompt": "A step must be done in exactly one way. What do you put in the skill?",
+      "choices": [
+        "A very detailed description of the step",
+        "A script, and the instruction to run it",
+        "A request to be careful",
+        "Three examples"
+      ],
+      "answerIndex": 1,
+      "explanation": "A script does it the same way every time."
+    },
+    {
+      "prompt": "The agent reaches the sales table but calculates \"active customer\" wrongly. What is missing?",
+      "choices": [
+        "An MCP server",
+        "A skill",
+        "A subagent",
+        "A bigger context window"
+      ],
+      "answerIndex": 1,
+      "explanation": "It has access. It lacks your definition."
+    },
+    {
+      "prompt": "Why does a tool cost more context than a skill you are not using?",
+      "choices": [
+        "Tools contain code",
+        "A tool's full definition is always loaded; an unused skill shows only its description",
+        "Skills are compressed",
+        "It doesn't"
+      ],
+      "answerIndex": 1,
+      "explanation": "Permanent cost against cost on demand."
+    },
+    {
+      "prompt": "You give a reviewer subagent its task. It ignores the team's checklist, which the main agent knows. Why?",
+      "choices": [
+        "Subagents cannot use skills",
+        "It only has the skills listed for it",
+        "The checklist is too long",
+        "It needs the same model"
+      ],
+      "answerIndex": 1,
+      "explanation": "Nothing is inherited. List the skill for the subagent."
+    },
+    {
+      "prompt": "Which skill should not start by itself?",
+      "choices": [
+        "House writing style",
+        "Generating tests",
+        "Sending the newsletter to all customers",
+        "Explaining code"
+      ],
+      "answerIndex": 2,
+      "explanation": "What cannot be undone waits for a person."
+    },
+    {
+      "prompt": "A skill works when started by name and never by itself. Where do you look?",
+      "choices": [
+        "At the scripts",
+        "At the description",
+        "At the model",
+        "At the references"
+      ],
+      "answerIndex": 1,
+      "explanation": "The instructions work. What fails is the match."
+    },
+    {
+      "prompt": "You find a useful skill on the internet. What first?",
+      "choices": [
+        "Install it and see",
+        "Read it, including its scripts",
+        "Ask the agent whether it is safe",
+        "Rename it"
+      ],
+      "answerIndex": 1,
+      "explanation": "It will run with your permissions. Treat it like any program from a stranger."
+    }
+  ]
+}

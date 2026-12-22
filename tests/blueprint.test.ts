@@ -15,6 +15,33 @@ function passCount(session: { rules: Parameters<typeof evalRule>[0][] }, nodes: 
 
 /* Every shipped blueprint must be winnable, and its designed traps must fail. */
 
+/**
+ * For a board whose briefing describes ONE structure: the intended wiring
+ * passes, every other wire is refused, every wire is needed, and no part can be
+ * placed twice (a spare could meet a rule on behalf of the working one).
+ * PR #89 needed three review rounds to learn those four, so they come together.
+ */
+function onlyThisWins(rel: string, parts: string[], wires: [string, string][]) {
+  const s = loadRules(rel)
+  assert.deepEqual(new Set(s.parts.map((p: { id: string }) => p.id)), new Set(parts), 'every part is used')
+  for (const p of s.parts) assert.ok(p.fixed || p.max === 1, `${p.id} can only be placed once`)
+  const nodes = parts.map((p, i) => N(i + 1, p))
+  const at = (p: string) => parts.indexOf(p) + 1
+  const edges = wires.map(([a, b]): Edge => [at(a), at(b)])
+  assert.ok(edges.flat().every((n) => n > 0), 'wires name real parts')
+  assert.equal(passCount(s, nodes, edges), s.rules.length, 'the intended wiring passes')
+  const has = new Set(edges.map(([a, b]) => `${Math.min(a, b)}-${Math.max(a, b)}`))
+  for (let a = 1; a <= parts.length; a++) {
+    for (let b = a + 1; b <= parts.length; b++) {
+      if (has.has(`${a}-${b}`)) continue
+      assert.ok(passCount(s, nodes, [...edges, [a, b]]) < s.rules.length, `${parts[a - 1]}–${parts[b - 1]} is refused`)
+    }
+  }
+  for (const e of edges) {
+    assert.ok(passCount(s, nodes, edges.filter((x) => x !== e)) < s.rules.length, `${parts[e[0] - 1]}–${parts[e[1] - 1]} is needed`)
+  }
+}
+
 test('sysarch fault-tolerant blueprint: solution passes, traps fail', () => {
   const s = loadRules('sysarch-lss-2026/sessions/15-fault-tolerant-blueprint.json')
   const nodes = [N(1, 'client'), N(2, 'lb'), N(7, 'lb'), N(3, 'app'), N(4, 'app'), N(5, 'db'), N(6, 'db')]
@@ -237,6 +264,13 @@ test('two-agent voice blueprint: the described design is the only one that passe
     assert.ok(passCount(s, nodes, wires.filter((x) => x !== w)) < s.rules.length, `wire ${w.join('-')} is needed`)
   }
   for (const part of s.parts) assert.ok(part.fixed || part.max === 1, `${part.id} is unique`)
+})
+
+test('feedback-analyser blueprint: helpers need the method, and only the main agent reports', () => {
+  onlyThisWins('ai-agent-skills-2026/sessions/08-insight-blueprint.json',
+    ['main', 'skill', 'interviews', 'surveys', 'drive', 'report'],
+    [['main', 'skill'], ['main', 'interviews'], ['main', 'surveys'], ['interviews', 'drive'], ['surveys', 'drive'],
+      ['interviews', 'skill'], ['surveys', 'skill'], ['main', 'report']])
 })
 
 test('shortestHops + connectivityAvailability behave analytically', () => {
