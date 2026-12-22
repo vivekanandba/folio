@@ -1,0 +1,49 @@
+{
+  "id": "patterns-explainer",
+  "kind": "explainer",
+  "title": "From one box to many, and when not to",
+  "conceptIds": [
+    "architecture-patterns"
+  ],
+  "intro": "Architecture patterns are other people's expensive lessons. Three are worth knowing by heart.",
+  "steps": [
+    {
+      "title": "Tiers: split by role",
+      "body": "Something shows it, something decides it, something stores it. Three separate programs, each calling only the next.\n\nIt is easy to understand and right for most systems. Its limit is the middle: **all** the decisions live in one codebase."
+    },
+    {
+      "title": "When the middle gets too big",
+      "body": "You will notice it in people before machines. Merges conflict. Releases need meetings. Nobody understands the whole.\n\n**Microservices** cut the middle into services that each do one business job and belong to one team."
+    },
+    {
+      "title": "The rule that is always broken first",
+      "body": "Each service owns its **own database**. Share one, and a renamed column breaks a team you have never met. The services look separate and are tied together underneath.\n\n> [!warn] That is the worst of both: a distributed system that must be released all at once."
+    },
+    {
+      "title": "Say what happened",
+      "body": "**Event-driven** systems turn it around. Instead of telling five services what to do, you announce *OrderPlaced* and each decides for itself. Add a sixth and nobody else changes.",
+      "viz": {
+        "type": "annotated",
+        "title": "Same purchase, two designs",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Direct calls",
+            "value": 2,
+            "note": "Checkout knows all five services, waits for each, and fails if one does."
+          },
+          {
+            "label": "Events",
+            "value": 4,
+            "note": "Checkout knows the broker. The five read when they are ready."
+          }
+        ]
+      }
+    },
+    {
+      "title": "History as the truth",
+      "body": "**Event sourcing** stores the events themselves. The balance is whatever you get by replaying them. You never erase one; you add another that corrects it.\n\n**CQRS** keeps a separate, ready-made view for reading, fed by those events."
+    }
+  ],
+  "recap": "**Start simple; split where it hurts; announce rather than command.**\n\n- Three tiers is a fine default.\n- Microservices: one capability, one team, one database each.\n- Events remove the sender's knowledge of its listeners.\n- Never delete an event; compensate for it."
+}

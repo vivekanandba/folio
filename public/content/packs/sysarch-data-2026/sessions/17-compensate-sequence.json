@@ -1,0 +1,37 @@
+{
+  "id": "compensate-sequence",
+  "kind": "sequence",
+  "title": "Undo a fraudulent withdrawal",
+  "conceptIds": [
+    "architecture-patterns"
+  ],
+  "intro": "This bank keeps every event and works out balances from them. Yesterday's ₹2,000 withdrawal turns out to be fraud.",
+  "prompt": "Put the steps in the order an event-sourced system takes them.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "The withdrawal of ₹2,000 is reported as fraud"
+    },
+    {
+      "id": "s2",
+      "text": "The bank finds the original event in the log and confirms it"
+    },
+    {
+      "id": "s3",
+      "text": "A new event is added after it: deposit of ₹2,000, reason \"fraud reversal\""
+    },
+    {
+      "id": "s4",
+      "text": "The broker passes the new event to every subscriber"
+    },
+    {
+      "id": "s5",
+      "text": "The read side updates its ready-made balance"
+    },
+    {
+      "id": "s6",
+      "text": "The customer opens the app and sees the money back"
+    }
+  ],
+  "debrief": "Deleting the withdrawal would be easier and would destroy the only proof that it happened. The log says what took place, including the mistake and its correction, and anyone who replays it gets the right balance: −2,000 and +2,000 cancel out.\n\nNote also *when* the customer sees it: after the read side has caught up. That short delay is normal in a system that separates writing from reading."
+}

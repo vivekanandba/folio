@@ -1,0 +1,84 @@
+{
+  "id": "edge-explainer",
+  "kind": "explainer",
+  "title": "The door and the doorstep",
+  "conceptIds": [
+    "edge-gateway-cdn"
+  ],
+  "intro": "Two ways to make life easier for a client you do not control: one door, and less distance.",
+  "steps": [
+    {
+      "title": "One door",
+      "body": "Twenty services would mean twenty addresses, twenty logins and twenty things you can never change. An **API gateway** shows the outside world one API and passes each request inwards."
+    },
+    {
+      "title": "What belongs at the door",
+      "body": "Things that are true of **every** request: who are you, are you calling too often, where does this go, have we just answered this, is anything on fire?\n\nWhat does not belong: rules about your business. A gateway that knows about discounts is on its way to becoming the monolith you split up.",
+      "viz": {
+        "type": "annotated",
+        "title": "Gateway or service?",
+        "prompt": "Tap each to see where it lives.",
+        "points": [
+          {
+            "label": "Who is calling?",
+            "value": 4,
+            "note": "Gateway. Check identity once, at the door."
+          },
+          {
+            "label": "100 calls a minute",
+            "value": 3,
+            "note": "Gateway. Rate limits protect everything behind it."
+          },
+          {
+            "label": "10% off for members",
+            "value": 1,
+            "note": "Service. That is a business rule, and it will change on a Friday."
+          },
+          {
+            "label": "JSON ↔ gRPC",
+            "value": 3,
+            "note": "Gateway. Speak the public language outside and the fast one inside."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Less distance",
+      "body": "Opening a page takes many trips back and forth. Far away, each one costs more. A **CDN** keeps copies of images, scripts and video on servers near your users, so most of those trips become short.",
+      "viz": {
+        "type": "what-if",
+        "title": "Move the content closer",
+        "compute": "tripTime",
+        "inputs": [
+          {
+            "key": "ms",
+            "label": "One-way trip",
+            "min": 10,
+            "max": 250,
+            "step": 5,
+            "value": 200,
+            "unit": "ms"
+          },
+          {
+            "key": "trips",
+            "label": "Trips the page needs",
+            "min": 4,
+            "max": 30,
+            "step": 1,
+            "value": 16
+          }
+        ],
+        "output": {
+          "label": "Time spent travelling",
+          "unit": "ms",
+          "decimals": 0
+        }
+      }
+    },
+    {
+      "title": "Pull or push?",
+      "body": "**Pull:** the CDN fetches a file the first time someone asks, then keeps it until its time-to-live runs out. Little work for you; the first visitor after expiry waits.\n\n**Push:** you send each new version yourself. Visitors never wait; forget once, and they all see the old one."
+    }
+  ],
+  "recap": "**Gateway: one public API. CDN: static content near the user.**\n\n- Identity, limits, routing and monitoring at the door; business rules inside.\n- Several gateways behind a balancer, and no side entrances.\n- Pull for what changes, push for what rarely does."
+}

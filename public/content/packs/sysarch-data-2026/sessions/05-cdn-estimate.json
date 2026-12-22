@@ -1,0 +1,17 @@
+{
+  "id": "cdn-estimate",
+  "kind": "estimate",
+  "title": "How much of this page is distance?",
+  "conceptIds": [
+    "edge-gateway-cdn"
+  ],
+  "intro": "A user sits 200 ms (one way) from your server. Opening the page takes 3 one-way trips for the connection, 2 for the page and 11 for its assets.",
+  "prompt": "You add a CDN with a server 50 ms from the user, and everything on the page can come from it. How many milliseconds of travel are **saved**?",
+  "unit": "ms",
+  "min": 0,
+  "max": 4000,
+  "step": 50,
+  "answer": 2400,
+  "tolerance": 0.05,
+  "debrief": "Before: 16 trips × 200 ms = 3,200 ms. After: 16 × 50 = 800 ms. Saved: **2,400 ms**, a page four times faster with no change to the code.\n\nThe number of trips stayed the same; each one got shorter. You can also attack the other half, by needing fewer trips: bundle assets, reuse the connection. The course quotes a Google figure: just over half of mobile visitors leave a page that takes longer than three seconds. This one was past it."
+}

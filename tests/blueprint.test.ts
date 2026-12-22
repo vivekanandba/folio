@@ -141,6 +141,47 @@ test('mission-loop blueprint: the pipeline wins, both shortcuts fail', () => {
   assert.ok(passCount(s, nodes, [...chain, [4, 6]]) < s.rules.length, 'orient→commit is refused')
 })
 
+test('video-site edge blueprint: the described front wins; every other wire and any loose gateway fails', () => {
+  const s = loadRules('sysarch-data-2026/sessions/07-edge-blueprint.json')
+  const nodes = [
+    N(1, 'user'), N(2, 'gslb'), N(3, 'lb'), N(4, 'gateway'), N(5, 'gateway'),
+    N(6, 'service'), N(7, 'broker'), N(8, 'encoder'), N(9, 'cdn'),
+  ]
+  const wires: Edge[] = [[1, 2], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [6, 7], [7, 8], [1, 9]]
+  assert.equal(passCount(s, nodes, wires), s.rules.length)
+  // Every wire that is not in the solution, one at a time.
+  const has = new Set(wires.map(([a, b]) => `${a}-${b}`))
+  let tried = 0
+  for (let a = 1; a <= 9; a++) {
+    for (let b = a + 1; b <= 9; b++) {
+      if (has.has(`${a}-${b}`)) continue
+      tried += 1
+      assert.ok(passCount(s, nodes, [...wires, [a, b]]) < s.rules.length, `${nodes[a - 1].part}-${nodes[b - 1].part} is refused`)
+    }
+  }
+  assert.equal(tried, 36 - wires.length)
+  // One of everything but the gateways, so no second box can meet a rule on
+  // behalf of the first (PR #89, round 3).
+  for (const part of s.parts) assert.ok(part.fixed || part.id === 'gateway' || part.max === 1, `${part.id} is unique`)
+  // And no wire of the solution can be left out.
+  for (const w of wires) {
+    assert.ok(passCount(s, nodes, wires.filter((x) => x !== w)) < s.rules.length, `${w.join('-')} is needed`)
+  }
+  assert.ok(passCount(s, nodes.filter((n) => n.uid !== 5), wires.filter(([a, b]) => a !== 5 && b !== 5)) < s.rules.length, 'one gateway is refused')
+})
+
+test('eachConnected wants every instance wired, onlyWires refuses what is not listed', () => {
+  const nodes = [N(1, 'a'), N(2, 'a'), N(3, 'b'), N(4, 'c')]
+  const each = { rule: 'eachConnected', a: 'a', b: 'b', label: '' } as const
+  assert.deepEqual(evalRule(each, nodes, [[1, 3]]), { ok: false, offenders: [2] })
+  assert.equal(evalRule(each, nodes, [[1, 3], [3, 2]]).ok, true)
+  assert.equal(evalRule(each, [N(3, 'b')], []).ok, false, 'none placed is not "all wired"')
+  const only = { rule: 'onlyWires', pairs: [['a', 'b']] as [string, string][], label: '' } as const
+  assert.equal(evalRule(only, nodes, [[3, 1]]).ok, true, 'direction does not matter')
+  assert.deepEqual(evalRule(only, nodes, [[1, 3], [4, 2]]), { ok: false, offenders: [4, 2] })
+  assert.equal(evalRule(only, nodes, [[1, 2]]).ok, false, 'two of a kind need a pair too')
+})
+
 test('shortestHops + connectivityAvailability behave analytically', () => {
   const nodes = [N(1, 'a'), N(2, 'm'), N(3, 'm'), N(4, 'b')]
   const parallel: Edge[] = [[1, 2], [2, 4], [1, 3], [3, 4]]

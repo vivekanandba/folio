@@ -1485,7 +1485,7 @@ try {
   await check('every text reads against what is behind it, by day and by night (specs/016)', async () => {
     const page = await browser.newPage()
     try {
-      const routes = ['#/', '#/halls', '#/pack/math-xii-2026', '#/pack/math-xii-2026/concept/matrices', '#/report', '#/floor', '#/review']
+      const routes = ['#/', '#/halls', '#/pack/math-xii-2026', '#/pack/math-xii-2026/concept/matrices', '#/pack/sysarch-lss-2026/concept/quality-attributes', '#/report', '#/floor', '#/review']
       const byKind = new Map()
       for (const pack of readdirSync(join(ROOT, 'public/content/packs'))) {
         const dir = join(ROOT, 'public/content/packs', pack, 'sessions')

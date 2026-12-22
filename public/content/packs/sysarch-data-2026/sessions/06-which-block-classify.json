@@ -1,0 +1,91 @@
+{
+  "id": "which-block-classify",
+  "kind": "classify",
+  "title": "Which building block?",
+  "conceptIds": [
+    "load-balancing",
+    "message-brokers",
+    "edge-gateway-cdn"
+  ],
+  "intro": "You run a video site. Nine needs come up in one week. Hand each to the right building block.",
+  "buckets": [
+    {
+      "id": "gslb",
+      "label": "Global balancer",
+      "hint": "Which region?",
+      "tone": "cool"
+    },
+    {
+      "id": "lb",
+      "label": "Load balancer",
+      "hint": "Which server?",
+      "tone": "warm"
+    },
+    {
+      "id": "gw",
+      "label": "API gateway",
+      "hint": "The shape of the public API",
+      "tone": "neutral"
+    },
+    {
+      "id": "cdn",
+      "label": "CDN",
+      "hint": "Static content near users",
+      "tone": "cool"
+    },
+    {
+      "id": "broker",
+      "label": "Message broker",
+      "hint": "Work nobody waits for",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Viewers in Japan should reach the Tokyo data centre",
+      "bucketId": "gslb"
+    },
+    {
+      "id": "c2",
+      "text": "A whole region goes dark; its users must land somewhere else",
+      "bucketId": "gslb"
+    },
+    {
+      "id": "c3",
+      "text": "Three of our forty servers are overloaded while the rest idle",
+      "bucketId": "lb"
+    },
+    {
+      "id": "c4",
+      "text": "Take one server out, upgrade it, put it back, unnoticed",
+      "bucketId": "lb"
+    },
+    {
+      "id": "c5",
+      "text": "The TV app needs one call where the web app makes five",
+      "bucketId": "gw"
+    },
+    {
+      "id": "c6",
+      "text": "A partner calls us ten thousand times a minute; slow them down",
+      "bucketId": "gw"
+    },
+    {
+      "id": "c7",
+      "text": "A 4K film should play in Perth without stalling",
+      "bucketId": "cdn"
+    },
+    {
+      "id": "c8",
+      "text": "Never lose a review, and never make the reviewer wait",
+      "bucketId": "broker"
+    },
+    {
+      "id": "c9",
+      "text": "Search, recommendations and email all want to know about a new upload",
+      "bucketId": "broker"
+    }
+  ],
+  "debrief": "Say it in one breath: the **GSLB** picks the building, the **load balancer** picks the server, the **gateway** shapes the API, the **CDN** moves content close, and the **broker** takes the work nobody should wait for. When two seem to fit, ask at which *scale* the problem lives: planet, building, doorway."
+}

@@ -125,6 +125,15 @@ const CHECKS = [
     },
   },
   {
+    name: 'storage concept boots with both of its machines',
+    ready: "document.querySelectorAll('.sim-machine').length >= 2",
+    hash: '#/pack/sysarch-data-2026/concept/replication-and-cap',
+    assert: (dom) => {
+      mustMatch(dom, /Leader and followers/, 'replication machine mounted')
+      mustMatch(dom, /Turn the quorum knobs/, 'quorum machine mounted')
+    },
+  },
+  {
     name: 'pack page draws its route',
     ready: "document.querySelectorAll('.route-stop').length >= 10",
     hash: '#/pack/finance-mfi-2026-07',

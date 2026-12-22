@@ -326,6 +326,10 @@ export type BlueprintRule =
   | { rule: 'pathExists'; from: string; to: string; label: string }
   /** Killing ANY single node not of `from`/`to` type must leave a from→to path. */
   | { rule: 'survivesKill'; from: string; to: string; label: string }
+  /** EVERY placed `a` must touch some `b` (`connected` asks this of one). */
+  | { rule: 'eachConnected'; a: string; b: string; label: string }
+  /** Any wire whose two part types are not a listed pair is refused. */
+  | { rule: 'onlyWires'; pairs: [string, string][]; label: string }
 
 export interface BlueprintSession {
   id: string

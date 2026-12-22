@@ -59,6 +59,10 @@
     {
       "id": "math-xii-space-2026",
       "path": "packs/math-xii-space-2026"
+    },
+    {
+      "id": "sysarch-data-2026",
+      "path": "packs/sysarch-data-2026"
     }
   ]
 }

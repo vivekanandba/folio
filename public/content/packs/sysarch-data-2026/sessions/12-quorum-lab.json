@@ -1,0 +1,39 @@
+{
+  "id": "quorum-lab",
+  "kind": "lab",
+  "title": "Survive two dead nodes",
+  "conceptIds": [
+    "replication-and-cap"
+  ],
+  "intro": "Five machines at most. Every read must see the latest finished write, even with two of them on fire.",
+  "model": "quorum",
+  "params": {
+    "n": 3,
+    "w": 1,
+    "r": 1,
+    "nodeUp": 99
+  },
+  "briefing": "This store answers fast and is often wrong: each write reaches one copy and each read asks one copy. Fix that. Reads must **always** overlap writes, the store must keep serving reads **and** writes with **two** nodes dead, and you may use at most **five** copies.",
+  "goals": [
+    {
+      "metric": "overlap",
+      "op": ">=",
+      "value": 1,
+      "label": "Reads always meet the latest write (R + W > N)"
+    },
+    {
+      "metric": "tolerates",
+      "op": ">=",
+      "value": 2,
+      "label": "Reads and writes both survive two dead nodes"
+    },
+    {
+      "metric": "n",
+      "op": "<=",
+      "value": 5,
+      "label": "No more than five copies"
+    }
+  ],
+  "holdSeconds": 4,
+  "debrief": "There is exactly one answer: **N = 5, W = 3, R = 3**.\n\nTo survive two dead nodes, neither group may need more than N − 2 copies. To overlap, the groups must add up to more than N. With five copies that means at most 3 each and at least 6 together, so 3 and 3. Four copies cannot do it: at most 2 each, and 2 + 2 is not more than 4.\n\nThat is why clusters come in odd sizes. A fourth node added to three makes the majority bigger and buys no extra failure."
+}

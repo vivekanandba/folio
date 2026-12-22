@@ -56,6 +56,11 @@ test('simpleIncome', () => {
   close(COMPUTES.simpleIncome({ principal: 1000000, yield: 7.5 }), 75000)
 })
 
+test('tripTime: trips times one-way time', () => {
+  close(COMPUTES.tripTime({ trips: 16, ms: 200 }), 3200)
+  close(COMPUTES.tripTime({ trips: 16, ms: 50 }), 800)
+})
+
 test('LLM sizing computes', () => {
   close(COMPUTES.kvCacheGB({ tokensK: 32 }), 10.24)
   close(COMPUTES.modelMemory({ paramsB: 70, bits: 8 }), 70)

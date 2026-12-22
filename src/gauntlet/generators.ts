@@ -132,6 +132,48 @@ const TEMPLATES: Record<string, Template[]> = {
     },
   ],
 
+  'sysarch-data-2026::replication-and-cap': [
+    {
+      id: 'rc-read-quorum',
+      make(rand) {
+        const n = pick(rand, [3, 5, 7, 9])
+        // Never the plain majority: the slider starts in the middle, and there
+        // the middle would be the answer.
+        const majority = (n + 1) / 2
+        const w = pick(rand, Array.from({ length: n - 1 }, (_, i) => i + 1).filter((k) => k !== majority))
+        const answer = n - w + 1
+        return {
+          id: 'rc-read-quorum',
+          prompt: `Every record has ${n} copies and a write waits for ${w} of them. How many copies must a read ask so it can never miss the latest write?`,
+          unit: 'copies',
+          min: 0,
+          max: n + 1,
+          step: 1,
+          answer,
+          tolerance: 0.01,
+          debrief: `The two groups must share a node: R + W > N, so R ≥ ${n} − ${w} + 1 = **${answer}**. With one fewer, a read can land entirely on copies the write never reached.`,
+        }
+      },
+    },
+    {
+      id: 'rc-lost-writes',
+      make(rand) {
+        const writes = pick(rand, [50, 100, 200, 400])
+        const lagMs = pick(rand, [100, 200, 500, 2000])
+        const answer = (writes * lagMs) / 1000
+        return {
+          id: 'rc-lost-writes',
+          prompt: `A leader takes ${writes} writes a second and copies them to its follower ${lagMs} ms later. It dies without warning. About how many confirmed writes are lost?`,
+          unit: 'writes',
+          ...sliderFor(answer),
+          answer,
+          tolerance: 0.08,
+          debrief: `Whatever had not left yet dies with it: ${writes} × ${lagMs / 1000} s = **${answer} writes**. Waiting for the follower brings this to zero, and adds ${lagMs} ms to every write.`,
+        }
+      },
+    },
+  ],
+
   // ——— LLM Inference (vLLM) ———
   'ai-vllm-inf-2026::kv-cache-memory': [
     {

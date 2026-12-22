@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { SIM_MODELS } from '../src/sim/models.ts'
+import { SIM_MODELS, type SimState } from '../src/sim/models.ts'
 
 /** Run a model for `seconds` of sim time at the engine's fixed step. */
 function run(id: string, params: Record<string, number>, seconds: number) {
@@ -102,4 +103,190 @@ test('retention: exponential decay, review multiplies stability', () => {
   m.actions?.find((a) => a.id === 'review')?.apply(s, p)
   m.step(s, p, 0.1)
   assert.ok(s.scalars.stabilityNow > before, 'reviewing grows stability')
+})
+
+/** Exact binomial, computed a different way from the model (Pascal's triangle). */
+function tail(n: number, need: number, p: number): number {
+  let row = [1]
+  for (let i = 0; i < n; i++) {
+    const next = Array<number>(row.length + 1).fill(0)
+    row.forEach((v, k) => { next[k] += v * (1 - p); next[k + 1] += v * p })
+    row = next
+  }
+  return row.slice(need).reduce((a, b) => a + b, 0) * 100
+}
+
+test('quorum: overlap, tolerance and availability are exact for every N ≤ 9', () => {
+  for (let n = 1; n <= 9; n++) {
+    for (let w = 1; w <= n; w++) {
+      for (let r = 1; r <= n; r++) {
+        const s = run('quorum', { n, w, r, nodeUp: 95 }, 0.1)
+        const at = `N=${n} W=${w} R=${r}`
+        assert.equal(s.scalars.consistent, r + w > n ? 1 : 0, at)
+        assert.equal(s.scalars.staleRisk === 0, r + w > n, `${at}: risk is zero exactly when the groups overlap`)
+        assert.equal(s.scalars.tolerates, Math.min(n - r, n - w), at)
+        assert.ok(Math.abs(s.scalars.readAvail - tail(n, r, 0.95)) < 1e-9, `${at} readAvail`)
+        assert.ok(Math.abs(s.scalars.writeAvail - tail(n, w, 0.95)) < 1e-9, `${at} writeAvail`)
+      }
+    }
+  }
+})
+
+test('quorum: sampled stale reads match the exact risk, and are never seen when groups overlap', () => {
+  // N=3 W=1 R=1: two of the three copies are old, so 2/3 of reads are stale.
+  const loose = run('quorum', { n: 3, w: 1, r: 1 }, 30)
+  assert.ok(Math.abs(loose.scalars.staleRisk - 200 / 3) < 1e-9)
+  // 400 samples: sigma is 2.4 points; 12 points is five sigma.
+  assert.ok(Math.abs(loose.scalars.stale - 200 / 3) < 12, `observed ${loose.scalars.stale}`)
+  assert.equal(run('quorum', { n: 5, w: 3, r: 3 }, 30).scalars.stale, 0)
+  // Writes stopped: no reads are sampled, and 0% would read as "all is well".
+  const m = SIM_MODELS.quorum
+  const p = { n: 5, w: 3, r: 1, nodeUp: 99 }
+  const s = m.init(p)
+  for (let i = 0; i < 3; i++) m.actions!.find((a) => a.id === 'kill')!.apply(s, p)
+  m.step(s, p, 0.1)
+  assert.equal(s.scalars.serving, 1)
+  assert.equal(s.scalars.stale, undefined)
+  // Same on the chart: the line stays where it was instead of dropping to 0.
+  const q = { n: 3, w: 2, r: 1, nodeUp: 99 }
+  const c = m.init(q)
+  for (let i = 0; i < 50; i++) m.step(c, q, 0.1)
+  const last = c.series.stale.at(-1)!
+  assert.ok(last > 0)
+  for (let i = 0; i < 2; i++) m.actions!.find((a) => a.id === 'kill')!.apply(c, q)
+  m.step(c, q, 0.1)
+  assert.equal(c.series.stale.at(-1), last)
+})
+
+test('quorum: killing nodes stops exactly the side that needs more of them', () => {
+  const m = SIM_MODELS.quorum
+  const p = { n: 3, w: 3, r: 1, nodeUp: 99 }
+  const s = m.init(p)
+  const kill = m.actions!.find((a) => a.id === 'kill')!
+  m.step(s, p, 0.1)
+  assert.equal(s.scalars.serving, 2)
+  kill.apply(s, p)
+  m.step(s, p, 0.1)
+  assert.equal(s.scalars.serving, 1, 'W=3 cannot be met by two nodes; R=1 still can')
+  for (let i = 0; i < 5; i++) kill.apply(s, p)
+  m.step(s, p, 0.1)
+  assert.equal(s.scalars.up, 0, 'never fewer than zero nodes')
+  assert.equal(s.scalars.serving, 0)
+  m.actions!.find((a) => a.id === 'repair')!.apply(s, p)
+  m.step(s, p, 0.1)
+  assert.equal(s.scalars.up, 3)
+  // Asking for more copies than exist means asking for all of them.
+  assert.equal(run('quorum', { n: 3, w: 9, r: 1 }, 0.1).scalars.overlap, 1)
+})
+
+test('replication: the backlog and stale share rise with the lag; sync trades both for a slower write', () => {
+  let before = { behind: -1, stale: -1 }
+  for (const lagMs of [50, 200, 500, 900]) {
+    const s = run('replication', { lagMs, writes: 100, followerReads: 50, sync: 0 }, 10)
+    assert.ok(Math.abs(s.scalars.behind - lagMs / 10) < 1e-6, `behind = writes × lag (got ${s.scalars.behind})`)
+    assert.ok(s.scalars.behind > before.behind && s.scalars.stale > before.stale, 'monotone in the lag')
+    before = { behind: s.scalars.behind, stale: s.scalars.stale }
+  }
+  const sync = run('replication', { lagMs: 500, sync: 1, followerReads: 100 }, 10)
+  assert.equal(sync.scalars.behind, 0)
+  assert.equal(sync.scalars.stale, 0)
+  assert.equal(sync.scalars.writeMs, 505)
+})
+
+test('replication: a leader kill loses the backlog, promotes in 3 s, and loses nothing when sync', () => {
+  const m = SIM_MODELS.replication
+  const kill = m.actions!.find((a) => a.id === 'kill')!
+  const base = { followers: 2, lagMs: 500, sync: 0, followerReads: 50, writes: 100 }
+  const crash = (p: Record<string, number>) => {
+    const s = m.init(p)
+    for (let i = 0; i < 100; i++) m.step(s, p, 0.1)
+    kill.apply(s, p)
+    kill.apply(s, p) // a second press while it is already down changes nothing
+    m.step(s, p, 0.1)
+    return s
+  }
+  const s = crash(base)
+  assert.equal(s.scalars.lost, 50)
+  assert.equal(s.scalars.writeUp, 0)
+  assert.equal(s.scalars.live, 1, 'one follower is busy becoming the leader')
+  for (let i = 0; i < 32; i++) m.step(s, base, 0.1)
+  assert.equal(s.scalars.writeUp, 1, 'promoted within the window')
+  assert.equal(s.scalars.failovers, 1)
+  for (let i = 0; i < 110; i++) m.step(s, base, 0.1)
+  assert.equal(s.scalars.live, 2, 'the old leader rejoined as a follower')
+
+  assert.equal(crash({ ...base, sync: 1 }).scalars.lost, 0)
+
+  // Nobody to promote: writes stay down until the only copy restarts.
+  const alone = { ...base, followers: 0 }
+  const a = crash(alone)
+  for (let i = 0; i < 50; i++) m.step(a, alone, 0.1)
+  assert.equal(a.scalars.writeUp, 0, 'still down well after a promotion would have finished')
+  for (let i = 0; i < 80; i++) m.step(a, alone, 0.1)
+  assert.equal(a.scalars.writeUp, 1)
+  assert.equal(a.scalars.failovers, 0)
+})
+
+interface Lab { model: string; params: Record<string, number>; goals: { metric: string; op: string; value: number }[] }
+
+const loadLab = (rel: string): Lab =>
+  JSON.parse(readFileSync(new URL(`../public/content/packs/${rel}`, import.meta.url), 'utf8'))
+
+/** Goals met right now, read the way the lab reads them: scalars, then knobs. */
+function met(lab: Lab, s: SimState, p: Record<string, number>): number {
+  const ops: Record<string, (a: number, b: number) => boolean> = {
+    '<': (a, b) => a < b, '<=': (a, b) => a <= b, '>': (a, b) => a > b, '>=': (a, b) => a >= b,
+  }
+  return lab.goals.filter((g) => ops[g.op](s.scalars[g.metric] ?? p[g.metric], g.value)).length
+}
+
+test('quorum lab: starts unsolved and has exactly the one answer its debrief gives', () => {
+  const lab = loadLab('sysarch-data-2026/sessions/12-quorum-lab.json')
+  const start = run(lab.model, lab.params, 1)
+  assert.ok(met(lab, start, lab.params) < lab.goals.length)
+  const winners: string[] = []
+  for (let n = 1; n <= 9; n++) {
+    for (let w = 1; w <= n; w++) {
+      for (let r = 1; r <= n; r++) {
+        const p = { ...lab.params, n, w, r }
+        if (met(lab, run(lab.model, p, 0.1), p) === lab.goals.length) winners.push(`${n}/${w}/${r}`)
+      }
+    }
+  }
+  assert.deepEqual(winners, ['5/3/3'])
+})
+
+test('failover lab: only waiting for near followers wins, whatever is changed or killed later', () => {
+  const lab = loadLab('sysarch-data-2026/sessions/13-failover-lab.json')
+  // Won at ANY moment counts: the lab watches continuously, so a test that
+  // looked only at the end missed two back doors (PR #89 review).
+  const attempt = (change: Record<string, number>, kills = 1, after: Record<string, number> = {}) => {
+    const m = SIM_MODELS[lab.model]
+    const p: Record<string, number> = { ...lab.params, ...change }
+    const s = m.init(p)
+    for (let i = 0; i < 100; i++) m.step(s, p, 0.1)
+    assert.ok(met(lab, s, p) < lab.goals.length, 'a failover has to happen first')
+    let won = false
+    const watch = (steps: number) => {
+      for (let i = 0; i < steps; i++) {
+        m.step(s, p, 0.1)
+        if (met(lab, s, p) === lab.goals.length) won = true
+      }
+    }
+    for (let k = 0; k < kills; k++) {
+      m.actions!.find((a) => a.id === 'kill')!.apply(s, p)
+      watch(35)
+    }
+    Object.assign(p, after)
+    watch(200)
+    return won
+  }
+  assert.equal(attempt({}), false)
+  assert.equal(attempt({ sync: 1 }), false, 'waiting for a far follower is too slow')
+  assert.equal(attempt({ lagMs: 50 }), false, 'a near follower still loses the last writes')
+  assert.equal(attempt({ sync: 1 }, 2), false, 'killing the last follower does not make a far write quick')
+  assert.equal(attempt({ sync: 1, followers: 1 }), false, 'nor does having only one')
+  assert.equal(attempt({ sync: 1 }, 1, { sync: 0, followerReads: 0 }), false, 'nor does switching back afterwards')
+  assert.equal(attempt({ lagMs: 50 }, 1, { sync: 1 }), false, 'nor does starting to wait once the writes are gone')
+  assert.equal(attempt({ sync: 1, lagMs: 50 }), true)
 })

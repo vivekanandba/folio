@@ -1,0 +1,157 @@
+{
+  "id": "edge-blueprint",
+  "kind": "blueprint",
+  "title": "Build the front of a video site",
+  "conceptIds": [
+    "load-balancing",
+    "message-brokers",
+    "edge-gateway-cdn"
+  ],
+  "intro": "You know the parts. Now put them in the right order.",
+  "briefing": "Users arrive through the **global balancer**, then a region's **load balancer**, then the **gateway**, then your **services**. Films come from the **CDN**, straight to the user. Uploads must reach the **encoder** without making anyone wait for it. Everything passes through the gateway, so run more than one.",
+  "parts": [
+    {
+      "id": "user",
+      "label": "User",
+      "fixed": true
+    },
+    {
+      "id": "gslb",
+      "label": "Global balancer",
+      "max": 1
+    },
+    {
+      "id": "lb",
+      "label": "Load balancer",
+      "max": 1
+    },
+    {
+      "id": "gateway",
+      "label": "API gateway",
+      "max": 3
+    },
+    {
+      "id": "service",
+      "label": "Video service",
+      "max": 1
+    },
+    {
+      "id": "broker",
+      "label": "Message broker",
+      "max": 1
+    },
+    {
+      "id": "encoder",
+      "label": "Encoder",
+      "max": 1
+    },
+    {
+      "id": "cdn",
+      "label": "CDN",
+      "max": 1
+    }
+  ],
+  "rules": [
+    {
+      "rule": "connected",
+      "a": "user",
+      "b": "gslb",
+      "label": "Users are sent to a region first"
+    },
+    {
+      "rule": "connected",
+      "a": "gslb",
+      "b": "lb",
+      "label": "The region's load balancer takes over"
+    },
+    {
+      "rule": "minCount",
+      "part": "gateway",
+      "count": 2,
+      "label": "At least two gateways"
+    },
+    {
+      "rule": "eachConnected",
+      "a": "gateway",
+      "b": "lb",
+      "label": "The load balancer feeds every gateway"
+    },
+    {
+      "rule": "eachConnected",
+      "a": "gateway",
+      "b": "service",
+      "label": "Every gateway routes inwards"
+    },
+    {
+      "rule": "noDirect",
+      "a": "user",
+      "b": "service",
+      "label": "No user reaches a service directly"
+    },
+    {
+      "rule": "noDirect",
+      "a": "lb",
+      "b": "service",
+      "label": "The load balancer does not skip the gateway"
+    },
+    {
+      "rule": "connected",
+      "a": "service",
+      "b": "broker",
+      "label": "Uploads are announced, not pushed through"
+    },
+    {
+      "rule": "connected",
+      "a": "broker",
+      "b": "encoder",
+      "label": "The encoder picks work up when it can"
+    },
+    {
+      "rule": "noDirect",
+      "a": "service",
+      "b": "encoder",
+      "label": "No service waits on the encoder"
+    },
+    {
+      "rule": "connected",
+      "a": "user",
+      "b": "cdn",
+      "label": "Films come from nearby"
+    },
+    {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "user",
+          "gslb"
+        ],
+        [
+          "gslb",
+          "lb"
+        ],
+        [
+          "lb",
+          "gateway"
+        ],
+        [
+          "gateway",
+          "service"
+        ],
+        [
+          "service",
+          "broker"
+        ],
+        [
+          "broker",
+          "encoder"
+        ],
+        [
+          "user",
+          "cdn"
+        ]
+      ],
+      "label": "No other shortcuts"
+    }
+  ],
+  "debrief": "Every wire outside the briefing was refused, and two of them are the ones people add under pressure. **Going round the gateway** ties that caller to your internals. **Service → encoder** is quick to write, and makes every upload as slow and as fragile as the slowest encoder.\n\nWhat this inspection did *not* prove: there is still one load balancer and one global balancer on this board. In production each of those is several machines behind one address."
+}

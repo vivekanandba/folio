@@ -1,0 +1,60 @@
+{
+  "id": "front-door-explainer",
+  "kind": "explainer",
+  "title": "One address in front of everything",
+  "conceptIds": [
+    "load-balancing"
+  ],
+  "intro": "Four servers, thousands of clients. Who should know about the servers?",
+  "steps": [
+    {
+      "title": "Hide the servers",
+      "body": "Give clients the server list and every change you make breaks them. Give them **one address** and what stands behind it is your business.\n\nThat is a load balancer: it takes each request and passes it to a server that can handle it.",
+      "viz": {
+        "type": "sim",
+        "model": "queue",
+        "title": "Servers behind one address",
+        "caption": "Three servers, too much traffic: the queue grows. Add servers, and clients notice nothing except that the waiting stops.",
+        "params": {
+          "rps": 600,
+          "servers": 3
+        }
+      }
+    },
+    {
+      "title": "Four things it buys",
+      "body": "- **Scale:** add servers without telling anyone.\n- **Availability:** it checks each server and stops sending work to a sick one.\n- **Throughput:** many servers share the load for a tiny extra hop.\n- **Maintenance:** empty one server, upgrade it, bring it back. No downtime."
+    },
+    {
+      "title": "Why DNS is not enough",
+      "body": "DNS can return several addresses in turn, which looks like balancing. But it never checks whether a server is alive, and clients remember its answer.\n\n> [!warn] A dead server keeps receiving traffic until every cached answer has expired."
+    },
+    {
+      "title": "Two levels: building, then desk",
+      "body": "A balancer sits beside its servers, so it covers one data centre. A **global** balancer (GSLB) sits above: it sends each user to a near, healthy region.\n\n**GSLB picks the building. The load balancer picks the desk.**",
+      "viz": {
+        "type": "annotated",
+        "title": "Follow one request",
+        "prompt": "Tap each stop in order.",
+        "points": [
+          {
+            "label": "GSLB",
+            "value": 3,
+            "note": "User in Berlin → European region. If Europe is down → the next best region."
+          },
+          {
+            "label": "Load balancer",
+            "value": 3,
+            "note": "Inside Europe: which of these servers is healthy and least busy?"
+          },
+          {
+            "label": "Server",
+            "value": 2,
+            "note": "Does the work. Can be replaced at any time without the client knowing."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**One stable address, freely changing servers.**\n\n- Load balancer: health, scale, throughput, rolling upgrades.\n- DNS rotates blindly and is cached.\n- GSLB chooses the region, the balancer chooses the server.\n- Run at least two of anything that everything passes through."
+}

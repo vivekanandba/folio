@@ -64,3 +64,17 @@ test('estimate answers sit strictly inside their sliders', () => {
     assert.ok(answer > min && answer < max, `${pack}/${file}: answer ${answer} inside (${min}, ${max})`)
   }
 })
+
+test('no "Practical link" paragraph from the source notes reaches a pack', () => {
+  // The course notes carry paragraphs about the owner's workplace under that
+  // heading. This site is public: they stay in the private notes (specs/018).
+  for (const pack of readdirSync(ROOT)) {
+    for (const sub of ['concepts', 'sessions']) {
+      const dir = new URL(`${pack}/${sub}/`, ROOT)
+      for (const file of readdirSync(dir)) {
+        const text = readFileSync(new URL(file, dir), 'utf8')
+        assert.ok(!/practical link/i.test(text), `${pack}/${sub}/${file} carries a "Practical link" paragraph`)
+      }
+    }
+  }
+})

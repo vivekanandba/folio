@@ -297,7 +297,8 @@ const module: SessionModule<BlueprintSession> = {
     const refs = (r: BlueprintRule): string[] => {
       switch (r.rule) {
         case 'minCount': case 'maxCount': return [r.part]
-        case 'connected': case 'noDirect': return [r.a, r.b]
+        case 'connected': case 'noDirect': case 'eachConnected': return [r.a, r.b]
+        case 'onlyWires': return r.pairs.flat()
         case 'pathExists': case 'survivesKill': return [r.from, r.to]
       }
     }

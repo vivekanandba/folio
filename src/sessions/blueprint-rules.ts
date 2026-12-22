@@ -117,6 +117,17 @@ export function evalRule(rule: BlueprintRule, nodes: BpNode[], edges: Edge[]): R
       const found = nodesOf(nodes, rule.part)
       return { ok: found.length <= rule.count, offenders: found.slice(rule.count).map((n) => n.uid) }
     }
+    case 'eachConnected': {
+      const targets = new Set(nodesOf(nodes, rule.b).map((n) => n.uid))
+      const loose = nodesOf(nodes, rule.a).filter((n) => !neighbors(n.uid, edges).some((uid) => targets.has(uid)))
+      return { ok: loose.length === 0 && nodesOf(nodes, rule.a).length > 0, offenders: loose.map((n) => n.uid) }
+    }
+    case 'onlyWires': {
+      const allowed = new Set(rule.pairs.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`]))
+      const partOf = new Map(nodes.map((n) => [n.uid, n.part]))
+      const bad = edges.filter(([a, b]) => !allowed.has(`${partOf.get(a)}|${partOf.get(b)}`))
+      return { ok: bad.length === 0, offenders: [...new Set(bad.flat())] }
+    }
     case 'connected': {
       const ok = edges.some(([a, b]) => {
         const na = nodes.find((n) => n.uid === a)

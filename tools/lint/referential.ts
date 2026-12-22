@@ -25,13 +25,14 @@ export const KNOWN_KINDS = new Set([
   'sequence', 'estimate', 'hotspot', 'explainer', 'lab', 'blueprint',
 ])
 
-const BLUEPRINT_RULES = new Set(['minCount', 'maxCount', 'connected', 'noDirect', 'pathExists', 'survivesKill'])
+const BLUEPRINT_RULES = new Set(['minCount', 'maxCount', 'connected', 'noDirect', 'pathExists', 'survivesKill', 'eachConnected', 'onlyWires'])
 
 /** Whitelisted simulation models — keep in sync with src/sim/models.ts. */
 export const SIM_MODELS = new Set([
   'queue', 'failover', 'compound', 'retention',
   'sipVsLump', 'retryStorm', 'fanout', 'marketCycle',
   'llmServe', 'kvcache', 'glidepath',
+  'quorum', 'replication',
 ])
 const LAB_OPS = new Set(['<', '<=', '>', '>='])
 
@@ -40,6 +41,7 @@ export const COMPUTES = new Set([
   'compound', 'sipFuture', 'realReturn', 'weightedYield', 'downtime', 'feeImpact',
   'impliedCagr', 'simpleIncome', 'availabilityPct',
   'kvCacheGB', 'modelMemory', 'gpusNeeded', 'usersFit',
+  'tripTime',
 ])
 
 /** Widget spec types — keep in sync with build() in src/widgets.ts. */
@@ -375,10 +377,14 @@ function lintSession(file: string, s: Json, conceptSet: Set<string>): LintIssue[
         if (!r.label) err(`rules[${i}] needs a label`)
         const refs: string[] =
           r.rule === 'minCount' || r.rule === 'maxCount' ? [r.part]
-          : r.rule === 'connected' || r.rule === 'noDirect' ? [r.a, r.b]
+          : r.rule === 'connected' || r.rule === 'noDirect' || r.rule === 'eachConnected' ? [r.a, r.b]
+          : r.rule === 'onlyWires' ? (Array.isArray(r.pairs) ? r.pairs.flat() : [])
           : [r.from, r.to]
         for (const ref of refs) {
           if (!partIds.has(ref)) err(`rules[${i}] references unknown part "${ref}"`)
+        }
+        if (r.rule === 'onlyWires' && (!Array.isArray(r.pairs) || !r.pairs.length || r.pairs.some((p: Json) => !Array.isArray(p) || p.length !== 2))) {
+          err(`rules[${i}].pairs must be a list of two-part pairs`)
         }
         if ((r.rule === 'minCount' || r.rule === 'maxCount') && typeof r.count !== 'number') {
           err(`rules[${i}].count must be a number`)
