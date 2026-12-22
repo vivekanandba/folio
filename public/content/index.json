@@ -55,6 +55,10 @@
     ],
     [
       "ai-mcp-2026::mcp-architecture",
+      "ai-rag-2026::rag-in-production"
+    ],
+    [
+      "ai-mcp-2026::mcp-architecture",
       "ai-sdd-2026::sdd-anywhere"
     ],
     [
@@ -84,6 +88,34 @@
     [
       "ai-media-agents-2026::media-agents",
       "ai-media-agents-2026::media-evaluation"
+    ],
+    [
+      "ai-rag-2026::better-retrieval",
+      "ai-rag-2026::knowledge-graphs"
+    ],
+    [
+      "ai-rag-2026::better-retrieval",
+      "ai-rag-2026::rag-pipeline"
+    ],
+    [
+      "ai-rag-2026::better-retrieval",
+      "ai-rag-2026::rag-triad"
+    ],
+    [
+      "ai-rag-2026::graph-rag",
+      "ai-rag-2026::knowledge-graphs"
+    ],
+    [
+      "ai-rag-2026::graph-rag",
+      "ai-rag-2026::rag-triad"
+    ],
+    [
+      "ai-rag-2026::rag-in-production",
+      "ai-rag-2026::rag-triad"
+    ],
+    [
+      "ai-rag-2026::rag-pipeline",
+      "ai-rag-2026::rag-triad"
     ],
     [
       "ai-sdd-2026::constitution-and-roadmap",

@@ -1,0 +1,72 @@
+{
+  "id": "triad-classify",
+  "kind": "classify",
+  "title": "Which score drops?",
+  "conceptIds": [
+    "rag-triad"
+  ],
+  "intro": "Each case breaks one link more clearly than the others. Which score catches it?",
+  "buckets": [
+    {
+      "id": "context",
+      "label": "Context relevance",
+      "hint": "Question ↔ pages",
+      "tone": "cool"
+    },
+    {
+      "id": "ground",
+      "label": "Groundedness",
+      "hint": "Pages ↔ answer",
+      "tone": "warm"
+    },
+    {
+      "id": "answer",
+      "label": "Answer relevance",
+      "hint": "Question ↔ answer",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Asked about parental leave, it fetched three chunks on parking permits",
+      "bucketId": "context"
+    },
+    {
+      "id": "c2",
+      "text": "The right document exists, but the search returned its table of contents",
+      "bucketId": "context"
+    },
+    {
+      "id": "c3",
+      "text": "Asked about Apple, the nearest chunks all describe another company",
+      "bucketId": "context"
+    },
+    {
+      "id": "c4",
+      "text": "The pages give no price; the answer states one",
+      "bucketId": "ground"
+    },
+    {
+      "id": "c5",
+      "text": "Four statements in the answer, two of them nowhere in the chunks",
+      "bucketId": "ground"
+    },
+    {
+      "id": "c6",
+      "text": "It adds \"industry experts agree\". No page says so",
+      "bucketId": "ground"
+    },
+    {
+      "id": "c7",
+      "text": "Asked **when** the office closes, it explains, correctly and from the pages, **why** it closes",
+      "bucketId": "answer"
+    },
+    {
+      "id": "c8",
+      "text": "Asked for one phone number, it summarises the whole contact policy and leaves the number out",
+      "bucketId": "answer"
+    }
+  ],
+  "debrief": "Ask which two things disagree. Question and **pages**: context relevance. Pages and **answer**: groundedness. Question and **answer**: answer relevance.\n\nIn real records more than one often drops together, because a model with the wrong pages tends to invent. That is why you look at context relevance first."
+}

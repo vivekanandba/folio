@@ -1,0 +1,73 @@
+{
+  "id": "which-search-classify",
+  "kind": "classify",
+  "title": "Which kind of search?",
+  "conceptIds": [
+    "graph-rag"
+  ],
+  "intro": "One database, four ways to look things up. Choose the best first step for each question.",
+  "buckets": [
+    {
+      "id": "vector",
+      "label": "Vector",
+      "hint": "Similar meaning",
+      "tone": "cool"
+    },
+    {
+      "id": "text",
+      "label": "Full text",
+      "hint": "Similar spelling",
+      "tone": "warm"
+    },
+    {
+      "id": "pattern",
+      "label": "Pattern",
+      "hint": "Exact connections",
+      "tone": "neutral"
+    },
+    {
+      "id": "geo",
+      "label": "Distance",
+      "hint": "Places",
+      "tone": "cool"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Which films are about growing apart?",
+      "bucketId": "vector"
+    },
+    {
+      "id": "c2",
+      "text": "Find paragraphs that discuss supply problems, however they are worded",
+      "bucketId": "vector"
+    },
+    {
+      "id": "c3",
+      "text": "Find the firm called \"Palo Aalto Netwroks\", or something like it",
+      "bucketId": "text"
+    },
+    {
+      "id": "c4",
+      "text": "Look up \"royal bank\" among 561 investor names",
+      "bucketId": "text"
+    },
+    {
+      "id": "c5",
+      "text": "Which investors hold shares in both of these companies?",
+      "bucketId": "pattern"
+    },
+    {
+      "id": "c6",
+      "text": "Who acted with Tom Hanks in more than one film?",
+      "bucketId": "pattern"
+    },
+    {
+      "id": "c7",
+      "text": "Which companies are within 10 km of this one?",
+      "bucketId": "geo"
+    }
+  ],
+  "debrief": "Meaning, spelling, connections, places. Real questions **chain** them: full text to find the misspelled company, distance to find its neighbours, a pattern to find who invests in those. Being able to do that in one query is the strongest argument for keeping it all in one graph."
+}

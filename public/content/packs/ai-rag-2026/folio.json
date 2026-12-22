@@ -1,0 +1,49 @@
+{
+  "id": "ai-rag-2026",
+  "title": "RAG — Retrieval You Can Trust",
+  "subject": "ai-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from three DeepLearning.AI short courses: 'Building and Evaluating Advanced RAG', 'JavaScript RAG Web Apps with LlamaIndex' and 'Knowledge Graphs for RAG' (own completion). Not affiliated; for personal revision only.",
+  "summary": "Giving a language model the right pages before it answers: the pipeline, how to measure it, how to retrieve better, when a graph beats a pile of text, and what changes in production.",
+  "tags": [
+    "rag",
+    "retrieval",
+    "embeddings",
+    "evaluation",
+    "rag-triad",
+    "sentence-window",
+    "auto-merging",
+    "knowledge-graph",
+    "cypher",
+    "llamaindex"
+  ],
+  "concepts": [
+    "rag-pipeline",
+    "rag-triad",
+    "better-retrieval",
+    "knowledge-graphs",
+    "graph-rag",
+    "rag-in-production"
+  ],
+  "sessions": [
+    "01-pipeline-explainer.json",
+    "02-stage-classify.json",
+    "03-chunk-estimate.json",
+    "04-triad-explainer.json",
+    "05-triad-classify.json",
+    "06-confident-apple-detective.json",
+    "07-retrieval-explainer.json",
+    "08-retrieval-lab.json",
+    "09-method-classify.json",
+    "10-improve-sequence.json",
+    "11-graph-explainer.json",
+    "12-graph-parts-classify.json",
+    "13-sec-blueprint.json",
+    "14-graph-rag-explainer.json",
+    "15-which-search-classify.json",
+    "16-production-explainer.json",
+    "17-skipped-tool-detective.json",
+    "18-rag-quiz.json"
+  ]
+}

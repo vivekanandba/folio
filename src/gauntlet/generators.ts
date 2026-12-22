@@ -215,6 +215,47 @@ const TEMPLATES: Record<string, Template[]> = {
     },
   ],
 
+  // ——— RAG ———
+  'ai-rag-2026::rag-pipeline': [
+    {
+      id: 'rag-chunks',
+      make(rand) {
+        const size = pick(rand, [500, 1000, 2000])
+        const overlap = size / 10
+        const answer = pick(rand, [8, 12, 25, 40, 60])
+        const length = size + (answer - 1) * (size - overlap)
+        return {
+          id: 'rag-chunks',
+          prompt: `A document of ${length.toLocaleString('en')} characters is cut into chunks of ${size.toLocaleString('en')}, each overlapping the last by ${overlap}. How many chunks is that?`,
+          unit: 'chunks',
+          ...sliderFor(answer),
+          answer,
+          tolerance: 0.06,
+          debrief: `The first chunk covers ${size.toLocaleString('en')}; each further one adds ${(size - overlap).toLocaleString('en')} new characters. 1 + (${length.toLocaleString('en')} − ${size.toLocaleString('en')}) ÷ ${(size - overlap).toLocaleString('en')} = **${answer}**. Overlap is why you store more text than you started with.`,
+        }
+      },
+    },
+  ],
+  'ai-rag-2026::better-retrieval': [
+    {
+      id: 'rag-window-tokens',
+      make(rand) {
+        const keep = pick(rand, [2, 3, 4, 6])
+        const window = pick(rand, [1, 2, 3, 5])
+        const answer = keep * (2 * window + 1) * 25
+        return {
+          id: 'rag-window-tokens',
+          prompt: `You keep ${keep} matches and give the model each one with ${window} sentence${window > 1 ? 's' : ''} on either side. At about 25 tokens a sentence, how many tokens of context is that?`,
+          unit: 'tokens',
+          ...sliderFor(answer),
+          answer,
+          tolerance: 0.08,
+          debrief: `Each match brings ${window} + 1 + ${window} = ${2 * window + 1} sentences. ${keep} × ${2 * window + 1} × 25 = **${answer} tokens**, paid on every question. Keeping fewer matches is usually the cheapest saving.`,
+        }
+      },
+    },
+  ],
+
   // ——— LLM Inference (vLLM) ———
   'ai-vllm-inf-2026::kv-cache-memory': [
     {

@@ -1,0 +1,46 @@
+{
+  "id": "skipped-tool-detective",
+  "kind": "detective",
+  "title": "The agent that didn't look it up",
+  "conceptIds": [
+    "rag-in-production"
+  ],
+  "intro": "An agent has a search tool over your company's own React handbook. Its answers about React are fluent, and often contradict the handbook.",
+  "meterLabel": "Evidence about the agent's choice",
+  "facts": [
+    {
+      "label": "The search tool",
+      "value": "Asked directly, it returns the right handbook page every time.",
+      "signal": 2
+    },
+    {
+      "label": "The agent's log",
+      "value": "For questions about React: no tool calls at all.",
+      "signal": 4
+    },
+    {
+      "label": "Other topics",
+      "value": "For questions about your holiday policy it always calls the tool.",
+      "signal": 4
+    },
+    {
+      "label": "The tool description",
+      "value": "\"Company handbook search. Covers React guidelines and staff policies.\"",
+      "signal": 2
+    },
+    {
+      "label": "The instructions",
+      "value": "\"You are a helpful assistant with access to tools.\"",
+      "signal": 3
+    }
+  ],
+  "question": "What is happening?",
+  "choices": [
+    "The index is out of date",
+    "The model already knows React from training, so it answers from memory",
+    "The tool description never mentions React",
+    "The search returns too few chunks"
+  ],
+  "answerIndex": 1,
+  "debrief": "It calls the tool for holiday policy, because it cannot know that. React it learnt long ago, from the public internet, so it sees no reason to look. The answers are about React **in general**, and your handbook differs.\n\nThe repair is in the instructions: *\"For any question about React, always consult the handbook, and answer only from it.\"* Then make sure: a test that fails when no tool was called on such a question."
+}

@@ -1,0 +1,54 @@
+{
+  "id": "production-explainer",
+  "kind": "explainer",
+  "title": "The second question",
+  "conceptIds": [
+    "rag-in-production"
+  ],
+  "intro": "It works in the notebook. What has to change before people use it?",
+  "steps": [
+    {
+      "title": "Save the index",
+      "body": "Embedding costs time and money. Do it once, store it, load it at start. And decide right away how it learns about changed documents."
+    },
+    {
+      "title": "Remember the conversation",
+      "body": "\"What was that last acronym?\" has no meaning alone. Send the earlier turns along, and it does."
+    },
+    {
+      "title": "Stream",
+      "body": "The same answer in the same time, but the first words arrive at once. People stop wondering whether it broke."
+    },
+    {
+      "title": "More than one source",
+      "body": "Describe each source and let the model choose. The **description** is all it has to go on, so write it the way you would brief a new colleague.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which description routes well?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "\"Data source 2\"",
+            "value": 1,
+            "note": "The model can only guess."
+          },
+          {
+            "label": "\"Documents\"",
+            "value": 1,
+            "note": "All of them are documents."
+          },
+          {
+            "label": "\"Questions about React: features, history, usage. Not other libraries.\"",
+            "value": 4,
+            "note": "Says what it is for and where it ends."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Sources and functions",
+      "body": "Wrap search as a tool, add functions as tools, and you have an agent. It adds 501 and 5 with your function instead of guessing."
+    }
+  ],
+  "recap": "**Persist, converse, stream, route.**\n\n- Load the index, don't rebuild it. Plan its refresh.\n- History makes follow-up questions possible.\n- Routing is only as good as your descriptions.\n- Check that the tool was really used."
+}

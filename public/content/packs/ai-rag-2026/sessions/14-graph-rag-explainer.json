@@ -1,0 +1,49 @@
+{
+  "id": "graph-rag-explainer",
+  "kind": "explainer",
+  "title": "Search lands, then it walks",
+  "conceptIds": [
+    "graph-rag"
+  ],
+  "intro": "Vector search is good at finding a place to start. A graph is good at going on from there.",
+  "steps": [
+    {
+      "title": "Chunks become nodes",
+      "body": "Same chunks, same embeddings, same vector search. But now each chunk is a node, and nodes can be connected."
+    },
+    {
+      "title": "Give the text its order back",
+      "body": "Link each chunk to the **NEXT**. When one matches, step to its neighbours and hand over all three, in reading order.\n\n> [!warn] Link them within one section at a time. Every section counts its chunks from zero, so sorting the whole report by that number shuffles the sections together."
+    },
+    {
+      "title": "Attach the world",
+      "body": "Chunk → report → company → investors. Each new source adds a kind of node and one relationship. **Extract, enhance, expand**, and again."
+    },
+    {
+      "title": "Only when asked",
+      "body": "Add investor facts to every question and most answers ignore them, at your cost. Fetch them when the question is about investors."
+    },
+    {
+      "title": "Or let the model ask",
+      "body": "For \"how many firms are near Santa Clara?\" no paragraph helps. Show a model the schema and an example, and it writes the query.",
+      "viz": {
+        "type": "annotated",
+        "title": "It could not write a distance query",
+        "prompt": "What fixed it?",
+        "points": [
+          {
+            "label": "Longer instructions",
+            "value": 1,
+            "note": "Little change."
+          },
+          {
+            "label": "One example that uses distance",
+            "value": 4,
+            "note": "It worked, for other cities too."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Vector search finds the door; the graph shows you the house.**\n\n- NEXT and PART_OF give a chunk its place back.\n- Grow step by step: extract, enhance, expand.\n- Teach query-writing with examples, not with orders.\n- Give generated queries read-only access."
+}

@@ -1,0 +1,67 @@
+{
+  "id": "method-classify",
+  "kind": "classify",
+  "title": "Which retrieval method?",
+  "conceptIds": [
+    "better-retrieval"
+  ],
+  "intro": "Match each situation to the method that helps most.",
+  "buckets": [
+    {
+      "id": "window",
+      "label": "Sentence window",
+      "hint": "One hit, wider surroundings",
+      "tone": "cool"
+    },
+    {
+      "id": "merge",
+      "label": "Auto-merging",
+      "hint": "Many small hits, one passage",
+      "tone": "warm"
+    },
+    {
+      "id": "rerank",
+      "label": "Reranking",
+      "hint": "Right chunks, wrong order",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "The match is a single sentence that makes no sense without the ones around it",
+      "bucketId": "window"
+    },
+    {
+      "id": "c2",
+      "text": "Definitions in flowing prose, each explained just after it is given",
+      "bucketId": "window"
+    },
+    {
+      "id": "c3",
+      "text": "Five of the ten results are scraps of the same section, out of order",
+      "bucketId": "merge"
+    },
+    {
+      "id": "c4",
+      "text": "The first and the last quarter of a clause match; the middle is needed too",
+      "bucketId": "merge"
+    },
+    {
+      "id": "c5",
+      "text": "Contracts with clear sections and sub-sections",
+      "bucketId": "merge"
+    },
+    {
+      "id": "c6",
+      "text": "The right chunk is in the top ten, but never in the top two",
+      "bucketId": "rerank"
+    },
+    {
+      "id": "c7",
+      "text": "You want to search widely and still send very little to the model",
+      "bucketId": "rerank"
+    }
+  ],
+  "debrief": "A window grows **outwards from one hit**. Merging works **upwards from several**, and can close the gap between two pieces that don't touch. Reranking changes nothing about the chunks, only which of them survive.\n\nThey combine well: search widely, widen or merge, then rerank and cut."
+}

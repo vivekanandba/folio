@@ -1,0 +1,126 @@
+{
+  "id": "rag-quiz",
+  "kind": "quiz",
+  "title": "RAG — check what stuck",
+  "conceptIds": [
+    "rag-pipeline",
+    "rag-triad",
+    "better-retrieval",
+    "knowledge-graphs",
+    "graph-rag",
+    "rag-in-production"
+  ],
+  "intro": "Ten questions across all six topics.",
+  "questions": [
+    {
+      "prompt": "You switch to a better embedding model for questions but keep the stored document embeddings. What happens?",
+      "choices": [
+        "Search improves a little",
+        "Search breaks, because the two models place text on different maps",
+        "Nothing; embeddings are standard",
+        "Only new documents are affected"
+      ],
+      "answerIndex": 1,
+      "explanation": "Distances only mean something within one model's map. Change the model and you must embed the documents again."
+    },
+    {
+      "prompt": "Every statement in the answer is supported by the chunks, and the chunks have nothing to do with the question. Which score is low?",
+      "choices": [
+        "Groundedness",
+        "Context relevance",
+        "Both",
+        "Neither"
+      ],
+      "answerIndex": 1,
+      "explanation": "It stuck faithfully to the wrong pages. Groundedness is high; the link between question and pages is what broke."
+    },
+    {
+      "prompt": "Context relevance and groundedness are both poor. What do you fix first?",
+      "choices": [
+        "The prompt",
+        "Retrieval",
+        "The model",
+        "The scoring"
+      ],
+      "answerIndex": 1,
+      "explanation": "Thin or wrong context makes a model fill in the gaps. Better pages usually lift both scores."
+    },
+    {
+      "prompt": "A sentence window separates two things. Which?",
+      "choices": [
+        "Questions from answers",
+        "What is searched from what is read",
+        "Ingest from evaluation",
+        "Short documents from long ones"
+      ],
+      "answerIndex": 1,
+      "explanation": "It searches single sentences and hands the model the surrounding ones."
+    },
+    {
+      "prompt": "You retrieve the top 2 and rerank to the top 2. What does the reranker achieve?",
+      "choices": [
+        "It finds better chunks",
+        "Almost nothing: it can only swap the two",
+        "It halves the cost",
+        "It removes duplicates"
+      ],
+      "answerIndex": 1,
+      "explanation": "It has to receive more than it keeps. Fetch 6, keep 2."
+    },
+    {
+      "prompt": "Widening the window from 3 to 5 raises the cost and lowers groundedness. What is the likely reason?",
+      "choices": [
+        "The embedding model is too small",
+        "The extra context distracts the model",
+        "The window is too small",
+        "The questions changed"
+      ],
+      "answerIndex": 1,
+      "explanation": "Context helps up to a point. Beyond it, more text is more to get lost in."
+    },
+    {
+      "prompt": "In a graph, where does \"holds 10,000 shares as of June\" belong?",
+      "choices": [
+        "On the investor",
+        "On the company",
+        "On the relationship between them",
+        "In a separate table"
+      ],
+      "answerIndex": 2,
+      "explanation": "It is a fact about the holding. On the relationship, one investor can hold the same share in several quarters."
+    },
+    {
+      "prompt": "You run a loading script a second time. Which command avoids duplicates?",
+      "choices": [
+        "CREATE",
+        "MERGE",
+        "MATCH",
+        "RETURN"
+      ],
+      "answerIndex": 1,
+      "explanation": "MERGE creates only what does not exist yet."
+    },
+    {
+      "prompt": "A model fails to write one kind of graph query. What usually helps most?",
+      "choices": [
+        "A stricter tone",
+        "A worked example of that kind of question",
+        "A higher temperature",
+        "A bigger graph"
+      ],
+      "answerIndex": 1,
+      "explanation": "In the course, one example with a distance query was enough for questions about other places too."
+    },
+    {
+      "prompt": "Two sources, and questions keep going to the wrong one. Where do you look first?",
+      "choices": [
+        "The embeddings",
+        "The descriptions of the sources",
+        "The chunk size",
+        "The chat history"
+      ],
+      "answerIndex": 1,
+      "explanation": "The router chooses by description alone. Say what each source is for, and where it ends."
+    }
+  ]
+}

@@ -1194,6 +1194,74 @@ const windows: SimModel = {
   },
 }
 
+/* -------------------------------------------------------------- retrieval --
+ * What reaches the model in a RAG system, and what it costs. The answer is a
+ * passage of seven sentences in a row; a quick search returns k candidate
+ * sentences, a reranker keeps some, and each kept one brings its neighbours.
+ * The odds are ASSUMED, not measured: each candidate is the right one with
+ * chance HIT if none before it was, and the reranker ranks the right one first
+ * 7 times in 10, second otherwise. The hit is taken as the passage's middle
+ * sentence. Everything shown follows exactly from those.                     */
+const PASSAGE = 7 // sentences the full answer needs
+const HIT = 0.45
+const RANKED_FIRST = 0.7
+const TOKENS_PER_SENTENCE = 25
+const retrieval: SimModel = {
+  id: 'retrieval',
+  title: 'Retriever bench',
+  params: [
+    { key: 'k', label: 'Candidates searched', min: 1, max: 12, step: 1, value: 4 },
+    { key: 'keep', label: 'Kept after reranking', min: 1, max: 12, step: 1, value: 4 },
+    { key: 'window', label: 'Window (sentences each side)', min: 0, max: 8, step: 1, value: 1 },
+  ],
+  series: [
+    { key: 'whole', label: 'Questions given the whole passage (%)', color: '#4fd1c5' },
+    { key: 'useful', label: 'Text that belongs to the answer (%)', color: '#f4a26b' },
+  ],
+  readouts: [
+    { key: 'found', label: 'Passage found', unit: '%', decimals: 1 },
+    { key: 'complete', label: 'Of it, delivered', unit: '%', decimals: 0 },
+    { key: 'tokens', label: 'Tokens a question', decimals: 0 },
+    { key: 'useful', label: 'Text that is useful', unit: '%', decimals: 0 },
+  ],
+  init() {
+    const s = baseState()
+    s.scratch.asked = [] as number[]
+    s.scratch.setting = ''
+    return s
+  },
+  step(state, params, dt) {
+    const k = Math.round(params.k ?? 4)
+    const keep = Math.min(k, Math.round(params.keep ?? 4)) // cannot keep more than were found
+    const window = Math.round(params.window ?? 1)
+    const setting = `${k}/${keep}/${window}`
+    if (setting !== state.scratch.setting) {
+      state.scratch.asked = []
+      state.scratch.setting = setting
+    }
+
+    const span = 2 * window + 1
+    const covered = Math.min(PASSAGE, span)
+    // With every candidate kept, the order they come in does not matter.
+    const survives = keep >= 2 || k === 1 ? 1 : RANKED_FIRST
+    const found = (1 - Math.pow(1 - HIT, k)) * survives
+
+    const asked = state.scratch.asked as number[]
+    for (let i = 0; i < 10; i++) asked.push(Math.random() < found && covered === PASSAGE ? 100 : 0)
+    if (asked.length > 400) asked.splice(0, asked.length - 400)
+
+    state.scalars.found = found * 100
+    state.scalars.complete = (covered / PASSAGE) * 100
+    state.scalars.tokens = keep * span * TOKENS_PER_SENTENCE
+    // Averaged over questions: only the hit's window holds any of the passage.
+    state.scalars.useful = ((found * covered) / (keep * span)) * 100
+    state.scalars.whole = asked.reduce((a, b) => a + b, 0) / asked.length
+    push(state, 'whole', state.scalars.whole)
+    push(state, 'useful', state.scalars.useful)
+    state.t += dt
+  },
+}
+
 export const SIM_MODELS: Record<string, SimModel> = {
   queue,
   failover,
@@ -1209,4 +1277,5 @@ export const SIM_MODELS: Record<string, SimModel> = {
   quorum,
   replication,
   windows,
+  retrieval,
 }

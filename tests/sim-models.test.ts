@@ -403,3 +403,33 @@ test('windows: a knob moved mid-run starts the count again, so old catches never
   for (let i = 0; i < 600; i++) m.step(s, p, 0.1)
   assert.deepEqual([s.scalars.whole, s.scalars.split, s.scalars.peak, s.scalars.alarms], [0, 0, 0, 0])
 })
+
+test('retrieval: scalars follow from the stated odds; the sampled line agrees', () => {
+  const at = (k: number, keep: number, window: number, s = 0.1) => run('retrieval', { k, keep, window }, s).scalars
+  const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`)
+  close(at(1, 1, 3).found, 45)
+  close(at(2, 2, 3).found, (0.45 + 0.55 * 0.45) * 100)
+  close(at(2, 1, 3).found, (0.45 + 0.55 * 0.45) * 70)
+  assert.equal(at(3, 9, 1).tokens, 3 * 3 * 25, 'cannot keep more than were found')
+  assert.equal(at(6, 2, 0).found, at(6, 2, 8).found, 'the window finds nothing')
+  close(at(6, 2, 1).complete, (3 / 7) * 100)
+  assert.equal(at(6, 2, 5).complete, 100, 'a wider window than needed delivers no more than all of it')
+  // 400 samples at 97%: sigma is under a point; six points is generous.
+  assert.ok(Math.abs(at(6, 2, 3, 30).whole - at(6, 2, 3).found) < 6)
+  assert.equal(at(6, 2, 2, 5).whole, 0, 'a cut passage is never whole')
+})
+
+test('retrieval lab: exactly the settings its debrief gives', () => {
+  const lab = loadLab('ai-rag-2026/sessions/08-retrieval-lab.json')
+  assert.ok(met(lab, run(lab.model, lab.params, 1), lab.params) < lab.goals.length)
+  const winners = new Set<string>()
+  for (let k = 1; k <= 12; k++) {
+    for (let keep = 1; keep <= 12; keep++) {
+      for (let window = 0; window <= 8; window++) {
+        const p = { k, keep, window }
+        if (met(lab, run(lab.model, p, 0.1), p) === lab.goals.length) winners.add(`${k}/${keep}/${window}`)
+      }
+    }
+  }
+  assert.deepEqual([...winners], [6, 7, 8, 9, 10, 11, 12].map((k) => `${k}/2/3`))
+})

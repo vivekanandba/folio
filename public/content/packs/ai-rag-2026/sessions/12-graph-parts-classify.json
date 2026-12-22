@@ -1,0 +1,77 @@
+{
+  "id": "graph-parts-classify",
+  "kind": "classify",
+  "title": "Node, relationship or property?",
+  "conceptIds": [
+    "knowledge-graphs"
+  ],
+  "intro": "You are modelling company filings and their investors. What should each of these be?",
+  "buckets": [
+    {
+      "id": "node",
+      "label": "Node",
+      "hint": "A thing with an identity",
+      "tone": "cool"
+    },
+    {
+      "id": "rel",
+      "label": "Relationship",
+      "hint": "How two things connect",
+      "tone": "warm"
+    },
+    {
+      "id": "prop",
+      "label": "Property",
+      "hint": "A fact about one of them",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "An investment firm",
+      "bucketId": "node"
+    },
+    {
+      "id": "c2",
+      "text": "An annual report",
+      "bucketId": "node"
+    },
+    {
+      "id": "c3",
+      "text": "An address that several companies share",
+      "bucketId": "node"
+    },
+    {
+      "id": "c4",
+      "text": "A firm owns shares in a company",
+      "bucketId": "rel"
+    },
+    {
+      "id": "c5",
+      "text": "One paragraph follows another",
+      "bucketId": "rel"
+    },
+    {
+      "id": "c6",
+      "text": "A company filed a report",
+      "bucketId": "rel"
+    },
+    {
+      "id": "c7",
+      "text": "The year a person was born",
+      "bucketId": "prop"
+    },
+    {
+      "id": "c8",
+      "text": "The number of shares in a holding",
+      "bucketId": "prop"
+    },
+    {
+      "id": "c9",
+      "text": "The text of a paragraph",
+      "bucketId": "prop"
+    }
+  ],
+  "debrief": "If you want to **arrive at it** from several directions, make it a node: shared addresses are a node because \"who else is here?\" is a question. If it needs two things to make sense, it is a relationship. If it only describes one thing, it is a property.\n\nThe number of shares is a property **of the holding**, so it sits on the relationship, not on the firm or the company."
+}
