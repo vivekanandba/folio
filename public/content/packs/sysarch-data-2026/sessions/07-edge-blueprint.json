@@ -33,7 +33,7 @@
     {
       "id": "service",
       "label": "Video service",
-      "max": 2
+      "max": 1
     },
     {
       "id": "broker",
@@ -43,7 +43,7 @@
     {
       "id": "encoder",
       "label": "Encoder",
-      "max": 2
+      "max": 1
     },
     {
       "id": "cdn",

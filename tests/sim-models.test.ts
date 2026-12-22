@@ -147,6 +147,15 @@ test('quorum: sampled stale reads match the exact risk, and are never seen when 
   m.step(s, p, 0.1)
   assert.equal(s.scalars.serving, 1)
   assert.equal(s.scalars.stale, undefined)
+  // Same on the chart: the line stays where it was instead of dropping to 0.
+  const q = { n: 3, w: 2, r: 1, nodeUp: 99 }
+  const c = m.init(q)
+  for (let i = 0; i < 50; i++) m.step(c, q, 0.1)
+  const last = c.series.stale.at(-1)!
+  assert.ok(last > 0)
+  for (let i = 0; i < 2; i++) m.actions!.find((a) => a.id === 'kill')!.apply(c, q)
+  m.step(c, q, 0.1)
+  assert.equal(c.series.stale.at(-1), last)
 })
 
 test('quorum: killing nodes stops exactly the side that needs more of them', () => {

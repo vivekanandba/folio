@@ -160,6 +160,9 @@ test('video-site edge blueprint: the described front wins; every other wire and 
     }
   }
   assert.equal(tried, 36 - wires.length)
+  // One of everything but the gateways, so no second box can meet a rule on
+  // behalf of the first (PR #89, round 3).
+  for (const part of s.parts) assert.ok(part.fixed || part.id === 'gateway' || part.max === 1, `${part.id} is unique`)
   // And no wire of the solution can be left out.
   for (const w of wires) {
     assert.ok(passCount(s, nodes, wires.filter((x) => x !== w)) < s.rules.length, `${w.join('-')} is needed`)

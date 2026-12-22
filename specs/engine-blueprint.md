@@ -21,7 +21,9 @@ Declarative rules over an undirected graph of placed part-instances:
   box could sit on the board unwired and pass.)
 - `onlyWires pairs` — any wire between part types not listed is refused.
   Prefer it when a briefing describes one exact structure: a list of forbidden
-  wires always leaves one out (PR #89, two review rounds).
+  wires always leaves one out (PR #89, two review rounds). `connected` is met
+  by any one pair, so give a part `max: 1` or use `eachConnected`; otherwise a
+  spare instance can satisfy a rule the working one does not.
 
 ## Invariants
 

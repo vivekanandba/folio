@@ -945,7 +945,7 @@ const quorum: SimModel = {
     state.scalars.writeAvail = atLeastUp(n, w, pUp)
     state.scalars.serving = (canRead ? 1 : 0) + (canWrite ? 1 : 0)
     state.scalars.up = up
-    // The chart holds its last value rather than drawing a 0 nobody measured.
+    // While nothing is sampled the chart holds the last figure it had.
     push(state, 'stale', state.scalars.stale ?? state.series.stale?.at(-1) ?? 0)
     push(state, 'up', up)
     state.t += dt
