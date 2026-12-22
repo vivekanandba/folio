@@ -6,4 +6,4 @@
 - [x] 2. Concepts ×4 and sessions
 - [x] 3. Lab and blueprint tests
 - [x] 4. Baselines
-- [ ] 5. Ship
+- [x] 5. Ship — with its sister pack in one PR, 2 review rounds before opening

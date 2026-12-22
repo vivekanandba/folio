@@ -67,7 +67,7 @@ const FROM_PROMPT: Record<string, (n: number[]) => number> = {
   'rag-window-tokens': ([keep, window, perSentence]) => keep * (2 * window + 1) * perSentence,
 }
 
-test('the drills listed above follow from the numbers in their prompts, and no slider starts on one', () => {
+test('the drills listed above follow from the numbers in their prompts', () => {
   const seen = new Set<string>()
   for (const key of concepts) {
     const [p, c] = key.split('::')
@@ -78,10 +78,21 @@ test('the drills listed above follow from the numbers in their prompts, and no s
       seen.add(dr.id)
       const numbers = (dr.prompt.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((x) => Number(x.replace(/,/g, '')))
       assert.ok(Math.abs(dr.answer - solve(numbers)) < 1e-9, `${dr.id}: "${dr.prompt}" → ${dr.answer}`)
-      const start = (dr.min + dr.max) / 2
-      // 2.5 × tolerance is where partial credit ends (src/gauntlet/drill.ts).
-      assert.ok(Math.abs(start - dr.answer) / dr.answer > dr.tolerance * 2.5, `${dr.id}: untouched at ${start}, answer ${dr.answer}`)
     }
   }
   assert.deepEqual([...seen].sort(), Object.keys(FROM_PROMPT).sort(), 'every listed drill was minted')
+})
+
+test('a drill nobody touched earns nothing, on any day', () => {
+  // The slider starts at `min` (src/gauntlet/drill.ts); partial credit reaches
+  // 2.5 × tolerance. Starting halfway, ten drills were sometimes "close" and
+  // three sometimes right before anyone moved the slider.
+  for (const key of concepts) {
+    const [p, c] = key.split('::')
+    for (let d = 0; d < 400; d++) {
+      const dr = dailyDrill(p, c, `day-${d}`)!
+      const relErr = Math.abs(dr.min - dr.answer) / Math.abs(dr.answer)
+      assert.ok(relErr > dr.tolerance * 2.5, `${dr.id}: untouched at ${dr.min}, answer ${dr.answer}`)
+    }
+  }
 })
