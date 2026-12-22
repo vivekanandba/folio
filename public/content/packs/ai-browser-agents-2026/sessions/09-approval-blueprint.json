@@ -122,5 +122,5 @@
       "label": "No other way to the card or the booking"
     }
   ],
-  "debrief": "Follow the path of a hidden instruction: page → browser → agent → preview, and there it ends, with you. The agent can be persuaded as much as anyone likes; it has no wire to the booking.\n\nTwo weak points remain. The agent can still do harm on the allowed sites, so don't be signed in there. And a person can click \"yes\" without reading: so the preview has to say exactly what will be booked, and the booking step has to book exactly that."
+  "debrief": "Follow the path of a hidden instruction: page → browser → agent → preview, and there it ends, with you. The agent can be persuaded as much as anyone likes; it has no wire to the booking.\n\nTwo weak points remain. The agent can still do harm on the allowed sites, so don't be signed in there unless the task needs it. And a person can click \"yes\" without reading: so the preview has to say exactly what will be booked, and the booking step has to book exactly that."
 }

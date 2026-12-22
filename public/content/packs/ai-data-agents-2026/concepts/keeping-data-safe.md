@@ -34,7 +34,7 @@ That the value comes from the **model** makes it no better. The model got it fro
 
 ## Architect's move
 
-- Log in with the agent's account yourself and try to delete a row from a **test table made for this**. The refusal is your proof.
+- Log in with the agent's account yourself and run `DELETE FROM orders WHERE 1 = 0`, for each table it can read. That matches no row, so nothing is lost even if it's allowed. "Permission denied" is your proof.
 - Rights for the agent: those of the person asking, never more.
 
 
