@@ -13,7 +13,7 @@
     "limit": 10,
     "rate": 0.1
   },
-  "briefing": "Press **Burst across an edge** and wait: eleven events arrive, the window ends in the middle of them, and no alarm. Fix it. See **two bursts whole**, split **none**, and keep at most **two windows open at once**, because memory is not free. Moving a knob starts the count again.",
+  "briefing": "Press **Burst across an edge** and wait: eleven events arrive, the window ends in the middle of them, and no alarm. Fix it. See **two bursts whole**, split **none**, and keep at most **two windows open at once**, because memory is not free. Moving a knob starts the count again. A second burst waits until the first is out of every window, so give it a few seconds.",
   "goals": [
     {
       "metric": "whole",

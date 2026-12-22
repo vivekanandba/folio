@@ -1133,7 +1133,7 @@ const windows: SimModel = {
     // the very end of a window would slip into the next one.
     const now = Math.round((from + dt) * 1000) / 1000
 
-    const setting = `${size}/${hop}/${limit}`
+    const setting = `${size}/${hop}/${limit}/${params.rate ?? 0.1}`
     if (setting !== state.scratch.setting) {
       if (state.scratch.setting !== '') {
         state.scratch.events = []

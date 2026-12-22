@@ -392,6 +392,14 @@ test('windows: a knob moved mid-run starts the count again, so old catches never
   assert.equal(s.scalars.whole, 1)
   press.apply(s, p) // in flight, aimed at an edge that is about to move
   p.hop = 10
+  m.step(s, p, 0.1)
+  assert.deepEqual([s.scalars.sliding, s.scalars.whole], [0, 0], 'the old stream is gone at once')
+  p.rate = 2
+  for (let i = 0; i < 300; i++) m.step(s, p, 0.1)
+  assert.ok(s.scalars.peak > 0)
+  p.rate = 0
+  m.step(s, p, 0.1)
+  assert.equal(s.scalars.peak, 0, 'the traffic knob starts afresh too')
   for (let i = 0; i < 600; i++) m.step(s, p, 0.1)
   assert.deepEqual([s.scalars.whole, s.scalars.split, s.scalars.peak, s.scalars.alarms], [0, 0, 0, 0])
 })

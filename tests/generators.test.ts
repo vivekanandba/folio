@@ -62,7 +62,7 @@ const FROM_PROMPT: Record<string, (n: number[]) => number> = {
   'sw-split': ([limit]) => 2 * limit,
 }
 
-test('drill answers follow from the numbers in their prompts, and no slider starts on one', () => {
+test('the drills listed above follow from the numbers in their prompts, and no slider starts on one', () => {
   const seen = new Set<string>()
   for (const key of concepts) {
     const [p, c] = key.split('::')
