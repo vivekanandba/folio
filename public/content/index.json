@@ -174,8 +174,20 @@
       "sysarch-lss-2026::quality-attributes"
     ],
     [
+      "sysarch-data-2026::load-balancing",
+      "sysarch-streams-2026::design-method"
+    ],
+    [
       "sysarch-data-2026::message-brokers",
       "sysarch-lss-2026::api-design"
+    ],
+    [
+      "sysarch-data-2026::message-brokers",
+      "sysarch-streams-2026::batch-and-lambda"
+    ],
+    [
+      "sysarch-data-2026::replication-and-cap",
+      "sysarch-streams-2026::design-method"
     ],
     [
       "sysarch-lss-2026::api-design",
@@ -192,6 +204,22 @@
     [
       "sysarch-lss-2026::quality-attributes",
       "sysarch-lss-2026::what-is-architecture"
+    ],
+    [
+      "sysarch-streams-2026::batch-and-lambda",
+      "sysarch-streams-2026::late-events"
+    ],
+    [
+      "sysarch-streams-2026::batch-and-lambda",
+      "sysarch-streams-2026::stream-windows"
+    ],
+    [
+      "sysarch-streams-2026::design-method",
+      "sysarch-streams-2026::marketplace-design"
+    ],
+    [
+      "sysarch-streams-2026::late-events",
+      "sysarch-streams-2026::stream-windows"
     ]
   ]
 }

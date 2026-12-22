@@ -1,0 +1,54 @@
+{
+  "id": "batch-lambda-explainer",
+  "kind": "explainer",
+  "title": "Right tomorrow, or roughly right now",
+  "conceptIds": [
+    "batch-and-lambda"
+  ],
+  "intro": "Two ways to answer a question about a mountain of data, and one way to have both.",
+  "steps": [
+    {
+      "title": "Too much, too many kinds, too fast",
+      "body": "Data is \"big\" when an ordinary application cannot cope with its **volume**, its **variety** or its **velocity**. Any one of the three is enough."
+    },
+    {
+      "title": "Batch: take your time",
+      "body": "Collect everything. Once a night, work through all of it. The answer is thorough and hours old.\n\nAnd if the code was wrong, the raw data is still there. Fix it and run it again."
+    },
+    {
+      "title": "Real time: answer now",
+      "body": "Handle each event as it lands. The answer is seconds old and knows only the recent past. Good for alarms, poor for \"how has this changed over three years?\""
+    },
+    {
+      "title": "Lambda: two roads, one answer",
+      "body": "Send every event down **both**. The batch road builds accurate views of everything up to the last run. The fast road covers the hours since. A **serving layer** adds them together when somebody asks.",
+      "viz": {
+        "type": "annotated",
+        "title": "A question at 22:00; last batch run finished at 20:00",
+        "prompt": "Tap each part of the day.",
+        "points": [
+          {
+            "label": "Until 20:00",
+            "value": 4,
+            "note": "From the batch views: complete and accurate."
+          },
+          {
+            "label": "20:00 to 22:00",
+            "value": 3,
+            "note": "From the speed views: recent and good enough."
+          },
+          {
+            "label": "At the next batch run",
+            "value": 2,
+            "note": "The speed layer's share is replaced by the accurate version, and any small errors go with it."
+          }
+        ]
+      }
+    },
+    {
+      "title": "What it costs",
+      "body": "The same calculation, written twice, for two engines, and kept equal for years. That is why the first question is always: *how old may this answer be?*"
+    }
+  ],
+  "recap": "**Batch is deep and late; real time is fresh and shallow; lambda runs both.**\n\n- Keep raw data: it makes every bug repairable.\n- Batch layer for truth, speed layer for the gap, serving layer to merge.\n- Two code paths is a real cost. Be sure you need them."
+}

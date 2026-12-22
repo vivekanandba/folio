@@ -1,0 +1,61 @@
+{
+  "id": "which-clock-classify",
+  "kind": "classify",
+  "title": "When it happened, or when it arrived?",
+  "conceptIds": [
+    "late-events"
+  ],
+  "intro": "For each window, which time should decide where an event belongs?",
+  "buckets": [
+    {
+      "id": "event",
+      "label": "When it happened",
+      "hint": "The answer describes the world",
+      "tone": "cool"
+    },
+    {
+      "id": "arrival",
+      "label": "When it arrived",
+      "hint": "The answer describes what is reaching us now",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Share trades per minute, for the official record",
+      "bucketId": "event"
+    },
+    {
+      "id": "c2",
+      "text": "Steps per day from a watch that syncs once each evening",
+      "bucketId": "event"
+    },
+    {
+      "id": "c3",
+      "text": "Sales on Black Friday, including tills that were offline",
+      "bucketId": "event"
+    },
+    {
+      "id": "c4",
+      "text": "Temperature per hour, from sensors with a poor signal",
+      "bucketId": "event"
+    },
+    {
+      "id": "c5",
+      "text": "Block a client sending more than 100 requests a minute",
+      "bucketId": "arrival"
+    },
+    {
+      "id": "c6",
+      "text": "How many messages a second is our server receiving?",
+      "bucketId": "arrival"
+    },
+    {
+      "id": "c7",
+      "text": "Start another worker when the incoming flow gets too heavy",
+      "bucketId": "arrival"
+    }
+  ],
+  "debrief": "If the thing you measure is **out there**, use the time it happened: a step walked at noon belongs to noon even if the watch syncs at ten in the evening. If the thing you measure is **your own load**, use arrival: a thousand old events landing at once are a thousand events your server must survive now."
+}

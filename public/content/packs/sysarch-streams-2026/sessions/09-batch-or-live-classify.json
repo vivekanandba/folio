@@ -1,0 +1,72 @@
+{
+  "id": "batch-or-live-classify",
+  "kind": "classify",
+  "title": "How old may the answer be?",
+  "conceptIds": [
+    "batch-and-lambda"
+  ],
+  "intro": "Three ways to run it. Choose the simplest one that is good enough.",
+  "buckets": [
+    {
+      "id": "batch",
+      "label": "Batch",
+      "hint": "Hours old is fine",
+      "tone": "cool"
+    },
+    {
+      "id": "live",
+      "label": "Real time",
+      "hint": "Seconds matter, recent data is enough",
+      "tone": "warm"
+    },
+    {
+      "id": "both",
+      "label": "Both, merged",
+      "hint": "Needs the long history and the last minutes together",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Rebuild a search index from every page we have crawled",
+      "bucketId": "batch"
+    },
+    {
+      "id": "c2",
+      "text": "Monthly revenue report for the board",
+      "bucketId": "batch"
+    },
+    {
+      "id": "c3",
+      "text": "Star ratings that weigh ten years of reviews",
+      "bucketId": "batch"
+    },
+    {
+      "id": "c4",
+      "text": "Wake someone when errors jump",
+      "bucketId": "live"
+    },
+    {
+      "id": "c5",
+      "text": "Show the current share price",
+      "bucketId": "live"
+    },
+    {
+      "id": "c6",
+      "text": "Is this hour's traffic unusual compared with the same hour over the past year?",
+      "bucketId": "both"
+    },
+    {
+      "id": "c7",
+      "text": "Set taxi prices from where cars are now and how busy this street usually is",
+      "bucketId": "both"
+    },
+    {
+      "id": "c8",
+      "text": "Total ad clicks for the last 24 hours, correct to the minute",
+      "bucketId": "both"
+    }
+  ],
+  "debrief": "Most requests that say \"real time\" mean \"I don't want to wait until next week\", and batch every hour would delight them. The last three really do need both: each compares or adds **now** and **then** in a single answer. Those are the ones worth building two paths for."
+}

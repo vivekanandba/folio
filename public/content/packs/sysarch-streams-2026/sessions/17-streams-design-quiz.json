@@ -1,0 +1,113 @@
+{
+  "id": "streams-design-quiz",
+  "kind": "quiz",
+  "title": "Streams, big data and design — check what stuck",
+  "conceptIds": [
+    "stream-windows",
+    "late-events",
+    "batch-and-lambda",
+    "design-method",
+    "marketplace-design"
+  ],
+  "intro": "Nine questions across all five topics.",
+  "questions": [
+    {
+      "prompt": "In which window is every event counted exactly once, whoever sent it?",
+      "choices": [
+        "Tumbling",
+        "Hopping",
+        "Sliding"
+      ],
+      "answerIndex": 0,
+      "explanation": "Tumbling windows sit end to end. In the other two, windows overlap, so one event is counted in several."
+    },
+    {
+      "prompt": "Windows are 60 seconds long and a new one starts every 90 seconds. What happens?",
+      "choices": [
+        "Results come more often",
+        "Some events are never counted",
+        "Every event is counted twice",
+        "It is a tumbling window"
+      ],
+      "answerIndex": 1,
+      "explanation": "After each window there is a 30-second gap that no window covers."
+    },
+    {
+      "prompt": "Your session windows close after 1 minute of quiet, and people often read an article for 5. What will the figures show?",
+      "choices": [
+        "Too few, very long visits",
+        "Too many, very short visits",
+        "The right number of visits",
+        "No visits at all"
+      ],
+      "answerIndex": 1,
+      "explanation": "Each long read ends the session, and the next click starts a new one. One visit is reported as several."
+    },
+    {
+      "prompt": "What does a grace period look at when it decides whether an event is too late?",
+      "choices": [
+        "When the event happened",
+        "When the event arrived",
+        "The newest event seen so far",
+        "How big the window is"
+      ],
+      "answerIndex": 1,
+      "explanation": "It holds the door for a fixed time after the window ends. The watermark is the one that watches the newest event time."
+    },
+    {
+      "prompt": "A bug has made last month's totals wrong. Why is that less of a disaster in a batch system?",
+      "choices": [
+        "Batch code has fewer bugs",
+        "The raw data was kept, so you can fix the code and run it again",
+        "Batch results are never shown to users",
+        "The speed layer corrects them"
+      ],
+      "answerIndex": 1,
+      "explanation": "Results can be thrown away and rebuilt as long as the original events are still there."
+    },
+    {
+      "prompt": "In a lambda architecture, what is the speed layer for?",
+      "choices": [
+        "Making the batch job run faster",
+        "Covering events since the last batch run",
+        "Storing the raw data",
+        "Correcting errors in the batch views"
+      ],
+      "answerIndex": 1,
+      "explanation": "It fills the gap between the last batch run and now. The batch layer corrects *it*, not the other way round."
+    },
+    {
+      "prompt": "Why is login a POST and not a GET?",
+      "choices": [
+        "POST is faster",
+        "A GET would put the credentials in the address, where they get logged",
+        "GET cannot reach a database",
+        "Browsers do not cache POST pages, so they load sooner"
+      ],
+      "answerIndex": 1,
+      "explanation": "Addresses end up in histories and logs. A POST carries the credentials in the body, and HTTPS protects them on the way."
+    },
+    {
+      "prompt": "Comments are sharded by comment number. Showing one post's comments is slow. What is the better shard key?",
+      "choices": [
+        "A random number",
+        "The post, then the comment",
+        "The time of day",
+        "The commenter"
+      ],
+      "answerIndex": 1,
+      "explanation": "Then all of one post's comments live together, and the page asks one shard instead of every shard."
+    },
+    {
+      "prompt": "A shop runs its stock service CP and its product pages AP. Is that a contradiction?",
+      "choices": [
+        "Yes, a system must choose one",
+        "No, the choice is made for each kind of data",
+        "Yes, unless they use the same database",
+        "No, because CAP does not apply to shops"
+      ],
+      "answerIndex": 1,
+      "explanation": "Selling the last item twice does harm; showing a slightly old description does not. Each kind of data gets the promise it needs."
+    }
+  ]
+}

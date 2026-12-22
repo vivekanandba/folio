@@ -1061,10 +1061,12 @@ const replication: SimModel = {
  * `hop` seconds; an alarm fires when a window holds more than `limit` events.
  * hop = size is a tumbling window. The burst button drops limit + 1 events
  * astride the next window edge: enough to matter, and split in two by any
- * cut that falls in the middle of it. A sliding window, re-counted at every
- * step, is drawn beside it for comparison.                                  */
+ * cut that falls in the middle of it. A burst is "whole" when one window held
+ * all of it, whatever else was in that window. Moving a knob starts the count
+ * again and drops bursts still on their way: they were aimed at old edges.
+ * A sliding window, re-counted at every step, is drawn for comparison.      */
 const BURST_HALF_S = 1 // a burst spans one second either side of the edge
-interface Burst { at: number; caught: boolean }
+interface Burst { at: number; events: number[]; whole: boolean }
 const windows: SimModel = {
   id: 'windows',
   title: 'Windows over a stream',
@@ -1081,8 +1083,8 @@ const windows: SimModel = {
   readouts: [
     { key: 'result', label: 'Last window result', decimals: 0 },
     { key: 'peak', label: 'Highest true count', decimals: 0 },
-    { key: 'caught', label: 'Bursts caught', decimals: 0 },
-    { key: 'missed', label: 'Bursts missed', decimals: 0 },
+    { key: 'whole', label: 'Bursts seen whole', decimals: 0 },
+    { key: 'split', label: 'Bursts split', decimals: 0 },
     { key: 'copies', label: 'Windows open at once', decimals: 0 },
   ],
   actions: [
@@ -1096,9 +1098,9 @@ const windows: SimModel = {
         const at = Math.ceil((state.t + BURST_HALF_S + 0.2) / hop) * hop
         const bursts = state.scratch.bursts as Burst[]
         if (bursts.some((b) => Math.abs(b.at - at) < 2 * BURST_HALF_S)) return // one per edge
-        bursts.push({ at, caught: false })
-        const coming = state.scratch.coming as number[]
-        for (let i = 0; i < n; i++) coming.push(at - BURST_HALF_S + ((i + 0.5) * 2 * BURST_HALF_S) / n)
+        const events = Array.from({ length: n }, (_, i) => at - BURST_HALF_S + ((i + 0.5) * 2 * BURST_HALF_S) / n)
+        bursts.push({ at, events, whole: false })
+        ;(state.scratch.coming as number[]).push(...events)
       },
     },
   ],
@@ -1109,8 +1111,9 @@ const windows: SimModel = {
     s.scratch.bursts = [] as Burst[]
     s.scratch.result = 0
     s.scratch.peak = 0
-    s.scratch.caught = 0
-    s.scratch.missed = 0
+    s.scratch.whole = 0
+    s.scratch.split = 0
+    s.scratch.setting = ''
     return s
   },
   step(state, params, dt) {
@@ -1121,6 +1124,18 @@ const windows: SimModel = {
     // On a 1 ms grid, because 0.1 added fifty times is not 5 and an event at
     // the very end of a window would slip into the next one.
     const now = Math.round((from + dt) * 1000) / 1000
+
+    const setting = `${size}/${hop}/${limit}`
+    if (setting !== state.scratch.setting) {
+      if (state.scratch.setting !== '') {
+        state.scratch.bursts = []
+        state.scratch.coming = []
+        state.scratch.whole = 0
+        state.scratch.split = 0
+        state.scratch.peak = 0
+      }
+      state.scratch.setting = setting
+    }
 
     let events = state.scratch.events as number[]
     if (Math.random() < (params.rate ?? 0.1) * dt) events.push(from + Math.random() * dt)
@@ -1135,22 +1150,19 @@ const windows: SimModel = {
     const edge = Math.floor(now / hop) * hop
     const bursts = state.scratch.bursts as Burst[]
     if (edge > from) {
-      const count = events.filter((t) => t > edge - size && t <= edge).length
-      state.scratch.result = count
-      if (count > limit) {
-        for (const b of bursts) {
-          // Credit the burst only when this window overlaps it.
-          if (!b.caught && edge > b.at - BURST_HALF_S && edge - size < b.at + BURST_HALF_S) {
-            b.caught = true
-            state.scratch.caught = (state.scratch.caught as number) + 1
-          }
+      const inside = (t: number): boolean => t > edge - size && t <= edge
+      state.scratch.result = events.filter(inside).length
+      for (const b of bursts) {
+        if (!b.whole && b.events.every(inside)) {
+          b.whole = true
+          state.scratch.whole = (state.scratch.whole as number) + 1
         }
       }
     }
-    // A burst no later window can reach has been missed for good.
+    // No later window can reach it: it was cut by every one that did.
     state.scratch.bursts = bursts.filter((b) => {
       const over = now > b.at + BURST_HALF_S + size + hop
-      if (over && !b.caught) state.scratch.missed = (state.scratch.missed as number) + 1
+      if (over && !b.whole) state.scratch.split = (state.scratch.split as number) + 1
       return !over
     })
 
@@ -1159,8 +1171,8 @@ const windows: SimModel = {
     state.scalars.sliding = sliding
     state.scalars.result = state.scratch.result as number
     state.scalars.peak = state.scratch.peak as number
-    state.scalars.caught = state.scratch.caught as number
-    state.scalars.missed = state.scratch.missed as number
+    state.scalars.whole = state.scratch.whole as number
+    state.scalars.split = state.scratch.split as number
     state.scalars.copies = Math.ceil(size / hop)
     push(state, 'sliding', sliding)
     push(state, 'result', state.scalars.result)

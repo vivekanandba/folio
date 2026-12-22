@@ -1,0 +1,32 @@
+{
+  "id": "method-explainer",
+  "kind": "explainer",
+  "title": "Five steps, in this order",
+  "conceptIds": [
+    "design-method"
+  ],
+  "intro": "Somebody says: \"Design something like Reddit.\" Do not draw anything yet.",
+  "steps": [
+    {
+      "title": "1. Ask",
+      "body": "What can people do? How many are they? What must never happen? A vague request hides several different systems, and questions are the cheapest way to find out which one is wanted."
+    },
+    {
+      "title": "2. Write the two lists",
+      "body": "**What it does:** post, comment, vote, see what is popular today.\n**How well:** millions of users, 99% of requests under 500 ms, 99.9% available, never lose a post, old vote counts are fine.\n\nThe second list is what shapes the architecture."
+    },
+    {
+      "title": "3. The API",
+      "body": "Name the things: users, posts, comments, votes, images. Give each an address. Choose a method for each action. **Page every list** from the first day."
+    },
+    {
+      "title": "4. Make it work",
+      "body": "Draw the simplest set of services that does everything on the first list. Ignore scale for now. Solve the hard modelling problems here, such as how to stop someone voting twice."
+    },
+    {
+      "title": "5. Make it good, one quality at a time",
+      "body": "Go down the second list. For **speed**: cache, CDN, index. For **availability**: replicas, a second site. Each box you add must answer to a line in the requirements. If it does not, take it out."
+    }
+  ],
+  "recap": "**Ask → two lists → API → make it work → make it good.**\n\n- The quality list drives the design.\n- Get it working on paper before making it scale.\n- One quality at a time, and every box has a reason."
+}

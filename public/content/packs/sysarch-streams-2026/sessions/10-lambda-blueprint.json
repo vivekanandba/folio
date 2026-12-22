@@ -1,0 +1,132 @@
+{
+  "id": "lambda-blueprint",
+  "kind": "blueprint",
+  "title": "Wire a lambda architecture",
+  "conceptIds": [
+    "batch-and-lambda"
+  ],
+  "intro": "Every event takes two roads. Only one place answers questions.",
+  "briefing": "Events must reach **both** the raw store and the broker. The **batch job** builds its views from the raw store; the **speed job** builds its views from the broker. The **serving layer** reads both sets of views, and it is the only thing the dashboard talks to.",
+  "parts": [
+    {
+      "id": "events",
+      "label": "Events",
+      "fixed": true
+    },
+    {
+      "id": "raw",
+      "label": "Raw data store",
+      "max": 1
+    },
+    {
+      "id": "batch",
+      "label": "Batch job",
+      "max": 1
+    },
+    {
+      "id": "bviews",
+      "label": "Batch views",
+      "max": 1
+    },
+    {
+      "id": "broker",
+      "label": "Broker",
+      "max": 1
+    },
+    {
+      "id": "speed",
+      "label": "Speed job",
+      "max": 1
+    },
+    {
+      "id": "sviews",
+      "label": "Real-time views",
+      "max": 1
+    },
+    {
+      "id": "serving",
+      "label": "Serving layer",
+      "max": 1
+    },
+    {
+      "id": "dash",
+      "label": "Dashboard",
+      "fixed": true
+    }
+  ],
+  "rules": [
+    {
+      "rule": "connected",
+      "a": "events",
+      "b": "raw",
+      "label": "Every event is kept, raw"
+    },
+    {
+      "rule": "connected",
+      "a": "raw",
+      "b": "batch",
+      "label": "The batch job reads the full history"
+    },
+    {
+      "rule": "connected",
+      "a": "batch",
+      "b": "bviews",
+      "label": "…and rebuilds its views"
+    },
+    {
+      "rule": "connected",
+      "a": "events",
+      "b": "broker",
+      "label": "The same events go down the fast road"
+    },
+    {
+      "rule": "connected",
+      "a": "broker",
+      "b": "speed",
+      "label": "The speed job reads them as they land"
+    },
+    {
+      "rule": "connected",
+      "a": "speed",
+      "b": "sviews",
+      "label": "…and updates its views"
+    },
+    {
+      "rule": "connected",
+      "a": "bviews",
+      "b": "serving",
+      "label": "Serving reads the accurate past"
+    },
+    {
+      "rule": "connected",
+      "a": "sviews",
+      "b": "serving",
+      "label": "Serving reads the recent rest"
+    },
+    {
+      "rule": "connected",
+      "a": "serving",
+      "b": "dash",
+      "label": "The dashboard asks one place"
+    },
+    {
+      "rule": "noDirect",
+      "a": "dash",
+      "b": "sviews",
+      "label": "The dashboard never reads the fast half alone"
+    },
+    {
+      "rule": "noDirect",
+      "a": "dash",
+      "b": "bviews",
+      "label": "…nor the old half alone"
+    },
+    {
+      "rule": "noDirect",
+      "a": "speed",
+      "b": "bviews",
+      "label": "The speed job never touches the accurate views"
+    }
+  ],
+  "debrief": "The refused wires are the ones that spoil it. **Dashboard → one set of views** is quick to add, and shows people half a number: either everything before the last batch run is missing, or everything after it. **Speed job → batch views** lets rough results leak into the views you trust.\n\nThe raw store is what makes it all recoverable. Delete every view on this board and you can rebuild them; delete the raw store and you cannot."
+}

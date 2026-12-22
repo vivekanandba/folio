@@ -1,0 +1,46 @@
+{
+  "id": "silent-alarm-detective",
+  "kind": "detective",
+  "title": "The alarm that slept through the outage",
+  "conceptIds": [
+    "stream-windows"
+  ],
+  "intro": "The rule is \"alert on more than 10 errors per hour\". On Tuesday a customer reports an outage. The alarm was silent.",
+  "meterLabel": "Evidence for a cause",
+  "facts": [
+    {
+      "label": "The error log",
+      "value": "11 errors between 13:52 and 14:06.",
+      "signal": 4
+    },
+    {
+      "label": "The hourly table",
+      "value": "13:00–14:00: 5 errors. 14:00–15:00: 6 errors.",
+      "signal": 4
+    },
+    {
+      "label": "The alert rule",
+      "value": "Written correctly: more than 10 in one window.",
+      "signal": 2
+    },
+    {
+      "label": "Delivery",
+      "value": "A test alert sent on Wednesday reached the phone within seconds.",
+      "signal": 2
+    },
+    {
+      "label": "The error pipeline",
+      "value": "All 11 errors arrived on time and in order.",
+      "signal": 1
+    }
+  ],
+  "question": "Why was the alarm silent?",
+  "choices": [
+    "The threshold was too high for this service",
+    "The errors arrived late and were dropped",
+    "The burst straddled the hour, so each window saw only part of it",
+    "The alert was sent but not delivered"
+  ],
+  "answerIndex": 2,
+  "debrief": "Eleven errors in fourteen minutes is over the limit by any sensible reading, but the hour ended in the middle. **5 + 6 = 11, and neither 5 nor 6 is more than 10.**\n\nLowering the threshold would hide the symptom and add false alarms on quiet days. The rule means \"in any hour\", and tumbling windows answer \"in each clock hour\". Use a one-hour window that starts anew every few minutes."
+}

@@ -1,0 +1,54 @@
+{
+  "id": "late-explainer",
+  "kind": "explainer",
+  "title": "The event that arrived after closing time",
+  "conceptIds": [
+    "late-events"
+  ],
+  "intro": "Events travel. Some travel slowly.",
+  "steps": [
+    {
+      "title": "Three times, one event",
+      "body": "A trade **happens** at 0:57. It **arrives** at 1:11. It is **processed** at 1:12. Ask \"how many trades in the first minute?\" and the answer depends on which of the three you use."
+    },
+    {
+      "title": "Choose the clock",
+      "body": "Describing the world? Use the time it **happened**. Protecting your own server? Use the time it **arrived**: it does not matter when the request was written, only that it is here now."
+    },
+    {
+      "title": "The awkward guest",
+      "body": "Use event time and you get latecomers: events that belong to a window you have already closed. You can turn them away, hold the door for a set time, or watch the queue outside.\n\nTurning away is **dropping**. Holding the door is a **grace period**. Watching the queue is a **watermark**."
+    },
+    {
+      "title": "How a watermark thinks",
+      "body": "It ignores the clock on the wall. It looks at the newest event so far and subtracts a margin: *\"I have seen 1:01, so I trust that everything before 0:51 is in.\"* The 1:00 window can close once that trusted time reaches 1:00.",
+      "viz": {
+        "type": "annotated",
+        "title": "Watermark of 10 s, window ends at 1:00",
+        "prompt": "Tap each moment.",
+        "points": [
+          {
+            "label": "Newest seen: 0:59",
+            "value": 4,
+            "note": "0:49 trusted. The window stays open."
+          },
+          {
+            "label": "Newest seen: 1:09",
+            "value": 4,
+            "note": "0:59 trusted. Still open."
+          },
+          {
+            "label": "Newest seen: 1:20",
+            "value": 1,
+            "note": "1:10 trusted. Closed."
+          }
+        ]
+      }
+    },
+    {
+      "title": "No free answer",
+      "body": "Wait longer and you count more and answer later. Wait less and you answer sooner and lose some. Measure how late your events really are, then choose, and always count what you dropped."
+    }
+  ],
+  "recap": "**Pick the clock, then pick how to treat latecomers.**\n\n- Event time describes the world; arrival time protects the server.\n- Grace period: closes by the clock on the wall.\n- Watermark: closes when the data itself has moved on.\n- Completeness and speed pull against each other."
+}
