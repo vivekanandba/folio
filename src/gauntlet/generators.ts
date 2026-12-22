@@ -174,6 +174,47 @@ const TEMPLATES: Record<string, Template[]> = {
     },
   ],
 
+  'sysarch-streams-2026::stream-windows': [
+    {
+      id: 'sw-copies',
+      make(rand) {
+        const hop = pick(rand, [5, 10, 15, 30])
+        const answer = pick(rand, [2, 4, 6, 12])
+        const size = hop * answer
+        return {
+          id: 'sw-copies',
+          prompt: `Windows are ${size} seconds long and a new one starts every ${hop} seconds. How many windows does one event land in?`,
+          unit: 'windows',
+          min: 0,
+          max: 20,
+          step: 1,
+          answer,
+          tolerance: 0.01,
+          debrief: `${size} ÷ ${hop} = **${answer}**. That is the price of a hopping window: each event is kept and counted ${answer} times over, in exchange for a fresh result every ${hop} seconds.`,
+        }
+      },
+    },
+    {
+      id: 'sw-split',
+      make(rand) {
+        const limit = pick(rand, [10, 20, 50, 100])
+        // Each half can hold exactly the limit without tripping it.
+        const answer = 2 * limit
+        return {
+          id: 'sw-split',
+          prompt: `An alarm fires when a tumbling window holds more than ${limit} errors. What is the largest burst, falling across one window edge, that can pass without any alarm?`,
+          unit: 'errors',
+          min: 0,
+          max: limit * 5,
+          step: 1,
+          answer,
+          tolerance: 0.02,
+          debrief: `${limit} on each side of the edge: **${answer}**, twice the limit, and neither window has *more than* ${limit}. A window that overlaps the edge would have seen them together.`,
+        }
+      },
+    },
+  ],
+
   // ——— LLM Inference (vLLM) ———
   'ai-vllm-inf-2026::kv-cache-memory': [
     {

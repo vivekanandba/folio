@@ -38,7 +38,11 @@
    stale share are monotone in the lag; a leader kill loses exactly the
    backlog (none when sync) and a follower is promoted within 3 s; with no
    follower there is no promotion. *(sim-models: "replication")*
-9. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
+9. `windows`: a burst of limit + 1 astride an edge is missed when hop = size
+   and caught for every whole hop from 1 to size − 1; the true sliding count
+   always sees it. Each burst is counted once, caught or missed.
+   *(sim-models: "windows")*
+10. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
    model's teachable window must survive that (e.g. sipVsLump runs at 1s ≈ 3
    months for this reason). *(convention; enforced by authoring review)*
 

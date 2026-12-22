@@ -290,3 +290,57 @@ test('failover lab: only waiting for near followers wins, whatever is changed or
   assert.equal(attempt({ lagMs: 50 }, 1, { sync: 1 }), false, 'nor does starting to wait once the writes are gone')
   assert.equal(attempt({ sync: 1, lagMs: 50 }), true)
 })
+
+/** One burst astride an edge with no other traffic, run until it is settled. */
+function burst(size: number, hop: number) {
+  const m = SIM_MODELS.windows
+  const p = { size, hop, limit: 10, rate: 0 }
+  const s = m.init(p)
+  for (let i = 0; i < 30; i++) m.step(s, p, 0.1) // the engine seeds 3 s
+  const press = () => m.actions!.find((a) => a.id === 'burst')!.apply(s, p)
+  press()
+  press() // a second press before the same edge adds nothing
+  for (let i = 0; i < 1000; i++) m.step(s, p, 0.1)
+  return s.scalars
+}
+
+test('windows: a tumbling window splits the burst; any overlap of a second or more catches it', () => {
+  for (const size of [4, 10, 20]) {
+    const tumbling = burst(size, size)
+    assert.equal(tumbling.peak, 11, 'the burst really was over the limit')
+    assert.deepEqual([tumbling.caught, tumbling.missed], [0, 1], `size ${size}: split in two`)
+    for (let hop = 1; hop < size; hop++) {
+      const b = burst(size, hop)
+      assert.deepEqual([b.caught, b.missed], [1, 0], `size ${size} hop ${hop}`)
+      assert.equal(b.copies, Math.ceil(size / hop))
+    }
+  }
+})
+
+test('windows: every event lands in exactly one tumbling window', () => {
+  const m = SIM_MODELS.windows
+  const p = { size: 5, hop: 5, limit: 30, rate: 0 }
+  const s = m.init(p)
+  s.scratch.coming = [0.05, 4.95, 5, 5.05, 9.99, 12] // 5 closes the first window
+  const seen: number[] = []
+  for (let i = 1; i <= 150; i++) {
+    m.step(s, p, 0.1)
+    if (i % 50 === 0) seen.push(s.scalars.result)
+  }
+  assert.deepEqual(seen, [3, 2, 1])
+})
+
+test('windows lab: only an overlap that keeps at most two windows open wins', () => {
+  const lab = loadLab('sysarch-streams-2026/sessions/03-boundary-lab.json')
+  const attempt = (hop: number) => {
+    const m = SIM_MODELS[lab.model]
+    const p = { ...lab.params, hop, rate: 0 }
+    const s = m.init(p)
+    for (let round = 0; round < 2; round++) {
+      m.actions!.find((a) => a.id === 'burst')!.apply(s, p)
+      for (let i = 0; i < 500; i++) m.step(s, p, 0.1)
+    }
+    return met(lab, s, p) === lab.goals.length
+  }
+  assert.deepEqual([...Array(12).keys()].map((i) => i + 1).filter(attempt), [5, 6, 7, 8, 9])
+})
