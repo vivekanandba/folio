@@ -525,3 +525,42 @@ test('review-queue lab: won by the limit alone, at 13 or less', () => {
     }
   }
 })
+
+test('threshold: the line trades one mistake for the other; the share moves precision alone', () => {
+  const at = (p: Record<string, number>) => run('threshold', p, 0.1).scalars
+  const close = (a: number, b: number, e = 1e-4) => assert.ok(Math.abs(a - b) < e, `${a} vs ${b}`)
+  close(at({ line: 40 }).falseAlarm, 50)
+  close(at({ line: 60, gap: 20 }).recall, 50)
+  close(at({ line: 48 }).falseAlarm, 15.8655) // one spread above: a textbook value
+  close(at({ line: 32 }).falseAlarm, 84.1345)
+  for (let line = 21; line <= 100; line++) {
+    const [low, high] = [at({ line: line - 1 }), at({ line })]
+    assert.ok(high.falseAlarm < low.falseAlarm && high.recall < low.recall, `line ${line}`)
+  }
+  const [rare, common] = [at({ share: 1 }), at({ share: 50 })]
+  assert.equal(rare.falseAlarm, common.falseAlarm)
+  assert.equal(rare.recall, common.recall)
+  assert.ok(rare.precision < common.precision / 5)
+  // Precision by counting, not by the model's own formula.
+  const s = at({ line: 59, gap: 33, share: 10 })
+  close(s.precision, (100 * 10 * s.recall) / (10 * s.recall + 90 * s.falseAlarm))
+})
+
+test('threshold lab: the line alone cannot win, and its debrief names what can', () => {
+  const lab = loadLab('ai-device-memory-2026/sessions/04-threshold-lab.json')
+  assert.ok(met(lab, run(lab.model, lab.params, 1), lab.params) < lab.goals.length)
+  const winners: { line: number; gap: number }[] = []
+  for (let line = 20; line <= 100; line++) {
+    for (let gap = 0; gap <= 50; gap++) {
+      for (const share of [1, 9, 10, 11, 50]) {
+        const p = { line, gap, share }
+        if (met(lab, run(lab.model, p, 0.1), p) !== lab.goals.length) continue
+        assert.equal(share, 10)
+        winners.push({ line, gap })
+      }
+    }
+  }
+  assert.equal(Math.min(...winners.map((w) => w.gap)), 33)
+  assert.equal(Math.min(...winners.map((w) => w.line)), 59)
+  assert.ok(winners.some((w) => w.gap === 33 && w.line === 59))
+})

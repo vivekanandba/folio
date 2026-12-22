@@ -1,0 +1,17 @@
+{
+  "id": "f1-estimate",
+  "kind": "estimate",
+  "title": "One figure from two",
+  "conceptIds": [
+    "measuring-a-reviewer"
+  ],
+  "intro": "A reviewer has a precision of 40% and a recall of 60%.",
+  "prompt": "What is its F1, in per cent?",
+  "unit": "%",
+  "min": 0,
+  "max": 100,
+  "step": 0.5,
+  "answer": 48,
+  "tolerance": 0.015,
+  "debrief": "2 × 40 × 60 ÷ (40 + 60) = 4,800 ÷ 100 = **48%**. The ordinary average would be 50.\n\nWhen the two are close together, F1 is near the average. The further apart they are, the more it leans towards the **smaller** one: with 5 and 95 the average is still 50, and F1 only 9.5."
+}

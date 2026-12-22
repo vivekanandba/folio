@@ -1,0 +1,49 @@
+{
+  "id": "agent-explainer",
+  "kind": "explainer",
+  "title": "Look up or predict?",
+  "conceptIds": [
+    "agent-and-model"
+  ],
+  "intro": "You ask your assistant: \"Will customer 1046 cancel?\" It answers: \"Probably, about 70%.\"",
+  "steps": [
+    {
+      "title": "Where does the 70 come from?",
+      "body": "From nowhere. It sounds like an answer to a question like that."
+    },
+    {
+      "title": "Two questions",
+      "body": "\"Did 1042 cancel?\" is in the table. \"Will 1046 cancel?\" isn't in any table."
+    },
+    {
+      "title": "Give it a tool",
+      "body": "It understands what you want, fetches the rows, asks the tabular model. That one calculates: 83%."
+    },
+    {
+      "title": "And a rule",
+      "body": "\"For predictions always use the tool. Never estimate.\" And: say where the number comes from."
+    },
+    {
+      "title": "Keep the exam papers separate",
+      "body": "Never let it learn from the test rows. By rights, not by a request.",
+      "viz": {
+        "type": "annotated",
+        "title": "How do you make sure?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "\"Please don't use the test file\"",
+            "value": 2,
+            "note": "Usually works."
+          },
+          {
+            "label": "The tool can't open the test file",
+            "value": 4,
+            "note": "Always works."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**The language model asks; the tabular model calculates.**\n\n- Lookup and prediction are different tools.\n- Every figure says where it is from.\n- History for learning, test for testing, current for predicting.\n- Compare the average with the past."
+}

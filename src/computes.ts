@@ -49,6 +49,23 @@ export const COMPUTES: Record<string, (v: Record<string, number>) => number> = {
   loraShare: (v) => ((2 * (v.rank ?? 0)) / Math.max(1, v.width ?? 1)) * 100,
   // Federated training: server traffic in GB, down and up for each client.
   fedTraffic: (v) => ((v.modelMB ?? 0) * 2 * (v.clients ?? 0) * (v.rounds ?? 0)) / 1000,
+  // Chance (%) that at least one of `tries` equal, independent attempts passes.
+  passWithin: (v) => (1 - Math.pow(1 - (v.p ?? 0) / 100, v.tries ?? 1)) * 100,
+  // What is left (%) of a memory's freshness, halving every `half` days.
+  freshness: (v) => Math.pow(0.5, (v.days ?? 0) / Math.max(1e-9, v.half ?? 1)) * 100,
+  // Harmonic mean of precision and recall, all in %.
+  f1: (v) => {
+    const p = v.precision ?? 0
+    const r = v.recall ?? 0
+    return p + r > 0 ? (2 * p * r) / (p + r) : 0
+  },
+  // Share (%) of the flagged that are real: `cases` among `people`, the test
+  // finds `recall`% of them and wrongly flags `falseAlarm`% of the rest.
+  flaggedReal: (v) => {
+    const hits = ((v.recall ?? 0) / 100) * (v.cases ?? 0)
+    const alarms = ((v.falseAlarm ?? 0) / 100) * ((v.people ?? 0) - (v.cases ?? 0))
+    return hits + alarms > 0 ? (hits / (hits + alarms)) * 100 : 0
+  },
   // Total network time for `trips` one-way trips of `ms` each.
   tripTime: (v) => (v.trips ?? 0) * (v.ms ?? 0),
 }

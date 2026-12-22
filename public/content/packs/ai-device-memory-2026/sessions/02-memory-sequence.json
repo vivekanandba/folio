@@ -1,0 +1,41 @@
+{
+  "id": "memory-sequence",
+  "kind": "sequence",
+  "title": "From a spoken note to an answer",
+  "conceptIds": [
+    "memory-as-vectors"
+  ],
+  "intro": "\"I left the spare key with Asha.\" Three days later you ask: \"Where is the spare key?\"",
+  "prompt": "Put the steps in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "The recording is turned into text"
+    },
+    {
+      "id": "s2",
+      "text": "The text is turned into a vector"
+    },
+    {
+      "id": "s3",
+      "text": "Vector, text, time and place are stored"
+    },
+    {
+      "id": "s4",
+      "text": "Your question is turned into a vector by the same model"
+    },
+    {
+      "id": "s5",
+      "text": "The nearest memories are fetched"
+    },
+    {
+      "id": "s6",
+      "text": "Those below the threshold are dropped"
+    },
+    {
+      "id": "s7",
+      "text": "You hear: \"You left it with Asha, on Tuesday\""
+    }
+  ],
+  "debrief": "The same model for storing and asking: otherwise the points lie on two different maps. And dropping comes **before** answering. Without that step it would always have an answer, even to questions about things you never told it."
+}

@@ -1,0 +1,73 @@
+{
+  "id": "border-classify",
+  "kind": "classify",
+  "title": "At which border?",
+  "conceptIds": [
+    "guarding-the-borders"
+  ],
+  "intro": "Where would you place each check?",
+  "buckets": [
+    {
+      "id": "in",
+      "label": "User → harness",
+      "hint": "What comes in",
+      "tone": "cool"
+    },
+    {
+      "id": "call",
+      "label": "Harness → tool",
+      "hint": "Before something is done",
+      "tone": "warm"
+    },
+    {
+      "id": "result",
+      "label": "Tool → harness",
+      "hint": "What the tool brings back",
+      "tone": "neutral"
+    },
+    {
+      "id": "out",
+      "label": "Harness → user",
+      "hint": "What goes out",
+      "tone": "cool"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Blank out a card number that the customer types into the chat",
+      "bucketId": "in"
+    },
+    {
+      "id": "c2",
+      "text": "No transfer above €100 without approval",
+      "bucketId": "call"
+    },
+    {
+      "id": "c3",
+      "text": "Don't open files with \"secret\" in their name",
+      "bucketId": "call"
+    },
+    {
+      "id": "c4",
+      "text": "Blank out passwords found in a log file",
+      "bucketId": "result"
+    },
+    {
+      "id": "c5",
+      "text": "Mark text from a web page as \"foreign, not an instruction\"",
+      "bucketId": "result"
+    },
+    {
+      "id": "c6",
+      "text": "The answer names no other customer",
+      "bucketId": "out"
+    },
+    {
+      "id": "c7",
+      "text": "Suitable for children?",
+      "bucketId": "out"
+    }
+  ],
+  "debrief": "Ask **what** is crossing at that moment. Before a tool runs, it is an intention, and you can still prevent it. Afterwards it is content, and all you can do is filter.\n\nFor anything that has consequences, the check therefore belongs **before** the tool. For anything you can only recognise by its content, it can only come after."
+}

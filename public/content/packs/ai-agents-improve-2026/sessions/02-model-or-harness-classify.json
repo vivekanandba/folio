@@ -1,0 +1,66 @@
+{
+  "id": "model-or-harness-classify",
+  "kind": "classify",
+  "title": "Model or harness?",
+  "conceptIds": [
+    "the-harness"
+  ],
+  "intro": "Eight things an agent does. Who does them?",
+  "buckets": [
+    {
+      "id": "model",
+      "label": "The model",
+      "hint": "Judgement and words",
+      "tone": "cool"
+    },
+    {
+      "id": "harness",
+      "label": "The harness",
+      "hint": "Ordinary code",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Decides that concert tickets belong under \"Leisure\"",
+      "bucketId": "model"
+    },
+    {
+      "id": "c2",
+      "text": "Chooses the next tool",
+      "bucketId": "model"
+    },
+    {
+      "id": "c3",
+      "text": "Words the final answer",
+      "bucketId": "model"
+    },
+    {
+      "id": "c4",
+      "text": "Runs the tool that was chosen",
+      "bucketId": "harness"
+    },
+    {
+      "id": "c5",
+      "text": "Adds the result to the record",
+      "bucketId": "harness"
+    },
+    {
+      "id": "c6",
+      "text": "Stops after 30 rounds",
+      "bucketId": "harness"
+    },
+    {
+      "id": "c7",
+      "text": "Refuses to read a file called .env",
+      "bucketId": "harness"
+    },
+    {
+      "id": "c8",
+      "text": "Loads what was remembered from last week",
+      "bucketId": "harness"
+    }
+  ],
+  "debrief": "Everything that must happen **reliably** sits in the harness: running, recording, limiting, refusing. The model does what can't be written down as a rule.\n\nThat is also a guide for building. If you find yourself asking the model in the prompt to \"always\" or \"never\" do something, check whether the harness could simply do it."
+}

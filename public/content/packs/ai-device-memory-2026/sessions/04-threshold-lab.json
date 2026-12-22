@@ -1,0 +1,44 @@
+{
+  "id": "threshold-lab",
+  "kind": "lab",
+  "title": "Let in friends, keep out strangers",
+  "conceptIds": [
+    "near-is-not-same"
+  ],
+  "intro": "A door that opens for known faces. Two kinds of visitor, one line.",
+  "model": "threshold",
+  "params": {
+    "line": 48,
+    "gap": 20,
+    "share": 10
+  },
+  "briefing": "Strangers score around 40, friends around 60, and both vary. At a line of 48, about one stranger in six gets in. The door must admit **no more than 1%** of strangers and recognise **at least 95%** of friends. Moving the line alone won't do it, because the scores overlap. The second knob stands for a **better picture**: more light, more views stored. The third, how many of those at the door are friends, must stay at 10%.",
+  "goals": [
+    {
+      "metric": "falseAlarm",
+      "op": "<=",
+      "value": 1,
+      "label": "At most 1% of strangers admitted"
+    },
+    {
+      "metric": "recall",
+      "op": ">=",
+      "value": 95,
+      "label": "At least 95% of friends recognised"
+    },
+    {
+      "metric": "share",
+      "op": "<=",
+      "value": 10,
+      "label": "Friends still make up 10% of those at the door"
+    },
+    {
+      "metric": "share",
+      "op": ">=",
+      "value": 10,
+      "label": "…and not fewer"
+    }
+  ],
+  "holdSeconds": 4,
+  "debrief": "The line alone gives you a choice of mistakes. To make **both** small, the scores have to move apart: better pictures, more views, a better model. In this machine that takes a gap of 33 or more, with the line at 59 or a little higher.\n\nNow look at **precision**. Even with only 1% of strangers admitted, roughly one in eleven of those who get in is a stranger, because there are nine times as many of them at the door. The rarer the real thing, the more false alarms you see for each hit. That is true for doors, for medical tests and for fraud alarms.\n\nThe curves are assumptions. The connection is not."
+}

@@ -1,0 +1,54 @@
+{
+  "id": "harness-explainer",
+  "kind": "explainer",
+  "title": "What is around the model?",
+  "conceptIds": [
+    "the-harness"
+  ],
+  "intro": "A model can only write text. Yet it tidied your downloads folder. How?",
+  "steps": [
+    {
+      "title": "It writes, somebody acts",
+      "body": "The model writes: \"list the folder\". Ordinary code does it and reports back. That code is the harness."
+    },
+    {
+      "title": "Round and round",
+      "body": "Report, decide, act, report. Until the model writes: \"Done\"."
+    },
+    {
+      "title": "Same recipe, other tools",
+      "body": "Files: an organiser. Orders: a support agent. A shell: a programmer."
+    },
+    {
+      "title": "What isn't there can't go wrong",
+      "body": "No tool for deleting means nothing gets deleted. Leaving a tool out is the strongest protection.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which tool would you leave out?",
+        "prompt": "For a folder organiser. Tap each.",
+        "points": [
+          {
+            "label": "list_dir",
+            "value": 1,
+            "note": "Needed. It only looks."
+          },
+          {
+            "label": "move_file",
+            "value": 2,
+            "note": "Needed. It can be undone."
+          },
+          {
+            "label": "delete_file",
+            "value": 4,
+            "note": "Leave it out. It is not needed for tidying."
+          }
+        ]
+      }
+    },
+    {
+      "title": "And someone counts",
+      "body": "Thirty rounds, then stop. The model doesn't count for itself."
+    }
+  ],
+  "recap": "**Agent = model + harness.**\n\n- The model decides, the harness acts and remembers.\n- The tools define what an agent can be.\n- Leaving out is the best guardrail.\n- The limit belongs to the harness."
+}

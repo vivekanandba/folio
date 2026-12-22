@@ -1,0 +1,45 @@
+{
+  "id": "review-sequence",
+  "kind": "sequence",
+  "title": "The path of a change",
+  "conceptIds": [
+    "the-review-flow"
+  ],
+  "intro": "An agent has written a feature for you. How does it get into the product?",
+  "prompt": "Put the steps in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "You check that the ticket says when it is done"
+    },
+    {
+      "id": "s2",
+      "text": "The agent writes the code and its tests"
+    },
+    {
+      "id": "s3",
+      "text": "A different reviewer looks at it on your machine"
+    },
+    {
+      "id": "s4",
+      "text": "The harmless findings are put right"
+    },
+    {
+      "id": "s5",
+      "text": "You open the change for your colleagues"
+    },
+    {
+      "id": "s6",
+      "text": "A colleague reads the critical places and decides"
+    },
+    {
+      "id": "s7",
+      "text": "It is merged"
+    },
+    {
+      "id": "s8",
+      "text": "A fault that was confirmed becomes a rule for next time"
+    }
+  ],
+  "debrief": "The first step looks like bureaucracy and is what makes all the others possible: without \"when is it done\" nobody can say whether it is right. And the last one is what makes the next review shorter."
+}

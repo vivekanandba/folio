@@ -1,0 +1,112 @@
+{
+  "id": "device-quiz",
+  "kind": "quiz",
+  "title": "On-device memory — check what stuck",
+  "conceptIds": [
+    "memory-as-vectors",
+    "near-is-not-same",
+    "teach-and-forget"
+  ],
+  "intro": "Nine questions across all three topics.",
+  "questions": [
+    {
+      "prompt": "What changes when you teach it a new object?",
+      "choices": [
+        "The model's weights",
+        "Points are added to the memory",
+        "The threshold",
+        "Nothing"
+      ],
+      "answerIndex": 1,
+      "explanation": "No training. The new pictures are filed."
+    },
+    {
+      "prompt": "How are spoken notes searched?",
+      "choices": [
+        "By sound",
+        "They were turned into text and are searched like text",
+        "Not at all",
+        "By length"
+      ],
+      "answerIndex": 1,
+      "explanation": "The transcript is stored."
+    },
+    {
+      "prompt": "Why can the words \"red bicycle\" find a photo?",
+      "choices": [
+        "The photo has a file name",
+        "One model places pictures and words on the same map",
+        "Somebody labelled it",
+        "It looks for the colour red"
+      ],
+      "answerIndex": 1,
+      "explanation": "It has learnt from pictures with their captions."
+    },
+    {
+      "prompt": "It has never seen a duck. What does plain search return?",
+      "choices": [
+        "Nothing",
+        "The nearest thing it knows",
+        "An error",
+        "\"Duck\""
+      ],
+      "answerIndex": 1,
+      "explanation": "There is always a nearest. Whether it is near enough is another question."
+    },
+    {
+      "prompt": "You raise the threshold. What happens?",
+      "choices": [
+        "Fewer false hits, more misses",
+        "More false hits, fewer misses",
+        "Both get fewer",
+        "Nothing"
+      ],
+      "answerIndex": 0,
+      "explanation": "You exchange one mistake for the other."
+    },
+    {
+      "prompt": "Text gets 0.6 and photos 0.23. What does that tell you?",
+      "choices": [
+        "Photos are worse",
+        "The two models use different scales",
+        "A mistake was made",
+        "Photos are always uncertain"
+      ],
+      "answerIndex": 1,
+      "explanation": "Scores can only be compared within one model."
+    },
+    {
+      "prompt": "Known faces are rare at your door. What follows?",
+      "choices": [
+        "A higher share of those admitted are wrongly admitted",
+        "Fewer false alarms",
+        "Nothing",
+        "The door is faster"
+      ],
+      "answerIndex": 0,
+      "explanation": "Even a small error rate adds up when applied to many strangers."
+    },
+    {
+      "prompt": "Half-life 7 days. What is a 14-day-old memory still worth?",
+      "choices": [
+        "50%",
+        "25%",
+        "0%",
+        "100%"
+      ],
+      "answerIndex": 1,
+      "explanation": "Halved twice."
+    },
+    {
+      "prompt": "A user says \"forget this\". What do you do?",
+      "choices": [
+        "Lower its weight",
+        "Delete it, copies included",
+        "Hide it",
+        "Ask again in a week"
+      ],
+      "answerIndex": 1,
+      "explanation": "Fading isn't forgetting."
+    }
+  ]
+}

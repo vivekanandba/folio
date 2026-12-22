@@ -1,0 +1,54 @@
+{
+  "id": "vectors-explainer",
+  "kind": "explainer",
+  "title": "Your mug is a point",
+  "conceptIds": [
+    "memory-as-vectors"
+  ],
+  "intro": "You hold a mug up to the camera and say: \"This is mine.\" What happens inside?",
+  "steps": [
+    {
+      "title": "The picture becomes numbers",
+      "body": "A few hundred of them. A picture of the same mug from the side gets nearly the same numbers."
+    },
+    {
+      "title": "Added, not learnt",
+      "body": "The numbers are filed with a name, a place and a time. The model itself stays as it was."
+    },
+    {
+      "title": "Recall is looking nearby",
+      "body": "New picture, new point. What lies closest?"
+    },
+    {
+      "title": "Words and pictures on one map",
+      "body": "One model has seen millions of pictures with their captions. So the words \"red bicycle\" lie near photos of red bicycles.",
+      "viz": {
+        "type": "annotated",
+        "title": "What can you search with?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "A photo → photos",
+            "value": 3,
+            "note": "\"Where have I seen this?\""
+          },
+          {
+            "label": "Words → photos",
+            "value": 4,
+            "note": "\"The red bicycle\""
+          },
+          {
+            "label": "A spoken question → notes",
+            "value": 3,
+            "note": "Written down first, then searched like text."
+          }
+        ]
+      }
+    },
+    {
+      "title": "All of it in one folder",
+      "body": "No server, no network. The memory is a directory on the device."
+    }
+  ],
+  "recap": "**Encode, store with details, take the nearest.**\n\n- Meaning, not matching words.\n- Speech is stored as text.\n- Teaching adds points; the model doesn't change.\n- On the device: private, quick, limited."
+}

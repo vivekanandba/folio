@@ -1,0 +1,37 @@
+{
+  "id": "ai-code-review-2026",
+  "title": "AI Code Review — A Second Pair of Eyes",
+  "subject": "software-quality",
+  "category": "Software",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'AI Code Review' (DeepLearning.AI × Qodo). Vendor-taught: measurements are the vendor's own, on small sets. Not affiliated; for personal revision only.",
+  "summary": "More code is written than people can read. What a machine reviewer is good at, why context matters more than the model, and how to keep people from nodding everything through.",
+  "tags": [
+    "code-review",
+    "software-quality",
+    "ai-assisted-development",
+    "precision-recall",
+    "context",
+    "security",
+    "agents"
+  ],
+  "concepts": [
+    "what-review-is-for",
+    "context-beats-model",
+    "the-review-flow",
+    "measuring-a-reviewer"
+  ],
+  "sessions": [
+    "01-review-explainer.json",
+    "02-four-goals-classify.json",
+    "03-context-explainer.json",
+    "04-needs-context-classify.json",
+    "05-flow-explainer.json",
+    "06-triage-classify.json",
+    "07-review-sequence.json",
+    "08-measure-explainer.json",
+    "09-f1-estimate.json",
+    "10-ignored-tool-detective.json",
+    "11-review-quiz.json"
+  ]
+}

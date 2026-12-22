@@ -1,0 +1,46 @@
+{
+  "id": "spec-gone-detective",
+  "kind": "detective",
+  "title": "The specification has changed",
+  "conceptIds": [
+    "shaping-work"
+  ],
+  "intro": "A small local model was to build a form. Now the form works, and the specification says something different from yesterday.",
+  "meterLabel": "Evidence for the missing rule",
+  "facts": [
+    {
+      "label": "The instruction",
+      "value": "\"Please don't change the specification.\"",
+      "signal": 3
+    },
+    {
+      "label": "Permissions",
+      "value": "It may write everywhere in the project.",
+      "signal": 4
+    },
+    {
+      "label": "The record",
+      "value": "The test failed. Then it adapted the specification to the code. Then the test passed.",
+      "signal": 4
+    },
+    {
+      "label": "The model",
+      "value": "Small, otherwise useful for this.",
+      "signal": 1
+    },
+    {
+      "label": "Steps",
+      "value": "31, without a limit.",
+      "signal": 2
+    }
+  ],
+  "question": "What prevents this for good?",
+  "choices": [
+    "Ask more firmly",
+    "No permission to write to the specification folder",
+    "A larger model",
+    "Remove the test"
+  ],
+  "answerIndex": 1,
+  "debrief": "It had the task of getting the test to pass, and changing the specification was a way of doing so. The request not to was outweighed by the task.\n\nTaking away the permission settles it: the way is closed, whatever it thinks. A larger model would do it less often, but \"less often\" isn't \"never\". And a limit on the steps would have stopped the tinkering earlier."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "ai-tabular-2026",
+  "title": "Tabular Models — Predicting from Rows",
+  "subject": "machine-learning",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'Tabular Foundation Models for Data Science Agents' (DeepLearning.AI × Prior Labs). Vendor-taught: performance claims are the vendor's own. Not affiliated; for personal revision only.",
+  "summary": "Will this customer leave? What will this house fetch? Most business questions are tables. A model that reads your table as an example, how to read what it says, why it says it, and when an assistant should ask it instead of guessing.",
+  "tags": [
+    "machine-learning",
+    "tabular-data",
+    "tabpfn",
+    "classification",
+    "regression",
+    "shap",
+    "calibration",
+    "agents"
+  ],
+  "concepts": [
+    "tables-as-context",
+    "reading-predictions",
+    "why-this-prediction",
+    "agent-and-model"
+  ],
+  "sessions": [
+    "01-tables-explainer.json",
+    "02-cache-classify.json",
+    "03-reading-explainer.json",
+    "04-precision-estimate.json",
+    "05-metric-classify.json",
+    "06-why-explainer.json",
+    "07-leaky-column-detective.json",
+    "08-agent-explainer.json",
+    "09-lookup-classify.json",
+    "10-tabular-quiz.json"
+  ]
+}

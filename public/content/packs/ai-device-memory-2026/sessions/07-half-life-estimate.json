@@ -1,0 +1,17 @@
+{
+  "id": "half-life-estimate",
+  "kind": "estimate",
+  "title": "Four weeks later",
+  "conceptIds": [
+    "teach-and-forget"
+  ],
+  "intro": "Freshness halves every 7 days. A note is 28 days old.",
+  "prompt": "How fresh is it still, in per cent?",
+  "unit": "%",
+  "min": 0,
+  "max": 100,
+  "step": 0.25,
+  "answer": 6.25,
+  "tolerance": 0.02,
+  "debrief": "28 ÷ 7 = 4 half-lives. 100 → 50 → 25 → 12.5 → **6.25%**.\n\nSo it hardly counts against a new note on the same subject. But if it is the **only** one on that subject, it should still be found: freshness ought to help decide between similar memories, not hide an old one that alone fits."
+}

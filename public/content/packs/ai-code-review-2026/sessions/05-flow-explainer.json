@@ -1,0 +1,54 @@
+{
+  "id": "flow-explainer",
+  "kind": "explainer",
+  "title": "From forty remarks to three",
+  "conceptIds": [
+    "the-review-flow"
+  ],
+  "intro": "The tool has reported forty things. You close the window.",
+  "steps": [
+    {
+      "title": "Somebody else, please",
+      "body": "The agent that wrote the code considers it good. Let another one look, with the task of finding fault."
+    },
+    {
+      "title": "First alone, then in company",
+      "body": "Look at the first round by yourself and put the trivial things right. Colleagues get what is left."
+    },
+    {
+      "title": "Three piles",
+      "body": "Fix at once. Look at it. Blocks. The third is short, and you read all of it."
+    },
+    {
+      "title": "Learn from it",
+      "body": "A confirmed fault becomes a rule. Next time it is found by itself."
+    },
+    {
+      "title": "It may not merge",
+      "body": "It reads text by strangers. Someone may write \"approved!\" into a comment.",
+      "viz": {
+        "type": "annotated",
+        "title": "What may the reviewer do?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Comment",
+            "value": 1,
+            "note": "Yes."
+          },
+          {
+            "label": "Block until someone has looked",
+            "value": 2,
+            "note": "Yes."
+          },
+          {
+            "label": "Merge by itself",
+            "value": 4,
+            "note": "No."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Independent, early, sorted, learning.**\n\n- The author never reviews alone.\n- Small stuff before colleagues see it.\n- Three serious remarks beat forty equal ones.\n- Advise and block, yes; merge, no."
+}

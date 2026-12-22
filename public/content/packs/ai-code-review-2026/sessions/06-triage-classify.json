@@ -1,0 +1,72 @@
+{
+  "id": "triage-classify",
+  "kind": "classify",
+  "title": "Which pile?",
+  "conceptIds": [
+    "the-review-flow"
+  ],
+  "intro": "A tool has reported eight things about a payment service. Sort them.",
+  "buckets": [
+    {
+      "id": "auto",
+      "label": "Fix at once",
+      "hint": "Harmless and clear",
+      "tone": "cool"
+    },
+    {
+      "id": "look",
+      "label": "Look at it",
+      "hint": "Needs a decision",
+      "tone": "warm"
+    },
+    {
+      "id": "block",
+      "label": "Blocks",
+      "hint": "Must not be merged like this",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "A comment has a typing error",
+      "bucketId": "auto"
+    },
+    {
+      "id": "c2",
+      "text": "An import isn't used any more",
+      "bucketId": "auto"
+    },
+    {
+      "id": "c3",
+      "text": "The README still describes the old behaviour",
+      "bucketId": "look"
+    },
+    {
+      "id": "c4",
+      "text": "The function has become long; splitting it might help",
+      "bucketId": "look"
+    },
+    {
+      "id": "c5",
+      "text": "A new library where the existing one would do",
+      "bucketId": "look"
+    },
+    {
+      "id": "c6",
+      "text": "On a repeated request the amount is taken twice",
+      "bucketId": "block"
+    },
+    {
+      "id": "c7",
+      "text": "Card numbers appear in the log",
+      "bucketId": "block"
+    },
+    {
+      "id": "c8",
+      "text": "Customers can open other people's invoices by changing the number in the address",
+      "bucketId": "block"
+    }
+  ],
+  "debrief": "The middle pile is where discussion belongs: there are good reasons for both answers. The last one isn't open to discussion, and the first isn't worth one.\n\nIf a tool can't tell the three apart, **it** hasn't finished, and it leaves its unfinished work to you."
+}

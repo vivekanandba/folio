@@ -1,0 +1,54 @@
+{
+  "id": "review-explainer",
+  "kind": "explainer",
+  "title": "Who is going to read all that?",
+  "conceptIds": [
+    "what-review-is-for"
+  ],
+  "intro": "Your team writes three times as much code as last year. With the same people.",
+  "steps": [
+    {
+      "title": "Reading doesn't get faster",
+      "body": "About 400 lines an hour. After that you see letters, not faults."
+    },
+    {
+      "title": "Two bad ways out",
+      "body": "Approve without reading. Or let everything lie."
+    },
+    {
+      "title": "The machine first",
+      "body": "It reads everything, in minutes, and marks what stands out. It doesn't get tired on line 800."
+    },
+    {
+      "title": "Then you",
+      "body": "With fresh attention for the three places that matter. And for the question that no machine asks: do we even want this?",
+      "viz": {
+        "type": "annotated",
+        "title": "Who finds that best?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "User input unchecked in a query",
+            "value": 3,
+            "note": "The machine. A known pattern."
+          },
+          {
+            "label": "The ticket itself is wrong",
+            "value": 4,
+            "note": "A person."
+          },
+          {
+            "label": "Line 740 of 900: a sign the wrong way round",
+            "value": 3,
+            "note": "The machine. You are tired by then."
+          }
+        ]
+      }
+    },
+    {
+      "title": "The decision is yours",
+      "body": "And so is the responsibility. \"The tool found nothing\" is no excuse."
+    }
+  ],
+  "recap": "**Machine first, person last.**\n\n- Correct, understandable, shared, safe.\n- Beware of nodding things through and of code nobody understands.\n- Small changes help every reviewer.\n- A review doesn't replace testing."
+}

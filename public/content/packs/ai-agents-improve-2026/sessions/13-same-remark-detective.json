@@ -1,0 +1,47 @@
+{
+  "id": "same-remark-detective",
+  "kind": "detective",
+  "title": "Excellent, and twice the price",
+  "conceptIds": [
+    "four-loops",
+    "learning-from-runs"
+  ],
+  "intro": "Since the grader was introduced, the reports have been excellent. The bill has nearly doubled.",
+  "meterLabel": "Evidence for a pattern",
+  "facts": [
+    {
+      "label": "First attempts",
+      "value": "9 of 10 are sent back.",
+      "signal": 4
+    },
+    {
+      "label": "Second attempts",
+      "value": "Nearly all pass.",
+      "signal": 3
+    },
+    {
+      "label": "The grader's remarks",
+      "value": "Almost word for word the same: \"Name the source for each figure.\"",
+      "signal": 4
+    },
+    {
+      "label": "The agent's instructions",
+      "value": "Say nothing about sources.",
+      "signal": 4
+    },
+    {
+      "label": "The grader",
+      "value": "Compared with people, its judgements are right.",
+      "signal": 2
+    }
+  ],
+  "question": "What do you change?",
+  "choices": [
+    "Remove the grader",
+    "Add \"name the source for each figure\" to the agent's instructions",
+    "Allow only one attempt",
+    "Use a cheaper grader"
+  ],
+  "answerIndex": 1,
+  "debrief": "The agent can do it: after one sentence of feedback it gets it right. It just hears that sentence only **after** the first attempt, ninety times out of a hundred.\n\nWritten into the instructions it costs nothing, and most first attempts will pass. Keep the grader; it is there for the rest. Verification repairs results. When it repairs the same thing every time, it is telling you what to learn."
+}

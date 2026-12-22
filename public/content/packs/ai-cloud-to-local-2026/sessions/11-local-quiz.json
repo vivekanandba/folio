@@ -1,0 +1,113 @@
+{
+  "id": "local-quiz",
+  "kind": "quiz",
+  "title": "Cloud to local — check what stuck",
+  "conceptIds": [
+    "three-choices",
+    "big-and-small",
+    "running-locally",
+    "shaping-work"
+  ],
+  "intro": "Nine questions across all four topics.",
+  "questions": [
+    {
+      "prompt": "An open model runs at an outside provider. Who sees your code?",
+      "choices": [
+        "Nobody",
+        "The provider",
+        "Only you",
+        "The maker of the model"
+      ],
+      "answerIndex": 1,
+      "explanation": "What counts is the place, not whether the model is open."
+    },
+    {
+      "prompt": "You change agent and model at the same time, and it gets better. What do you know?",
+      "choices": [
+        "The model is better",
+        "Not which of the two it was",
+        "The agent is better",
+        "Both are better"
+      ],
+      "answerIndex": 1,
+      "explanation": "One dial at a time."
+    },
+    {
+      "prompt": "What matters most when a small model carries out a task?",
+      "choices": [
+        "That it is fast",
+        "An exact hand-over: files, details, example, test",
+        "That it is new",
+        "A long conversation"
+      ],
+      "answerIndex": 1,
+      "explanation": "What isn't said, it guesses."
+    },
+    {
+      "prompt": "Dividing up saves 50 cents per task, but fails half of the time, and then costs another dollar. Result?",
+      "choices": [
+        "Cheaper",
+        "It doesn't pay",
+        "The same speed",
+        "Free"
+      ],
+      "answerIndex": 1,
+      "explanation": "50 cents saved, 50 cents lost on average."
+    },
+    {
+      "prompt": "8 billion parameters at 4 bits: how much memory for the weights?",
+      "choices": [
+        "32 GB",
+        "4 GB",
+        "8 GB",
+        "2 GB"
+      ],
+      "answerIndex": 1,
+      "explanation": "8 × 4 ÷ 8 = 4."
+    },
+    {
+      "prompt": "Why keep the context short on your own machine?",
+      "choices": [
+        "It is more polite",
+        "It takes memory and time",
+        "Models don't like long texts",
+        "It isn't necessary"
+      ],
+      "answerIndex": 1,
+      "explanation": "It needs room beside the weights."
+    },
+    {
+      "prompt": "Local helpers, but the planner is in the cloud. Does the code stay in the house?",
+      "choices": [
+        "Yes",
+        "No, whatever the planner reads leaves it",
+        "Only at night",
+        "Only the tests"
+      ],
+      "answerIndex": 1,
+      "explanation": "Half and half isn't half private."
+    },
+    {
+      "prompt": "The small model mustn't change the specification. How do you make sure?",
+      "choices": [
+        "Ask it",
+        "Take away its permission to write there",
+        "Tell it off",
+        "Check it once a month"
+      ],
+      "answerIndex": 1,
+      "explanation": "A request is not a rule."
+    },
+    {
+      "prompt": "A stage has failed twice. What is most promising?",
+      "choices": [
+        "A third attempt",
+        "Divide it into smaller pieces",
+        "Drop the test",
+        "Extend the context"
+      ],
+      "answerIndex": 1,
+      "explanation": "The piece was too big."
+    }
+  ]
+}

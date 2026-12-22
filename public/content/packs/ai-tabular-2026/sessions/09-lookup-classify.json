@@ -1,0 +1,67 @@
+{
+  "id": "lookup-classify",
+  "kind": "classify",
+  "title": "Look up, predict, or neither?",
+  "conceptIds": [
+    "agent-and-model"
+  ],
+  "intro": "An assistant with access to your customer table gets seven questions.",
+  "buckets": [
+    {
+      "id": "look",
+      "label": "Look up",
+      "hint": "The answer is in the table",
+      "tone": "cool"
+    },
+    {
+      "id": "pred",
+      "label": "Predict",
+      "hint": "Learn from past outcomes",
+      "tone": "warm"
+    },
+    {
+      "id": "neither",
+      "label": "Neither",
+      "hint": "The table can't answer that",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "How many customers left last year?",
+      "bucketId": "look"
+    },
+    {
+      "id": "c2",
+      "text": "What plan is customer 1042 on?",
+      "bucketId": "look"
+    },
+    {
+      "id": "c3",
+      "text": "Which of today's customers will probably leave?",
+      "bucketId": "pred"
+    },
+    {
+      "id": "c4",
+      "text": "What will this new customer spend in the first year?",
+      "bucketId": "pred"
+    },
+    {
+      "id": "c5",
+      "text": "Why did customer 1042 leave?",
+      "bucketId": "neither"
+    },
+    {
+      "id": "c6",
+      "text": "Would she have stayed if we had lowered the price?",
+      "bucketId": "neither"
+    },
+    {
+      "id": "c7",
+      "text": "What do customers think of our new logo?",
+      "bucketId": "neither"
+    }
+  ],
+  "debrief": "The third group is the most dangerous, because a fluent answer comes there too. **\"Why?\"** and **\"What if?\"** ask about causes. A table of what happened shows what occurred together, not what would have happened otherwise. For that you need an experiment, or you ask the customer."
+}

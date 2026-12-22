@@ -1,0 +1,113 @@
+{
+  "id": "tabular-quiz",
+  "kind": "quiz",
+  "title": "Tabular models — check what stuck",
+  "conceptIds": [
+    "tables-as-context",
+    "reading-predictions",
+    "why-this-prediction",
+    "agent-and-model"
+  ],
+  "intro": "Nine questions across all four topics.",
+  "questions": [
+    {
+      "prompt": "What does a tabular foundation model do with your labelled rows?",
+      "choices": [
+        "It trains its weights on them",
+        "It reads them as examples in a single pass",
+        "It stores them for ever",
+        "It ignores them"
+      ],
+      "answerIndex": 1,
+      "explanation": "The weights stay as they are. The table is context."
+    },
+    {
+      "prompt": "When is caching the table worthwhile?",
+      "choices": [
+        "Always",
+        "When many predictions follow over time on the same table",
+        "When everything is predicted once",
+        "When the table changes constantly"
+      ],
+      "answerIndex": 1,
+      "explanation": "It pays through reuse."
+    },
+    {
+      "prompt": "3% of parts are faulty. A model says \"all fine\" and is 97% correct. What is its recall?",
+      "choices": [
+        "97%",
+        "3%",
+        "0%",
+        "50%"
+      ],
+      "answerIndex": 2,
+      "explanation": "It finds none of the faulty parts."
+    },
+    {
+      "prompt": "Precision is…",
+      "choices": [
+        "the share of the flagged that were rightly flagged",
+        "the share of the ill that were found",
+        "the number of decimal places",
+        "the speed"
+      ],
+      "answerIndex": 0,
+      "explanation": "The other one is recall."
+    },
+    {
+      "prompt": "A price forecast has a very wide range. What does that tell you?",
+      "choices": [
+        "The model is broken",
+        "It is unsure about this case",
+        "The house is expensive",
+        "Nothing"
+      ],
+      "answerIndex": 1,
+      "explanation": "And that is worth more than a precise-looking wrong number."
+    },
+    {
+      "prompt": "A column contributes strongly to the prediction. What do you know?",
+      "choices": [
+        "It causes the outcome",
+        "The model relies on it",
+        "It must be removed",
+        "It is correct"
+      ],
+      "answerIndex": 1,
+      "explanation": "It explains the model, not the world."
+    },
+    {
+      "prompt": "The customer number is the most important column. What do you suspect?",
+      "choices": [
+        "A brilliant discovery",
+        "A leak in the data",
+        "Too few columns",
+        "Nothing"
+      ],
+      "answerIndex": 1,
+      "explanation": "Perhaps numbers were given out in the order of the outcome."
+    },
+    {
+      "prompt": "An assistant without tools says \"about 70%\". What is that number?",
+      "choices": [
+        "A calculated probability",
+        "A plausible-sounding phrase",
+        "The average",
+        "A lower limit"
+      ],
+      "answerIndex": 1,
+      "explanation": "It has learnt nothing from your rows."
+    },
+    {
+      "prompt": "Why keep the test rows out of the agent's reach?",
+      "choices": [
+        "To save space",
+        "It could learn from them, and then the test would prove nothing",
+        "They are secret",
+        "They are too old"
+      ],
+      "answerIndex": 1,
+      "explanation": "The exam only counts if the answers weren't on the table."
+    }
+  ]
+}

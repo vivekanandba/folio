@@ -1,0 +1,35 @@
+{
+  "id": "ai-device-memory-2026",
+  "title": "On-Device Memory — Remember Without the Cloud",
+  "subject": "ai-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'Building AI Assistants with On-Device Memory' (DeepLearning.AI × Qdrant). Not affiliated; for personal revision only.",
+  "summary": "An assistant that recognises your mug, finds the note about the locker code and never sends either anywhere. How memories become vectors, when \"nearest\" means \"the same\", and how to forget.",
+  "tags": [
+    "on-device",
+    "vector-search",
+    "embeddings",
+    "clip",
+    "similarity-threshold",
+    "privacy",
+    "memory",
+    "edge-ai"
+  ],
+  "concepts": [
+    "memory-as-vectors",
+    "near-is-not-same",
+    "teach-and-forget"
+  ],
+  "sessions": [
+    "01-vectors-explainer.json",
+    "02-memory-sequence.json",
+    "03-near-explainer.json",
+    "04-threshold-lab.json",
+    "05-strict-classify.json",
+    "06-forget-explainer.json",
+    "07-half-life-estimate.json",
+    "08-wrong-code-detective.json",
+    "09-device-quiz.json"
+  ]
+}

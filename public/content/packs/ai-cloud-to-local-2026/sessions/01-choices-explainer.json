@@ -1,0 +1,49 @@
+{
+  "id": "choices-explainer",
+  "kind": "explainer",
+  "title": "Who chose that?",
+  "conceptIds": [
+    "three-choices"
+  ],
+  "intro": "You installed an assistant and it works. Which model? Where does your code go? What did yesterday cost?",
+  "steps": [
+    {
+      "title": "Three parts in one box",
+      "body": "A program that acts. A model that thinks. A computer it runs on."
+    },
+    {
+      "title": "They can be separated",
+      "body": "The same program with another model. The same model on another computer."
+    },
+    {
+      "title": "Four things you pay with",
+      "body": "Money, privacy, time, quality. No combination is best at all four."
+    },
+    {
+      "title": "One dial at a time",
+      "body": "Same task, same test. Otherwise you don't know what made the difference.",
+      "viz": {
+        "type": "annotated",
+        "title": "What did you find out?",
+        "prompt": "Two experiments. Tap each.",
+        "points": [
+          {
+            "label": "New agent, new model, new task: better!",
+            "value": 1,
+            "note": "Nothing. Which of the three was it?"
+          },
+          {
+            "label": "Same task, only a smaller model: just as good",
+            "value": 4,
+            "note": "Something useful."
+          }
+        ]
+      }
+    },
+    {
+      "title": "And more than once",
+      "body": "Two runs with the same settings can turn out differently."
+    }
+  ],
+  "recap": "**Agent, model, place: choose each on purpose.**\n\n- Cost, privacy, speed, quality.\n- Change one, keep the task.\n- Per finished task, repairs included.\n- Names age; the questions stay."
+}

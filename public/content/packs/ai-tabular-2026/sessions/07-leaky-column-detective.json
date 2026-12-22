@@ -1,0 +1,47 @@
+{
+  "id": "leaky-column-detective",
+  "kind": "detective",
+  "title": "99.8% accurate",
+  "conceptIds": [
+    "why-this-prediction",
+    "reading-predictions"
+  ],
+  "intro": "A model predicts which customers will cancel. In the test it is almost perfect. In use it is useless.",
+  "meterLabel": "Evidence for a leak",
+  "facts": [
+    {
+      "label": "The most important column",
+      "value": "\"Date of final invoice\", far ahead of everything else.",
+      "signal": 4
+    },
+    {
+      "label": "For customers who stayed",
+      "value": "That column is empty.",
+      "signal": 4
+    },
+    {
+      "label": "For customers who cancelled",
+      "value": "It is filled in by accounts after the cancellation.",
+      "signal": 4
+    },
+    {
+      "label": "The test",
+      "value": "Done properly, with rows it hadn't seen.",
+      "signal": 2
+    },
+    {
+      "label": "Current customers",
+      "value": "The column is empty for all of them.",
+      "signal": 3
+    }
+  ],
+  "question": "What is wrong?",
+  "choices": [
+    "Too few rows",
+    "A column gives away the outcome, and it isn't known at the time of the prediction",
+    "The model is out of date",
+    "The test rows were used for training"
+  ],
+  "answerIndex": 1,
+  "debrief": "The model has learnt: final invoice present, so cancelled. That is right, and worthless, because the invoice comes **after** the event. The test couldn't notice, since the column was filled in there as well.\n\nThe explanation gives it away in seconds. Whenever a column is suspiciously strong, ask: *would we have known this on the day we have to decide?*"
+}

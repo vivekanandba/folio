@@ -1,0 +1,67 @@
+{
+  "id": "which-loop-classify",
+  "kind": "classify",
+  "title": "Which loop is missing?",
+  "conceptIds": [
+    "four-loops"
+  ],
+  "intro": "Seven complaints about an agent that basically works.",
+  "buckets": [
+    {
+      "id": "verify",
+      "label": "Verification",
+      "hint": "This one result isn't good enough",
+      "tone": "cool"
+    },
+    {
+      "id": "event",
+      "label": "Events",
+      "hint": "It doesn't run when it should",
+      "tone": "warm"
+    },
+    {
+      "id": "learn",
+      "label": "Learning",
+      "hint": "It keeps making the same mistake",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Now and then a report goes out with a section missing",
+      "bucketId": "verify"
+    },
+    {
+      "id": "c2",
+      "text": "The agent says \"finished\", and one table is empty",
+      "bucketId": "verify"
+    },
+    {
+      "id": "c3",
+      "text": "People forget that it exists",
+      "bucketId": "event"
+    },
+    {
+      "id": "c4",
+      "text": "The analysis only comes when somebody remembers to start it",
+      "bucketId": "event"
+    },
+    {
+      "id": "c5",
+      "text": "Each week the reviewer corrects the same thing",
+      "bucketId": "learn"
+    },
+    {
+      "id": "c6",
+      "text": "Every new project starts with the same three failed attempts",
+      "bucketId": "learn"
+    },
+    {
+      "id": "c7",
+      "text": "The second attempt is nearly always right, the first never",
+      "bucketId": "learn"
+    }
+  ],
+  "debrief": "The card about second attempts is the interesting one: the verification loop is **working** there, and hiding the real problem. If the second attempt is always right, the agent evidently can do it. It just isn't told what the grader tells it. Put that sentence into the instructions, and the detour is gone."
+}

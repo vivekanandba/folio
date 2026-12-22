@@ -1,0 +1,61 @@
+{
+  "id": "strict-classify",
+  "kind": "classify",
+  "title": "Strict or generous?",
+  "conceptIds": [
+    "near-is-not-same"
+  ],
+  "intro": "Seven uses. Which mistake is worse, and so where does the line belong?",
+  "buckets": [
+    {
+      "id": "strict",
+      "label": "Strict (high line)",
+      "hint": "A false \"yes\" is worse",
+      "tone": "cool"
+    },
+    {
+      "id": "loose",
+      "label": "Generous (low line)",
+      "hint": "A missed one is worse",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Open the front door for a face",
+      "bucketId": "strict"
+    },
+    {
+      "id": "c2",
+      "text": "Send money when it hears your voice",
+      "bucketId": "strict"
+    },
+    {
+      "id": "c3",
+      "text": "Delete photos automatically because they look like duplicates",
+      "bucketId": "strict"
+    },
+    {
+      "id": "c4",
+      "text": "Suggest photos that might show grandma",
+      "bucketId": "loose"
+    },
+    {
+      "id": "c5",
+      "text": "Alarm: that could be smoke",
+      "bucketId": "loose"
+    },
+    {
+      "id": "c6",
+      "text": "Show notes that may have to do with your question",
+      "bucketId": "loose"
+    },
+    {
+      "id": "c7",
+      "text": "Pre-select skin marks for a doctor to look at",
+      "bucketId": "loose"
+    }
+  ],
+  "debrief": "Always ask what happens **next**. If a person looks at it afterwards (photos, notes, skin marks), a false hit costs a glance. If something happens at once that can't be taken back, let it rather ask once more.\n\nThe smoke alarm is generous though nobody checks first: a false alarm is annoying, a missed fire is not."
+}

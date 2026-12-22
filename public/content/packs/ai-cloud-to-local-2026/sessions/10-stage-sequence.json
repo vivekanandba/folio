@@ -1,0 +1,46 @@
+{
+  "id": "stage-sequence",
+  "kind": "sequence",
+  "title": "One stage, large and small",
+  "conceptIds": [
+    "shaping-work",
+    "big-and-small"
+  ],
+  "intro": "The large model is leading, the small one is carrying out. Stage 2 is next.",
+  "prompt": "Put the steps in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "The large model reads the plan and the existing code"
+    },
+    {
+      "id": "s2",
+      "text": "It writes a hand-over for stage 2: files, details, test"
+    },
+    {
+      "id": "s3",
+      "text": "The small model reads the named files"
+    },
+    {
+      "id": "s4",
+      "text": "It makes the change"
+    },
+    {
+      "id": "s5",
+      "text": "It runs the test once and reports"
+    },
+    {
+      "id": "s6",
+      "text": "The large model reads the result and has faults repaired"
+    },
+    {
+      "id": "s7",
+      "text": "You open the page and try it yourself"
+    },
+    {
+      "id": "s8",
+      "text": "The stage is committed, and stage 3 can begin"
+    }
+  ],
+  "debrief": "Two things are deliberate. The small one runs the test **once** and reports: deciding what to do about a failure is the large one's job. And committing comes at the very end, so that every saved state is one that somebody has seen working."
+}

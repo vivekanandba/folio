@@ -1392,6 +1392,59 @@ const reviewQueue: SimModel = {
   },
 }
 
+/* -------------------------------------------------------------- threshold --
+ * One line drawn between two overlapping crowds. Everything gets a score from
+ * 0 to 100; whatever scores at or above the line is taken for the real thing.
+ * ASSUMED, not measured: both crowds are bell curves of spread SPREAD, the
+ * others centred on OTHERS_AT and the real ones `gap` higher. `share` says how
+ * many of those that turn up are real, which moves precision and neither of
+ * the two error rates. Everything shown follows exactly from those.          */
+const OTHERS_AT = 40
+const SPREAD = 8
+/** Share of a standard bell curve above z (Abramowitz & Stegun 7.1.26). */
+function above(z: number): number {
+  const x = Math.abs(z) / Math.SQRT2
+  const t = 1 / (1 + 0.3275911 * x)
+  const tail = (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)
+  return z >= 0 ? tail / 2 : 1 - tail / 2
+}
+const threshold: SimModel = {
+  id: 'threshold',
+  title: 'Where the line goes',
+  params: [
+    { key: 'line', label: 'The line', min: 20, max: 100, step: 1, value: 48 },
+    { key: 'gap', label: 'Gap between the crowds', min: 0, max: 50, step: 1, value: 20 },
+    { key: 'share', label: 'Share that is the real thing', min: 1, max: 50, step: 1, value: 10, unit: '%' },
+  ],
+  series: [
+    { key: 'falseAlarm', label: 'Others wrongly taken (%)', color: '#f4a26b' },
+    { key: 'missed', label: 'Real ones missed (%)', color: '#4fd1c5' },
+  ],
+  readouts: [
+    { key: 'falseAlarm', label: 'Others wrongly taken', unit: '%', decimals: 1 },
+    { key: 'recall', label: 'Real ones found', unit: '%', decimals: 1 },
+    { key: 'precision', label: 'Of those taken, real', unit: '%', decimals: 0 },
+  ],
+  init() {
+    return baseState()
+  },
+  step(state, params, dt) {
+    const line = params.line ?? 48
+    const share = (params.share ?? 10) / 100
+    const wrong = above((line - OTHERS_AT) / SPREAD)
+    const found = above((line - OTHERS_AT - (params.gap ?? 20)) / SPREAD)
+    const hits = found * share
+    const alarms = wrong * (1 - share)
+    state.scalars.falseAlarm = wrong * 100
+    state.scalars.recall = found * 100
+    state.scalars.missed = (1 - found) * 100
+    state.scalars.precision = (hits / Math.max(1e-12, hits + alarms)) * 100
+    push(state, 'falseAlarm', state.scalars.falseAlarm)
+    push(state, 'missed', state.scalars.missed)
+    state.t += dt
+  },
+}
+
 export const SIM_MODELS: Record<string, SimModel> = {
   queue,
   failover,
@@ -1410,4 +1463,5 @@ export const SIM_MODELS: Record<string, SimModel> = {
   retrieval,
   voiceTurn,
   reviewQueue,
+  threshold,
 }

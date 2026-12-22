@@ -1,0 +1,61 @@
+{
+  "id": "metric-classify",
+  "kind": "classify",
+  "title": "Which mistake must not happen?",
+  "conceptIds": [
+    "reading-predictions"
+  ],
+  "intro": "Seven predictions. Do you value recall more, or precision?",
+  "buckets": [
+    {
+      "id": "recall",
+      "label": "Recall",
+      "hint": "Missing one is worse",
+      "tone": "cool"
+    },
+    {
+      "id": "precision",
+      "label": "Precision",
+      "hint": "A false alarm is worse",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "A first check for a dangerous illness; a harmless second test follows",
+      "bucketId": "recall"
+    },
+    {
+      "id": "c2",
+      "text": "Cracks in aircraft parts",
+      "bucketId": "recall"
+    },
+    {
+      "id": "c3",
+      "text": "Children missing from the headcount",
+      "bucketId": "recall"
+    },
+    {
+      "id": "c4",
+      "text": "Block a customer's account at once on suspicion of fraud",
+      "bucketId": "precision"
+    },
+    {
+      "id": "c5",
+      "text": "Move email to the bin without asking",
+      "bucketId": "precision"
+    },
+    {
+      "id": "c6",
+      "text": "Accuse someone of cheating in an exam",
+      "bucketId": "precision"
+    },
+    {
+      "id": "c7",
+      "text": "Send an expensive gift to \"customers about to leave\"",
+      "bucketId": "precision"
+    }
+  ],
+  "debrief": "Think the case through to the end: what happens after \"yes\", and what after \"no\"? If a harmless check comes after \"yes\", be generous. If something unpleasant follows at once for the person concerned, be sure.\n\nOften you can change the **consequence** instead of the line: don't block the account but ask back, and suddenly false alarms are bearable."
+}

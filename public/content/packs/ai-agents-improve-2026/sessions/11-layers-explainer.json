@@ -1,0 +1,54 @@
+{
+  "id": "layers-explainer",
+  "kind": "explainer",
+  "title": "Where is the fault?",
+  "conceptIds": [
+    "cheapest-layer"
+  ],
+  "intro": "The agent gives a wrong answer. Do you retrain it?",
+  "steps": [
+    {
+      "title": "First, look",
+      "body": "Were the instructions right? Did it have the right material? Only if both are true does it come down to the model."
+    },
+    {
+      "title": "Instructions: minutes",
+      "body": "Change a sentence, test, done. Everyone can read what has changed."
+    },
+    {
+      "title": "Finding: days",
+      "body": "Better search, a graph of related files, tidier documents."
+    },
+    {
+      "title": "Weights: weeks",
+      "body": "Data, training, tests, and again with the next model. For **manner**, not for facts.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which layer?",
+        "prompt": "Tap each fault.",
+        "points": [
+          {
+            "label": "It forgets to run the tests",
+            "value": 1,
+            "note": "Instructions."
+          },
+          {
+            "label": "It never finds the second file that belongs to it",
+            "value": 2,
+            "note": "Finding."
+          },
+          {
+            "label": "Right text in front of it, tone still too stiff",
+            "value": 4,
+            "note": "Weights, if instructions have really been exhausted."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Always from the top",
+      "body": "The cheapest layer that could solve it comes first. You will be surprised how often it is enough."
+    }
+  ],
+  "recap": "**Behaviour, retrieval, weights: in that order.**\n\n- Name the faulty layer before you change anything.\n- Weights shape manner; facts belong outside.\n- An adapter leaves the base model untouched.\n- Readable changes are worth a lot."
+}

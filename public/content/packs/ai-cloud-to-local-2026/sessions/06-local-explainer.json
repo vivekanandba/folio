@@ -1,0 +1,54 @@
+{
+  "id": "local-explainer",
+  "kind": "explainer",
+  "title": "In your own house",
+  "conceptIds": [
+    "running-locally"
+  ],
+  "intro": "No provider, no bill, no code on foreign computers. What does that ask of you?",
+  "steps": [
+    {
+      "title": "Room for the weights",
+      "body": "12 billion parameters at 8 bits: 12 GB. On a machine with 16 GB that is tight."
+    },
+    {
+      "title": "Room for the conversation",
+      "body": "The longer it is, the more memory. 40,000 tokens rather than 200,000."
+    },
+    {
+      "title": "Patience",
+      "body": "In the course's run the entirely local version took 12 minutes instead of 9. And the machine was busy."
+    },
+    {
+      "title": "And care",
+      "body": "The agent on top may still go online.",
+      "viz": {
+        "type": "annotated",
+        "title": "Does code leave the house?",
+        "prompt": "Three set-ups. Tap each.",
+        "points": [
+          {
+            "label": "Local model, agent without network access",
+            "value": 1,
+            "note": "No."
+          },
+          {
+            "label": "Local model, agent may open web pages",
+            "value": 3,
+            "note": "It could."
+          },
+          {
+            "label": "Local helpers, planning in the cloud",
+            "value": 4,
+            "note": "Yes: whatever the planner reads."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Start small",
+      "body": "First chat with it. If that is too slow, an agent will be unbearable."
+    }
+  ],
+  "recap": "**You control it, and you have to make it fit.**\n\n- Weights ≈ parameters × bits ÷ 8, plus the conversation, plus the rest.\n- Short contexts, small tasks.\n- Look at model and agent when it comes to privacy.\n- Your waiting time is a cost."
+}

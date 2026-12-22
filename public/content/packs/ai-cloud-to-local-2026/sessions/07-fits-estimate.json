@@ -1,0 +1,17 @@
+{
+  "id": "fits-estimate",
+  "kind": "estimate",
+  "title": "Does it fit?",
+  "conceptIds": [
+    "running-locally"
+  ],
+  "intro": "A model has 27 billion parameters. You load it with 4 bits per number.",
+  "prompt": "How many gigabytes do the weights take, roughly?",
+  "unit": "GB",
+  "min": 0,
+  "max": 60,
+  "step": 0.5,
+  "answer": 13.5,
+  "tolerance": 0.02,
+  "debrief": "27 × 4 ÷ 8 = **13.5 GB**. At 8 bits it would be 27, at 16 bits 54.\n\nReal files are often larger, because the important parts are kept more exact: the course's version of such a model took about 21 GB. And then comes the memory for the conversation. So on a machine with 32 GB it fits, with not much to spare."
+}

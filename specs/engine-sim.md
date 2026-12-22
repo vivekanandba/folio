@@ -56,7 +56,11 @@
     at (code + 2 × review) ÷ 3 finished a day, whatever the limit, and the wait
     grows with the limit; below capacity the pile stays empty. The help rate is
     a declared assumption. *(sim-models: "reviewQueue")*
-13. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
+13. `threshold`: raising the line lowers both the others wrongly taken and the
+    real ones found, never one without the other; the share of real ones moves
+    precision alone. Both crowds are declared assumptions, and the pages that
+    embed it say so. *(sim-models: "threshold")*
+14. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
    model's teachable window must survive that (e.g. sipVsLump runs at 1s ≈ 3
    months for this reason). *(convention; enforced by authoring review)*
 

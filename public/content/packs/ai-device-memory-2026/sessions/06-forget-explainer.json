@@ -1,0 +1,54 @@
+{
+  "id": "forget-explainer",
+  "kind": "explainer",
+  "title": "The right thing, not everything",
+  "conceptIds": [
+    "teach-and-forget"
+  ],
+  "intro": "It knows two locker codes. You need one.",
+  "steps": [
+    {
+      "title": "Equally similar",
+      "body": "Both notes say \"locker code\". By meaning alone it is a coin toss."
+    },
+    {
+      "title": "Freshness counts too",
+      "body": "The older one loses weight, half of it every week. The new one wins."
+    },
+    {
+      "title": "But not for everything",
+      "body": "Your blood group doesn't get less true. Mark what lasts."
+    },
+    {
+      "title": "Delete means delete",
+      "body": "\"Forget Asha's address.\" Not less weight, but gone. From the copy too.",
+      "viz": {
+        "type": "annotated",
+        "title": "Fade or delete?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Last month's locker code",
+            "value": 2,
+            "note": "Fade. It may still be useful."
+          },
+          {
+            "label": "\"Forget that, please\"",
+            "value": 4,
+            "note": "Delete, everywhere."
+          },
+          {
+            "label": "My allergy",
+            "value": 1,
+            "note": "Neither. It stays."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Teaching works the same way",
+      "body": "Two photos in: known. One bad photo out: better."
+    }
+  ],
+  "recap": "**Similar and fresh; lasting facts exempt; deleting is final.**\n\n- Half-life: 50% after one, 25% after two.\n- Different half-lives for different things.\n- Forgetting includes copies.\n- A few different views beat a thousand equal ones."
+}

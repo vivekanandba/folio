@@ -1,0 +1,56 @@
+{
+  "id": "cache-classify",
+  "kind": "classify",
+  "title": "Is remembering worth it?",
+  "conceptIds": [
+    "tables-as-context"
+  ],
+  "intro": "Encoding the table once costs extra time and saves some with every question. When is it worthwhile?",
+  "buckets": [
+    {
+      "id": "yes",
+      "label": "Worth it",
+      "hint": "Same table, many questions over time",
+      "tone": "cool"
+    },
+    {
+      "id": "no",
+      "label": "Not worth it",
+      "hint": "Changes often, or all at once",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "A website checks each order for fraud, against the same history all day",
+      "bucketId": "yes"
+    },
+    {
+      "id": "c2",
+      "text": "A machine reports every second; the reference table changes monthly",
+      "bucketId": "yes"
+    },
+    {
+      "id": "c3",
+      "text": "Staff look up one customer after another all week",
+      "bucketId": "yes"
+    },
+    {
+      "id": "c4",
+      "text": "Once a month, all customers in one go",
+      "bucketId": "no"
+    },
+    {
+      "id": "c5",
+      "text": "The table is replaced after every single prediction",
+      "bucketId": "no"
+    },
+    {
+      "id": "c6",
+      "text": "A one-off analysis for tomorrow's meeting",
+      "bucketId": "no"
+    }
+  ],
+  "debrief": "It is a question of **reuse**. The extra effort at the start is paid back by later questions. No later questions, no payback.\n\nAnd don't expect too much for the user: if the calculation becomes nine times faster but the network takes as long as before, the whole is perhaps twice as fast. In the course's measurement it was just that."
+}
