@@ -1,0 +1,132 @@
+{
+  "id": "sandbox-blueprint",
+  "kind": "blueprint",
+  "title": "Cage a code agent",
+  "conceptIds": [
+    "containing-code",
+    "seeing-what-happened"
+  ],
+  "intro": "An analyst agent works with sales figures. It writes code. You sleep well.",
+  "briefing": "The **user** talks to the **agent**. The agent sends its code to the **sandbox**, which holds only a **copy of the data**. The **model key** and the **real database** stay outside: the key is used by the agent, the database only by a **nightly export** that makes the copy. Everything the agent does is written to the **record**.",
+  "parts": [
+    {
+      "id": "user",
+      "label": "User",
+      "fixed": true
+    },
+    {
+      "id": "agent",
+      "label": "Agent",
+      "max": 1
+    },
+    {
+      "id": "sandbox",
+      "label": "Sandbox (runs the code)",
+      "max": 1
+    },
+    {
+      "id": "copy",
+      "label": "Copy of the data",
+      "max": 1
+    },
+    {
+      "id": "export",
+      "label": "Nightly export",
+      "max": 1
+    },
+    {
+      "id": "db",
+      "label": "Real database",
+      "max": 1
+    },
+    {
+      "id": "key",
+      "label": "Model key",
+      "max": 1
+    },
+    {
+      "id": "record",
+      "label": "Record",
+      "max": 1
+    }
+  ],
+  "rules": [
+    {
+      "rule": "connected",
+      "a": "user",
+      "b": "agent",
+      "label": "The user asks the agent"
+    },
+    {
+      "rule": "connected",
+      "a": "agent",
+      "b": "key",
+      "label": "The agent uses the model key"
+    },
+    {
+      "rule": "connected",
+      "a": "agent",
+      "b": "sandbox",
+      "label": "Code goes to the sandbox"
+    },
+    {
+      "rule": "connected",
+      "a": "sandbox",
+      "b": "copy",
+      "label": "There, only the copy is available"
+    },
+    {
+      "rule": "connected",
+      "a": "export",
+      "b": "copy",
+      "label": "The export makes the copy"
+    },
+    {
+      "rule": "connected",
+      "a": "db",
+      "b": "export",
+      "label": "Only the export touches the database"
+    },
+    {
+      "rule": "connected",
+      "a": "agent",
+      "b": "record",
+      "label": "Every step is recorded"
+    },
+    {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "user",
+          "agent"
+        ],
+        [
+          "agent",
+          "key"
+        ],
+        [
+          "agent",
+          "sandbox"
+        ],
+        [
+          "sandbox",
+          "copy"
+        ],
+        [
+          "export",
+          "copy"
+        ],
+        [
+          "db",
+          "export"
+        ],
+        [
+          "agent",
+          "record"
+        ]
+      ],
+      "label": "Nothing else reaches the sandbox"
+    }
+  ],
+  "debrief": "The value of this design lies in what the sandbox **can't** reach: no key, no database, no user. If the worst program runs there, you lose a copy of yesterday's figures.\n\nOne thing the drawing doesn't show: whether the sandbox can reach the internet. If it can, the copy can leave. Lines between boxes are only half the story; the other half is the network rules."
+}

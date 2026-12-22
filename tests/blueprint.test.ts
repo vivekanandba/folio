@@ -291,6 +291,18 @@ test('private-round blueprint: the server sees one noised sum and nothing else',
     [['ra', 'ca'], ['rb', 'cb'], ['rc', 'cc'], ['ca', 'agg'], ['cb', 'agg'], ['cc', 'agg'], ['agg', 'noise'], ['noise', 'server']])
 })
 
+test('agent checkout blueprint: only a confirmed purchase reaches the payment', () => {
+  onlyThisWins('ai-agent-ready-web-2026/sessions/09-checkout-blueprint.json',
+    ['user', 'agent', 'tools', 'identity', 'grant', 'screen', 'pay'],
+    [['user', 'agent'], ['agent', 'tools'], ['tools', 'identity'], ['tools', 'grant'], ['tools', 'screen'], ['user', 'screen'], ['screen', 'pay']])
+})
+
+test('code-agent sandbox blueprint: the sandbox reaches a copy and nothing else', () => {
+  onlyThisWins('ai-agents-control-2026/sessions/08-sandbox-blueprint.json',
+    ['user', 'agent', 'sandbox', 'copy', 'export', 'db', 'key', 'record'],
+    [['user', 'agent'], ['agent', 'key'], ['agent', 'sandbox'], ['sandbox', 'copy'], ['export', 'copy'], ['db', 'export'], ['agent', 'record']])
+})
+
 test('shortestHops + connectivityAvailability behave analytically', () => {
   const nodes = [N(1, 'a'), N(2, 'm'), N(3, 'm'), N(4, 'b')]
   const parallel: Edge[] = [[1, 2], [2, 4], [1, 3], [3, 4]]

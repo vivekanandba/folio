@@ -1,0 +1,54 @@
+{
+  "id": "door-explainer",
+  "kind": "explainer",
+  "title": "Don't make it click",
+  "conceptIds": [
+    "a-door-for-agents"
+  ],
+  "intro": "An agent looks for the \"Book\" button. It takes a picture of the page, thinks, clicks, waits, takes another picture…",
+  "steps": [
+    {
+      "title": "The keyhole",
+      "body": "Each click is a round of looking and thinking. Seventeen rounds for one pair of leggings."
+    },
+    {
+      "title": "The door",
+      "body": "Your page says: *there is a function `search(what, size)`*. One call."
+    },
+    {
+      "title": "You decide what is possible",
+      "body": "Anyone who clicks can press everything. With tools, you choose what you offer."
+    },
+    {
+      "title": "Tasks, not gestures",
+      "body": "`book_flight(from, to, date)` says what is wanted. `click(312, 480)` says nothing and breaks with the next redesign.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which tool would you offer?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "open_menu",
+            "value": 1,
+            "note": "A gesture. It leads nowhere by itself."
+          },
+          {
+            "label": "change_booking(number, new_date)",
+            "value": 4,
+            "note": "A task someone really has."
+          },
+          {
+            "label": "run_query(sql)",
+            "value": 1,
+            "note": "A door to everything. Not this one."
+          }
+        ]
+      }
+    },
+    {
+      "title": "And how it is done properly",
+      "body": "Fees belong in the total before you compare it with the budget. No tool says that. Write it down."
+    }
+  ],
+  "recap": "**Offer tasks as tools and know-how as instructions.**\n\n- Clicking is slow, dear and fragile.\n- Few tools, whole tasks, verbs.\n- Same functions and checks as the buttons.\n- Treat visitors' text as untrusted."
+}

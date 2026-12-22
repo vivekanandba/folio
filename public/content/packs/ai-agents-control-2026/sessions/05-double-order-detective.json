@@ -1,0 +1,46 @@
+{
+  "id": "double-order-detective",
+  "kind": "detective",
+  "title": "Ordered twice",
+  "conceptIds": [
+    "pause-and-rewind"
+  ],
+  "intro": "A purchasing agent crashed at step 7 and was started again. The next day two identical deliveries arrive.",
+  "meterLabel": "Evidence for where the repeat came from",
+  "facts": [
+    {
+      "label": "The saved states",
+      "value": "One after every step. The last is from step 5.",
+      "signal": 3
+    },
+    {
+      "label": "Step 6",
+      "value": "\"Place the order with the supplier.\" It succeeded, and then the crash came before the state was saved.",
+      "signal": 4
+    },
+    {
+      "label": "The restart",
+      "value": "It loaded state 5 and continued with step 6.",
+      "signal": 4
+    },
+    {
+      "label": "The supplier",
+      "value": "Received two orders, with different numbers.",
+      "signal": 4
+    },
+    {
+      "label": "The model",
+      "value": "Behaved exactly as intended.",
+      "signal": 1
+    }
+  ],
+  "question": "What would have prevented this?",
+  "choices": [
+    "Saving less often",
+    "Giving the order a fixed number beforehand, so that the supplier recognises the repeat",
+    "A better model",
+    "Not restarting it"
+  ],
+  "answerIndex": 1,
+  "debrief": "Saving and restarting worked as they should. Between \"order placed\" and \"state saved\" there is always a small gap, and one day a crash falls into it. More frequent saving makes the gap smaller but doesn't close it.\n\nSo make the step itself **safe to repeat**: decide on the order number *before* sending and save it in the state. The second attempt then carries the same number, and the supplier says: already have it."
+}

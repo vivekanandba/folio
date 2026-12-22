@@ -1,0 +1,127 @@
+{
+  "id": "checkout-blueprint",
+  "kind": "blueprint",
+  "title": "A checkout for agents",
+  "conceptIds": [
+    "trust-and-payment",
+    "a-door-for-agents"
+  ],
+  "intro": "An agent is to buy. It must be recognisable, limited, and unable to say yes to itself.",
+  "briefing": "The **agent** talks only to your **tools**. These check its **identity** and its **permission**. For the purchase, the tools ask the **confirmation screen**, which the **user** sees. Only the confirmation screen can release the **payment**.",
+  "parts": [
+    {
+      "id": "user",
+      "label": "User",
+      "fixed": true
+    },
+    {
+      "id": "agent",
+      "label": "Agent",
+      "fixed": true
+    },
+    {
+      "id": "tools",
+      "label": "Your tools",
+      "max": 1
+    },
+    {
+      "id": "identity",
+      "label": "Identity check",
+      "max": 1
+    },
+    {
+      "id": "grant",
+      "label": "Permission check",
+      "max": 1
+    },
+    {
+      "id": "screen",
+      "label": "Confirmation screen",
+      "max": 1
+    },
+    {
+      "id": "pay",
+      "label": "Payment",
+      "max": 1
+    }
+  ],
+  "rules": [
+    {
+      "rule": "connected",
+      "a": "user",
+      "b": "agent",
+      "label": "The user gives the task"
+    },
+    {
+      "rule": "connected",
+      "a": "agent",
+      "b": "tools",
+      "label": "The agent uses your tools"
+    },
+    {
+      "rule": "connected",
+      "a": "tools",
+      "b": "identity",
+      "label": "Which agent is this?"
+    },
+    {
+      "rule": "connected",
+      "a": "tools",
+      "b": "grant",
+      "label": "What may it do for this user?"
+    },
+    {
+      "rule": "connected",
+      "a": "tools",
+      "b": "screen",
+      "label": "A purchase needs a yes"
+    },
+    {
+      "rule": "connected",
+      "a": "user",
+      "b": "screen",
+      "label": "The user sees it and decides"
+    },
+    {
+      "rule": "connected",
+      "a": "screen",
+      "b": "pay",
+      "label": "Only a yes releases the payment"
+    },
+    {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "user",
+          "agent"
+        ],
+        [
+          "agent",
+          "tools"
+        ],
+        [
+          "tools",
+          "identity"
+        ],
+        [
+          "tools",
+          "grant"
+        ],
+        [
+          "tools",
+          "screen"
+        ],
+        [
+          "user",
+          "screen"
+        ],
+        [
+          "screen",
+          "pay"
+        ]
+      ],
+      "label": "No way round"
+    }
+  ],
+  "debrief": "Look for the wires that are missing. **Agent → confirmation screen**: it can't press the button for the user. **Tools → payment**: even your own tools can't pay without a yes.\n\nThe drawing shows who is connected with whom, not how each check works. An identity check that anybody passes would still pass this inspection."
+}

@@ -1,0 +1,113 @@
+{
+  "id": "web-quiz",
+  "kind": "quiz",
+  "title": "Agent-ready web — check what stuck",
+  "conceptIds": [
+    "four-gates",
+    "found-and-read",
+    "a-door-for-agents",
+    "trust-and-payment"
+  ],
+  "intro": "Nine questions across all four topics.",
+  "questions": [
+    {
+      "prompt": "Your checkout has an error, and agents are blocked at the front page. What do you repair first?",
+      "choices": [
+        "The checkout",
+        "The block at the front page",
+        "Both at once",
+        "Neither"
+      ],
+      "answerIndex": 1,
+      "explanation": "No agent ever reaches the checkout. The first closed gate comes first."
+    },
+    {
+      "prompt": "A user's agent can't read your site. What does the user get?",
+      "choices": [
+        "An error message",
+        "An answer made from other people's pages",
+        "Your telephone number",
+        "Nothing"
+      ],
+      "answerIndex": 1,
+      "explanation": "And you have no influence on what it says."
+    },
+    {
+      "prompt": "Which bot is most like a customer?",
+      "choices": [
+        "The one that collects training data",
+        "The one that fetches a page because a person has just asked",
+        "The one that checks for broken links",
+        "None"
+      ],
+      "answerIndex": 1,
+      "explanation": "Somebody is waiting for the result."
+    },
+    {
+      "prompt": "What does robots.txt protect?",
+      "choices": [
+        "Private data",
+        "Nothing by itself; it states your wishes",
+        "The checkout",
+        "Your images"
+      ],
+      "answerIndex": 1,
+      "explanation": "Polite bots follow it. Private things need a login."
+    },
+    {
+      "prompt": "Why is \"200 OK\" for a missing page a problem?",
+      "choices": [
+        "It is slower",
+        "A program takes the error text for the real content",
+        "It costs more",
+        "It isn't one"
+      ],
+      "answerIndex": 1,
+      "explanation": "A program believes the status code."
+    },
+    {
+      "prompt": "Which is the best tool to offer?",
+      "choices": [
+        "click_button(id)",
+        "change_booking(number, new_date)",
+        "run_sql(query)",
+        "open_page(url)"
+      ],
+      "answerIndex": 1,
+      "explanation": "A whole task, limited to what you allow."
+    },
+    {
+      "prompt": "The agent finds the $389 fare and forgets the fees. What is missing?",
+      "choices": [
+        "A tool",
+        "A bigger model",
+        "Instructions on how to compare properly",
+        "A faster server"
+      ],
+      "answerIndex": 2,
+      "explanation": "It had the figures and the tools. It lacked the procedure."
+    },
+    {
+      "prompt": "Why shouldn't a user give an agent their password?",
+      "choices": [
+        "It might be too long",
+        "It allows everything, has no limit in time, and the agent can't be told from the user",
+        "Agents can't type",
+        "It should"
+      ],
+      "answerIndex": 1,
+      "explanation": "A permission can be small, short and withdrawn."
+    },
+    {
+      "prompt": "The agent reports: \"The user has confirmed the purchase.\" What do you need?",
+      "choices": [
+        "Nothing more",
+        "A confirmation that came from the user's own screen or signature",
+        "A second agent",
+        "The date"
+      ],
+      "answerIndex": 1,
+      "explanation": "A yes counts only if the agent couldn't have produced it."
+    }
+  ]
+}

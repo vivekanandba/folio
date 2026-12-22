@@ -1,0 +1,54 @@
+{
+  "id": "contain-explainer",
+  "kind": "explainer",
+  "title": "What could it break?",
+  "conceptIds": [
+    "containing-code"
+  ],
+  "intro": "The agent writes a program and runs it. On your computer.",
+  "steps": [
+    {
+      "title": "It can do what you can",
+      "body": "The program runs with your rights: your files, your keys, your network."
+    },
+    {
+      "title": "Three ways it goes wrong",
+      "body": "It makes a mistake. It reads a page with instructions meant for it. Or the model comes from someone who means harm."
+    },
+    {
+      "title": "First wall: rules",
+      "body": "Only certain libraries, only so many steps. It catches accidents, not the determined."
+    },
+    {
+      "title": "Second wall: elsewhere",
+      "body": "Run it in a container or on a rented machine, with one copy of one file. If it wrecks everything, delete it."
+    },
+    {
+      "title": "Pack lightly",
+      "body": "What isn't in there can't be stolen.",
+      "viz": {
+        "type": "annotated",
+        "title": "In or out?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "sales.csv, a copy",
+            "value": 1,
+            "note": "In."
+          },
+          {
+            "label": "The password for the database",
+            "value": 4,
+            "note": "Out. Fetch the data beforehand."
+          },
+          {
+            "label": "Full internet access",
+            "value": 3,
+            "note": "Out, unless the task can't do without it."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Assume the worst program will run. Then decide where.**\n\n- Mistake, planted instruction, untrustworthy model.\n- Allow little instead of forbidding much.\n- A sandbox limits the damage to what is in it.\n- Keys stay outside."
+}

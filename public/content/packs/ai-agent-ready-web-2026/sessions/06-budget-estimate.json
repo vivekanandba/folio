@@ -1,0 +1,17 @@
+{
+  "id": "budget-estimate",
+  "kind": "estimate",
+  "title": "Is it within the budget?",
+  "conceptIds": [
+    "a-door-for-agents"
+  ],
+  "intro": "An agent has found a flight for $389. A carry-on bag costs $38, and mandatory fees come to $14. The user said: at most $400, with a carry-on.",
+  "prompt": "By how many dollars is the trip **over** the budget?",
+  "unit": "$",
+  "min": 0,
+  "max": 100,
+  "step": 1,
+  "answer": 41,
+  "tolerance": 0.03,
+  "debrief": "389 + 38 + 14 = 441. That is **$41 over**.\n\nThe agent in the course said \"under budget\" and began to book. It had the right numbers and the right tools. What it lacked was the rule *\"add everything the customer must pay, then compare\"*, and the habit of asking before it buys."
+}

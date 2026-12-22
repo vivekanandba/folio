@@ -1,0 +1,78 @@
+{
+  "id": "gate-classify",
+  "kind": "classify",
+  "title": "At which gate is it stuck?",
+  "conceptIds": [
+    "four-gates"
+  ],
+  "intro": "Eight reports from agents that gave up.",
+  "buckets": [
+    {
+      "id": "find",
+      "label": "Find",
+      "hint": "It doesn't reach you or doesn't know you",
+      "tone": "cool"
+    },
+    {
+      "id": "read",
+      "label": "Read",
+      "hint": "It gets nothing it can read",
+      "tone": "warm"
+    },
+    {
+      "id": "use",
+      "label": "Use",
+      "hint": "It can't carry out the task",
+      "tone": "neutral"
+    },
+    {
+      "id": "pay",
+      "label": "Pay",
+      "hint": "It fails at identity or payment",
+      "tone": "cool"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "The protection service answers every request with 403",
+      "bucketId": "find"
+    },
+    {
+      "id": "c2",
+      "text": "No search result and no catalogue mentions that you offer this",
+      "bucketId": "find"
+    },
+    {
+      "id": "c3",
+      "text": "The page contains only an empty frame; the content comes later by script",
+      "bucketId": "read"
+    },
+    {
+      "id": "c4",
+      "text": "The price list is a photograph",
+      "bucketId": "read"
+    },
+    {
+      "id": "c5",
+      "text": "The calendar only reacts to dragging with the mouse",
+      "bucketId": "use"
+    },
+    {
+      "id": "c6",
+      "text": "The form reports \"Error\" and doesn't say which field",
+      "bucketId": "use"
+    },
+    {
+      "id": "c7",
+      "text": "A picture puzzle before the order can be sent",
+      "bucketId": "pay"
+    },
+    {
+      "id": "c8",
+      "text": "A code is sent to the user's phone, and nobody is looking at it",
+      "bucketId": "pay"
+    }
+  ],
+  "debrief": "The first two gates are about **information**, the last two about **action**. A quick test: could the agent *answer a question* about you? If not, find or read. If so, but it can't *do* anything: use or pay."
+}

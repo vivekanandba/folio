@@ -1,0 +1,34 @@
+{
+  "id": "ai-teamwork-2026",
+  "title": "Teams with AI — Faster Code, Same Release?",
+  "subject": "software-teams",
+  "category": "Software",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'Adapting Teamwork for AI-Assisted Software Development' (DeepLearning.AI × Microsoft, own completion). Not affiliated; for personal revision only.",
+  "summary": "Everyone writes code twice as fast, and the release date doesn't move. Where the work now piles up, how to choose a team and a way of working for each project, and who decides what when a machine does the typing.",
+  "tags": [
+    "teamwork",
+    "software-engineering",
+    "bottleneck",
+    "kanban",
+    "code-review",
+    "decision-making",
+    "ai-assisted-development"
+  ],
+  "concepts": [
+    "the-moved-bottleneck",
+    "team-and-workflow",
+    "who-decides"
+  ],
+  "sessions": [
+    "01-bottleneck-explainer.json",
+    "02-queue-lab.json",
+    "03-symptom-classify.json",
+    "04-fit-explainer.json",
+    "05-team-classify.json",
+    "06-decide-explainer.json",
+    "07-delegate-classify.json",
+    "08-green-tests-detective.json",
+    "09-teamwork-quiz.json"
+  ]
+}

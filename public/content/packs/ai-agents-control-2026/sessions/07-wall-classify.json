@@ -1,0 +1,56 @@
+{
+  "id": "wall-classify",
+  "kind": "classify",
+  "title": "Which wall holds?",
+  "conceptIds": [
+    "containing-code"
+  ],
+  "intro": "An agent runs its own Python code. What stops each of these?",
+  "buckets": [
+    {
+      "id": "rules",
+      "label": "A guarded interpreter is enough",
+      "hint": "A plain rule catches it",
+      "tone": "cool"
+    },
+    {
+      "id": "box",
+      "label": "Only a separate sandbox",
+      "hint": "Rules can be got round, or don't apply",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "A loop that never ends",
+      "bucketId": "rules"
+    },
+    {
+      "id": "c2",
+      "text": "Direct use of a library that isn't on the list",
+      "bucketId": "rules"
+    },
+    {
+      "id": "c3",
+      "text": "A command that doesn't exist in Python",
+      "bucketId": "rules"
+    },
+    {
+      "id": "c4",
+      "text": "A permitted library with a hidden way to the operating system",
+      "bucketId": "box"
+    },
+    {
+      "id": "c5",
+      "text": "Fills the disk with thousands of harmless pictures",
+      "bucketId": "box"
+    },
+    {
+      "id": "c6",
+      "text": "A trick nobody has thought of yet",
+      "bucketId": "box"
+    }
+  ],
+  "debrief": "The first group consists of things you can **name in advance**. The second is everything else, and that is the more important one.\n\nAnd neither wall helps against what you **allowed**. If the sandbox contains the customer list and has internet access, the list can leave, quite within the rules."
+}

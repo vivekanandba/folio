@@ -1,0 +1,37 @@
+{
+  "id": "approval-sequence",
+  "kind": "sequence",
+  "title": "The email that waited until Monday",
+  "conceptIds": [
+    "pause-and-rewind"
+  ],
+  "intro": "An agent answers customers. Whatever it wants to send must be approved first.",
+  "prompt": "Put the steps in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "The agent writes a draft and asks to send it"
+    },
+    {
+      "id": "s2",
+      "text": "The program stops before the sending step and saves the state"
+    },
+    {
+      "id": "s3",
+      "text": "A person sees the text and the recipient"
+    },
+    {
+      "id": "s4",
+      "text": "They change one sentence; that is saved as a new state"
+    },
+    {
+      "id": "s5",
+      "text": "They approve, and the run is loaded and continued"
+    },
+    {
+      "id": "s6",
+      "text": "The email is sent, and the step is marked as done"
+    }
+  ],
+  "debrief": "The stop comes from the **program**, after the request and before the action. And the last half-sentence matters more than it seems: if the run crashes and is repeated, \"marked as done\" is what prevents a second email."
+}

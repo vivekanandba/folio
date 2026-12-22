@@ -99,6 +99,18 @@
     {
       "id": "ai-federated-2026",
       "path": "packs/ai-federated-2026"
+    },
+    {
+      "id": "ai-agent-ready-web-2026",
+      "path": "packs/ai-agent-ready-web-2026"
+    },
+    {
+      "id": "ai-teamwork-2026",
+      "path": "packs/ai-teamwork-2026"
+    },
+    {
+      "id": "ai-agents-control-2026",
+      "path": "packs/ai-agents-control-2026"
     }
   ]
 }

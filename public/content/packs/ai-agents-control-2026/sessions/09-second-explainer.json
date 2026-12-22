@@ -1,0 +1,54 @@
+{
+  "id": "second-explainer",
+  "kind": "explainer",
+  "title": "Do you need a team?",
+  "conceptIds": [
+    "more-than-one-agent"
+  ],
+  "intro": "Five agents look impressive on a slide. When do they help?",
+  "steps": [
+    {
+      "title": "A fresh look",
+      "body": "Nobody finds their own mistakes well. Let one write and another criticise."
+    },
+    {
+      "title": "One question each",
+      "body": "\"Any feedback?\" brings general remarks. \"Is every figure backed by a source?\" brings a list."
+    },
+    {
+      "title": "Proposing is not doing",
+      "body": "The model suggests a chess move. The board, an ordinary program, decides whether it is legal."
+    },
+    {
+      "title": "What it costs",
+      "body": "Each handover loses detail and takes time. Three agents who send each other compliments cost three times as much.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which reason applies?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "One writes, one checks the sources",
+            "value": 4,
+            "note": "A fresh look."
+          },
+          {
+            "label": "Three markets, three researchers",
+            "value": 3,
+            "note": "Independent work at the same time."
+          },
+          {
+            "label": "A \"manager\" who only passes on",
+            "value": 1,
+            "note": "None. Leave it out."
+          }
+        ]
+      }
+    },
+    {
+      "title": "And an end",
+      "body": "Two or three rounds of criticism. After that it is mostly rearranging."
+    }
+  ],
+  "recap": "**One agent, until you can say why two.**\n\n- Reasons: fresh look, focus, separation of duties.\n- Critics need something to check against.\n- Let programs check what programs can check.\n- Fix the number of rounds beforehand."
+}

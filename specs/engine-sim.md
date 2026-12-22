@@ -52,7 +52,11 @@
     the bridge line; the bridge line never changes when the answer is
     ready (a short thought may be ready while the line is still being spoken). The
     figures are declared assumptions. *(sim-models: "voiceTurn")*
-12. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
+12. `reviewQueue`: with coders faster than reviewers, a limit settles the team
+    at (code + 2 × review) ÷ 3 finished a day, whatever the limit, and the wait
+    grows with the limit; below capacity the pile stays empty. The help rate is
+    a declared assumption. *(sim-models: "reviewQueue")*
+13. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
    model's teachable window must survive that (e.g. sipVsLump runs at 1s ≈ 3
    months for this reason). *(convention; enforced by authoring review)*
 

@@ -1,0 +1,61 @@
+{
+  "id": "lock-or-sign-classify",
+  "kind": "classify",
+  "title": "Lock or sign?",
+  "conceptIds": [
+    "found-and-read"
+  ],
+  "intro": "What really keeps an unwanted program out, and what only asks it to stay out?",
+  "buckets": [
+    {
+      "id": "lock",
+      "label": "Lock",
+      "hint": "Holds even against the impolite",
+      "tone": "cool"
+    },
+    {
+      "id": "sign",
+      "label": "Sign",
+      "hint": "Works only with the polite",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "The page requires a login",
+      "bucketId": "lock"
+    },
+    {
+      "id": "c2",
+      "text": "The server refuses requests from this network",
+      "bucketId": "lock"
+    },
+    {
+      "id": "c3",
+      "text": "The interface checks permission on every call",
+      "bucketId": "lock"
+    },
+    {
+      "id": "c4",
+      "text": "A line in robots.txt",
+      "bucketId": "sign"
+    },
+    {
+      "id": "c5",
+      "text": "A note on the page: \"Not for machines\"",
+      "bucketId": "sign"
+    },
+    {
+      "id": "c6",
+      "text": "The address of the page isn't linked anywhere",
+      "bucketId": "sign"
+    },
+    {
+      "id": "c7",
+      "text": "A hidden button",
+      "bucketId": "sign"
+    }
+  ],
+  "debrief": "Signs are useful: most large operators respect them, and they say clearly what you want. But an address that nobody links to will be found one day, and a hidden button is only hidden from people.\n\nThe rule is as old as the web: **what must stay secret needs a check on the server.**"
+}

@@ -469,3 +469,40 @@ test('turn-taking lab: exactly the waits its debrief gives, and never without th
   assert.deepEqual([...waits], [600, 650])
   assert.equal(longest, 2300, 'the thinking time its debrief allows')
 })
+
+test('reviewQueue: a limit moves effort to the slow step; the pace is the same for every limit, the wait is not', () => {
+  const at = (p: Record<string, number>, days = 300) => run('reviewQueue', p, days).scalars
+  // Blocked a share f of the time: 10(1 − f) = 5 + 5f, so f = 1/3 and 20/3 a day.
+  const low = at({ code: 10, review: 5, limit: 10 })
+  const high = at({ code: 10, review: 5, limit: 60 })
+  for (const s of [low, high]) {
+    assert.ok(Math.abs(s.shipped - 20 / 3) < 0.15, `settles at 6.67 (got ${s.shipped})`)
+    assert.ok(Math.abs(s.helping - 100 / 3) < 3, `a third of the time (got ${s.helping})`)
+  }
+  assert.ok(low.waitDays < 2 && high.waitDays > 8)
+  // Before a pile meets its limit the team only manages what reviewers do.
+  assert.ok(Math.abs(at({ code: 10, review: 5, limit: 100 }, 12).shipped - 5) < 0.01)
+  const easy = at({ code: 5, review: 8, limit: 10 })
+  assert.ok(easy.pile < 1e-9 && Math.abs(easy.shipped - 5) < 1e-6, 'reviewers faster than coders: no pile')
+})
+
+test('review-queue lab: won by the limit alone, at 13 or less', () => {
+  const lab = loadLab('ai-teamwork-2026/sessions/02-queue-lab.json')
+  const winners: number[] = []
+  for (let limit = 2; limit <= 100; limit++) {
+    const p: Record<string, number> = { ...lab.params, limit }
+    const m = SIM_MODELS[lab.model]
+    const s = m.init(p)
+    let held = 0
+    let best = 0
+    for (let i = 0; i < 4000; i++) {
+      m.step(s, p, 0.1)
+      held = met(lab, s, p) === lab.goals.length ? held + 0.1 : 0
+      best = Math.max(best, held)
+    }
+    if (best >= 4) winners.push(limit)
+  }
+  assert.equal(Math.min(...winners), 2)
+  assert.equal(Math.max(...winners), 13)
+  assert.equal(winners.length, 12, 'every limit in between wins too')
+})

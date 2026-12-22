@@ -1,0 +1,49 @@
+{
+  "id": "trust-explainer",
+  "kind": "explainer",
+  "title": "Three questions at the till",
+  "conceptIds": [
+    "trust-and-payment"
+  ],
+  "intro": "The agent has found the right thing. Now it has to buy it.",
+  "steps": [
+    {
+      "title": "Who are you?",
+      "body": "It signs its requests. You can check which company's agent it is, instead of having it solve picture puzzles."
+    },
+    {
+      "title": "For whom?",
+      "body": "The user has given it a permission: for this shop, for these actions, until this evening."
+    },
+    {
+      "title": "How do you pay?",
+      "body": "With an approval that is good for **this** purchase: this amount, this recipient, once."
+    },
+    {
+      "title": "Never the password",
+      "body": "With the password it is the user, in everything and for ever. A permission can be small and can be withdrawn."
+    },
+    {
+      "title": "Who says yes?",
+      "body": "At the end, a person sees the amount and the recipient.",
+      "viz": {
+        "type": "annotated",
+        "title": "Is that a yes?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Agent: \"The user agrees\"",
+            "value": 1,
+            "note": "A claim. It may have misunderstood, or been tricked."
+          },
+          {
+            "label": "The user confirms on their own screen",
+            "value": 4,
+            "note": "A yes that the agent couldn't have made up."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Identity, permission, payment, and a real yes.**\n\n- Verify agents instead of guessing at humans.\n- Permissions: narrow, short, revocable.\n- Payment is bound to one purchase.\n- Consent has to come from where the agent has no hand in it."
+}

@@ -1,0 +1,54 @@
+{
+  "id": "agency-explainer",
+  "kind": "explainer",
+  "title": "A ladder of freedom",
+  "conceptIds": [
+    "how-much-agency"
+  ],
+  "intro": "Everyone wants an agent. What do they want it to decide?",
+  "steps": [
+    {
+      "title": "Bottom rung: it writes",
+      "body": "Summarise, translate, word nicely. The program decides everything else."
+    },
+    {
+      "title": "It chooses the way",
+      "body": "Complaint to the left, question to the right. One decision, easy to test."
+    },
+    {
+      "title": "It chooses the tool",
+      "body": "Which look-up, with which number. Now it acts, one step at a time."
+    },
+    {
+      "title": "It decides when to stop",
+      "body": "Research until you know enough. Nobody can say beforehand how long that takes."
+    },
+    {
+      "title": "It writes its own tools",
+      "body": "A small program instead of twelve single calls. The most capable, and the one that needs a cage.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which rung is enough?",
+        "prompt": "Tap each task.",
+        "points": [
+          {
+            "label": "Sort emails into five folders",
+            "value": 1,
+            "note": "Choosing a way."
+          },
+          {
+            "label": "\"Where is my parcel?\"",
+            "value": 2,
+            "note": "Choosing a tool."
+          },
+          {
+            "label": "Find out why sales fell in June",
+            "value": 4,
+            "note": "Deciding for itself when it is done, probably with code."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**The lowest rung that does the job.**\n\n- Each rung adds ability and takes away certainty.\n- Code replaces many single calls by one.\n- Fixed steps don't need an agent.\n- The more it may decide, the more must be secured outside."
+}

@@ -1327,6 +1327,71 @@ const voiceTurn: SimModel = {
   },
 }
 
+/* ------------------------------------------------------------ reviewQueue --
+ * A software team as two steps: coders open changes, reviewers finish them.
+ * When the pile of open reviews reaches its limit, coders cannot open another
+ * and review instead, at half the rate they would have written (ASSUMED). One
+ * second is one working day. Waiting time is the pile divided by the pace at
+ * which it is being cleared, averaged over the last ten days.                */
+const HELP = 0.5 // reviews a coder manages for each change they would have written
+const PACE_DAYS = 10
+const reviewQueue: SimModel = {
+  id: 'reviewQueue',
+  title: 'Open reviews',
+  params: [
+    { key: 'code', label: 'Coders open', min: 1, max: 20, step: 1, value: 10, unit: '/day' },
+    { key: 'review', label: 'Reviewers finish', min: 1, max: 20, step: 1, value: 5, unit: '/day' },
+    { key: 'limit', label: 'Limit on open reviews', min: 2, max: 100, step: 1, value: 100 },
+  ],
+  series: [
+    { key: 'pile', label: 'Open reviews', color: '#f4a26b' },
+    { key: 'pace', label: 'Finished a day', color: '#4fd1c5' },
+  ],
+  readouts: [
+    { key: 'shipped', label: 'Finished a day', decimals: 1 },
+    { key: 'pile', label: 'Open reviews', decimals: 0 },
+    { key: 'waitDays', label: 'Days waiting', decimals: 1 },
+    { key: 'helping', label: 'Coders’ time on reviews', unit: '%', decimals: 0 },
+  ],
+  init() {
+    const s = baseState()
+    s.scratch.pile = 0
+    s.scratch.done = [] as number[]
+    s.scratch.helped = [] as number[]
+    return s
+  },
+  step(state, params, dt) {
+    const code = params.code ?? 10
+    const review = params.review ?? 5
+    const limit = Math.round(params.limit ?? 100)
+    let pile = state.scratch.pile as number
+
+    const full = pile >= limit
+    if (!full) pile += code * dt
+    const capacity = (review + (full ? code * HELP : 0)) * dt
+    const done = Math.min(pile, capacity)
+    pile -= done
+    state.scratch.pile = pile
+
+    const keep = Math.round(PACE_DAYS / dt)
+    const recent = state.scratch.done as number[]
+    const helped = state.scratch.helped as number[]
+    recent.push(done)
+    helped.push(full ? 100 : 0)
+    if (recent.length > keep) recent.splice(0, recent.length - keep)
+    if (helped.length > keep) helped.splice(0, helped.length - keep)
+
+    const shipped = recent.reduce((a, b) => a + b, 0) / (recent.length * dt)
+    state.scalars.shipped = shipped
+    state.scalars.pile = pile
+    state.scalars.waitDays = pile / Math.max(0.1, shipped)
+    state.scalars.helping = helped.reduce((a, b) => a + b, 0) / helped.length
+    push(state, 'pile', pile)
+    push(state, 'pace', shipped)
+    state.t += dt
+  },
+}
+
 export const SIM_MODELS: Record<string, SimModel> = {
   queue,
   failover,
@@ -1344,4 +1409,5 @@ export const SIM_MODELS: Record<string, SimModel> = {
   windows,
   retrieval,
   voiceTurn,
+  reviewQueue,
 }
