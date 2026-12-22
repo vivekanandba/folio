@@ -182,6 +182,18 @@ test('eachConnected wants every instance wired, onlyWires refuses what is not li
   assert.equal(evalRule(only, nodes, [[1, 2]]).ok, false, 'two of a kind need a pair too')
 })
 
+test('lambda blueprint: both roads win, and every refused wire fails', () => {
+  const s = loadRules('sysarch-streams-2026/sessions/10-lambda-blueprint.json')
+  const nodes = ['events', 'raw', 'batch', 'bviews', 'broker', 'speed', 'sviews', 'serving', 'dash'].map((p, i) => N(i + 1, p))
+  const wires: Edge[] = [[1, 2], [2, 3], [3, 4], [1, 5], [5, 6], [6, 7], [4, 8], [7, 8], [8, 9]]
+  assert.equal(passCount(s, nodes, wires), s.rules.length)
+  for (const bad of [[9, 7], [9, 4], [6, 4]] as Edge[]) {
+    assert.equal(passCount(s, nodes, [...wires, bad]), s.rules.length - 2, `wire ${bad.join('-')} is refused by name and by the allow-list`)
+  }
+  // One road only is not a lambda architecture.
+  assert.ok(passCount(s, nodes, wires.filter(([a, b]) => !(a === 1 && b === 5))) < s.rules.length)
+})
+
 test('shortestHops + connectivityAvailability behave analytically', () => {
   const nodes = [N(1, 'a'), N(2, 'm'), N(3, 'm'), N(4, 'b')]
   const parallel: Edge[] = [[1, 2], [2, 4], [1, 3], [3, 4]]

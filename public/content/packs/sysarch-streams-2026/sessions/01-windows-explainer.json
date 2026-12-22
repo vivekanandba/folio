@@ -1,0 +1,38 @@
+{
+  "id": "windows-explainer",
+  "kind": "explainer",
+  "title": "Four ways to cut a river",
+  "conceptIds": [
+    "stream-windows"
+  ],
+  "intro": "You cannot total an endless stream. You can total a piece of it, and how you cut the pieces decides what you see.",
+  "steps": [
+    {
+      "title": "Tumbling: end to end",
+      "body": "Ten seconds, then the next ten. No overlap and no gaps, so every event is counted **once**.\n\nCheap and simple. You hear nothing until the window ends."
+    },
+    {
+      "title": "The blind spot",
+      "body": "A burst that falls across the cut is counted in two halves, and each half looks harmless.",
+      "viz": {
+        "type": "sim",
+        "model": "windows",
+        "title": "Try it",
+        "caption": "Press the burst button. The highest true count goes past ten. The window results do not, and (barring a rare pile-up of everyday events) no alarm fires."
+      }
+    },
+    {
+      "title": "Hopping: overlap",
+      "body": "Keep the ten-second length but start a new window every five. Each event is now in two windows, and a burst split by one is whole in the next.\n\nYou also hear something every five seconds. The cost is counting everything twice."
+    },
+    {
+      "title": "Sliding: always looking",
+      "body": "Re-count at every event. No edges, so no blind spots, and the most work. This is what a rate limiter needs."
+    },
+    {
+      "title": "Session: follow the person",
+      "body": "The window opens when a user arrives and closes when they have been quiet for a while. Its length is the length of the visit. One per active user."
+    }
+  ],
+  "recap": "**Tumbling, hopping, sliding, session.**\n\n- Tumbling counts each event once and is blind at its edges.\n- Hopping buys fresher results and fewer blind spots with repeated work.\n- Sliding has no edges and costs the most.\n- Session follows activity, not the clock."
+}

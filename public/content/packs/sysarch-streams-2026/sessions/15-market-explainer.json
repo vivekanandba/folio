@@ -1,0 +1,54 @@
+{
+  "id": "market-explainer",
+  "kind": "explainer",
+  "title": "One shop, two sets of promises",
+  "conceptIds": [
+    "marketplace-design"
+  ],
+  "intro": "A marketplace has hundreds of sellers and millions of shoppers. They do not want the same thing.",
+  "steps": [
+    {
+      "title": "Fast here, right there",
+      "body": "Shoppers browsing want speed, and a price that is a minute old hurts nobody. At the moment of buying, the last item in stock must not be sold twice.\n\nSo one system makes **two promises**: browsing favours availability, stock and checkout favour consistency."
+    },
+    {
+      "title": "Leave things out, on purpose",
+      "body": "Payments and delivery belong to other companies. Write that down. It shortens the design and shows exactly where you depend on somebody else."
+    },
+    {
+      "title": "A purchase is a chain",
+      "body": "Price it, record it, reserve stock, charge the card, book delivery, tell people. Two of those links are outside your control, and either may be down."
+    },
+    {
+      "title": "Write each step down",
+      "body": "Record every completed step as an event. An order that stopped is one whose list stops early, and a **recovery** service can finish it from there.",
+      "viz": {
+        "type": "annotated",
+        "title": "Read the log",
+        "prompt": "Tap each order.",
+        "points": [
+          {
+            "label": "received → reserved",
+            "value": 2,
+            "note": "Stopped before payment. Check with the payment company, then charge."
+          },
+          {
+            "label": "received → reserved → paid",
+            "value": 4,
+            "note": "Stopped before delivery. Book it. Never charge again."
+          },
+          {
+            "label": "received → reserved → paid → shipped",
+            "value": 1,
+            "note": "Complete. Leave it alone."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Then make it quick",
+      "body": "Thumbnails from a CDN. A search index beside the product store. A cache for whatever is popular this week. A copy in each region, with shoppers sent to the nearest."
+    }
+  ],
+  "recap": "**Match the promise to the data.**\n\n- Browsing: always up, may be a little old. Stock and checkout: correct, or refuse.\n- Say what is out of scope.\n- Record steps as events so an interrupted order can be finished.\n- Retrying is safe only if repeating does no harm."
+}

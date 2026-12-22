@@ -1,0 +1,45 @@
+{
+  "id": "sysarch-streams-2026",
+  "title": "Streams, Big Data & Design Practice",
+  "subject": "system-design",
+  "category": "Software",
+  "type": "course",
+  "source": "Personal study notes paraphrased from Michael Pogrebinsky's 'Software Architecture & Design of Large-Scale Systems' (Udemy, §8–10, own copy). Not affiliated; for personal revision only.",
+  "summary": "How to count things that never stop arriving, how to have both a deep answer and a fast one, and the whole course applied twice: a discussion forum and a marketplace.",
+  "tags": [
+    "system-design",
+    "software-architecture",
+    "stream-processing",
+    "windowing",
+    "watermark",
+    "big-data",
+    "lambda-architecture",
+    "system-design-interview"
+  ],
+  "concepts": [
+    "stream-windows",
+    "late-events",
+    "batch-and-lambda",
+    "design-method",
+    "marketplace-design"
+  ],
+  "sessions": [
+    "01-windows-explainer.json",
+    "02-which-window-classify.json",
+    "03-boundary-lab.json",
+    "04-silent-alarm-detective.json",
+    "05-late-explainer.json",
+    "06-which-clock-classify.json",
+    "07-late-trades-quiz.json",
+    "08-batch-lambda-explainer.json",
+    "09-batch-or-live-classify.json",
+    "10-lambda-blueprint.json",
+    "11-method-explainer.json",
+    "12-method-sequence.json",
+    "13-double-vote-detective.json",
+    "14-quality-tool-classify.json",
+    "15-market-explainer.json",
+    "16-checkout-decision.json",
+    "17-streams-design-quiz.json"
+  ]
+}

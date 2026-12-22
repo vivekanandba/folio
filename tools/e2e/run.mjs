@@ -1163,8 +1163,8 @@ try {
       const ROUTES = [
         { hash: '#/', ready: '.today-due', tab: 'Today' },
         { hash: '#/floor', ready: '.floor-canvas', tab: 'Floor' },
-        // Fifteen halls in at most three phone screens (specs/016): the page
-        // was ten before the tiles.
+        // Every hall in at most three phone screens (specs/016): the page was
+        // ten before the tiles, and went over again at seventeen (specs/019).
         { hash: '#/halls', ready: '.pack-card', tab: 'Halls', maxScreens: 3 },
         // A hall is a route: two phone screens at most on a first visit (specs/016).
         { hash: '#/pack/math-xii-2026', ready: '.route-stop', tab: 'Halls', maxScreens: 2, firstStationOpen: true },

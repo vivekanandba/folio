@@ -1,0 +1,83 @@
+{
+  "id": "quality-tool-classify",
+  "kind": "classify",
+  "title": "One quality at a time",
+  "conceptIds": [
+    "design-method"
+  ],
+  "intro": "The forum works. Now make it good. Which quality does each addition mainly serve?",
+  "buckets": [
+    {
+      "id": "scale",
+      "label": "Scale",
+      "hint": "Carry more users and data",
+      "tone": "cool"
+    },
+    {
+      "id": "speed",
+      "label": "Speed",
+      "hint": "Answer sooner",
+      "tone": "warm"
+    },
+    {
+      "id": "avail",
+      "label": "Availability",
+      "hint": "Keep working when things break",
+      "tone": "neutral"
+    },
+    {
+      "id": "durable",
+      "label": "Durability",
+      "hint": "Never lose what was saved",
+      "tone": "cool"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Split posts across machines by post number",
+      "bucketId": "scale"
+    },
+    {
+      "id": "c2",
+      "text": "More servers behind a load balancer at busy times",
+      "bucketId": "scale"
+    },
+    {
+      "id": "c3",
+      "text": "Serve images from a CDN",
+      "bucketId": "speed"
+    },
+    {
+      "id": "c4",
+      "text": "Store the vote total with the post instead of adding it up each time",
+      "bucketId": "speed"
+    },
+    {
+      "id": "c5",
+      "text": "Add an index for looking up comments by post",
+      "bucketId": "speed"
+    },
+    {
+      "id": "c6",
+      "text": "A second data centre that can take over",
+      "bucketId": "avail"
+    },
+    {
+      "id": "c7",
+      "text": "Queue notifications so the site works while email is down",
+      "bucketId": "avail"
+    },
+    {
+      "id": "c8",
+      "text": "Nightly backups, kept somewhere else",
+      "bucketId": "durable"
+    },
+    {
+      "id": "c9",
+      "text": "Confirm a post only once two machines have it",
+      "bucketId": "durable"
+    }
+  ],
+  "debrief": "Many tools serve two masters: a load balancer helps scale *and* availability, and a CDN hides short outages. The point of asking for the **main** reason is honesty. If you cannot say which requirement a box is there for, it is decoration.\n\nNote that backups and replicas are not the same. A replica repeats your mistakes instantly."
+}

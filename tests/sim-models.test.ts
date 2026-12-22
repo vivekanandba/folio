@@ -290,3 +290,116 @@ test('failover lab: only waiting for near followers wins, whatever is changed or
   assert.equal(attempt({ lagMs: 50 }, 1, { sync: 1 }), false, 'nor does starting to wait once the writes are gone')
   assert.equal(attempt({ sync: 1, lagMs: 50 }), true)
 })
+
+/** One burst astride an edge with no other traffic, run until it is settled. */
+function burst(size: number, hop: number) {
+  const m = SIM_MODELS.windows
+  const p = { size, hop, limit: 10, rate: 0 }
+  const s = m.init(p)
+  for (let i = 0; i < 30; i++) m.step(s, p, 0.1) // the engine seeds 3 s
+  const press = () => m.actions!.find((a) => a.id === 'burst')!.apply(s, p)
+  press()
+  press() // a second press before the same edge adds nothing
+  for (let i = 0; i < 1000; i++) m.step(s, p, 0.1)
+  return s.scalars
+}
+
+test('windows: a tumbling window splits the burst; any overlap of a second or more sees it whole', () => {
+  for (const size of [4, 10, 20]) {
+    const tumbling = burst(size, size)
+    assert.equal(tumbling.peak, 11, 'the burst really was over the limit')
+    assert.deepEqual([tumbling.whole, tumbling.split], [0, 1], `size ${size}: split in two`)
+    for (let hop = 1; hop < size; hop++) {
+      const b = burst(size, hop)
+      assert.deepEqual([b.whole, b.split], [1, 0], `size ${size} hop ${hop}`)
+      assert.equal(b.copies, Math.ceil(size / hop))
+    }
+  }
+})
+
+test('windows: however often the button is pressed, a tumbling window never sees more than a part', () => {
+  const m = SIM_MODELS.windows
+  const press = m.actions!.find((a) => a.id === 'burst')!
+  for (const size of [4, 10, 20]) {
+    const p = { size, hop: size, limit: 10, rate: 0 }
+    const s = m.init(p)
+    for (let i = 0; i < 2000; i++) {
+      press.apply(s, p)
+      m.step(s, p, 0.1)
+      assert.ok(s.scalars.result <= 10, `size ${size}: a window held ${s.scalars.result}`)
+    }
+    assert.equal(s.scalars.alarms, 0)
+    assert.ok(s.scalars.split >= 3, 'several bursts went through')
+    assert.equal(s.scalars.peak, 11)
+  }
+  const p = { size: 10, hop: 6, limit: 10, rate: 0 }
+  const s = m.init(p)
+  press.apply(s, p)
+  for (let i = 0; i < 600; i++) m.step(s, p, 0.1)
+  assert.ok(s.scalars.alarms >= 1, 'with an overlap the alarm does fire')
+})
+
+test('windows: a split burst is reported at the edge that split it', () => {
+  const m = SIM_MODELS.windows
+  const p = { size: 10, hop: 10, limit: 10, rate: 0 }
+  const s = m.init(p)
+  m.actions!.find((a) => a.id === 'burst')!.apply(s, p)
+  for (let i = 0; i < 99; i++) m.step(s, p, 0.1)
+  assert.equal(s.scalars.split, 0)
+  m.step(s, p, 0.1)
+  assert.equal(s.scalars.split, 1)
+})
+
+test('windows: every event lands in exactly one tumbling window', () => {
+  const m = SIM_MODELS.windows
+  const p = { size: 5, hop: 5, limit: 30, rate: 0 }
+  const s = m.init(p)
+  s.scratch.coming = [0.05, 4.95, 5, 5.05, 9.99, 12] // 5 closes the first window
+  const seen: number[] = []
+  for (let i = 1; i <= 150; i++) {
+    m.step(s, p, 0.1)
+    if (i % 50 === 0) seen.push(s.scalars.result)
+  }
+  assert.deepEqual(seen, [3, 2, 1])
+})
+
+test('windows lab: exactly the overlapping, two-at-most settings win', () => {
+  const lab = loadLab('sysarch-streams-2026/sessions/03-boundary-lab.json')
+  const m = SIM_MODELS[lab.model]
+  const press = m.actions!.find((a) => a.id === 'burst')!
+  for (const size of [4, 10, 20]) {
+    for (let hop = 1; hop <= 20; hop++) {
+      const p: Record<string, number> = { ...lab.params, size, hop, rate: 0 }
+      const s = m.init(p)
+      for (let round = 0; round < 2; round++) {
+        press.apply(s, p)
+        for (let i = 0; i < 700; i++) m.step(s, p, 0.1)
+      }
+      const wins = met(lab, s, p) === lab.goals.length
+      assert.equal(wins, size > hop && Math.ceil(size / hop) <= 2, `size ${size} hop ${hop}`)
+    }
+  }
+})
+
+test('windows: a knob moved mid-run starts the count again, so old catches never vouch for new settings', () => {
+  const m = SIM_MODELS.windows
+  const press = m.actions!.find((a) => a.id === 'burst')!
+  const p = { size: 10, hop: 5, limit: 10, rate: 0 }
+  const s = m.init(p)
+  m.step(s, p, 0.1)
+  press.apply(s, p)
+  for (let i = 0; i < 400; i++) m.step(s, p, 0.1)
+  assert.equal(s.scalars.whole, 1)
+  press.apply(s, p) // in flight, aimed at an edge that is about to move
+  p.hop = 10
+  m.step(s, p, 0.1)
+  assert.deepEqual([s.scalars.sliding, s.scalars.whole], [0, 0], 'the old stream is gone at once')
+  p.rate = 2
+  for (let i = 0; i < 300; i++) m.step(s, p, 0.1)
+  assert.ok(s.scalars.peak > 0)
+  p.rate = 0
+  m.step(s, p, 0.1)
+  assert.equal(s.scalars.peak, 0, 'the traffic knob starts afresh too')
+  for (let i = 0; i < 600; i++) m.step(s, p, 0.1)
+  assert.deepEqual([s.scalars.whole, s.scalars.split, s.scalars.peak, s.scalars.alarms], [0, 0, 0, 0])
+})

@@ -1056,6 +1056,144 @@ const replication: SimModel = {
   },
 }
 
+/* ---------------------------------------------------------------- windows --
+ * An endless stream cut into windows of `size` seconds, one ending every
+ * `hop` seconds; an alarm fires when a window holds more than `limit` events.
+ * hop = size is a tumbling window. The burst button drops limit + 1 events
+ * astride the next window edge: enough to matter, and split in two by any
+ * cut that falls in the middle of it. A burst is "whole" when one window held
+ * all of it, whatever else was in that window, and "split" as soon as no later
+ * window can. Bursts are kept far enough apart that no window touches two:
+ * otherwise the tail of one and the head of the next would trip the alarm
+ * together. Moving a knob starts a fresh stream.
+ * A sliding window, re-counted at every step, is drawn for comparison.      */
+const BURST_HALF_S = 1 // a burst spans one second either side of the edge
+interface Burst { events: number[] }
+const windows: SimModel = {
+  id: 'windows',
+  title: 'Windows over a stream',
+  params: [
+    { key: 'size', label: 'Window length', min: 4, max: 20, step: 1, value: 10, unit: 's' },
+    { key: 'hop', label: 'New window every', min: 1, max: 20, step: 1, value: 10, unit: 's' },
+    { key: 'limit', label: 'Alarm above', min: 5, max: 30, step: 1, value: 10, unit: 'events' },
+    { key: 'rate', label: 'Everyday events', min: 0, max: 2, step: 0.1, value: 0.1, unit: '/s' },
+  ],
+  series: [
+    { key: 'sliding', label: 'Events in the last window length', color: '#4fd1c5' },
+    { key: 'result', label: 'Last window result', color: '#f4a26b' },
+  ],
+  readouts: [
+    { key: 'result', label: 'Last window result', decimals: 0 },
+    { key: 'alarms', label: 'Alarms', decimals: 0 },
+    { key: 'peak', label: 'Highest true count', decimals: 0 },
+    { key: 'whole', label: 'Bursts seen whole', decimals: 0 },
+    { key: 'split', label: 'Bursts split', decimals: 0 },
+    { key: 'copies', label: 'Windows open at once', decimals: 0 },
+  ],
+  actions: [
+    {
+      id: 'burst',
+      label: 'Burst across an edge',
+      apply(state, params) {
+        const hop = Math.round(params.hop ?? 10)
+        const n = Math.round(params.limit ?? 10) + 1
+        if ((state.scratch.coming as number[]).length) return // one on its way at a time
+        // The first edge that leaves the whole burst in the future, and clear
+        // of any window that could still hold part of the last one.
+        const earliest = Math.max(state.t + BURST_HALF_S + 0.2, state.scratch.clearFrom as number)
+        const at = Math.ceil(earliest / hop) * hop
+        state.scratch.clearFrom = at + (params.size ?? 10) + 2 * BURST_HALF_S
+        const bursts = state.scratch.bursts as Burst[]
+        const events = Array.from({ length: n }, (_, i) => at - BURST_HALF_S + ((i + 0.5) * 2 * BURST_HALF_S) / n)
+        bursts.push({ events })
+        ;(state.scratch.coming as number[]).push(...events)
+      },
+    },
+  ],
+  init() {
+    const s = baseState()
+    s.scratch.events = [] as number[]
+    s.scratch.coming = [] as number[]
+    s.scratch.bursts = [] as Burst[]
+    s.scratch.result = 0
+    s.scratch.peak = 0
+    s.scratch.alarms = 0
+    s.scratch.clearFrom = 0
+    s.scratch.whole = 0
+    s.scratch.split = 0
+    s.scratch.setting = ''
+    return s
+  },
+  step(state, params, dt) {
+    const size = params.size ?? 10
+    const hop = Math.max(1, Math.round(params.hop ?? 10))
+    const limit = Math.round(params.limit ?? 10)
+    const from = state.t
+    // On a 1 ms grid, because 0.1 added fifty times is not 5 and an event at
+    // the very end of a window would slip into the next one.
+    const now = Math.round((from + dt) * 1000) / 1000
+
+    const setting = `${size}/${hop}/${limit}/${params.rate ?? 0.1}`
+    if (setting !== state.scratch.setting) {
+      if (state.scratch.setting !== '') {
+        state.scratch.events = []
+        state.scratch.bursts = []
+        state.scratch.coming = []
+        state.scratch.clearFrom = 0
+        state.scratch.result = 0
+        state.scratch.alarms = 0
+        state.scratch.whole = 0
+        state.scratch.split = 0
+        state.scratch.peak = 0
+      }
+      state.scratch.setting = setting
+    }
+
+    let events = state.scratch.events as number[]
+    if (Math.random() < (params.rate ?? 0.1) * dt) events.push(from + Math.random() * dt)
+    const coming = state.scratch.coming as number[]
+    events.push(...coming.filter((t) => t <= now))
+    state.scratch.coming = coming.filter((t) => t > now)
+    // 20 s is the longest window the knob allows: nothing older is ever needed.
+    events = events.filter((t) => t > now - 21)
+    state.scratch.events = events
+
+    // Did a window end during this step?
+    const edge = Math.floor(now / hop) * hop
+    const bursts = state.scratch.bursts as Burst[]
+    if (edge > from) {
+      const inside = (t: number): boolean => t > edge - size && t <= edge
+      const count = events.filter(inside).length
+      state.scratch.result = count
+      if (count > limit) state.scratch.alarms = (state.scratch.alarms as number) + 1
+      state.scratch.bursts = bursts.filter((b) => {
+        if (b.events.every(inside)) {
+          state.scratch.whole = (state.scratch.whole as number) + 1
+          return false
+        }
+        // The next window starts after this burst began: none can hold all of it.
+        if (edge + hop - size >= b.events[0]) {
+          state.scratch.split = (state.scratch.split as number) + 1
+          return false
+        }
+        return true
+      })
+    }
+    const sliding = events.filter((t) => t > now - size).length
+    state.scratch.peak = Math.max(state.scratch.peak as number, sliding)
+    state.scalars.sliding = sliding
+    state.scalars.result = state.scratch.result as number
+    state.scalars.peak = state.scratch.peak as number
+    state.scalars.alarms = state.scratch.alarms as number
+    state.scalars.whole = state.scratch.whole as number
+    state.scalars.split = state.scratch.split as number
+    state.scalars.copies = Math.ceil(size / hop)
+    push(state, 'sliding', sliding)
+    push(state, 'result', state.scalars.result)
+    state.t = now
+  },
+}
+
 export const SIM_MODELS: Record<string, SimModel> = {
   queue,
   failover,
@@ -1070,4 +1208,5 @@ export const SIM_MODELS: Record<string, SimModel> = {
   glidepath,
   quorum,
   replication,
+  windows,
 }

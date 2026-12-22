@@ -1,0 +1,33 @@
+{
+  "id": "method-sequence",
+  "kind": "sequence",
+  "title": "Put the method in order",
+  "conceptIds": [
+    "design-method"
+  ],
+  "intro": "You have a whiteboard, forty minutes and a one-line request.",
+  "prompt": "Arrange the steps from first to last.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "Ask who uses it, how many, and what must never go wrong"
+    },
+    {
+      "id": "s2",
+      "text": "Write down what it does and how well it must do it"
+    },
+    {
+      "id": "s3",
+      "text": "Define the things it stores and the API to reach them"
+    },
+    {
+      "id": "s4",
+      "text": "Draw services and stores that do everything, ignoring scale"
+    },
+    {
+      "id": "s5",
+      "text": "Go through the quality list one by one, adding only what each needs"
+    }
+  ],
+  "debrief": "The tempting mistake is to start with the fifth step, because caches and shards are fun to draw. Without the numbers from step two you cannot say why any of them is there, or whether it is enough. And without step four you may have a very fast system that lets people vote twice."
+}

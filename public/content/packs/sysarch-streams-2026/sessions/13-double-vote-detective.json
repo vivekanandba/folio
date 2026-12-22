@@ -1,0 +1,46 @@
+{
+  "id": "double-vote-detective",
+  "kind": "detective",
+  "title": "The post with too many votes",
+  "conceptIds": [
+    "design-method"
+  ],
+  "intro": "A forum post has 4,812 votes. The site has 3,000 members.",
+  "meterLabel": "Evidence for the design flaw",
+  "facts": [
+    {
+      "label": "The table",
+      "value": "`posts(id, title, votes)`: the votes column is a number.",
+      "signal": 4
+    },
+    {
+      "label": "The code",
+      "value": "On each click: `votes = votes + 1`.",
+      "signal": 4
+    },
+    {
+      "label": "The button",
+      "value": "It turns grey after a click, until the page is reloaded.",
+      "signal": 3
+    },
+    {
+      "label": "The logs",
+      "value": "One member sent 340 votes for this post in an hour.",
+      "signal": 3
+    },
+    {
+      "label": "Popular today",
+      "value": "From this table, nobody can work out how many votes came in the last 24 hours.",
+      "signal": 2
+    }
+  ],
+  "question": "What is the right repair?",
+  "choices": [
+    "Disable the button more thoroughly in the browser",
+    "Limit each member to one click per minute",
+    "Store each vote as its own record, one per member and post, and count those",
+    "Recalculate the counter every night"
+  ],
+  "answerIndex": 2,
+  "debrief": "A number has no memory. Once a vote has been added to it, nothing can tell **who** voted or **when**, so it cannot refuse a repeat and cannot answer \"in the last 24 hours\".\n\nStore the votes themselves: member, post, up or down, time, with a rule that each member has at most one per post. The count can then be worked out, and still kept beside the post as a copy to make reading fast. Fixing the button changes nothing: people can send requests without your page."
+}

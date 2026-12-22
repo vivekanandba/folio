@@ -1,0 +1,142 @@
+{
+  "id": "checkout-decision",
+  "kind": "decision",
+  "title": "The checkout, one choice at a time",
+  "conceptIds": [
+    "marketplace-design"
+  ],
+  "intro": "You are designing checkout for a busy marketplace. Four choices, and a trust meter that remembers.",
+  "meter": {
+    "label": "Customer trust",
+    "min": 0,
+    "max": 100,
+    "start": 60
+  },
+  "startId": "stock",
+  "nodes": [
+    {
+      "id": "stock",
+      "text": "One headset left. Two shoppers press **Buy** in the same second, in two different regions, and the link between the regions is slow. What does the stock service do?",
+      "choices": [
+        {
+          "label": "Accept both; sort it out later",
+          "next": "sync-a",
+          "effect": -25,
+          "preview": "Nobody waits. One of them will get an apology.",
+          "note": "You sold something you do not have."
+        },
+        {
+          "label": "Let one place decide; the other shopper sees \"just sold\"",
+          "next": "sync",
+          "effect": 10,
+          "preview": "One shopper waits a moment longer.",
+          "note": "Disappointing, and true."
+        }
+      ]
+    },
+    {
+      "id": "sync-a",
+      "text": "One buyer got an apology email and a refund. Next: after **Buy**, five steps follow, two of them at outside companies. How does the page behave?",
+      "choices": [
+        {
+          "label": "Hold the page until all five are done",
+          "next": "half",
+          "effect": -10,
+          "preview": "One slow partner freezes your checkout.",
+          "note": "The delivery company's bad day is now yours."
+        },
+        {
+          "label": "Record the order, say \"received\", and do the rest in the background",
+          "next": "half",
+          "effect": 10,
+          "preview": "Quick answer; you must follow up reliably.",
+          "note": "The shopper is free to go. Now you owe them a finish."
+        }
+      ]
+    },
+    {
+      "id": "sync",
+      "text": "Good. Next: after **Buy**, five steps follow, two of them at outside companies. How does the page behave?",
+      "choices": [
+        {
+          "label": "Hold the page until all five are done",
+          "next": "half",
+          "effect": -10,
+          "preview": "One slow partner freezes your checkout.",
+          "note": "The delivery company's bad day is now yours."
+        },
+        {
+          "label": "Record the order, say \"received\", and do the rest in the background",
+          "next": "half",
+          "effect": 10,
+          "preview": "Quick answer; you must follow up reliably.",
+          "note": "The shopper is free to go. Now you owe them a finish."
+        }
+      ]
+    },
+    {
+      "id": "half",
+      "text": "The delivery company goes down for an hour. Two hundred orders are paid and not shipped. How do you find them?",
+      "choices": [
+        {
+          "label": "Wait for customers to complain",
+          "next": "end-bad",
+          "effect": -30,
+          "preview": "They will.",
+          "note": "They did."
+        },
+        {
+          "label": "Read each order's list of completed steps and pick those that stopped",
+          "next": "retry",
+          "effect": 10,
+          "preview": "Needs every step recorded as an event.",
+          "note": "Two hundred found in seconds."
+        }
+      ]
+    },
+    {
+      "id": "retry",
+      "text": "Now finish them. The simplest recovery code runs each stopped order again **from the beginning**.",
+      "choices": [
+        {
+          "label": "Do that; it is simple",
+          "next": "end-double",
+          "effect": -35,
+          "preview": "The payment step is one of those steps.",
+          "note": "Two hundred people have been charged twice."
+        },
+        {
+          "label": "Continue from the next step, with the same order reference on every call",
+          "next": "end-good",
+          "effect": 15,
+          "preview": "A repeated call is recognised and ignored.",
+          "note": "Two hundred parcels booked. Nobody noticed a thing."
+        }
+      ]
+    },
+    {
+      "id": "end-good",
+      "ending": {
+        "principle": "Record every step, resume from the next one, and make repeats harmless.",
+        "score": 3,
+        "debrief": "The order log turned an outage into a to-do list. Resuming from the right step avoided charging again, and the shared reference covers the awkward case where a call worked but its answer got lost."
+      }
+    },
+    {
+      "id": "end-double",
+      "ending": {
+        "principle": "Retrying is only safe when doing it twice does no harm.",
+        "score": 1,
+        "debrief": "You found the orders, which is the hard half. But \"run it again\" repeated a step with consequences. Continue from the first missing step, and send the same reference each time so that the payment company can recognise a repeat."
+      }
+    },
+    {
+      "id": "end-bad",
+      "ending": {
+        "principle": "If a step can fail, something must be looking for the ones that did.",
+        "score": 0,
+        "debrief": "The orders were lost only because nobody was looking. With each step recorded as an event, \"paid but not shipped\" is a simple search, and a recovery service can run it every minute."
+      }
+    }
+  ]
+}

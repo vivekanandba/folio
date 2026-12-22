@@ -1,0 +1,39 @@
+{
+  "id": "boundary-lab",
+  "kind": "lab",
+  "title": "Catch the burst on the edge",
+  "conceptIds": [
+    "stream-windows"
+  ],
+  "intro": "The alarm is set above ten. Bursts of eleven keep getting through.",
+  "model": "windows",
+  "params": {
+    "size": 10,
+    "hop": 10,
+    "limit": 10,
+    "rate": 0.1
+  },
+  "briefing": "Press **Burst across an edge** and wait: eleven events arrive, the window ends in the middle of them, and no alarm. Fix it. See **two bursts whole**, split **none**, and keep at most **two windows open at once**, because memory is not free. Moving a knob starts the count again. A second burst waits until the first is out of every window, so give it a few seconds.",
+  "goals": [
+    {
+      "metric": "whole",
+      "op": ">=",
+      "value": 2,
+      "label": "Two bursts seen whole by one window"
+    },
+    {
+      "metric": "split",
+      "op": "<=",
+      "value": 0,
+      "label": "No burst split"
+    },
+    {
+      "metric": "copies",
+      "op": "<=",
+      "value": 2,
+      "label": "At most two windows open at once"
+    }
+  ],
+  "holdSeconds": 4,
+  "debrief": "Keep the length at 10 and start a new window every **5 to 9 seconds**. The window that starts just before the burst holds all of it. With a hop of at least half the length there are never more than two windows open. (Making the window longer than the hop works for the same reason.)\n\nA hop of 1 catches everything too, and holds ten windows at once. The lesson is not \"overlap as much as you can\". It is that the overlap must suit the pattern. Here one second was enough only because every burst sat exactly astride an edge. Real ones fall anywhere, so to be sure of a two-second burst you need an overlap of **two seconds: as long as the burst itself**."
+}

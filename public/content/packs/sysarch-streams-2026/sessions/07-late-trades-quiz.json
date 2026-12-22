@@ -1,0 +1,58 @@
+{
+  "id": "late-trades-quiz",
+  "kind": "quiz",
+  "title": "Counted or lost?",
+  "conceptIds": [
+    "late-events"
+  ],
+  "intro": "One window: 0:00 to 1:00, by the time each trade **happened**. Trades are listed in the order they arrive.",
+  "questions": [
+    {
+      "prompt": "Grace period of 10 s. A trade that happened at 0:57 arrives at 1:08. Is it counted?",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "answerIndex": 0,
+      "explanation": "The door is held until 1:10. 1:08 is in time."
+    },
+    {
+      "prompt": "Grace period of 10 s. A trade that happened at 0:57 arrives at 1:11. Is it counted?",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "answerIndex": 1,
+      "explanation": "One second too late. How early it happened makes no difference: a grace period looks only at arrival."
+    },
+    {
+      "prompt": "Watermark of 10 s. The newest trade seen so far happened at 1:01. A trade that happened at 0:57 arrives at 1:11. Is it counted?",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "answerIndex": 0,
+      "explanation": "1:01 − 10 s = 0:51, still before 1:00, so the window is open. When it arrives does not come into it."
+    },
+    {
+      "prompt": "Watermark of 10 s. The newest trade seen so far happened at 1:20. A trade that happened at 0:57 arrives. Is it counted?",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "answerIndex": 1,
+      "explanation": "1:20 − 10 s = 1:10, which is past 1:00. The window has closed."
+    },
+    {
+      "prompt": "The stream goes completely quiet at 1:05 (event time). With a watermark of 10 s, when does the 1:00 window close?",
+      "choices": [
+        "At 1:10",
+        "At 1:15",
+        "Not until a new enough event arrives",
+        "It closed at 1:00"
+      ],
+      "answerIndex": 2,
+      "explanation": "The trusted time is stuck at 0:55. A plain watermark moves only when newer events arrive, which is why real engines let you add a timeout for quiet streams."
+    }
+  ]
+}

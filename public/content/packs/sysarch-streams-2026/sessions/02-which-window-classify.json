@@ -1,0 +1,78 @@
+{
+  "id": "which-window-classify",
+  "kind": "classify",
+  "title": "Which window?",
+  "conceptIds": [
+    "stream-windows"
+  ],
+  "intro": "Eight requests from around the company. Pick the cheapest window that does the job.",
+  "buckets": [
+    {
+      "id": "tumbling",
+      "label": "Tumbling",
+      "hint": "One total per period",
+      "tone": "cool"
+    },
+    {
+      "id": "hopping",
+      "label": "Hopping",
+      "hint": "A long window, refreshed often",
+      "tone": "warm"
+    },
+    {
+      "id": "sliding",
+      "label": "Sliding",
+      "hint": "Must hold at every moment",
+      "tone": "neutral"
+    },
+    {
+      "id": "session",
+      "label": "Session",
+      "hint": "One person's activity",
+      "tone": "cool"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Orders per hour, one row per hour, for the accounts",
+      "bucketId": "tumbling"
+    },
+    {
+      "id": "c2",
+      "text": "A daily count of new sign-ups",
+      "bucketId": "tumbling"
+    },
+    {
+      "id": "c3",
+      "text": "Average load over the last minute, updated every ten seconds on a wall screen",
+      "bucketId": "hopping"
+    },
+    {
+      "id": "c4",
+      "text": "A one-hour error total that refreshes every minute",
+      "bucketId": "hopping"
+    },
+    {
+      "id": "c5",
+      "text": "Block a card used more than ten times in any one minute",
+      "bucketId": "sliding"
+    },
+    {
+      "id": "c6",
+      "text": "At most 100 requests per client in any 60 seconds",
+      "bucketId": "sliding"
+    },
+    {
+      "id": "c7",
+      "text": "How long do people stay on the site?",
+      "bucketId": "session"
+    },
+    {
+      "id": "c8",
+      "text": "What does a visitor do between arriving and leaving?",
+      "bucketId": "session"
+    }
+  ],
+  "debrief": "Listen for the small words. \"**Per** hour\" is tumbling. \"Over the last minute, **updated every** ten seconds\" names two numbers, a length and a hop. \"In **any** one minute\" means no edge may hide anything, so sliding. And \"how long do people stay\" does not give a length at all, because the length is the answer: that is a session."
+}
