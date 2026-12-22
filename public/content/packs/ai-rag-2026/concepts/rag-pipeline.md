@@ -6,7 +6,7 @@
 
 ## Why not send everything?
 
-A model's context holds hundreds of thousands of tokens; a company's documents run to hundreds of millions. And even if they fitted, paying to re-read all of it for every question makes no sense. So you must **choose**, and choosing well is the whole craft.
+A model's context holds hundreds of thousands of tokens, perhaps a million; a company's documents run to hundreds of millions. And even if they fitted, paying to re-read all of it for every question makes no sense. So you must **choose**, and choosing well is the whole craft.
 
 ## Embeddings, in one paragraph
 

@@ -81,7 +81,7 @@ test('no "Practical link" paragraph from the source notes reaches a pack', () =>
 
 test('an untouched estimate slider is never already right', () => {
   // The tolerance is a share of the RANGE and the slider starts halfway, so a
-  // generous range can put the start inside the band (specs/022 review).
+  // generous range can put the start inside the band (specs/020).
   for (const { pack, file, data } of allSessions().filter((s) => s.data.kind === 'estimate')) {
     const { min, max, answer, tolerance = 0.1 } = data as { min: number; max: number; answer: number; tolerance?: number }
     const start = (min + max) / 2
