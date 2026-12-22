@@ -1,0 +1,40 @@
+{
+  "id": "ai-agents-control-2026",
+  "title": "Agents Under Control — Pause, Rewind, Contain",
+  "subject": "ai-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from four DeepLearning.AI short courses: 'AI Agents in LangGraph', 'AI Agentic Design Patterns with AutoGen', 'Multi AI Agent Systems with crewAI' and 'Building Code Agents with Hugging Face smolagents' (own completion). Not affiliated; for personal revision only.",
+  "summary": "What four agent courses teach once the framework names are taken away: how much freedom to give, how to save, pause and rewind a run, how to contain an agent that writes code, when a second agent helps, and how to see what happened.",
+  "tags": [
+    "ai-agents",
+    "langgraph",
+    "crewai",
+    "autogen",
+    "smolagents",
+    "human-in-the-loop",
+    "checkpointing",
+    "sandbox",
+    "tracing"
+  ],
+  "concepts": [
+    "how-much-agency",
+    "pause-and-rewind",
+    "containing-code",
+    "more-than-one-agent",
+    "seeing-what-happened"
+  ],
+  "sessions": [
+    "01-agency-explainer.json",
+    "02-rung-classify.json",
+    "03-pause-explainer.json",
+    "04-approval-sequence.json",
+    "05-double-order-detective.json",
+    "06-contain-explainer.json",
+    "07-wall-classify.json",
+    "08-sandbox-blueprint.json",
+    "09-second-explainer.json",
+    "10-trace-explainer.json",
+    "11-agents-quiz.json"
+  ]
+}

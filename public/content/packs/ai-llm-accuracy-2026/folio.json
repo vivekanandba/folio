@@ -1,0 +1,35 @@
+{
+  "id": "ai-llm-accuracy-2026",
+  "title": "Accuracy — From 30% to Trustworthy",
+  "subject": "ai-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'Improving Accuracy of LLM Applications' (DeepLearning.AI × Lamini × Meta, own completion). Vendor-taught: accuracy and cost figures are the vendor's own. Not affiliated; for personal revision only.",
+  "summary": "A demo that is right one time in three is easy. This is the climb after it: measuring properly, finding out why answers are wrong, making the data that repairs them, and knowing when tuning is the right tool.",
+  "tags": [
+    "evaluation",
+    "fine-tuning",
+    "lora",
+    "hallucination",
+    "text-to-sql",
+    "synthetic-data",
+    "error-analysis"
+  ],
+  "concepts": [
+    "nearly-right",
+    "measuring-accuracy",
+    "when-to-tune",
+    "making-training-data"
+  ],
+  "sessions": [
+    "01-nearly-explainer.json",
+    "02-loud-silent-classify.json",
+    "03-measure-explainer.json",
+    "04-noise-estimate.json",
+    "05-tune-explainer.json",
+    "06-ladder-classify.json",
+    "07-leaky-test-detective.json",
+    "08-data-sequence.json",
+    "09-accuracy-quiz.json"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "ai-agent-ready-web-2026",
+  "title": "Agent-Ready Web — When the Visitor Is a Machine",
+  "subject": "web-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'Adapting Web Applications for AI Agents' (DeepLearning.AI × Ora, own completion). Vendor-taught: research figures are the vendor's own. Not affiliated; for personal revision only.",
+  "summary": "More and more visitors to a website are somebody's agent. How it finds you, why it gets stuck, how to give it a door of its own, and how to let it act and pay without letting it do anything it likes.",
+  "tags": [
+    "ai-agents",
+    "web",
+    "accessibility",
+    "robots-txt",
+    "webmcp",
+    "mcp-apps",
+    "identity",
+    "payments"
+  ],
+  "concepts": [
+    "four-gates",
+    "found-and-read",
+    "a-door-for-agents",
+    "trust-and-payment"
+  ],
+  "sessions": [
+    "01-gates-explainer.json",
+    "02-gate-classify.json",
+    "03-read-explainer.json",
+    "04-lock-or-sign-classify.json",
+    "05-door-explainer.json",
+    "06-budget-estimate.json",
+    "07-trust-explainer.json",
+    "08-permission-classify.json",
+    "09-checkout-blueprint.json",
+    "10-web-quiz.json"
+  ]
+}

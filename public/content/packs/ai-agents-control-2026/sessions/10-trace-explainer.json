@@ -1,0 +1,54 @@
+{
+  "id": "trace-explainer",
+  "kind": "explainer",
+  "title": "Read the flight recorder",
+  "conceptIds": [
+    "seeing-what-happened"
+  ],
+  "intro": "A customer writes: \"Your assistant told me nonsense.\" What do you do?",
+  "steps": [
+    {
+      "title": "Without a record",
+      "body": "You ask it the same question. It answers correctly. End of the investigation."
+    },
+    {
+      "title": "With one",
+      "body": "You open the run: four steps, two calls. In step two it searched for the wrong product."
+    },
+    {
+      "title": "Test the route",
+      "body": "For a hundred real requests, note which tool belongs to each. Compare."
+    },
+    {
+      "title": "And the result",
+      "body": "An agent without a weather tool called none, as it should, and made up the weather. The test on the route was green."
+    },
+    {
+      "title": "Keep the failures",
+      "body": "Each one becomes a test case. That is how the collection grows that your competitor doesn't have.",
+      "viz": {
+        "type": "annotated",
+        "title": "What do you test?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Only the answer",
+            "value": 2,
+            "note": "Misses luck: right, for the wrong reason."
+          },
+          {
+            "label": "Only the route",
+            "value": 2,
+            "note": "Misses invention."
+          },
+          {
+            "label": "Both, and read a few",
+            "value": 4,
+            "note": "That is it."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Record everything; test route and result.**\n\n- A run is a tree of steps and calls.\n- Right answers can come about by luck.\n- Failures are the best test cases.\n- Records contain personal data: set rules first."
+}

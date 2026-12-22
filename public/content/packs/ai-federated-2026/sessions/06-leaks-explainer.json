@@ -1,0 +1,54 @@
+{
+  "id": "leaks-explainer",
+  "kind": "explainer",
+  "title": "Footprints",
+  "conceptIds": [
+    "what-still-leaks"
+  ],
+  "intro": "Not a single record left the hospital. Is the system private?",
+  "steps": [
+    {
+      "title": "What travels",
+      "body": "Changes to the model. They were made from the data, and they carry its traces."
+    },
+    {
+      "title": "What can be read from them",
+      "body": "Whether a certain person took part. What is typical of the group. In bad cases, the picture itself."
+    },
+    {
+      "title": "First step: only the sum",
+      "body": "**Secure aggregation:** the updates are masked so that the masks cancel out in the sum. The server learns the total and no single part."
+    },
+    {
+      "title": "Second step: noise",
+      "body": "**Differential privacy:** limit each contribution, then add noise of matching size. With you or without you, the result is practically the same."
+    },
+    {
+      "title": "The price",
+      "body": "Every bit of noise costs accuracy. If clients add it themselves, nobody has to be trusted, and more of it is needed.",
+      "viz": {
+        "type": "annotated",
+        "title": "What does each one protect against?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Data stays at home",
+            "value": 2,
+            "note": "Against losing the whole collection."
+          },
+          {
+            "label": "Secure aggregation",
+            "value": 3,
+            "note": "Against a curious server."
+          },
+          {
+            "label": "Differential privacy",
+            "value": 4,
+            "note": "Also against whoever has the finished model."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Data at home is a beginning, not the goal.**\n\n- Updates can reveal membership, traits, even originals.\n- Secure aggregation hides the individual in the sum.\n- Differential privacy: clip, then add noise.\n- More privacy, less accuracy. Choose on purpose."
+}

@@ -1,0 +1,49 @@
+{
+  "id": "decide-explainer",
+  "kind": "explainer",
+  "title": "One name, one line",
+  "conceptIds": [
+    "who-decides"
+  ],
+  "intro": "The AI has built three versions. Now what?",
+  "steps": [
+    {
+      "title": "Options are cheap",
+      "body": "Twelve edge cases, three architectures, in minutes. It widens the choice. It doesn't make it."
+    },
+    {
+      "title": "It isn't responsible",
+      "body": "It doesn't know what your company would rather be wrong about, and it doesn't answer the phone afterwards."
+    },
+    {
+      "title": "Two questions draw the line",
+      "body": "How bad if wrong? Can it be undone? Harmless and reversible: let it. Serious and final: you."
+    },
+    {
+      "title": "One name for each stage",
+      "body": "Not a team. When two are responsible, both wait."
+    },
+    {
+      "title": "Three in the morning",
+      "body": "Who may switch it off without asking?",
+      "viz": {
+        "type": "annotated",
+        "title": "How long did you think?",
+        "prompt": "Think of your last release. Tap.",
+        "points": [
+          {
+            "label": "One second: a name",
+            "value": 1,
+            "note": "Settled."
+          },
+          {
+            "label": "Ten seconds: \"well…\"",
+            "value": 4,
+            "note": "A gap. Close it tomorrow by daylight."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**AI widens the choice; a named person makes it.**\n\n- Damage and reversibility draw the line.\n- Approving harmless things is just another queue.\n- One name per stage, before the start.\n- Agree the emergency rules in calm times."
+}

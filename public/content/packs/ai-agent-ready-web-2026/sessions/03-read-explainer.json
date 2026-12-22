@@ -1,0 +1,49 @@
+{
+  "id": "read-explainer",
+  "kind": "explainer",
+  "title": "Whom do you let in?",
+  "conceptIds": [
+    "found-and-read"
+  ],
+  "intro": "In the log: 40,000 requests by robots. Block them all?",
+  "steps": [
+    {
+      "title": "Three kinds",
+      "body": "One collects for training. One builds a search index. One was sent **a moment ago by a person** who wants something from you."
+    },
+    {
+      "title": "Three decisions",
+      "body": "You may well refuse the first. The second makes you findable. The third is a customer."
+    },
+    {
+      "title": "A sign is not a lock",
+      "body": "`robots.txt` says what you would like. What must not be seen needs a login."
+    },
+    {
+      "title": "Is anything there?",
+      "body": "Switch off JavaScript and open your page. What you see now is what many agents see."
+    },
+    {
+      "title": "Tell the truth about errors",
+      "body": "A missing page that answers \"200 OK\" is believed.",
+      "viz": {
+        "type": "annotated",
+        "title": "What does the agent do?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "200, text: \"Sorry, not found\"",
+            "value": 4,
+            "note": "It quotes that as the content."
+          },
+          {
+            "label": "404",
+            "value": 1,
+            "note": "It looks somewhere else."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Decide by purpose, then have something to say.**\n\n- Training, search, a user's errand: three policies.\n- robots.txt is a request; a login is a lock.\n- Content belongs in the HTML.\n- Status codes must be true."
+}

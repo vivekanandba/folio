@@ -1,0 +1,67 @@
+{
+  "id": "rung-classify",
+  "kind": "classify",
+  "title": "Which rung is enough?",
+  "conceptIds": [
+    "how-much-agency"
+  ],
+  "intro": "Seven tasks. How much does the model really have to decide?",
+  "buckets": [
+    {
+      "id": "fixed",
+      "label": "None: fixed steps",
+      "hint": "A program that uses a model for the wording",
+      "tone": "cool"
+    },
+    {
+      "id": "route",
+      "label": "One choice",
+      "hint": "Which path or which tool",
+      "tone": "warm"
+    },
+    {
+      "id": "loop",
+      "label": "The whole course",
+      "hint": "It decides itself what comes next, and when it is done",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Every night: translate new articles and file them",
+      "bucketId": "fixed"
+    },
+    {
+      "id": "c2",
+      "text": "Turn meeting notes into minutes in the usual form",
+      "bucketId": "fixed"
+    },
+    {
+      "id": "c3",
+      "text": "Send each enquiry to sales, support or accounts",
+      "bucketId": "route"
+    },
+    {
+      "id": "c4",
+      "text": "\"What does item 88 cost?\" with one price look-up",
+      "bucketId": "route"
+    },
+    {
+      "id": "c5",
+      "text": "Find out why the test only fails on Mondays",
+      "bucketId": "loop"
+    },
+    {
+      "id": "c6",
+      "text": "Collect everything known about a supplier, and dig deeper where something is odd",
+      "bucketId": "loop"
+    },
+    {
+      "id": "c7",
+      "text": "Get this old program running again",
+      "bucketId": "loop"
+    }
+  ],
+  "debrief": "The question is: **can you write down the steps beforehand?** Translate and file: yes. Hunt for a bug: no, because the third step depends on what the second one found.\n\nIf you can write them down, do so. You get a program that behaves tomorrow as it does today."
+}

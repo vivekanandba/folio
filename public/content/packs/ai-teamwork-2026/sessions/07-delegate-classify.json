@@ -1,0 +1,72 @@
+{
+  "id": "delegate-classify",
+  "kind": "classify",
+  "title": "Let it, check it, or do it yourself?",
+  "conceptIds": [
+    "who-decides"
+  ],
+  "intro": "How much may the AI decide in each case?",
+  "buckets": [
+    {
+      "id": "ai",
+      "label": "The AI decides",
+      "hint": "Harmless and easy to undo",
+      "tone": "cool"
+    },
+    {
+      "id": "both",
+      "label": "It proposes, a person agrees",
+      "hint": "In between",
+      "tone": "warm"
+    },
+    {
+      "id": "human",
+      "label": "A person decides",
+      "hint": "Serious and final",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Names of variables in an internal script",
+      "bucketId": "ai"
+    },
+    {
+      "id": "c2",
+      "text": "Which chart to try in a throw-away prototype",
+      "bucketId": "ai"
+    },
+    {
+      "id": "c3",
+      "text": "A new index on a busy table",
+      "bucketId": "both"
+    },
+    {
+      "id": "c4",
+      "text": "A new discount rule, behind a switch you can turn off",
+      "bucketId": "both"
+    },
+    {
+      "id": "c5",
+      "text": "The slogan to be printed on 5,000 flyers for our own staff party",
+      "bucketId": "both"
+    },
+    {
+      "id": "c6",
+      "text": "Whether to delete the old customer records",
+      "bucketId": "human"
+    },
+    {
+      "id": "c7",
+      "text": "Whether the known fault is acceptable for release",
+      "bucketId": "human"
+    },
+    {
+      "id": "c8",
+      "text": "What we promise customers about their data",
+      "bucketId": "human"
+    }
+  ],
+  "debrief": "The middle group is the largest in everyday work, and the art lies in keeping it **quick**: a good proposal with reasons, a clear yes or no.\n\nIn the last group the AI can still prepare everything: list the consequences, collect the arguments. It just doesn't say \"then let's do it\"."
+}

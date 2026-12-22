@@ -1,0 +1,147 @@
+{
+  "id": "private-round-blueprint",
+  "kind": "blueprint",
+  "title": "Build a private round",
+  "conceptIds": [
+    "what-still-leaks",
+    "federated-rounds"
+  ],
+  "intro": "Three clinics, one model, and a server that should learn as little as possible.",
+  "briefing": "Each **clinic** trains on its own **records**, which connect to nothing else. Its update goes through **secure aggregation**, which passes on only the sum. **Noise** is added to the sum before the **server** updates the shared model.",
+  "parts": [
+    {
+      "id": "ra",
+      "label": "Records A",
+      "max": 1
+    },
+    {
+      "id": "rb",
+      "label": "Records B",
+      "max": 1
+    },
+    {
+      "id": "rc",
+      "label": "Records C",
+      "max": 1
+    },
+    {
+      "id": "ca",
+      "label": "Clinic A",
+      "max": 1
+    },
+    {
+      "id": "cb",
+      "label": "Clinic B",
+      "max": 1
+    },
+    {
+      "id": "cc",
+      "label": "Clinic C",
+      "max": 1
+    },
+    {
+      "id": "agg",
+      "label": "Secure aggregation",
+      "max": 1
+    },
+    {
+      "id": "noise",
+      "label": "Noise",
+      "max": 1
+    },
+    {
+      "id": "server",
+      "label": "Server (shared model)",
+      "fixed": true
+    }
+  ],
+  "rules": [
+    {
+      "rule": "connected",
+      "a": "ra",
+      "b": "ca",
+      "label": "A trains on its own records"
+    },
+    {
+      "rule": "connected",
+      "a": "rb",
+      "b": "cb",
+      "label": "B on its own"
+    },
+    {
+      "rule": "connected",
+      "a": "rc",
+      "b": "cc",
+      "label": "C on its own"
+    },
+    {
+      "rule": "connected",
+      "a": "ca",
+      "b": "agg",
+      "label": "A's update goes to aggregation"
+    },
+    {
+      "rule": "connected",
+      "a": "cb",
+      "b": "agg",
+      "label": "…B's too"
+    },
+    {
+      "rule": "connected",
+      "a": "cc",
+      "b": "agg",
+      "label": "…and C's"
+    },
+    {
+      "rule": "connected",
+      "a": "agg",
+      "b": "noise",
+      "label": "Only the sum is passed on"
+    },
+    {
+      "rule": "connected",
+      "a": "noise",
+      "b": "server",
+      "label": "The server sees a noised sum"
+    },
+    {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "ra",
+          "ca"
+        ],
+        [
+          "rb",
+          "cb"
+        ],
+        [
+          "rc",
+          "cc"
+        ],
+        [
+          "ca",
+          "agg"
+        ],
+        [
+          "cb",
+          "agg"
+        ],
+        [
+          "cc",
+          "agg"
+        ],
+        [
+          "agg",
+          "noise"
+        ],
+        [
+          "noise",
+          "server"
+        ]
+      ],
+      "label": "No record and no single update goes anywhere else"
+    }
+  ],
+  "debrief": "Look at what the server is **not** connected to: no clinic, no record. It receives one noised sum.\n\nThis drawing simplifies in two ways. The shared model also travels back to the clinics, which would be a second set of arrows. And clipping is not drawn: it has to happen to each update **before** they are added up, so the clinics do it themselves."
+}

@@ -1,0 +1,38 @@
+{
+  "id": "bottleneck-explainer",
+  "kind": "explainer",
+  "title": "Twice the code, the same release",
+  "conceptIds": [
+    "the-moved-bottleneck"
+  ],
+  "intro": "Six months with AI assistants. Everyone feels faster. The product isn't.",
+  "steps": [
+    {
+      "title": "Where does the time go?",
+      "body": "Writing took longest, so nobody noticed the rest. Now writing is quick, and you see it: deciding, reviewing, testing, releasing."
+    },
+    {
+      "title": "A queue forms",
+      "body": "Twice as many changes arrive at the same reviewers. The pile grows, and with it the wait."
+    },
+    {
+      "title": "Waiting makes it worse",
+      "body": "After two weeks nobody remembers the change. The code around it has moved on. More has to be redone."
+    },
+    {
+      "title": "Put a lid on it",
+      "body": "A limit on open reviews forces the right thing: review instead of opening more.",
+      "viz": {
+        "type": "sim",
+        "model": "reviewQueue",
+        "title": "Lower the lid",
+        "caption": "Start at a limit of 100. Go down to 10 and give it time."
+      }
+    },
+    {
+      "title": "Then look again",
+      "body": "Remove one bottleneck and the next one shows itself. That isn't failure. That is how it works."
+    }
+  ],
+  "recap": "**Speed up the slowest step, not the fastest.**\n\n- The oldest cards show the bottleneck.\n- A limit there turns writers into reviewers.\n- Count what reaches users, not what gets written.\n- One change at a time, and measure."
+}

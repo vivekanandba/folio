@@ -1,0 +1,41 @@
+{
+  "id": "data-sequence",
+  "kind": "sequence",
+  "title": "One round of the loop",
+  "conceptIds": [
+    "making-training-data"
+  ],
+  "intro": "Your model gets medians wrong. You decide to repair that.",
+  "prompt": "Put the steps in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "Read the errors and name the pattern: medians fail"
+    },
+    {
+      "id": "s2",
+      "text": "Take a few correct queries for medians"
+    },
+    {
+      "id": "s3",
+      "text": "Have a model write variations of them"
+    },
+    {
+      "id": "s4",
+      "text": "Throw out those that don't run or return nothing"
+    },
+    {
+      "id": "s5",
+      "text": "Have the matching question written for each remaining query"
+    },
+    {
+      "id": "s6",
+      "text": "Read a sample yourself and remove the false ones"
+    },
+    {
+      "id": "s7",
+      "text": "Train, and test on questions it has never seen"
+    }
+  ],
+  "debrief": "Two things to notice. The queries are filtered **before** questions are written for them: no need to word a question for rubbish. And the sample is read by a person **before** training, because after it the errors are in the model and no longer in a list."
+}

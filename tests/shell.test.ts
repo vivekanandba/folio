@@ -93,6 +93,8 @@ test('a drill scores a guess and reports when done', () => {
   mountDrill(host, 'Determinants', drill as never, (s) => scores.push(s))
   const node = host as never as { childNodes: unknown[]; querySelectorAll: (s: string) => { click?: () => void }[] }
   assert.ok(node.childNodes.length > 0, 'the drill renders')
+  const slider = node.querySelectorAll('.estimate-slider')[0] as { value?: string }
+  assert.equal(slider.value, String((drill as { min: number }).min), 'it starts at the left end, where nothing is earned')
   for (const b of node.querySelectorAll('button').slice(0, 2)) b.click?.()
   assert.ok(scores.length >= 0, 'submitting must not throw')
 })

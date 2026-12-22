@@ -1,0 +1,54 @@
+{
+  "id": "tune-explainer",
+  "kind": "explainer",
+  "title": "Tell, show, teach",
+  "conceptIds": [
+    "when-to-tune"
+  ],
+  "intro": "The answers aren't good enough. Do you need to train a model?",
+  "steps": [
+    {
+      "title": "Tell it",
+      "body": "A better prompt. Minutes. Always first."
+    },
+    {
+      "title": "Show it",
+      "body": "Fetch the right pages and put them in front of it. For many facts, and for facts that change."
+    },
+    {
+      "title": "Teach it",
+      "body": "Fine-tuning: examples that shape its habits. For a form it must always keep, or one narrow job done a million times."
+    },
+    {
+      "title": "A small add-on",
+      "body": "LoRA trains two thin strips beside each large matrix. A few per cent of the numbers or fewer.",
+      "viz": {
+        "type": "annotated",
+        "title": "What suits which problem?",
+        "prompt": "Tap each problem.",
+        "points": [
+          {
+            "label": "Prices change weekly",
+            "value": 3,
+            "note": "Show: retrieval. You can't un-teach a price."
+          },
+          {
+            "label": "Answers in our strict format",
+            "value": 4,
+            "note": "Teach: tuning, if prompting isn't enough."
+          },
+          {
+            "label": "It didn't know which database",
+            "value": 2,
+            "note": "Tell: one line in the prompt."
+          }
+        ]
+      }
+    },
+    {
+      "title": "What you keep",
+      "body": "A better base model arrives, and you start again. Your examples and your test set come with you. Look after those."
+    }
+  ],
+  "recap": "**Prompt, then retrieval, then tuning.**\n\n- Tuning teaches behaviour better than changing facts.\n- LoRA trains a small add-on, not the whole model.\n- No tuning without a test set.\n- Data and tests outlast every model."
+}

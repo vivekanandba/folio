@@ -1,0 +1,62 @@
+{
+  "id": "which-shield-classify",
+  "kind": "classify",
+  "title": "Which protection helps?",
+  "conceptIds": [
+    "what-still-leaks"
+  ],
+  "intro": "Name the step that deals with each worry.",
+  "buckets": [
+    {
+      "id": "home",
+      "label": "Data stays local",
+      "hint": "Raw records never travel",
+      "tone": "cool"
+    },
+    {
+      "id": "secagg",
+      "label": "Secure aggregation",
+      "hint": "The server sees only the sum",
+      "tone": "warm"
+    },
+    {
+      "id": "dp",
+      "label": "Differential privacy",
+      "hint": "No single person makes a difference",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "One stolen central database would expose every patient",
+      "bucketId": "home"
+    },
+    {
+      "id": "c2",
+      "text": "The law forbids copies of the records abroad",
+      "bucketId": "home"
+    },
+    {
+      "id": "c3",
+      "text": "The operator of the server might look at the update from one particular hospital",
+      "bucketId": "secagg"
+    },
+    {
+      "id": "c4",
+      "text": "We don't want the coordinator to learn how our bank's customers differ",
+      "bucketId": "secagg"
+    },
+    {
+      "id": "c5",
+      "text": "Somebody with the finished model tests whether Mr Rao was in the data",
+      "bucketId": "dp"
+    },
+    {
+      "id": "c6",
+      "text": "One very unusual patient could be recognised by the traces they leave",
+      "bucketId": "dp"
+    }
+  ],
+  "debrief": "Three different attackers. A thief who wants everything: keep it at home. A server that is too curious: show it only the sum. Somebody holding the **finished model**: only noise helps, because at that point nothing is being sent any more.\n\nSecure aggregation doesn't protect the sum itself. That is why the two are used together. (Noise added by each client would also blunt a curious server, at a higher cost in accuracy. Showing it only the sum is the direct answer.)"
+}

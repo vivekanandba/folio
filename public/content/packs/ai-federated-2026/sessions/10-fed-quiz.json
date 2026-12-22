@@ -1,0 +1,113 @@
+{
+  "id": "fed-quiz",
+  "kind": "quiz",
+  "title": "Federated learning — check what stuck",
+  "conceptIds": [
+    "why-federated",
+    "federated-rounds",
+    "what-still-leaks",
+    "counting-the-traffic"
+  ],
+  "intro": "Nine questions. Some follow the course's own final quiz.",
+  "questions": [
+    {
+      "prompt": "What travels in federated learning?",
+      "choices": [
+        "The training data",
+        "The model and its updates",
+        "Both",
+        "Nothing"
+      ],
+      "answerIndex": 1,
+      "explanation": "The data stays where it is. The model goes out and comes back changed."
+    },
+    {
+      "prompt": "A model has never seen a 7. What does it do with one?",
+      "choices": [
+        "It answers \"unknown\"",
+        "It names another digit, with confidence",
+        "It gets it right by chance half the time",
+        "It stops"
+      ],
+      "answerIndex": 1,
+      "explanation": "It can only give answers that occurred in training."
+    },
+    {
+      "prompt": "What does the server do in FedAvg?",
+      "choices": [
+        "It trains on the collected data",
+        "It averages the returned models, weighted by number of examples",
+        "It picks the best client's model",
+        "It checks the records"
+      ],
+      "answerIndex": 1,
+      "explanation": "It has no training data. It combines."
+    },
+    {
+      "prompt": "Why do clients train only briefly in each round?",
+      "choices": [
+        "To save electricity",
+        "Otherwise their models drift apart, and the average suits nobody",
+        "The server is impatient",
+        "It is a legal requirement"
+      ],
+      "answerIndex": 1,
+      "explanation": "A little, then compare notes."
+    },
+    {
+      "prompt": "The overall score is 94%. What do you check next?",
+      "choices": [
+        "Nothing",
+        "The score for each client",
+        "The size of the model",
+        "The number of rounds"
+      ],
+      "answerIndex": 1,
+      "explanation": "A small group with unusual data can be badly served without the average showing it."
+    },
+    {
+      "prompt": "\"Only updates are sent, so it is private.\" What is wrong with that?",
+      "choices": [
+        "Nothing",
+        "Updates can reveal information about the data they were made from",
+        "Updates are too large",
+        "Updates are encrypted anyway"
+      ],
+      "answerIndex": 1,
+      "explanation": "From membership to reconstructed images."
+    },
+    {
+      "prompt": "Which protection still works against someone who has the finished model?",
+      "choices": [
+        "Secure aggregation",
+        "Differential privacy",
+        "Data staying local",
+        "A firewall"
+      ],
+      "answerIndex": 1,
+      "explanation": "The other two protect the journey. Noise protects what was learnt."
+    },
+    {
+      "prompt": "If every client adds its own noise, what do you gain and what do you pay?",
+      "choices": [
+        "Speed, for accuracy",
+        "You need trust nobody, and the model is less accurate",
+        "Accuracy, for traffic",
+        "Nothing"
+      ],
+      "answerIndex": 1,
+      "explanation": "More noise is needed in total when each hides itself alone."
+    },
+    {
+      "prompt": "You take twice as many clients per round and need half as many rounds. What happens to the traffic?",
+      "choices": [
+        "It doubles",
+        "It halves",
+        "It stays the same",
+        "It quadruples"
+      ],
+      "answerIndex": 2,
+      "explanation": "Size × 2 × clients × rounds: the two changes cancel out."
+    }
+  ]
+}

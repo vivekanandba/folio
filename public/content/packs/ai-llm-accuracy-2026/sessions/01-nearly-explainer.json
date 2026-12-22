@@ -1,0 +1,49 @@
+{
+  "id": "nearly-explainer",
+  "kind": "explainer",
+  "title": "The confident wrong year",
+  "conceptIds": [
+    "nearly-right"
+  ],
+  "intro": "Ask for a year, and you get a year. Whether it is the right one is another matter.",
+  "steps": [
+    {
+      "title": "Likely is not true",
+      "body": "The model has learnt what usually comes next. After \"in the year\" comes a year. 1981 and 1970 seem almost equally good to it."
+    },
+    {
+      "title": "For chatting, perfect",
+      "body": "\"Hi\" or \"hello\": both are fine. Being roughly right is exactly what makes these models so versatile."
+    },
+    {
+      "title": "For facts, fatal",
+      "body": "There is one correct column name. Its neighbours look sensible and don't exist."
+    },
+    {
+      "title": "Loud and silent errors",
+      "body": "A query that fails is annoying. A query that runs and returns the wrong player goes into the report.",
+      "viz": {
+        "type": "annotated",
+        "title": "What do you see?",
+        "prompt": "Tap each output.",
+        "points": [
+          {
+            "label": "no such function",
+            "value": 1,
+            "note": "Loud. Repaired in minutes."
+          },
+          {
+            "label": "Top salary: $4,556,983",
+            "value": 4,
+            "note": "Silent. The true figure was more than ten times as high."
+          }
+        ]
+      }
+    },
+    {
+      "title": "First, tell it",
+      "body": "What no one could guess belongs in the prompt: how the values look, what \"missing\" looks like, which database it is."
+    }
+  ],
+  "recap": "**Plausible is the enemy of correct.**\n\n- Average quality and exact facts are different goals.\n- Count valid and correct separately.\n- Silent errors do the damage.\n- Show examples of the values, not only the names of the columns."
+}

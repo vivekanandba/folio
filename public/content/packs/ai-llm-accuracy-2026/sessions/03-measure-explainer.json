@@ -1,0 +1,49 @@
+{
+  "id": "measure-explainer",
+  "kind": "explainer",
+  "title": "A ruler before a hammer",
+  "conceptIds": [
+    "measuring-accuracy"
+  ],
+  "intro": "You changed the prompt. It feels better. Is it?",
+  "steps": [
+    {
+      "title": "Twenty is a beginning",
+      "body": "Twenty real questions with answers you have checked. Twenty minutes' work, and from now on you know instead of guessing."
+    },
+    {
+      "title": "The easiest that fail",
+      "body": "What always works teaches you nothing. What is hopeless doesn't either. Look for the next rung."
+    },
+    {
+      "title": "Cheap checks first",
+      "body": "Does it run? Is the result exactly right? Only when neither decides, ask a model to judge, reasons first."
+    },
+    {
+      "title": "Beware of small jumps",
+      "body": "With twenty questions, one is worth five points. From 75 to 80 may be luck.",
+      "viz": {
+        "type": "annotated",
+        "title": "Convinced?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "6 → 15 of 20",
+            "value": 4,
+            "note": "Yes."
+          },
+          {
+            "label": "15 → 16 of 20",
+            "value": 1,
+            "note": "No. Ask more questions."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Name the finish",
+      "body": "Before you start: at what figure do we ship? Otherwise the bar rises with you."
+    }
+  ],
+  "recap": "**Few, checked, real; scored cheaply; with a finish line.**\n\n- Test what still fails and is within reach.\n- Valid, then exact, then judged.\n- Never test on what you trained on.\n- One question more is not a trend."
+}

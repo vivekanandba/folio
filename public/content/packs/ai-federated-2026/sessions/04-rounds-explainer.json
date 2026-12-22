@@ -1,0 +1,49 @@
+{
+  "id": "rounds-explainer",
+  "kind": "explainer",
+  "title": "Practise at home, compare notes",
+  "conceptIds": [
+    "federated-rounds"
+  ],
+  "intro": "How do a hundred separately trained models become one?",
+  "steps": [
+    {
+      "title": "Everyone starts the same",
+      "body": "The server sends out one model. All begin from the same point."
+    },
+    {
+      "title": "A little practice",
+      "body": "Each client trains for one or a few passes. Not until perfect: then everyone would run off in a different direction."
+    },
+    {
+      "title": "The average",
+      "body": "The server takes the mean of all versions, number by number. Those with more examples count for more."
+    },
+    {
+      "title": "Again",
+      "body": "The average goes out, and the next round begins. After some rounds little changes any more."
+    },
+    {
+      "title": "Whom does the average suit?",
+      "body": "The large ones, mostly. A small clinic with unusual patients is easily outvoted.",
+      "viz": {
+        "type": "annotated",
+        "title": "How do you notice?",
+        "prompt": "Tap each report.",
+        "points": [
+          {
+            "label": "Average accuracy: 94%",
+            "value": 1,
+            "note": "Looks good. Says nothing about the small clinic."
+          },
+          {
+            "label": "Accuracy for each clinic",
+            "value": 4,
+            "note": "94, 95, 93… and 61."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Send, practise briefly, average, repeat.**\n\n- FedAvg weights by number of examples.\n- More local practice means fewer rounds and more drift.\n- Uneven data is the central difficulty.\n- Measure for each client."
+}

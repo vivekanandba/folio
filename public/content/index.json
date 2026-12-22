@@ -2,6 +2,18 @@
   "version": 1,
   "edges": [
     [
+      "ai-agent-ready-web-2026::a-door-for-agents",
+      "ai-agent-skills-2026::what-is-a-skill"
+    ],
+    [
+      "ai-agent-ready-web-2026::a-door-for-agents",
+      "ai-mcp-2026::mcp-architecture"
+    ],
+    [
+      "ai-agent-ready-web-2026::trust-and-payment",
+      "ai-gen-ui-2026::declarative-ui"
+    ],
+    [
       "ai-agent-skills-2026::skill-or-tool",
       "ai-agent-skills-2026::what-is-a-skill"
     ],
@@ -35,6 +47,10 @@
     ],
     [
       "ai-agentic-engg-2026::agent-foundations",
+      "ai-agents-control-2026::how-much-agency"
+    ],
+    [
+      "ai-agentic-engg-2026::agent-foundations",
       "ai-claude-code-2026::cc-testing-debugging"
     ],
     [
@@ -60,6 +76,14 @@
     [
       "ai-agentic-engg-2026::langgraph",
       "ai-agentic-engg-2026::openai-agents-sdk"
+    ],
+    [
+      "ai-agents-control-2026::containing-code",
+      "ai-agents-control-2026::how-much-agency"
+    ],
+    [
+      "ai-agents-control-2026::seeing-what-happened",
+      "ai-llm-accuracy-2026::measuring-accuracy"
     ],
     [
       "ai-claude-code-2026::cc-features-mcp",
@@ -94,6 +118,14 @@
       "ai-vllm-inf-2026::quantization"
     ],
     [
+      "ai-federated-2026::counting-the-traffic",
+      "ai-federated-2026::federated-rounds"
+    ],
+    [
+      "ai-federated-2026::counting-the-traffic",
+      "ai-vllm-inf-2026::quantization"
+    ],
+    [
       "ai-gen-ui-2026::controlled-ui",
       "ai-gen-ui-2026::declarative-ui"
     ],
@@ -104,6 +136,18 @@
     [
       "ai-gen-ui-2026::shared-canvas",
       "ai-voice-2026::voice-in-an-app"
+    ],
+    [
+      "ai-llm-accuracy-2026::making-training-data",
+      "ai-llm-accuracy-2026::measuring-accuracy"
+    ],
+    [
+      "ai-llm-accuracy-2026::measuring-accuracy",
+      "ai-llm-accuracy-2026::nearly-right"
+    ],
+    [
+      "ai-llm-accuracy-2026::measuring-accuracy",
+      "ai-rag-2026::rag-triad"
     ],
     [
       "ai-mcp-2026::mcp-architecture",
@@ -200,6 +244,10 @@
     [
       "ai-sdd-2026::constitution-and-roadmap",
       "ai-sdd-2026::vibe-coding-vs-sdd"
+    ],
+    [
+      "ai-sdd-2026::feature-cycle",
+      "ai-teamwork-2026::team-and-workflow"
     ],
     [
       "ai-tool-use-2026::calling-functions",

@@ -1,0 +1,67 @@
+{
+  "id": "team-classify",
+  "kind": "classify",
+  "title": "Which team?",
+  "conceptIds": [
+    "team-and-workflow"
+  ],
+  "intro": "Seven projects. Which team would you begin with?",
+  "buckets": [
+    {
+      "id": "squad",
+      "label": "Specialists together",
+      "hint": "Risk needs depth and independent checks",
+      "tone": "cool"
+    },
+    {
+      "id": "pair",
+      "label": "Pair: product + engineering",
+      "hint": "New, tightly connected, moderate risk",
+      "tone": "warm"
+    },
+    {
+      "id": "builders",
+      "label": "Builders side by side",
+      "hint": "Harmless, separable, quick",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Calculate the dose in a medical device",
+      "bucketId": "squad"
+    },
+    {
+      "id": "c2",
+      "text": "Move all accounts to a new banking system",
+      "bucketId": "squad"
+    },
+    {
+      "id": "c3",
+      "text": "A new sign-up flow whose details are still open",
+      "bucketId": "pair"
+    },
+    {
+      "id": "c4",
+      "text": "A feature that must be shown at a conference next month, and nobody knows exactly how it should work",
+      "bucketId": "pair"
+    },
+    {
+      "id": "c5",
+      "text": "Ten small internal tools for the support team",
+      "bucketId": "builders"
+    },
+    {
+      "id": "c6",
+      "text": "Try out twelve ideas on anonymised data",
+      "bucketId": "builders"
+    },
+    {
+      "id": "c7",
+      "text": "A demo for each of five trade fairs",
+      "bucketId": "builders"
+    }
+  ],
+  "debrief": "Look at the damage first: medicine and bank accounts need specialists who check one another, however good the generalists are. Then: does it fall into separate pieces? Then builders can work side by side. What remains (new, connected, still unclear) is best done by two people who talk to each other all day."
+}

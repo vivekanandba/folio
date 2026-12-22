@@ -1,0 +1,49 @@
+{
+  "id": "gates-explainer",
+  "kind": "explainer",
+  "title": "The visitor who isn't there",
+  "conceptIds": [
+    "four-gates"
+  ],
+  "intro": "Somebody wants to fly to Lisbon. They never see your website. Their agent does.",
+  "steps": [
+    {
+      "title": "A new visitor",
+      "body": "You used to have to convince a person. Now a program comes first, and it has no eyes for your beautiful photographs."
+    },
+    {
+      "title": "Four gates",
+      "body": "**Find, read, use, pay.** It stops at the first one that is closed."
+    },
+    {
+      "title": "Closed doesn't mean over",
+      "body": "The user still gets an answer. Made from what others write about you."
+    },
+    {
+      "title": "Look for yourself",
+      "body": "Give an agent your most important task and watch. It takes ten minutes and is worth more than any report.",
+      "viz": {
+        "type": "annotated",
+        "title": "In which order do you repair?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Checkout first",
+            "value": 1,
+            "note": "No agent has ever got that far."
+          },
+          {
+            "label": "The first closed gate",
+            "value": 4,
+            "note": "Then the next one becomes visible."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Old virtues",
+      "body": "Text in the HTML, honest error codes, clear names. What helps an agent helps a blind visitor and a slow phone too."
+    }
+  ],
+  "recap": "**Find, read, use, pay, in that order.**\n\n- Repair the first closed gate, then test again.\n- A blocked agent answers from other sources.\n- Most repairs are ordinary good craft.\n- Mistrust figures from those who sell the cure; test it yourself."
+}

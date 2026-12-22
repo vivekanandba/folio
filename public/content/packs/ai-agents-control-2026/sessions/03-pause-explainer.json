@@ -1,0 +1,54 @@
+{
+  "id": "pause-explainer",
+  "kind": "explainer",
+  "title": "The save button",
+  "conceptIds": [
+    "pause-and-rewind"
+  ],
+  "intro": "An agent has worked for twenty minutes and is about to email your largest customer.",
+  "steps": [
+    {
+      "title": "Save after every step",
+      "body": "What it knows, what it did, what it means to do next. That is its state."
+    },
+    {
+      "title": "So it can wait",
+      "body": "It stops before \"send\", for a minute or until Monday. The state is on disk. Nothing has to keep running."
+    },
+    {
+      "title": "You see what is coming",
+      "body": "The text, the recipient. You change a sentence and say: go on."
+    },
+    {
+      "title": "Or you go back",
+      "body": "\"The search was already wrong.\" Take the state from step four, change it, and branch off from there."
+    },
+    {
+      "title": "Only memory can be rewound",
+      "body": "Emails stay sent. So: pause **before** the step that can't be undone.",
+      "viz": {
+        "type": "annotated",
+        "title": "What can be taken back?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "What the agent thinks it knows",
+            "value": 1,
+            "note": "Yes. Load an earlier state."
+          },
+          {
+            "label": "A draft",
+            "value": 1,
+            "note": "Yes."
+          },
+          {
+            "label": "A payment",
+            "value": 4,
+            "note": "No. Repeat the run, and you pay twice."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Save each step, and you can continue, wait, correct and branch.**\n\n- The program enforces the pause, not the prompt.\n- Few pauses, in the right places.\n- Show what will happen, and allow changes.\n- Rewinding memory doesn't rewind the world."
+}

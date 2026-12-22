@@ -1,0 +1,73 @@
+{
+  "id": "symptom-classify",
+  "kind": "classify",
+  "title": "Which queue is this?",
+  "conceptIds": [
+    "the-moved-bottleneck"
+  ],
+  "intro": "Seven complaints from teams that write code quickly. Where does the work pile up?",
+  "buckets": [
+    {
+      "id": "review",
+      "label": "Review",
+      "hint": "Finished code waits to be read",
+      "tone": "cool"
+    },
+    {
+      "id": "rework",
+      "label": "Rework",
+      "hint": "The wrong thing was built quickly",
+      "tone": "warm"
+    },
+    {
+      "id": "decide",
+      "label": "Decision",
+      "hint": "Nobody says yes",
+      "tone": "neutral"
+    },
+    {
+      "id": "outside",
+      "label": "Outside engineering",
+      "hint": "Others are now the slow part",
+      "tone": "cool"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "The first comment on a change comes after three days",
+      "bucketId": "review"
+    },
+    {
+      "id": "c2",
+      "text": "Changes of 1,500 lines that nobody wants to open",
+      "bucketId": "review"
+    },
+    {
+      "id": "c3",
+      "text": "One change in five is reverted within the month",
+      "bucketId": "rework"
+    },
+    {
+      "id": "c4",
+      "text": "The feature works and isn't what the customer meant",
+      "bucketId": "rework"
+    },
+    {
+      "id": "c5",
+      "text": "Four finished prototypes, and for two weeks no choice among them",
+      "bucketId": "decide"
+    },
+    {
+      "id": "c6",
+      "text": "Two leads each think the other one is responsible",
+      "bucketId": "decide"
+    },
+    {
+      "id": "c7",
+      "text": "The code took a day, the legal check two weeks",
+      "bucketId": "outside"
+    }
+  ],
+  "debrief": "Each queue has its own cure. **Review:** a limit, smaller changes, a first pass by an AI. **Rework:** agree on a specification before building. **Decision:** one name. **Outside:** bring them in at the beginning.\n\nMore coding speed helps with none of these. It makes the first two worse."
+}

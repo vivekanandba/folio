@@ -1,0 +1,47 @@
+{
+  "id": "green-tests-detective",
+  "kind": "detective",
+  "title": "A thousand green tests",
+  "conceptIds": [
+    "who-decides",
+    "the-moved-bottleneck"
+  ],
+  "intro": "The AI wrote a feature and 1,000 tests for it. All of them pass. In production, discounts are calculated wrongly.",
+  "meterLabel": "Evidence for what was missing",
+  "facts": [
+    {
+      "label": "The task",
+      "value": "\"Implement discounts and write tests.\" Two lines.",
+      "signal": 3
+    },
+    {
+      "label": "The tests",
+      "value": "Written by the AI after the code, from the code.",
+      "signal": 4
+    },
+    {
+      "label": "The rule",
+      "value": "Only the largest discount applies. That is in a contract, not in the task.",
+      "signal": 4
+    },
+    {
+      "label": "Coverage",
+      "value": "98%.",
+      "signal": 1
+    },
+    {
+      "label": "The review",
+      "value": "Approved in four minutes: \"All green.\"",
+      "signal": 3
+    }
+  ],
+  "question": "What went wrong?",
+  "choices": [
+    "Too few tests",
+    "Nobody had said what \"correct\" means before the tests were written",
+    "The AI model was too old",
+    "The coverage should have been 100%"
+  ],
+  "answerIndex": 1,
+  "debrief": "The tests check that the code does **what the code does**. They were derived from it, including its mistake. A thousand of them prove it no better than one.\n\nWhat correct means comes from outside: from the contract, from somebody who knows the rules. That person writes the examples (\"10% and 5% together give 10%\") **before** anything is generated. The AI can then make a thousand variations of them."
+}

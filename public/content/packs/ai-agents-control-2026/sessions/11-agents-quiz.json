@@ -1,0 +1,125 @@
+{
+  "id": "agents-quiz",
+  "kind": "quiz",
+  "title": "Agents under control — check what stuck",
+  "conceptIds": [
+    "how-much-agency",
+    "pause-and-rewind",
+    "containing-code",
+    "more-than-one-agent",
+    "seeing-what-happened"
+  ],
+  "intro": "Ten questions across all five topics.",
+  "questions": [
+    {
+      "prompt": "Your task always has the same five steps. What do you build?",
+      "choices": [
+        "An agent that decides freely",
+        "A program with fixed steps that calls a model where needed",
+        "Five agents",
+        "A code agent"
+      ],
+      "answerIndex": 1,
+      "explanation": "What can be written down needs no decision."
+    },
+    {
+      "prompt": "Why does a code agent often need fewer rounds?",
+      "choices": [
+        "It uses a faster model",
+        "A loop in one program replaces many single calls",
+        "It skips steps",
+        "It doesn't"
+      ],
+      "answerIndex": 1,
+      "explanation": "Four countries with three look-ups each: one program instead of twelve calls."
+    },
+    {
+      "prompt": "What makes it possible for an agent to wait for approval until Monday?",
+      "choices": [
+        "A long time limit",
+        "Its state is saved, and it can be continued from there",
+        "The model remembers",
+        "A person who stays awake"
+      ],
+      "answerIndex": 1,
+      "explanation": "Nothing has to keep running."
+    },
+    {
+      "prompt": "Where must \"ask before sending\" be enforced?",
+      "choices": [
+        "In the prompt",
+        "In the program, which stops before that step",
+        "In the manual",
+        "In the model's training"
+      ],
+      "answerIndex": 1,
+      "explanation": "A prompt is a request."
+    },
+    {
+      "prompt": "You go back to an earlier state and let it run again. What about the email already sent?",
+      "choices": [
+        "It is recalled",
+        "It stays sent, and may be sent again",
+        "It is deleted",
+        "Nothing can go wrong"
+      ],
+      "answerIndex": 1,
+      "explanation": "Only the agent's memory is rewound. Steps with effects have to be safe to repeat."
+    },
+    {
+      "prompt": "Why isn't a list of forbidden commands enough?",
+      "choices": [
+        "It is too long",
+        "There are always ways round it that you didn't think of",
+        "Python doesn't support it",
+        "It is enough"
+      ],
+      "answerIndex": 1,
+      "explanation": "Allow little, and run the rest where nothing valuable is."
+    },
+    {
+      "prompt": "What does NOT belong in the sandbox?",
+      "choices": [
+        "A copy of the file to be analysed",
+        "Your API keys",
+        "The script to be run",
+        "A plotting library"
+      ],
+      "answerIndex": 1,
+      "explanation": "What isn't in there can't be stolen."
+    },
+    {
+      "prompt": "A critic finds nothing, though there are errors. What do you change first?",
+      "choices": [
+        "Add ten more rounds",
+        "Give it something to check against: a source, a checklist, a test",
+        "A friendlier tone",
+        "Leave the critic out"
+      ],
+      "answerIndex": 1,
+      "explanation": "With the same information it has the same blind spots."
+    },
+    {
+      "prompt": "A test checks only that no tool was called. The agent invents the answer. What is the result?",
+      "choices": [
+        "The test fails",
+        "The test passes",
+        "The agent stops",
+        "An error message"
+      ],
+      "answerIndex": 1,
+      "explanation": "Route correct, result invented. Test both."
+    },
+    {
+      "prompt": "What is the best source of new test cases?",
+      "choices": [
+        "Examples you make up",
+        "Runs that went wrong in real use",
+        "The framework's manual",
+        "Random text"
+      ],
+      "answerIndex": 1,
+      "explanation": "Real requests with known wrong results."
+    }
+  ]
+}

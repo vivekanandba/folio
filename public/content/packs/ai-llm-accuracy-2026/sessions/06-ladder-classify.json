@@ -1,0 +1,62 @@
+{
+  "id": "ladder-classify",
+  "kind": "classify",
+  "title": "Which rung?",
+  "conceptIds": [
+    "when-to-tune"
+  ],
+  "intro": "Choose the cheapest step that solves each problem.",
+  "buckets": [
+    {
+      "id": "prompt",
+      "label": "Better prompt",
+      "hint": "Say it",
+      "tone": "cool"
+    },
+    {
+      "id": "rag",
+      "label": "Retrieval",
+      "hint": "Show it",
+      "tone": "warm"
+    },
+    {
+      "id": "tune",
+      "label": "Fine-tuning",
+      "hint": "Teach it",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "It doesn't know that missing values are written as \"--\"",
+      "bucketId": "prompt"
+    },
+    {
+      "id": "c2",
+      "text": "The answers are twice as long as you want",
+      "bucketId": "prompt"
+    },
+    {
+      "id": "c3",
+      "text": "Questions about 4,000 pages of manuals that change every month",
+      "bucketId": "rag"
+    },
+    {
+      "id": "c4",
+      "text": "Every answer must name the page it came from",
+      "bucketId": "rag"
+    },
+    {
+      "id": "c5",
+      "text": "A small model must do one narrow job a million times a day, as well as a large one",
+      "bucketId": "tune"
+    },
+    {
+      "id": "c6",
+      "text": "Even with twenty examples in the prompt, it doesn't keep to your unusual notation",
+      "bucketId": "tune"
+    }
+  ],
+  "debrief": "The question that separates the last two rungs: is it missing **knowledge** or a **habit**? Knowledge you put in front of it, above all when it changes or must be cited. Habits you train.\n\nAnd before both: have you simply **told** it? Most problems end there."
+}

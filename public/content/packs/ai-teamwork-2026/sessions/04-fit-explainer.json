@@ -1,0 +1,54 @@
+{
+  "id": "fit-explainer",
+  "kind": "explainer",
+  "title": "Six questions before you start",
+  "conceptIds": [
+    "team-and-workflow"
+  ],
+  "intro": "A playground for ideas and a tax form, done by the same team in the same way? One of them will suffer.",
+  "steps": [
+    {
+      "title": "What if it goes wrong?",
+      "body": "A bad idea in the playground: delete it. A wrong tax form: trouble with the authorities. The greater the damage, the more specialists and independent checks."
+    },
+    {
+      "title": "How broad are your people?",
+      "body": "Those with depth **and** a wide view can carry a slice alone. Pure specialists need one another."
+    },
+    {
+      "title": "Connected or separate, and how urgent?",
+      "body": "Separate parts and little time: in parallel. Closely connected: together. Clear sections and plenty of time: one after another."
+    },
+    {
+      "title": "How clear is the goal?",
+      "body": "Clear and checkable: write tests first. Still open: a specification you develop together. Pure curiosity: just talk to the AI.",
+      "viz": {
+        "type": "annotated",
+        "title": "Choose what steers the work",
+        "prompt": "Tap each project.",
+        "points": [
+          {
+            "label": "Tax form with fixed rules",
+            "value": 4,
+            "note": "Tests."
+          },
+          {
+            "label": "New feature, wishes still vague",
+            "value": 3,
+            "note": "A specification."
+          },
+          {
+            "label": "\"What could we do with this data?\"",
+            "value": 1,
+            "note": "A conversation."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Can it be undone?",
+      "body": "If so, try it. If not, take your time."
+    }
+  ],
+  "recap": "**Choose for each project, not once for all.**\n\n- Damage and breadth choose the team.\n- Connection and urgency choose how you work together.\n- Clarity and reversibility choose what steers it.\n- Write down why, or it stays in someone's chat."
+}

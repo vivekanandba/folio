@@ -1,0 +1,67 @@
+{
+  "id": "permission-classify",
+  "kind": "classify",
+  "title": "How much rope?",
+  "conceptIds": [
+    "trust-and-payment"
+  ],
+  "intro": "A user's agent wants to do things at your bank's website. What should each action require?",
+  "buckets": [
+    {
+      "id": "open",
+      "label": "Nothing",
+      "hint": "Public",
+      "tone": "cool"
+    },
+    {
+      "id": "grant",
+      "label": "A permission",
+      "hint": "Given once, limited, revocable",
+      "tone": "warm"
+    },
+    {
+      "id": "person",
+      "label": "A person's yes, each time",
+      "hint": "Costly or not to be undone",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Look up opening hours",
+      "bucketId": "open"
+    },
+    {
+      "id": "c2",
+      "text": "Compare interest rates",
+      "bucketId": "open"
+    },
+    {
+      "id": "c3",
+      "text": "Show the balance",
+      "bucketId": "grant"
+    },
+    {
+      "id": "c4",
+      "text": "List last month's transactions",
+      "bucketId": "grant"
+    },
+    {
+      "id": "c5",
+      "text": "Transfer €2,000 to a new recipient",
+      "bucketId": "person"
+    },
+    {
+      "id": "c6",
+      "text": "Take out a loan",
+      "bucketId": "person"
+    },
+    {
+      "id": "c7",
+      "text": "Change the phone number used for security codes",
+      "bucketId": "person"
+    }
+  ],
+  "debrief": "Changing the phone number looks harmless and isn't. Whoever controls that number receives the codes that protect the account. Actions that **weaken the protection itself** belong in the strictest group, even when no money moves."
+}

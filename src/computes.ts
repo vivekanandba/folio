@@ -45,6 +45,10 @@ export const COMPUTES: Record<string, (v: Record<string, number>) => number> = {
   usersFit: (v) => Math.floor((v.poolGB ?? 180) / Math.max(0.01, v.gb ?? 1)),
   // Seconds until a whole answer has arrived: first token, then the flow.
   answerTime: (v) => (v.ttft ?? 0) + (v.tokens ?? 0) / Math.max(1, v.tps ?? 1),
+  // LoRA: numbers trained in two width × rank strips, as % of the full width².
+  loraShare: (v) => ((2 * (v.rank ?? 0)) / Math.max(1, v.width ?? 1)) * 100,
+  // Federated training: server traffic in GB, down and up for each client.
+  fedTraffic: (v) => ((v.modelMB ?? 0) * 2 * (v.clients ?? 0) * (v.rounds ?? 0)) / 1000,
   // Total network time for `trips` one-way trips of `ms` each.
   tripTime: (v) => (v.trips ?? 0) * (v.ms ?? 0),
 }

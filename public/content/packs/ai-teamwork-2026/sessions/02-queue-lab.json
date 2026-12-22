@@ -1,0 +1,50 @@
+{
+  "id": "queue-lab",
+  "kind": "lab",
+  "title": "Ship more without coding faster",
+  "conceptIds": [
+    "the-moved-bottleneck"
+  ],
+  "intro": "Ten changes a day go in. Five come out. No new reviewers this quarter.",
+  "model": "reviewQueue",
+  "params": {
+    "code": 10,
+    "review": 5,
+    "limit": 100
+  },
+  "briefing": "Your coders open **10** changes a day and must keep up that pace. Your reviewers manage **5**. The pile grows to 100. Finish **at least 6 a day**, with **no more than 2 days** of waiting, without more reviewers. One dial is left.",
+  "goals": [
+    {
+      "metric": "code",
+      "op": ">=",
+      "value": 10,
+      "label": "Coding pace not lowered (10 a day)"
+    },
+    {
+      "metric": "code",
+      "op": "<=",
+      "value": 10,
+      "label": "…and not raised"
+    },
+    {
+      "metric": "review",
+      "op": "<=",
+      "value": 5,
+      "label": "No extra reviewers"
+    },
+    {
+      "metric": "shipped",
+      "op": ">=",
+      "value": 6,
+      "label": "At least 6 finished a day"
+    },
+    {
+      "metric": "waitDays",
+      "op": "<=",
+      "value": 2,
+      "label": "At most 2 days in the queue"
+    }
+  ],
+  "holdSeconds": 12,
+  "debrief": "Lower the **limit** on open reviews to 13 or less.\n\nWhen the pile is full, coders can't open anything new and review instead. In this machine a coder reviewing achieves half of what they would have written. That is enough: the team settles at 6⅔ finished a day instead of 5. **Any** limit does that once it is reached. A limit of 100 takes twenty days to bite and then leaves every change waiting about 15 days; at 13 or less it is under two.\n\nNote what happened to the coders: they write **less** and the team finishes **more**. If you had measured them by changes opened, you would have punished the improvement.\n\nThe rates are assumptions. The mechanism, that a limit moves effort to the slowest step, is well known from factories and works there for the same reason."
+}

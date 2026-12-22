@@ -1,0 +1,17 @@
+{
+  "id": "fedavg-estimate",
+  "kind": "estimate",
+  "title": "Average the notes",
+  "conceptIds": [
+    "federated-rounds"
+  ],
+  "intro": "One number in the model, three clients. A has 5,000 examples and returns 0.8. B has 4,000 and returns 0.5. C has 1,000 and returns 0.0.",
+  "prompt": "Which value does the server compute with FedAvg?",
+  "unit": "",
+  "min": 0,
+  "max": 1,
+  "step": 0.01,
+  "answer": 0.6,
+  "tolerance": 0.04,
+  "debrief": "Weights: 0.5, 0.4 and 0.1. So 0.5 × 0.8 + 0.4 × 0.5 + 0.1 × 0.0 = 0.40 + 0.20 + 0 = **0.60**.\n\nThe plain average would be (0.8 + 0.5 + 0) ÷ 3 ≈ 0.43. C's quite different opinion hardly counts, because it stands for only a tenth of the examples. Whether that is fair depends on **who** is in C."
+}
