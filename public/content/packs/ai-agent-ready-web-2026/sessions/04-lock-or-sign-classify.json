@@ -28,7 +28,7 @@
     },
     {
       "id": "c2",
-      "text": "The server refuses requests from this network",
+      "text": "The server refuses every request without a valid key",
       "bucketId": "lock"
     },
     {

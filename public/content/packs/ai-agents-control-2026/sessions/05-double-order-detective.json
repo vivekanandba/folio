@@ -5,7 +5,7 @@
   "conceptIds": [
     "pause-and-rewind"
   ],
-  "intro": "A purchasing agent crashed at step 7 and was started again. The next day two identical deliveries arrive.",
+  "intro": "A purchasing agent crashed during step 6 and was started again. The next day two identical deliveries arrive.",
   "meterLabel": "Evidence for where the repeat came from",
   "facts": [
     {
@@ -34,7 +34,7 @@
       "signal": 1
     }
   ],
-  "question": "What would have prevented this?",
+  "question": "What lets the run be restarted safely after a crash like this?",
   "choices": [
     "Saving less often",
     "Giving the order a fixed number beforehand, so that the supplier recognises the repeat",

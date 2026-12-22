@@ -21,7 +21,7 @@
     },
     {
       "label": "The rule",
-      "value": "Discounts must not be added together. That is in a contract, not in the task.",
+      "value": "Only the largest discount applies. That is in a contract, not in the task.",
       "signal": 4
     },
     {

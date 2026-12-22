@@ -488,6 +488,7 @@ test('reviewQueue: a limit moves effort to the slow step; the pace is the same f
 
 test('review-queue lab: won by the limit alone, at 13 or less', () => {
   const lab = loadLab('ai-teamwork-2026/sessions/02-queue-lab.json')
+  const hold = (lab as Lab & { holdSeconds: number }).holdSeconds
   const winners: number[] = []
   for (let limit = 2; limit <= 100; limit++) {
     const p: Record<string, number> = { ...lab.params, limit }
@@ -500,9 +501,24 @@ test('review-queue lab: won by the limit alone, at 13 or less', () => {
       held = met(lab, s, p) === lab.goals.length ? held + 0.1 : 0
       best = Math.max(best, held)
     }
-    if (best >= 4) winners.push(limit)
+    if (best >= hold) winners.push(limit)
   }
   assert.equal(Math.min(...winners), 2)
   assert.equal(Math.max(...winners), 13)
   assert.equal(winners.length, 12, 'every limit in between wins too')
+  // Moving the dial back and forth drains the pile for a while; that must not
+  // last long enough to win (a 4 s hold did, at limits up to 17).
+  for (const [first, days, then] of [[100, 20, 14], [100, 20, 17], [2, 10, 100], [2, 40, 60], [5, 30, 20]]) {
+    const p: Record<string, number> = { ...lab.params, limit: first }
+    const m = SIM_MODELS[lab.model]
+    const s = m.init(p)
+    for (let i = 0; i < days * 10; i++) m.step(s, p, 0.1)
+    p.limit = then
+    let held = 0
+    for (let i = 0; i < 2000; i++) {
+      m.step(s, p, 0.1)
+      held = met(lab, s, p) === lab.goals.length ? held + 0.1 : 0
+      assert.ok(held < hold, `${first} for ${days} days, then ${then}: held ${held.toFixed(1)} s`)
+    }
+  }
 })

@@ -2,7 +2,7 @@
 
 > Two heads are better than one, provided they don't share the same one.
 
-> [!key] A second agent helps for three reasons. **A fresh look:** someone who didn't write it finds the mistakes. **Focus:** few tools and one task for each. **A division of duties:** one proposes, another carries out. It doesn't help if both know the same, do the same and wait for each other. Every handover costs time, money and detail.
+> [!key] A second agent helps for four reasons. **A fresh look:** someone who didn't write it finds the mistakes. **Focus:** few tools and one task for each. **A division of duties:** one proposes, another carries out. **Time:** independent parts run at once. It doesn't help if both know the same, do the same and wait for each other. Every handover costs time, money and detail.
 
 ## Write, criticise, improve
 
@@ -27,7 +27,7 @@ In the course's chess game, the player proposes a move and a **board** that isn'
 
 ## Architect's move
 
-- Begin with one agent. Divide it when you can say **which** of the three reasons applies.
+- Begin with one agent. Divide it when you can say **which** of the four reasons applies.
 - Let checks that a program can do be done by a program.
 
 

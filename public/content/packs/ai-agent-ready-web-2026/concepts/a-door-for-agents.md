@@ -7,7 +7,7 @@
 | | Clicking | Tool in the page |
 |---|---|---|
 | "Find yoga leggings" (vendor's test) | 41 s, 17 turns | 6 s, 3 turns |
-| After a redesign | Breaks | Still works |
+| After a redesign | Breaks | Still works, if you keep the function |
 | Who decides what is possible | The agent, by trying | You, by what you offer |
 
 ## Good tools

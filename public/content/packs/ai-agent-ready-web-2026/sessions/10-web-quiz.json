@@ -25,12 +25,12 @@
       "prompt": "A user's agent can't read your site. What does the user get?",
       "choices": [
         "An error message",
-        "An answer made from other people's pages",
+        "An answer made largely from other people's pages",
         "Your telephone number",
         "Nothing"
       ],
       "answerIndex": 1,
-      "explanation": "And you have no influence on what it says."
+      "explanation": "And you have far less influence on what it says."
     },
     {
       "prompt": "Which bot is most like a customer?",

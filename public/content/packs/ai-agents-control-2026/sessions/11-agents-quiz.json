@@ -82,7 +82,7 @@
       "choices": [
         "A copy of the file to be analysed",
         "Your API keys",
-        "A time limit",
+        "The script to be run",
         "A plotting library"
       ],
       "answerIndex": 1,

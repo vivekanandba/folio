@@ -123,5 +123,5 @@
       "label": "No way round"
     }
   ],
-  "debrief": "Look for the wires that are missing. **Agent → confirmation screen**: it can't press the button for the user. **Tools → payment**: even your own tools can't pay without a yes.\n\nThe drawing shows who is connected with whom, not how each check works. An identity check that anybody passes would still pass this inspection."
+  "debrief": "Look for the wires that are missing. **Agent → confirmation screen**: it can't press the button for the user. **Tools → payment**: even your own tools have no direct line to it.\n\nThe drawing shows who is connected with whom, not how each check works. An identity check that anybody passes would still pass this inspection."
 }

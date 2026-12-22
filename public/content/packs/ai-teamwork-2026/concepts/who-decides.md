@@ -9,6 +9,8 @@
 | **Little damage** | The AI decides | The AI proposes, a person agrees |
 | **Great damage** | The AI proposes, a person agrees | A person decides |
 
+(The course is stricter: anything irreversible or highly regulated is a person's decision.)
+
 Approving everything by hand is no virtue either. Where nothing can go wrong, your approval is just another queue.
 
 ## Three ways to decide

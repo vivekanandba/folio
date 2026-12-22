@@ -33,5 +33,5 @@
       "text": "The email is sent, and the step is marked as done"
     }
   ],
-  "debrief": "The stop comes from the **program**, after the request and before the action. And the last half-sentence matters more than it seems: if the run crashes and is repeated, \"marked as done\" is what prevents a second email."
+  "debrief": "The stop comes from the **program**, after the request and before the action. And the last half-sentence matters: if the run is repeated later, \"marked as done\" prevents a second email. Only a crash between sending and marking slips through; for that, the step itself must be safe to repeat."
 }

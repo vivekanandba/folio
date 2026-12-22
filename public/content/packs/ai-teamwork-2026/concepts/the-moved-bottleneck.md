@@ -21,7 +21,7 @@
 {"type": "sim", "model": "reviewQueue", "title": "The review queue", "caption": "Coders open ten changes a day, reviewers manage five. Lower the limit on open reviews and watch the waiting time, and what gets finished."}
 ```
 
-When the queue has a limit, whoever has just finished coding can't put another change on the pile. So they do what is really needed: **help review**. More gets finished, and what is finished is days old rather than weeks. *(A simplified model with assumed rates.)*
+When the queue has a limit, whoever has just finished coding can't put another change on the pile. So they do what is really needed: **help review**. More gets finished than while the pile was still growing. The lower the limit, the sooner that starts and the shorter the wait. *(A simplified model with assumed rates.)*
 
 > [!tip] The limit belongs at the **slowest** step. Many teams have one on "in progress", from the days when writing was slow, and none on "in review", where everything now lies waiting.
 

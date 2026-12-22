@@ -44,12 +44,12 @@
     },
     {
       "id": "c4",
-      "text": "The wording of an error message customers will see",
+      "text": "The wording of the email that tells customers about a price change",
       "bucketId": "both"
     },
     {
       "id": "c5",
-      "text": "Which library to use for reading dates",
+      "text": "Which library handles all our payments",
       "bucketId": "both"
     },
     {

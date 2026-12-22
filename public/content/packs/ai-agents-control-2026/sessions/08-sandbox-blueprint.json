@@ -128,5 +128,5 @@
       "label": "Nothing else reaches the sandbox"
     }
   ],
-  "debrief": "The value of this design lies in what the sandbox **can't** reach: no key, no database, no user. If the worst program runs there, you lose a copy of yesterday's figures.\n\nOne thing the drawing doesn't show: whether the sandbox can reach the internet. If it can, the copy can leave. Lines between boxes are only half the story; the other half is the network rules."
+  "debrief": "The value of this design lies in what the sandbox has **no direct line** to: no key, no database, no user. The worst program finds only a copy of yesterday's figures there. What it sends back still reaches the agent, so treat its output as untrusted.\n\nOne thing the drawing doesn't show: whether the sandbox can reach the internet. If it can, the copy can leave. Lines between boxes are only half the story; the other half is the network rules."
 }

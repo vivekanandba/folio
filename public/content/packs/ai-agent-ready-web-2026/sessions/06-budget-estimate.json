@@ -12,6 +12,6 @@
   "max": 100,
   "step": 1,
   "answer": 41,
-  "tolerance": 0.03,
+  "tolerance": 0.005,
   "debrief": "389 + 38 + 14 = 441. That is **$41 over**.\n\nThe agent in the course said \"under budget\" and began to book. It had the right numbers and the right tools. What it lacked was the rule *\"add everything the customer must pay, then compare\"*, and the habit of asking before it buys."
 }

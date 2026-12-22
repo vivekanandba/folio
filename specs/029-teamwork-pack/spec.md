@@ -6,8 +6,8 @@
 ## Why
 
 "We write twice as much and release the same" is the commonest experience with
-AI assistants. That a lower limit on open reviews finishes more work sounds
-wrong until you turn the dial, so it gets a machine.
+AI assistants. That a limit on open reviews finishes more work than an
+unlimited pile sounds wrong until you turn the dial, so it gets a machine.
 
 ## What
 
