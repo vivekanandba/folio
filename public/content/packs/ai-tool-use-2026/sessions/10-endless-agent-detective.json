@@ -1,0 +1,46 @@
+{
+  "id": "endless-agent-detective",
+  "kind": "detective",
+  "title": "The agent that searched all night",
+  "conceptIds": [
+    "the-agent-loop"
+  ],
+  "intro": "An agent was meant to find a phone number. In the morning there are 2,300 identical searches on the bill.",
+  "meterLabel": "Evidence for what was missing",
+  "facts": [
+    {
+      "label": "The searches",
+      "value": "Word for word the same, every twelve seconds.",
+      "signal": 4
+    },
+    {
+      "label": "The first result",
+      "value": "\"No matches.\" It is the same every time.",
+      "signal": 3
+    },
+    {
+      "label": "What the model was sent",
+      "value": "Always the original question. Nothing about earlier steps.",
+      "signal": 4
+    },
+    {
+      "label": "The stop",
+      "value": "\"Continue until you have found the answer.\"",
+      "signal": 4
+    },
+    {
+      "label": "The search tool",
+      "value": "Works perfectly.",
+      "signal": 1
+    }
+  ],
+  "question": "What was missing?",
+  "choices": [
+    "A better search tool",
+    "The record of earlier steps, and a limit on the number of rounds",
+    "A more capable model",
+    "A longer question"
+  ],
+  "answerIndex": 1,
+  "debrief": "Each round, the model saw only the question, as if for the first time. So it did what was sensible for a first step, 2,300 times. Without a **record** it cannot know that this has been tried.\n\nThe record would probably have led to a different attempt. The **limit** is needed even so: for the day when it tries 2,300 *different* things. One makes the agent better, the other makes the damage finite."
+}

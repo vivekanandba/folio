@@ -1,0 +1,61 @@
+{
+  "id": "sql-safety-classify",
+  "kind": "classify",
+  "title": "Does this really protect the database?",
+  "conceptIds": [
+    "tools-with-data"
+  ],
+  "intro": "Your assistant answers questions from a database. Which measures hold when the model makes a mistake or is tricked?",
+  "buckets": [
+    {
+      "id": "holds",
+      "label": "Holds",
+      "hint": "Works whatever the model does",
+      "tone": "cool"
+    },
+    {
+      "id": "hope",
+      "label": "Only hope",
+      "hint": "Depends on the model's good behaviour",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "A login that has read rights only",
+      "bucketId": "holds"
+    },
+    {
+      "id": "c2",
+      "text": "The login can read only a view that leaves out the salary column",
+      "bucketId": "holds"
+    },
+    {
+      "id": "c3",
+      "text": "The database stops every query after five seconds",
+      "bucketId": "holds"
+    },
+    {
+      "id": "c4",
+      "text": "Only prepared queries can be called",
+      "bucketId": "holds"
+    },
+    {
+      "id": "c5",
+      "text": "\"Never delete anything\" in the prompt",
+      "bucketId": "hope"
+    },
+    {
+      "id": "c6",
+      "text": "Asking the model whether its query is safe",
+      "bucketId": "hope"
+    },
+    {
+      "id": "c7",
+      "text": "Choosing a model that has never made this mistake",
+      "bucketId": "hope"
+    }
+  ],
+  "debrief": "The first group is enforced by something that doesn't read prose. The second asks the model to be good. That usually works, and \"usually\" is not a security concept.\n\nInstructions in a prompt still have their place: they improve ordinary behaviour. They just mustn't be the last line of defence."
+}

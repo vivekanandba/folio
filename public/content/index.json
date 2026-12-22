@@ -2,6 +2,30 @@
   "version": 1,
   "edges": [
     [
+      "ai-agent-skills-2026::skill-or-tool",
+      "ai-agent-skills-2026::what-is-a-skill"
+    ],
+    [
+      "ai-agent-skills-2026::skill-or-tool",
+      "ai-mcp-2026::mcp-architecture"
+    ],
+    [
+      "ai-agent-skills-2026::skills-in-practice",
+      "ai-claude-code-2026::cc-features-mcp"
+    ],
+    [
+      "ai-agent-skills-2026::skills-in-practice",
+      "ai-sdd-2026::replanning-and-skills"
+    ],
+    [
+      "ai-agent-skills-2026::what-is-a-skill",
+      "ai-agent-skills-2026::writing-a-skill"
+    ],
+    [
+      "ai-agent-skills-2026::writing-a-skill",
+      "ai-gen-ui-2026::controlled-ui"
+    ],
+    [
       "ai-agentic-engg-2026::agent-foundations",
       "ai-agentic-engg-2026::agentic-mcp"
     ],
@@ -16,6 +40,10 @@
     [
       "ai-agentic-engg-2026::agent-foundations",
       "ai-media-agents-2026::media-agents"
+    ],
+    [
+      "ai-agentic-engg-2026::agent-foundations",
+      "ai-tool-use-2026::the-agent-loop"
     ],
     [
       "ai-agentic-engg-2026::agentic-mcp",
@@ -66,6 +94,18 @@
       "ai-vllm-inf-2026::quantization"
     ],
     [
+      "ai-gen-ui-2026::controlled-ui",
+      "ai-gen-ui-2026::declarative-ui"
+    ],
+    [
+      "ai-gen-ui-2026::gen-ui-spectrum",
+      "ai-mcp-2026::mcp-architecture"
+    ],
+    [
+      "ai-gen-ui-2026::shared-canvas",
+      "ai-voice-2026::voice-in-an-app"
+    ],
+    [
       "ai-mcp-2026::mcp-architecture",
       "ai-mcp-2026::mcp-deployment"
     ],
@@ -80,6 +120,10 @@
     [
       "ai-mcp-2026::mcp-architecture",
       "ai-sdd-2026::sdd-anywhere"
+    ],
+    [
+      "ai-mcp-2026::mcp-architecture",
+      "ai-tool-use-2026::calling-functions"
     ],
     [
       "ai-mcp-2026::mcp-clients",
@@ -156,6 +200,14 @@
     [
       "ai-sdd-2026::constitution-and-roadmap",
       "ai-sdd-2026::vibe-coding-vs-sdd"
+    ],
+    [
+      "ai-tool-use-2026::calling-functions",
+      "ai-tool-use-2026::extracting-facts"
+    ],
+    [
+      "ai-tool-use-2026::extracting-facts",
+      "ai-tool-use-2026::tools-with-data"
     ],
     [
       "equity-wi-2026-07::wealth-creators",

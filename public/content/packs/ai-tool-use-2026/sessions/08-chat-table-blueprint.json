@@ -1,0 +1,117 @@
+{
+  "id": "chat-table-blueprint",
+  "kind": "blueprint",
+  "title": "From chats to a number",
+  "conceptIds": [
+    "extracting-facts",
+    "tools-with-data"
+  ],
+  "intro": "\"How many customers were frustrated last week?\" The answer lies in 4,000 conversations.",
+  "briefing": "The **conversations** go to an **extractor** that fills in a form for each and passes it on together with the text. A **check** compares the two before anything enters the **table**. The **manager** asks the **assistant**, which may use only **prepared queries**, and only those read the table.",
+  "parts": [
+    {
+      "id": "chats",
+      "label": "Conversations",
+      "fixed": true
+    },
+    {
+      "id": "extract",
+      "label": "Extractor (model)",
+      "max": 1
+    },
+    {
+      "id": "check",
+      "label": "Check against the text",
+      "max": 1
+    },
+    {
+      "id": "table",
+      "label": "Table",
+      "max": 1
+    },
+    {
+      "id": "queries",
+      "label": "Prepared queries",
+      "max": 1
+    },
+    {
+      "id": "assistant",
+      "label": "Assistant (model)",
+      "max": 1
+    },
+    {
+      "id": "manager",
+      "label": "Manager",
+      "fixed": true
+    }
+  ],
+  "rules": [
+    {
+      "rule": "connected",
+      "a": "chats",
+      "b": "extract",
+      "label": "Conversations go to the extractor"
+    },
+    {
+      "rule": "connected",
+      "a": "extract",
+      "b": "check",
+      "label": "Extracted facts are checked"
+    },
+    {
+      "rule": "connected",
+      "a": "check",
+      "b": "table",
+      "label": "Only checked facts are stored"
+    },
+    {
+      "rule": "connected",
+      "a": "table",
+      "b": "queries",
+      "label": "Prepared queries read the table"
+    },
+    {
+      "rule": "connected",
+      "a": "queries",
+      "b": "assistant",
+      "label": "The assistant uses only these"
+    },
+    {
+      "rule": "connected",
+      "a": "assistant",
+      "b": "manager",
+      "label": "The manager asks in words"
+    },
+    {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "chats",
+          "extract"
+        ],
+        [
+          "extract",
+          "check"
+        ],
+        [
+          "check",
+          "table"
+        ],
+        [
+          "table",
+          "queries"
+        ],
+        [
+          "queries",
+          "assistant"
+        ],
+        [
+          "assistant",
+          "manager"
+        ]
+      ],
+      "label": "No shortcuts"
+    }
+  ],
+  "debrief": "There are two models here, and neither counts anything. The first reads, the second talks; the **table** does the arithmetic.\n\nTwo tempting wires are missing. **Conversations → assistant** would ask a model to read 4,000 chats and estimate a number. **Assistant → table** would give it free access where five prepared queries do the job."
+}

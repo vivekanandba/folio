@@ -1,0 +1,54 @@
+{
+  "id": "looser-explainer",
+  "kind": "explainer",
+  "title": "Bricks, apps and clay",
+  "conceptIds": [
+    "declarative-ui"
+  ],
+  "intro": "Two hundred components are too many to build. What then?",
+  "steps": [
+    {
+      "title": "A box of bricks",
+      "body": "Define blocks once: title, figure, chart, button. Give each your style. The agent sends a layout made of them."
+    },
+    {
+      "title": "Data, not code",
+      "body": "What arrives is a description. Your front end draws it, on a phone differently from the web. Nothing in it can run."
+    },
+    {
+      "title": "Or bring in a whole app",
+      "body": "A whiteboard opens inside the chat. You built nothing. It looks and behaves like itself."
+    },
+    {
+      "title": "Or let it write",
+      "body": "The agent writes the interface while you wait. For a one-off explanation this is magic. For your order form it is a gamble."
+    },
+    {
+      "title": "The fence",
+      "body": "Generated code runs in a frame of its own, with no way to your user's login or data.",
+      "viz": {
+        "type": "annotated",
+        "title": "How much could go wrong?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Layout from your bricks",
+            "value": 1,
+            "note": "An ugly page, or wrong figures in it. No foreign code."
+          },
+          {
+            "label": "An outside app in a frame",
+            "value": 3,
+            "note": "Its maker has rules of their own. Know what you share with it."
+          },
+          {
+            "label": "Freshly written code in your page",
+            "value": 4,
+            "note": "Everything your page can do. Hence the sandbox."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**More freedom, less certainty, more fence.**\n\n- Declarative sends a description made from your blocks.\n- Open-ended brings in apps or writes code.\n- Isolate anything you did not write.\n- What becomes popular deserves a real component."
+}

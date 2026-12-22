@@ -79,6 +79,18 @@
     {
       "id": "ai-voice-2026",
       "path": "packs/ai-voice-2026"
+    },
+    {
+      "id": "ai-agent-skills-2026",
+      "path": "packs/ai-agent-skills-2026"
+    },
+    {
+      "id": "ai-gen-ui-2026",
+      "path": "packs/ai-gen-ui-2026"
+    },
+    {
+      "id": "ai-tool-use-2026",
+      "path": "packs/ai-tool-use-2026"
     }
   ]
 }

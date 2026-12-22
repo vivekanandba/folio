@@ -1,0 +1,113 @@
+{
+  "id": "genui-quiz",
+  "kind": "quiz",
+  "title": "Generative UI — check what stuck",
+  "conceptIds": [
+    "gen-ui-spectrum",
+    "controlled-ui",
+    "declarative-ui",
+    "shared-canvas"
+  ],
+  "intro": "Nine questions across all four topics.",
+  "questions": [
+    {
+      "prompt": "What changes as you go from controlled to open-ended?",
+      "choices": [
+        "The programming language",
+        "The agent decides more, and the result is less predictable",
+        "It gets faster",
+        "It gets cheaper"
+      ],
+      "answerIndex": 1,
+      "explanation": "The pen passes from you to the agent, and with it the certainty."
+    },
+    {
+      "prompt": "In controlled UI, what does the agent see of your chart?",
+      "choices": [
+        "Its source code",
+        "A tool with a name, a description and parameters",
+        "A picture of it",
+        "Nothing at all"
+      ],
+      "answerIndex": 1,
+      "explanation": "It calls a tool. Drawing is the browser's business."
+    },
+    {
+      "prompt": "What can still go wrong with a controlled component?",
+      "choices": [
+        "The agent invents a new component",
+        "It fills the right component with wrong data",
+        "The design changes at random",
+        "It cannot be clicked"
+      ],
+      "answerIndex": 1,
+      "explanation": "It chooses from your set. The values are still its own, unless the component fetches them."
+    },
+    {
+      "prompt": "Why can a declarative layout be drawn on web, phone and chat alike?",
+      "choices": [
+        "It is written in HTML",
+        "What travels is a description, and each platform draws it in its own way",
+        "The agent creates three versions",
+        "It is only text"
+      ],
+      "answerIndex": 1,
+      "explanation": "Data, not code. Each front end has its own renderer."
+    },
+    {
+      "prompt": "A page is used by 80% of customers every day. Which approach?",
+      "choices": [
+        "Open-ended",
+        "Declarative",
+        "Controlled",
+        "No interface"
+      ],
+      "answerIndex": 2,
+      "explanation": "For the busiest screens, the effort of building them pays."
+    },
+    {
+      "prompt": "Why must generated interface code run in an isolated frame?",
+      "choices": [
+        "It is slow",
+        "It could otherwise do anything that your page can",
+        "Browsers demand it",
+        "To give it other colours"
+      ],
+      "answerIndex": 1,
+      "explanation": "Nobody has read that code. Without a fence it has your user's session."
+    },
+    {
+      "prompt": "Why does an agent not fit the usual request and reply?",
+      "choices": [
+        "Agents need more memory",
+        "It runs long, streams, asks in between and changes state on the way",
+        "Servers block agents",
+        "It does fit"
+      ],
+      "answerIndex": 1,
+      "explanation": "So it needs a stream of events in both directions."
+    },
+    {
+      "prompt": "You and the agent edit the same task at the same moment. What is a sensible rule?",
+      "choices": [
+        "The agent wins; it is quicker",
+        "The person's edit wins, and the agent's can be undone",
+        "Both are discarded",
+        "The longer text wins"
+      ],
+      "answerIndex": 1,
+      "explanation": "People must be able to trust that their change stays."
+    },
+    {
+      "prompt": "Where does \"never delete without asking\" belong?",
+      "choices": [
+        "In the prompt",
+        "In the interface and on the server, as a confirmation and a check",
+        "In the user manual",
+        "In the description of the tool"
+      ],
+      "answerIndex": 1,
+      "explanation": "A prompt is a request. A check applies always."
+    }
+  ]
+}

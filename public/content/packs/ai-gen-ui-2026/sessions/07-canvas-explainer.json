@@ -1,0 +1,49 @@
+{
+  "id": "canvas-explainer",
+  "kind": "explainer",
+  "title": "Out of the chat box",
+  "conceptIds": [
+    "shared-canvas"
+  ],
+  "intro": "The assistant sits at the side and gives advice. You do all the work.",
+  "steps": [
+    {
+      "title": "From adviser to colleague",
+      "body": "In a canvas app the agent works on the same thing as you: the document, the board, the list."
+    },
+    {
+      "title": "It can press buttons",
+      "body": "Your app offers some actions as tools: open the panel, select the row, set the filter. They run in the browser, like a click."
+    },
+    {
+      "title": "It shares the list",
+      "body": "One state, two editors. You tick a task, it knows. It adds one, you see it."
+    },
+    {
+      "title": "Collisions",
+      "body": "Both change the same task at the same moment. Rules agreed beforehand: the person wins, changes are small, list changes can be undone."
+    },
+    {
+      "title": "Locks, not requests",
+      "body": "\"Never delete without asking\" in the prompt is a wish. A confirmation box is a rule.",
+      "viz": {
+        "type": "annotated",
+        "title": "Where does the safeguard belong?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "In the prompt",
+            "value": 1,
+            "note": "Usually followed."
+          },
+          {
+            "label": "In the interface",
+            "value": 4,
+            "note": "Holds for everything that goes through the interface. The server must check too."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Front-end tools for actions, shared state for things.**\n\n- One state that both can edit.\n- The person wins; small changes; undo.\n- Confirm what cannot be taken back, in the interface.\n- Same functions and rights as your buttons."
+}

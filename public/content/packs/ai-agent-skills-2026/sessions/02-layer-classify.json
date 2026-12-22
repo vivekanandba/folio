@@ -1,0 +1,73 @@
+{
+  "id": "layer-classify",
+  "kind": "classify",
+  "title": "Which layer does it go in?",
+  "conceptIds": [
+    "what-is-a-skill",
+    "writing-a-skill"
+  ],
+  "intro": "You are building a skill for quarterly reports. Where does each piece belong?",
+  "buckets": [
+    {
+      "id": "meta",
+      "label": "Description",
+      "hint": "Always visible",
+      "tone": "cool"
+    },
+    {
+      "id": "body",
+      "label": "Instructions",
+      "hint": "Read when the skill opens",
+      "tone": "warm"
+    },
+    {
+      "id": "res",
+      "label": "Resources",
+      "hint": "Opened only if needed",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "\"Use when the user asks for a quarterly review or QBR\"",
+      "bucketId": "meta"
+    },
+    {
+      "id": "c2",
+      "text": "\"Creates quarterly review decks from sales data\"",
+      "bucketId": "meta"
+    },
+    {
+      "id": "c3",
+      "text": "The five steps, in order",
+      "bucketId": "body"
+    },
+    {
+      "id": "c4",
+      "text": "\"Always compare with the same quarter last year\"",
+      "bucketId": "body"
+    },
+    {
+      "id": "c5",
+      "text": "\"For customers outside India, see references/currencies.md\"",
+      "bucketId": "body"
+    },
+    {
+      "id": "c6",
+      "text": "A 300-line table of product codes",
+      "bucketId": "res"
+    },
+    {
+      "id": "c7",
+      "text": "The slide template",
+      "bucketId": "res"
+    },
+    {
+      "id": "c8",
+      "text": "A script that calculates growth rates",
+      "bucketId": "res"
+    }
+  ],
+  "debrief": "Ask **when** the agent needs it. To decide whether this is the right skill: description. For every quarterly report: instructions. Only for some, too long to read each time, or a file to use or run rather than read: resources.\n\nThe line about currencies belongs in the instructions, though it is about a special case: it is the signpost, and without it the resource is never opened."
+}

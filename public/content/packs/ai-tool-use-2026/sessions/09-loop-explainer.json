@@ -1,0 +1,54 @@
+{
+  "id": "loop-explainer",
+  "kind": "explainer",
+  "title": "Again, and again, and stop",
+  "conceptIds": [
+    "the-agent-loop"
+  ],
+  "intro": "One tool call answers one question. Some questions need three.",
+  "steps": [
+    {
+      "title": "Show it what happened",
+      "body": "It called the search. Give it the result and ask again. It may now know which page to open."
+    },
+    {
+      "title": "That is all an agent is",
+      "body": "Decide, act, look, decide again. Until it answers in words."
+    },
+    {
+      "title": "Keep notes",
+      "body": "The model forgets everything between calls. So send the steps so far along each time, or it will search for the same thing again."
+    },
+    {
+      "title": "A brake that isn't the model",
+      "body": "At most eight rounds, a time limit, a budget. A confused model never thinks it is confused."
+    },
+    {
+      "title": "Errors are information",
+      "body": "\"No city called Puna.\" Give it that sentence and it will usually try \"Pune\".",
+      "viz": {
+        "type": "annotated",
+        "title": "A tool fails. What now?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Crash",
+            "value": 1,
+            "note": "The user gets nothing."
+          },
+          {
+            "label": "Pretend nothing happened",
+            "value": 1,
+            "note": "The user gets an invention."
+          },
+          {
+            "label": "Tell the model; give up after two tries",
+            "value": 4,
+            "note": "It corrects itself, or says honestly that it can't."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Decide, act, observe, repeat, with a brake.**\n\n- Send the steps along every time.\n- Stop by count, time or budget, not only by insight.\n- Errors go back to the model, twice at most.\n- Fixed steps don't need an agent."
+}

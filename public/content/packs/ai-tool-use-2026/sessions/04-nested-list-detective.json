@@ -1,0 +1,46 @@
+{
+  "id": "nested-list-detective",
+  "kind": "detective",
+  "title": "Whose address is it?",
+  "conceptIds": [
+    "extracting-facts"
+  ],
+  "intro": "A tool extracts names and addresses from letters into a table. For some letters, people end up with someone else's address.",
+  "meterLabel": "Evidence against the form",
+  "facts": [
+    {
+      "label": "The form",
+      "value": "`names: list`, `addresses: list`.",
+      "signal": 4
+    },
+    {
+      "label": "Letters with one address each",
+      "value": "Always correct.",
+      "signal": 3
+    },
+    {
+      "label": "The faulty letters",
+      "value": "Each contains a person with two or more addresses.",
+      "signal": 4
+    },
+    {
+      "label": "The extracted values",
+      "value": "Every name and every address is right.",
+      "signal": 3
+    },
+    {
+      "label": "The model",
+      "value": "A larger one makes the same mistake.",
+      "signal": 2
+    }
+  ],
+  "question": "What needs to change?",
+  "choices": [
+    "The model: use a stronger one",
+    "The form: a list of people, each with their own addresses",
+    "The letters: ask for one address only",
+    "The prompt: ask it to be careful"
+  ],
+  "answerIndex": 1,
+  "debrief": "Nothing was misread: all names and addresses are correct. What got lost is **what belongs to what**, and it was lost because the form has no place for it. Two separate lists only fit together if there is exactly one address for each name.\n\nMake the form look like the facts: a list of records, each with a name and a list of addresses. No model, however strong, can put into a form what the form cannot hold."
+}

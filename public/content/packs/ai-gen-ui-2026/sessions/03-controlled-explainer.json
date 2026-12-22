@@ -1,0 +1,54 @@
+{
+  "id": "controlled-explainer",
+  "kind": "explainer",
+  "title": "Components as tools",
+  "conceptIds": [
+    "controlled-ui"
+  ],
+  "intro": "The agent knows nothing about your front end. How can it show your chart?",
+  "steps": [
+    {
+      "title": "Dress it as a tool",
+      "body": "Name: `pieChart`. Description: when to use it. Parameters: labels and numbers. To the agent it looks like any other tool."
+    },
+    {
+      "title": "It calls, the browser draws",
+      "body": "The call does not run on the server. It goes to the **browser**, which draws your component with the values."
+    },
+    {
+      "title": "Clicks go back",
+      "body": "The user selects a flight. The agent receives it as the result of its call, and carries on with that flight."
+    },
+    {
+      "title": "What can go wrong?",
+      "body": "Not the design: it can only use what you registered. But it can choose the wrong one, or the right one with wrong figures.",
+      "viz": {
+        "type": "annotated",
+        "title": "Where is the cure?",
+        "prompt": "Tap each fault.",
+        "points": [
+          {
+            "label": "Shows a table instead of the chart",
+            "value": 3,
+            "note": "In the description: say when to use each."
+          },
+          {
+            "label": "Miscopies a figure",
+            "value": 4,
+            "note": "In the data: let the component fetch it by identifier."
+          },
+          {
+            "label": "Page breaks when a price is missing",
+            "value": 2,
+            "note": "In the check: test the data before drawing."
+          }
+        ]
+      }
+    },
+    {
+      "title": "When to stop",
+      "body": "When the list of components grows faster than you can look after it."
+    }
+  ],
+  "recap": "**Register, call, draw, return.**\n\n- The agent sees tools, never code.\n- No invented components; wrong data is still possible.\n- Descriptions steer the choice.\n- Cost grows with every new need."
+}

@@ -1,0 +1,49 @@
+{
+  "id": "calling-explainer",
+  "kind": "explainer",
+  "title": "It only writes notes",
+  "conceptIds": [
+    "calling-functions"
+  ],
+  "intro": "A language model produces text. So how does it look up the weather?",
+  "steps": [
+    {
+      "title": "It asks",
+      "body": "You tell it what is available: `get_weather(city)`. It answers with a note: *call get_weather with city = Pune*."
+    },
+    {
+      "title": "You act",
+      "body": "Your program reads the note, checks it, runs the function. The model has done nothing but write."
+    },
+    {
+      "title": "It explains",
+      "body": "You send back \"31\". It turns that into a sentence."
+    },
+    {
+      "title": "Its only source: your words",
+      "body": "It never sees the code. If the description doesn't say that angles from 0 to 180 make a sad mouth, it can't know.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which description will work?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "\"unit: string\"",
+            "value": 1,
+            "note": "Anything could turn up."
+          },
+          {
+            "label": "\"unit: celsius or fahrenheit. Default: what is usual in that country\"",
+            "value": 4,
+            "note": "Fixed choices, and a rule for when nothing is said."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Trust nothing you didn't write",
+      "body": "The arguments come from a model. Check them like input from the internet."
+    }
+  ],
+  "recap": "**The model proposes, your code disposes.**\n\n- It returns a name and arguments, as text.\n- Your code checks, runs, and sends the result back.\n- Descriptions are the interface.\n- Forced calls can force inventions."
+}
