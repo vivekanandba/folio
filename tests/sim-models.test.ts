@@ -563,7 +563,7 @@ test('threshold lab: the line alone cannot win, and its debrief names what can',
   }
   assert.equal(Math.min(...winners.map((w) => w.gap)), 33)
   assert.equal(Math.min(...winners.map((w) => w.line)), 59)
-  assert.ok(winners.some((w) => w.gap === 33 && w.line === 59))
+  assert.deepEqual(winners.filter((w) => w.gap === 33).map((w) => w.line), [59])
 })
 
 test('threshold: every page that embeds it says the curves are assumed', () => {
@@ -572,7 +572,7 @@ test('threshold: every page that embeds it says the curves are assumed', () => {
   const check = (spec: { type?: string; model?: string; caption?: string }, text: string, where: string) => {
     if (spec?.type !== 'sim' || spec.model !== 'threshold') return
     seen++
-    assert.match(`${spec.caption} ${text}`, /assumed/, where)
+    assert.match(`${spec.caption} ${text}`, /assumed (curves|centres)/, where)
   }
   for (const pack of readdirSync(packs)) {
     for (const f of readdirSync(join(packs, pack, 'concepts'))) {
@@ -581,8 +581,12 @@ test('threshold: every page that embeds it says the curves are assumed', () => {
     }
     for (const f of readdirSync(join(packs, pack, 'sessions'))) {
       const s = JSON.parse(readFileSync(join(packs, pack, 'sessions', f), 'utf8'))
+      if (s.kind === 'lab' && s.model === 'threshold') {
+        seen++
+        assert.match(s.debrief, /curves are assumptions/, `${pack}/${f}`)
+      }
       for (const step of s.steps ?? []) check(step.viz, step.body ?? '', `${pack}/${f}`)
     }
   }
-  assert.ok(seen >= 4, `${seen} embeds found`)
+  assert.ok(seen >= 5, `${seen} embeds found`)
 })

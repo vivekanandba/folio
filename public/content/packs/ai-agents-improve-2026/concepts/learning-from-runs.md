@@ -17,7 +17,7 @@ Turning experience into procedure is the step that saves most. In the course's e
 
 ## Look for the pattern
 
-One failure is an accident. In the course, four of five first drafts failed on the **same** criterion, with almost the same feedback. That isn't four mistakes. It is one gap in the instructions. After one approved change all five passed the first time. (The bill hardly moved, by the way: fewer attempts, but longer ones.)
+One failure is an accident. In the course, four of five first drafts failed on the **same** criterion, with almost the same feedback. That isn't four mistakes. It is one gap in the instructions. After one approved change all five passed the first time. (The bill didn't fall, by the way: fewer attempts, but it even rose a little.)
 
 
 

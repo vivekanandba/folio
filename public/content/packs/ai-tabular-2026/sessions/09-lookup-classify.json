@@ -5,7 +5,7 @@
   "conceptIds": [
     "agent-and-model"
   ],
-  "intro": "An assistant with access to your customer table gets seven questions. (The table has plan, usage, spending, and whether they left. No reasons.)",
+  "intro": "An assistant with access to your customer table gets seven questions. (The table has plan, usage, spending, and whether and when they left. No reasons.)",
   "buckets": [
     {
       "id": "look",

@@ -33,6 +33,9 @@ stays as it is.
 - [x] No two halls read the same on a phone, and no title is lost
       *(halls.test.ts)*
 - [x] Halls page ≤ 3 phone screens *(e2e, `maxScreens`)*
+- [x] The whole museum at 360px has no label over another: far away a hall is
+      its bare number once "HALL nn" is wider than a hall *(e2e, every floor
+      view at 360 and 1280; floor.test.ts)*
 - [x] The drill follows from its prompt *(generators.test.ts)*
 - [x] Pack registers cleanly *(lint:content)* · renders and plays
       *(session-mount)* · every kind reads in both themes *(e2e, sampled)*

@@ -1431,7 +1431,7 @@ try {
       }
       const whole = JSON.parse(await step('fit-all', () => after(`[...document.querySelectorAll('.floor-chip')].find((c) => c.textContent === 'Whole museum').click()`)))
       assert(whole.length > 0, 'fit-all drew nothing at all')
-      const notPlaques = whole.filter((t) => !/^HALL \d\d$/.test(t))
+      const notPlaques = whole.filter((t) => !/^(HALL )?\d\d$/.test(t))
       assert(!notPlaques.length, `fit-all drew names: ${notPlaques.slice(0, 4).join(', ')}`)
       // Hall 01 is the biggest hall: the hardest to open readable.
       const near = JSON.parse(await step('open hall 01', () => after(`document.querySelector('.floor-chip').click()`)))
@@ -1458,7 +1458,7 @@ try {
       await page.goto(`${origin}/index.html?floor1280=1#/floor`)
       await page.waitFor('!!document.querySelector(".floor-canvas") && document.querySelectorAll(".floor-chip").length > 1', { label: 'floor at 1280px' })
       const wide = JSON.parse(await step('desktop fit-all', () => after(`[...document.querySelectorAll('.floor-chip')].find((c) => c.textContent === 'Whole museum').click()`)))
-      const wideNames = wide.filter((t) => !/^HALL \d\d$/.test(t))
+      const wideNames = wide.filter((t) => !/^(HALL )?\d\d$/.test(t))
       assert(wide.length > 0 && !wideNames.length, `desktop fit-all drew names: ${wideNames.slice(0, 4).join(', ')}`)
       const scaleNow = async () => Number(await page.evaluate(`document.querySelector('.floor-canvas').dataset.scale`))
       let between = null
@@ -1472,7 +1472,7 @@ try {
         }
       }
       assert(between, `could not reach a scale between 0.4 and 0.75 with the zoom buttons (at ${await scaleNow()})`)
-      const midNames = between.drawn.filter((t) => !/^HALL \d\d$/.test(t))
+      const midNames = between.drawn.filter((t) => !/^(HALL )?\d\d$/.test(t))
       assert(between.drawn.length > 0 && !midNames.length, `at scale ${between.k} the floor drew names: ${midNames.slice(0, 4).join(', ')}`)
       const wideCrowded = await everyHall('1280px')
       return `fit-all (360 and 1280): plaques only; Hall 01 opens with names at 360px; ${chips.length} chips in colour; ` +

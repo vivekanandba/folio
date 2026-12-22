@@ -20,7 +20,7 @@
 
 ## Is it worth it?
 
-In one comparison in the course: cost down by a fifth, time **up** by two fifths. In another, on a small task, the large model **alone** was both cheaper and faster than any division. More hands need more coordination, and the large model writes notes and checks. For a tiny task, dividing costs more than it saves.
+In one comparison in the course: cost down by a fifth, time **up** by two fifths. In another, with a different agent and much cheaper models, the large model **alone** was both cheaper and faster than either way of dividing the same work. More hands need more coordination, and the large model writes notes and checks. For a tiny task, dividing costs more than it saves.
 
 > [!warn] Cheap attempts that fail are dear. If the small model needs three rounds and then the large one after all, you have paid for four.
 
