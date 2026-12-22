@@ -317,6 +317,39 @@ test('windows: a tumbling window splits the burst; any overlap of a second or mo
   }
 })
 
+test('windows: however often the button is pressed, a tumbling window never sees more than a part', () => {
+  const m = SIM_MODELS.windows
+  const press = m.actions!.find((a) => a.id === 'burst')!
+  for (const size of [4, 10, 20]) {
+    const p = { size, hop: size, limit: 10, rate: 0 }
+    const s = m.init(p)
+    for (let i = 0; i < 2000; i++) {
+      press.apply(s, p)
+      m.step(s, p, 0.1)
+      assert.ok(s.scalars.result <= 10, `size ${size}: a window held ${s.scalars.result}`)
+    }
+    assert.equal(s.scalars.alarms, 0)
+    assert.ok(s.scalars.split >= 3, 'several bursts went through')
+    assert.equal(s.scalars.peak, 11)
+  }
+  const p = { size: 10, hop: 6, limit: 10, rate: 0 }
+  const s = m.init(p)
+  press.apply(s, p)
+  for (let i = 0; i < 600; i++) m.step(s, p, 0.1)
+  assert.ok(s.scalars.alarms >= 1, 'with an overlap the alarm does fire')
+})
+
+test('windows: a split burst is reported at the edge that split it', () => {
+  const m = SIM_MODELS.windows
+  const p = { size: 10, hop: 10, limit: 10, rate: 0 }
+  const s = m.init(p)
+  m.actions!.find((a) => a.id === 'burst')!.apply(s, p)
+  for (let i = 0; i < 99; i++) m.step(s, p, 0.1)
+  assert.equal(s.scalars.split, 0)
+  m.step(s, p, 0.1)
+  assert.equal(s.scalars.split, 1)
+})
+
 test('windows: every event lands in exactly one tumbling window', () => {
   const m = SIM_MODELS.windows
   const p = { size: 5, hop: 5, limit: 30, rate: 0 }
@@ -360,5 +393,5 @@ test('windows: a knob moved mid-run starts the count again, so old catches never
   press.apply(s, p) // in flight, aimed at an edge that is about to move
   p.hop = 10
   for (let i = 0; i < 600; i++) m.step(s, p, 0.1)
-  assert.deepEqual([s.scalars.whole, s.scalars.split, s.scalars.peak], [0, 0, 0])
+  assert.deepEqual([s.scalars.whole, s.scalars.split, s.scalars.peak, s.scalars.alarms], [0, 0, 0, 0])
 })

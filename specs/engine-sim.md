@@ -40,8 +40,8 @@
    follower there is no promotion. *(sim-models: "replication")*
 9. `windows`: a burst of limit + 1 astride an edge is split when hop = size
    and seen whole for every hop from 1 to size − 1; the true sliding count
-   always sees it. Each burst is counted once, and moving a knob starts the
-   count again, so a catch never vouches for settings it was not made under.
+   always sees it. Bursts are spaced so that no window touches two. Each is
+   counted once, at the edge that settles it, and moving a knob starts afresh, so a catch never vouches for settings it was not made under.
    *(sim-models: "windows")*
 10. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
    model's teachable window must survive that (e.g. sipVsLump runs at 1s ≈ 3

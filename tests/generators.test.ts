@@ -6,7 +6,7 @@ const concepts = drillableConcepts()
 
 test('at least one drillable concept per pack', () => {
   const packs = new Set(concepts.map((k) => k.split('::')[0]))
-  for (const p of ['sysarch-lss-2026', 'ai-vllm-inf-2026', 'finance-mfi-2026-07', 'equity-wi-2026-07']) {
+  for (const p of ['sysarch-lss-2026', 'sysarch-data-2026', 'sysarch-streams-2026', 'ai-vllm-inf-2026', 'finance-mfi-2026-07', 'equity-wi-2026-07']) {
     assert.ok(packs.has(p), `${p} has drills`)
   }
 })
@@ -48,4 +48,34 @@ test('every sampled drill is sane: bounded, off-edge, tolerant, substantial', ()
 
 test('unknown concepts mint nothing (gauntlet falls back to flashcards)', () => {
   assert.equal(dailyDrill('sysarch-lss-2026', 'api-design', '2026-08-04'), null)
+})
+
+/**
+ * The answer worked out again from the WORDS of the prompt, the way a learner
+ * would. A drill's own code cannot be its witness: changing an answer to three
+ * times the right one passed every other test here (PR #90 review).
+ */
+const FROM_PROMPT: Record<string, (n: number[]) => number> = {
+  'rc-read-quorum': ([n, w]) => n - w + 1,
+  'rc-lost-writes': ([writes, ms]) => (writes * ms) / 1000,
+  'sw-copies': ([size, hop]) => size / hop,
+  'sw-split': ([limit]) => 2 * limit,
+}
+
+test('drill answers follow from the numbers in their prompts, and no slider starts on one', () => {
+  const seen = new Set<string>()
+  for (const key of concepts) {
+    const [p, c] = key.split('::')
+    for (let d = 0; d < 200; d++) {
+      const dr = dailyDrill(p, c, `day-${d}`)!
+      const solve = FROM_PROMPT[dr.id]
+      if (!solve) continue
+      seen.add(dr.id)
+      const numbers = (dr.prompt.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((x) => Number(x.replace(/,/g, '')))
+      assert.ok(Math.abs(dr.answer - solve(numbers)) < 1e-9, `${dr.id}: "${dr.prompt}" → ${dr.answer}`)
+      const start = (dr.min + dr.max) / 2
+      assert.ok(Math.abs(start - dr.answer) > 1e-9, `${dr.id}: the slider starts on ${dr.answer}`)
+    }
+  }
+  assert.deepEqual([...seen].sort(), Object.keys(FROM_PROMPT).sort(), 'every listed drill was minted')
 })

@@ -3047,7 +3047,8 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
 .hall-tile .pack-progress .small { font-variant-numeric: tabular-nums; }
 /* On a phone a hall is a row: colour and number, title, progress. Two tiles
    abreast put seventeen halls past the three screens specs/016 allows, and a
-   wing with an odd number left a hole. Rows hold about 28 (specs/019). */
+   wing with an odd number left a hole. Rows hold about 28 (specs/019, estimated from the
+   seventeen measured). */
 @media (max-width: 30rem) {
   .hall-grid { grid-template-columns: 1fr; gap: 0.45rem; }
   .pack-card.hall-tile { flex-direction: row; min-height: 3.1rem; }

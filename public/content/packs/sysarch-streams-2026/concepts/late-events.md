@@ -15,7 +15,7 @@
 |---|---|---|
 | **Drop** | Its end | Simple; loses data silently |
 | **Grace period** | Its end **plus a delay on the clock on the wall** | Easy to reason about; how long is a guess |
-| **Watermark** | Events from **later than its end plus a margin** have been seen | Follows the data's own clock; how long that takes is hard to predict |
+| **Watermark** | An event from **its end plus a margin, or later,** has been seen | Follows the data's own clock; how long that takes is hard to predict |
 
 A watermark of ten seconds says: *"the newest event I have seen happened at time T, so I believe everything before T − 10 s has arrived."* The window ending at 1:00 stays open while T − 10 s is before 1:00.
 

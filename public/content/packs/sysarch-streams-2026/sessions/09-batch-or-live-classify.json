@@ -44,7 +44,7 @@
     },
     {
       "id": "c4",
-      "text": "Wake someone when errors jump",
+      "text": "Wake someone when there are more than 50 errors a minute",
       "bucketId": "live"
     },
     {
@@ -64,9 +64,9 @@
     },
     {
       "id": "c8",
-      "text": "Total ad clicks for the last 24 hours, correct to the minute",
+      "text": "Total clicks on each advert since the campaign began in March, including the last minute",
       "bucketId": "both"
     }
   ],
-  "debrief": "Most requests that say \"real time\" mean \"I don't want to wait until next week\", and batch every hour would delight them. The last three really do need both: each compares or adds **now** and **then** in a single answer. Those are the ones worth building two paths for."
+  "debrief": "Most requests that say \"real time\" mean \"I don't want to wait until next week\", and batch every hour would delight them. The unusual traffic, the taxi price and the campaign total really do need both: each compares or adds **now** and a long **then** in a single answer. Those are the ones worth building two paths for."
 }

@@ -205,7 +205,7 @@ const TEMPLATES: Record<string, Template[]> = {
           prompt: `An alarm fires when a tumbling window holds more than ${limit} errors. What is the largest burst, falling across one window edge, that can pass without any alarm?`,
           unit: 'errors',
           min: 0,
-          max: limit * 5,
+          max: limit * pick(rand, [3, 5, 6, 8]), // never 4: the slider starts halfway
           step: 1,
           answer,
           tolerance: 0.02,

@@ -27,10 +27,6 @@
     {
       "id": "s5",
       "text": "Go through the quality list one by one, adding only what each needs"
-    },
-    {
-      "id": "s6",
-      "text": "Check the result against the requirements and name the trade-offs"
     }
   ],
   "debrief": "The tempting mistake is to start with the fifth step, because caches and shards are fun to draw. Without the numbers from step two you cannot say why any of them is there, or whether it is enough. And without step four you may have a very fast system that lets people vote twice."

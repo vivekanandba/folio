@@ -24,7 +24,7 @@
       "body": "Send every event down **both**. The batch road builds accurate views of everything up to the last run. The fast road covers the hours since. A **serving layer** adds them together when somebody asks.",
       "viz": {
         "type": "annotated",
-        "title": "A question at 22:00; last batch run finished at 20:00",
+        "title": "A question at 22:00; the batch views cover everything up to 20:00",
         "prompt": "Tap each part of the day.",
         "points": [
           {

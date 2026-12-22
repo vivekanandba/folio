@@ -18,7 +18,7 @@
         "type": "sim",
         "model": "windows",
         "title": "Try it",
-        "caption": "Press the burst button. The highest true count goes past ten; the window results do not."
+        "caption": "Press the burst button. The highest true count goes past ten. The window results do not, and no alarm fires."
       }
     },
     {

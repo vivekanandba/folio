@@ -35,5 +35,5 @@
     }
   ],
   "holdSeconds": 4,
-  "debrief": "Keep the length at 10 and start a new window every **5 to 9 seconds**. An overlap of one second is enough here, because the burst reaches one second past the edge. With a hop of at least half the length there are never more than two windows open. (Making the window longer than the hop works for the same reason.)\n\nA hop of 1 catches everything too, and holds ten windows at once. The lesson is not \"overlap as much as you can\". It is that the overlap needs to be **as long as the pattern you are looking for**. If your bursts can last thirty seconds, so must the overlap."
+  "debrief": "Keep the length at 10 and start a new window every **5 to 9 seconds**. The window that starts just before the burst holds all of it. With a hop of at least half the length there are never more than two windows open. (Making the window longer than the hop works for the same reason.)\n\nA hop of 1 catches everything too, and holds ten windows at once. The lesson is not \"overlap as much as you can\". It is that the overlap must suit the pattern. Here one second was enough only because every burst sat exactly astride an edge. Real ones fall anywhere, so to be sure of a two-second burst you need an overlap of **two seconds: as long as the burst itself**."
 }

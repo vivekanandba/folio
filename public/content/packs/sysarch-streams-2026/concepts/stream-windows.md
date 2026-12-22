@@ -20,7 +20,7 @@ An alarm fires above ten errors in a window. Eleven errors arrive in two seconds
 
 
 ```viz
-{"type": "sim", "model": "windows", "title": "Find the blind spot", "caption": "Press the burst button with \"New window every\" equal to the length: the burst is split and missed. Shorten it by one second and try again."}
+{"type": "sim", "model": "windows", "title": "Find the blind spot", "caption": "Press the burst button with \"New window every\" equal to the length: the burst is split and no alarm fires. Set \"New window every\" one second lower and try again."}
 ```
 
 Overlap is the cure, and it has a price. Hop every second over a ten-second window and each event is held and counted in ten windows at once.
