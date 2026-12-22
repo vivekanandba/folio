@@ -1,0 +1,32 @@
+{
+  "id": "shifts-explainer",
+  "kind": "explainer",
+  "title": "The code you no longer need",
+  "conceptIds": [
+    "engineering-shifts"
+  ],
+  "intro": "A slow model shapes everything around it. Here is what goes away.",
+  "steps": [
+    {
+      "title": "The slow shape",
+      "body": "Put the job in a queue. Tell the browser to ask every two seconds. Show a spinner. Fetch the result. Handle the tab that was closed in between.\n\nNone of it is about your product."
+    },
+    {
+      "title": "The fast shape",
+      "body": "Call the model. Use the answer.\n\nBelow about **half a second**, waiting is simpler than any way of hiding the wait."
+    },
+    {
+      "title": "In a chain it changes what is possible",
+      "body": "Four steps of 1.5 s are 6 s, and people switch to another tab. Four of 0.4 s are 1.6 s, and they stay."
+    },
+    {
+      "title": "Decide when they arrive",
+      "body": "Preparing recommendations overnight means yesterday's guess for everyone. A 300 ms call can use what this visitor clicked a moment ago. Ask for fixed fields and it drops straight into the page."
+    },
+    {
+      "title": "Sort before you think",
+      "body": "One quick call decides how much work this item deserves. Most deserve little. Save the long route for those that might change your mind."
+    }
+  ],
+  "recap": "**Fast enough to wait for means simple enough to call.**\n\n- About 500 ms is the line between a job and a function call.\n- The gain multiplies along a chain.\n- Classify first; spend effort where it matters.\n- Keep time limits and a fallback: fast is not the same as reliable."
+}

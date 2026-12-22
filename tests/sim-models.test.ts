@@ -433,3 +433,39 @@ test('retrieval lab: exactly the settings its debrief gives', () => {
   }
   assert.deepEqual([...winners], [6, 7, 8, 9, 10, 11, 12].map((k) => `${k}/2/3`))
 })
+
+test('voiceTurn: interruptions fall with the wait; the bridge line hides silence and speeds up nothing', () => {
+  const at = (p: Record<string, number>, s = 0.1) => run('voiceTurn', p, s).scalars
+  for (const wait of [100, 400, 1500]) {
+    assert.ok(Math.abs(at({ wait }).cutoff - 100 * Math.exp(-wait / 200)) < 1e-9)
+  }
+  const plain = at({ wait: 600, llmMs: 1400, bridge: 0 })
+  assert.equal(plain.silence, 2400)
+  const bridged = at({ wait: 600, llmMs: 1400, bridge: 1 })
+  assert.equal(bridged.silence, 750)
+  assert.equal(bridged.answerMs, plain.answerMs, 'the answer comes no sooner')
+  // 250 + 4000 of work, less the 1.8 s the line covers: a second silence.
+  assert.equal(at({ wait: 600, llmMs: 4000, bridge: 1 }).silence, 2450)
+  // 400 samples near 13.5%: sigma is 1.7 points.
+  assert.ok(Math.abs(at({ wait: 400 }, 30).cut - at({ wait: 400 }).cutoff) < 9)
+})
+
+test('turn-taking lab: exactly the waits its debrief gives, and never without the bridge line', () => {
+  const lab = loadLab('ai-voice-2026/sessions/03-turn-lab.json')
+  assert.ok(met(lab, run(lab.model, lab.params, 1), lab.params) < lab.goals.length)
+  const waits = new Set<number>()
+  let longest = 0
+  for (let wait = 100; wait <= 1500; wait += 50) {
+    for (let llmMs = 200; llmMs <= 4000; llmMs += 100) {
+      for (const bridge of [0, 1]) {
+        const p = { wait, llmMs, bridge }
+        if (met(lab, run(lab.model, p, 0.1), p) < lab.goals.length) continue
+        assert.equal(bridge, 1)
+        waits.add(wait)
+        longest = Math.max(longest, llmMs)
+      }
+    }
+  }
+  assert.deepEqual([...waits], [600, 650])
+  assert.equal(longest, 2300, 'the thinking time its debrief allows')
+})

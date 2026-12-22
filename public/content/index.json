@@ -43,7 +43,27 @@
     ],
     [
       "ai-claude-code-2026::cc-workflow",
+      "ai-fast-inf-2026::fast-coding-agents"
+    ],
+    [
+      "ai-claude-code-2026::cc-workflow",
       "ai-sdd-2026::feature-cycle"
+    ],
+    [
+      "ai-fast-inf-2026::engineering-shifts",
+      "sysarch-data-2026::message-brokers"
+    ],
+    [
+      "ai-fast-inf-2026::fast-coding-agents",
+      "ai-sdd-2026::feature-cycle"
+    ],
+    [
+      "ai-fast-inf-2026::measuring-speed",
+      "ai-fast-inf-2026::memory-wall"
+    ],
+    [
+      "ai-fast-inf-2026::memory-wall",
+      "ai-vllm-inf-2026::quantization"
     ],
     [
       "ai-mcp-2026::mcp-architecture",
@@ -68,6 +88,10 @@
     [
       "ai-mcp-2026::mcp-deployment",
       "sysarch-lss-2026::quality-attributes"
+    ],
+    [
+      "ai-mcp-2026::mcp-primitives",
+      "ai-voice-2026::voice-for-agents"
     ],
     [
       "ai-media-agents-2026::agents-building-agents",
@@ -116,6 +140,10 @@
     [
       "ai-rag-2026::rag-pipeline",
       "ai-rag-2026::rag-triad"
+    ],
+    [
+      "ai-rag-2026::rag-triad",
+      "ai-voice-2026::voice-evals"
     ],
     [
       "ai-sdd-2026::constitution-and-roadmap",

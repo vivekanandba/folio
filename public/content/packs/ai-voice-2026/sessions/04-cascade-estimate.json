@@ -1,0 +1,17 @@
+{
+  "id": "cascade-estimate",
+  "kind": "estimate",
+  "title": "Add up the chain",
+  "conceptIds": [
+    "voice-architectures"
+  ],
+  "intro": "A cascade: it waits 600 ms to be sure you have finished, takes 250 ms to turn speech into text, 1,400 ms for the model and 150 ms to begin speaking. No filler sentence.",
+  "prompt": "How long is the silence the user hears?",
+  "unit": "ms",
+  "min": 0,
+  "max": 8000,
+  "step": 50,
+  "answer": 2400,
+  "tolerance": 0.015,
+  "debrief": "600 + 250 + 1,400 + 150 = **2,400 ms**. The parts run one after another, so they add up.\n\nIn practice they are made to overlap: transcribe while the person is still talking, and begin speaking as soon as the first sentence of the answer is ready. That removes most of the 250 and a good part of the 1,400. And notice the largest item nobody thinks of: a quarter of the silence is just waiting to be sure."
+}

@@ -1,0 +1,60 @@
+{
+  "id": "voice-explainer",
+  "kind": "explainer",
+  "title": "The pause that hangs up",
+  "conceptIds": [
+    "voice-architectures"
+  ],
+  "intro": "For years, a talking machine could be quick or clever. Never both.",
+  "steps": [
+    {
+      "title": "The clever chain",
+      "body": "Speech → text → language model → text → speech. Every step can be read and checked. Every step also takes time, one after the other: one to three seconds."
+    },
+    {
+      "title": "The quick one",
+      "body": "A single model hears sound and answers in sound, in less than half a second. It hears hesitation too. But giving it your rules, data and tools is difficult."
+    },
+    {
+      "title": "Both",
+      "body": "Put the quick one at the front and the clever one behind it. The front keeps the conversation alive; the back thinks when thinking is needed.\n\nLike a good receptionist: friendly at once, and knows whom to ask.",
+      "viz": {
+        "type": "annotated",
+        "title": "Who answers this?",
+        "prompt": "Tap each line.",
+        "points": [
+          {
+            "label": "\"Hello! How are you?\"",
+            "value": 1,
+            "note": "The front, at once."
+          },
+          {
+            "label": "\"Sorry, say that again?\"",
+            "value": 1,
+            "note": "The front."
+          },
+          {
+            "label": "\"Can I still cancel my order?\"",
+            "value": 4,
+            "note": "The back. The front says \"Let me look that up\" in the meantime."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Knowing when to speak",
+      "body": "People pause in mid-sentence. Jump in and you interrupt; hang back and they wonder if you are there.",
+      "viz": {
+        "type": "sim",
+        "model": "voiceTurn",
+        "title": "Find the right wait",
+        "caption": "Move the wait up and down and watch both numbers. (Assumed pauses and delays.)"
+      }
+    },
+    {
+      "title": "Fill the silence honestly",
+      "body": "\"Let me check that.\" Four words that buy nearly two seconds. The work takes as long as before, and the caller knows you are there."
+    }
+  ],
+  "recap": "**Cascade: controllable, slow. Voice-to-voice: quick, hard to steer. Two agents: both.**\n\n- Text throws away the tone.\n- The wait before answering is a trade between interrupting and silence.\n- Say something short before doing something slow."
+}

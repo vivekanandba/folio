@@ -15,8 +15,10 @@ export function mountDrill(
   drill: Drill,
   onDone: (score: number) => void,
 ): void {
-  const mid = Math.round((drill.min + drill.max) / 2 / drill.step) * drill.step
-  let guess = mid
+  // At the left end, not the middle: a fresh drill is minted every day, and on
+  // some days the middle WAS the answer. The left end never earns credit
+  // (generators.test.ts sweeps every template).
+  let guess = drill.min
   let done = false
 
   const fmt = (n: number): string => {

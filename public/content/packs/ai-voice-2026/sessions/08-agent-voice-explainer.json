@@ -1,0 +1,54 @@
+{
+  "id": "agent-voice-explainer",
+  "kind": "explainer",
+  "title": "Ears and mouth for a brain you have",
+  "conceptIds": [
+    "voice-for-agents"
+  ],
+  "intro": "You already have an agent that works in text. Don't rebuild it.",
+  "steps": [
+    {
+      "title": "The small interface",
+      "body": "A question goes in as text, an answer comes out as text. If your agent can do that, it can have a voice."
+    },
+    {
+      "title": "The voice layer does the talking",
+      "body": "Greetings, interruptions, \"one moment please\". It passes on only what needs your agent."
+    },
+    {
+      "title": "How it decides",
+      "body": "By the description you wrote. *\"Knows orders, returns and delivery times\"* works. *\"Helpful assistant\"* does not."
+    },
+    {
+      "title": "Writing is not speaking",
+      "body": "Nobody says \"see link [3]\". Shorten it, drop the references, say \"two thirty\". Where the wording is fixed by law, have it read exactly."
+    },
+    {
+      "title": "Now let it dial",
+      "body": "A phone call is one more tool: `make_phone_call`, with a **purpose** that must be filled in. The model decides when to use it, and gets a short result back.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which should it do by itself?",
+        "prompt": "How much care? Tap each.",
+        "points": [
+          {
+            "label": "Confirm an appointment",
+            "value": 2,
+            "note": "Low risk and easy to undo."
+          },
+          {
+            "label": "Tell someone a test result",
+            "value": 4,
+            "note": "No. A person should do that."
+          },
+          {
+            "label": "Call 5,000 numbers",
+            "value": 4,
+            "note": "No. Limits and approval come first."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Voice in front of an agent, or voice as one of its tools.**\n\n- Interface: question in, answer out.\n- A precise description decides what is passed on.\n- Prove it in text first.\n- A call needs a purpose, limits, and honesty about being a machine."
+}

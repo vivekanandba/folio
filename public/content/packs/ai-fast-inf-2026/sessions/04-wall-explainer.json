@@ -1,0 +1,41 @@
+{
+  "id": "wall-explainer",
+  "kind": "explainer",
+  "title": "Why the processor is bored",
+  "conceptIds": [
+    "memory-wall"
+  ],
+  "intro": "The most expensive part of the machine spends much of its time waiting.",
+  "steps": [
+    {
+      "title": "Every token needs every weight",
+      "body": "To write one word, the model runs through all its layers, and every layer needs its weights. Then it does it all again for the next word."
+    },
+    {
+      "title": "The weights live next door",
+      "body": "They are far too big for the fast memory on a GPU, so they sit beside it and are carried in. For every token.\n\n140 GB over a road that carries 8 TB a second: 17.5 ms, before any arithmetic."
+    },
+    {
+      "title": "Share the trip",
+      "body": "Once the weights are in, use them for thirty readers rather than one. That is **batching**: much more output in total, and each reader waits longer, here about half as long again.",
+      "viz": {
+        "type": "sim",
+        "model": "llmServe",
+        "title": "One trip, many readers",
+        "caption": "Raise the batch size and watch throughput climb while each reader's gap between tokens grows. This machine has 1.5 TB/s memory, so its trip takes longer than the 17.5 ms above.",
+        "params": {
+          "batch": 1
+        }
+      }
+    },
+    {
+      "title": "Or stop travelling",
+      "body": "Keep the weights on the chip itself. That takes an enormous chip, so the wafer is left whole, with its connections led around the faulty spots."
+    },
+    {
+      "title": "The token travels instead",
+      "body": "Layer lies beside layer, weights in place, and the token moves through them. A few thousand bytes instead of a hundred billion."
+    }
+  ],
+  "recap": "**Memory-bound: the haul is the limit, not the maths.**\n\n- Every token uses all the weights.\n- Batch to share the trip; quantise to lighten it; keep weights on the chip to avoid it.\n- Wafer-scale leaves the wafer uncut and routes around faults.\n- Compare cost per answer, not chip with chip."
+}

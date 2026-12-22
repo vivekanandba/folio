@@ -1,0 +1,126 @@
+{
+  "id": "triage-blueprint",
+  "kind": "blueprint",
+  "title": "Route by importance",
+  "conceptIds": [
+    "engineering-shifts"
+  ],
+  "intro": "Hundreds of messages an hour. Most don't matter. Build the flow that notices.",
+  "briefing": "Every message goes to the **classifier** first. What doesn't matter goes straight to the **log**. What does goes on, one step after another in this order: load what you **knew before**, **extract** the new facts, **compare**, **decide**, and log the decision.",
+  "parts": [
+    {
+      "id": "signal",
+      "label": "Incoming message",
+      "fixed": true
+    },
+    {
+      "id": "classify",
+      "label": "Classifier",
+      "max": 1
+    },
+    {
+      "id": "memory",
+      "label": "What we knew before",
+      "max": 1
+    },
+    {
+      "id": "extract",
+      "label": "Extract facts",
+      "max": 1
+    },
+    {
+      "id": "compare",
+      "label": "Compare",
+      "max": 1
+    },
+    {
+      "id": "decide",
+      "label": "Decide",
+      "max": 1
+    },
+    {
+      "id": "log",
+      "label": "Log",
+      "fixed": true
+    }
+  ],
+  "rules": [
+    {
+      "rule": "connected",
+      "a": "signal",
+      "b": "classify",
+      "label": "Every message is sorted first"
+    },
+    {
+      "rule": "connected",
+      "a": "classify",
+      "b": "log",
+      "label": "Irrelevant ones stop here"
+    },
+    {
+      "rule": "connected",
+      "a": "classify",
+      "b": "memory",
+      "label": "Relevant ones load what we knew"
+    },
+    {
+      "rule": "connected",
+      "a": "memory",
+      "b": "extract",
+      "label": "Then extract what is new"
+    },
+    {
+      "rule": "connected",
+      "a": "extract",
+      "b": "compare",
+      "label": "Then compare"
+    },
+    {
+      "rule": "connected",
+      "a": "compare",
+      "b": "decide",
+      "label": "Only then decide"
+    },
+    {
+      "rule": "connected",
+      "a": "decide",
+      "b": "log",
+      "label": "Every decision is recorded"
+    },
+    {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "signal",
+          "classify"
+        ],
+        [
+          "classify",
+          "log"
+        ],
+        [
+          "classify",
+          "memory"
+        ],
+        [
+          "memory",
+          "extract"
+        ],
+        [
+          "extract",
+          "compare"
+        ],
+        [
+          "compare",
+          "decide"
+        ],
+        [
+          "decide",
+          "log"
+        ]
+      ],
+      "label": "No other shortcuts"
+    }
+  ],
+  "debrief": "The wire that saves the money is **classifier → log**: most messages take it, and cost one short call. The one that protects quality is missing on purpose: nothing goes from the classifier straight to **decide**. A decision that skips the comparison forgets what you believed yesterday, and why. (The course lets clearly good news skip it. This board is the careful path.)\n\nLoading \"what we knew before\" is an ordinary database lookup, not a model call. Not every step in an AI system needs AI."
+}

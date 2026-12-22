@@ -1,0 +1,41 @@
+{
+  "id": "ai-fast-inf-2026",
+  "title": "Fast Inference — When the Wait Disappears",
+  "subject": "ai-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'Fast LLM Inference with Cerebras' (DeepLearning.AI × Cerebras, own completion). Vendor-made course: benchmark figures are the course's own, as of mid-2026. Not affiliated; for personal revision only.",
+  "summary": "Why generating text is limited by moving weights, how a chip the size of a wafer gets round that, how to measure speed honestly, and what you can delete from your code once an answer takes half a second.",
+  "tags": [
+    "llm-inference",
+    "latency",
+    "ttft",
+    "memory-wall",
+    "wafer-scale",
+    "agents",
+    "structured-output",
+    "coding-agents"
+  ],
+  "concepts": [
+    "measuring-speed",
+    "memory-wall",
+    "engineering-shifts",
+    "fast-coding-agents"
+  ],
+  "sessions": [
+    "01-speed-explainer.json",
+    "02-agent-chain-estimate.json",
+    "03-which-clock-matters-classify.json",
+    "04-wall-explainer.json",
+    "05-haul-estimate.json",
+    "06-way-out-classify.json",
+    "07-bigger-gpu-detective.json",
+    "08-shifts-explainer.json",
+    "09-delete-or-keep-classify.json",
+    "10-triage-blueprint.json",
+    "11-coding-explainer.json",
+    "12-session-sequence.json",
+    "13-fast-slop-detective.json",
+    "14-fast-quiz.json"
+  ]
+}

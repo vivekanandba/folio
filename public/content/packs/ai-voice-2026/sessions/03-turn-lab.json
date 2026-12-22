@@ -1,0 +1,38 @@
+{
+  "id": "turn-lab",
+  "kind": "lab",
+  "title": "Neither interrupt nor go silent",
+  "conceptIds": [
+    "voice-architectures"
+  ],
+  "intro": "Behind this agent sits a thorough model that needs at least a second and a half. Make it pleasant to talk to.",
+  "model": "voiceTurn",
+  "params": {
+    "wait": 200,
+    "llmMs": 2000,
+    "bridge": 0
+  },
+  "briefing": "Right now it answers after 200 ms of quiet, so it cuts people off, and then goes silent while it thinks. Set it up so that it interrupts **at most 5%** of the time, the **longest silence** is at most **800 ms**, and the clever model keeps at least **1,500 ms** to think.",
+  "goals": [
+    {
+      "metric": "cutoff",
+      "op": "<=",
+      "value": 5,
+      "label": "At most 5% of turns cut off"
+    },
+    {
+      "metric": "silence",
+      "op": "<=",
+      "value": 800,
+      "label": "Longest silence 800 ms or less"
+    },
+    {
+      "metric": "llmMs",
+      "op": ">=",
+      "value": 1500,
+      "label": "The model still gets 1.5 s to think"
+    }
+  ],
+  "holdSeconds": 4,
+  "debrief": "Two moves. **Wait 600 to 650 ms** before taking the turn: shorter interrupts too many people, longer uses up the whole silence budget. And switch on the **bridge line**, because no setting without it works: 600 ms of waiting plus two seconds of thinking is far over the limit.\n\nThe bridge line has its own limit. It covers 1.8 seconds, so here the model may take up to about 2.3 seconds. Give it four, and there is a second silence after the filler. Then it has to say something more, or be quicker.\n\nFive per cent of **turns** is still a good many callers: in a call of ten turns, about four in ten are cut off at least once. And the pauses and delays here are assumptions. Measure your own callers: people reading out a card number pause for much longer."
+}

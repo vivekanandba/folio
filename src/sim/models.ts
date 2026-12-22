@@ -1262,6 +1262,71 @@ const retrieval: SimModel = {
   },
 }
 
+/* -------------------------------------------------------------- voiceTurn --
+ * When a voice agent takes its turn. It answers after `wait` ms of quiet, so
+ * anyone who pauses longer than that in mid-sentence is cut off; then it must
+ * transcribe, think and start speaking. A bridge line ("let me check") starts
+ * at once and covers the first part of that. ASSUMED, not measured: one pause
+ * a turn, exponential with a 200 ms mean; 250 ms to transcribe; 150 ms to
+ * begin speaking; a bridge line lasting 1.8 s. The caller hears two possible
+ * gaps, before the first sound and after the bridge line; `silence` is the
+ * longer. Everything shown follows exactly from those.                       */
+const PAUSE_MEAN_MS = 200
+const TRANSCRIBE_MS = 250
+const START_SPEAKING_MS = 150
+const BRIDGE_MS = 1800
+const voiceTurn: SimModel = {
+  id: 'voiceTurn',
+  title: 'Taking the turn',
+  params: [
+    { key: 'wait', label: 'Quiet before it answers', min: 100, max: 1500, step: 50, value: 400, unit: 'ms' },
+    { key: 'llmMs', label: 'Thinking time', min: 200, max: 4000, step: 100, value: 1500, unit: 'ms' },
+    { key: 'bridge', label: 'Bridge line (0 off, 1 on)', min: 0, max: 1, step: 1, value: 0 },
+  ],
+  series: [
+    { key: 'cut', label: 'Turns cut off (%)', color: '#f4a26b' },
+    { key: 'gap', label: 'Longest silence (tenths of a second)', color: '#4fd1c5' },
+  ],
+  readouts: [
+    { key: 'cutoff', label: 'Turns cut off', unit: '%', decimals: 1 },
+    { key: 'silence', label: 'Longest silence', unit: 'ms', decimals: 0 },
+    { key: 'answerMs', label: 'Answer ready after', unit: 'ms', decimals: 0 },
+  ],
+  init() {
+    const s = baseState()
+    s.scratch.turns = [] as number[]
+    s.scratch.setting = ''
+    return s
+  },
+  step(state, params, dt) {
+    const wait = params.wait ?? 400
+    const llmMs = params.llmMs ?? 1500
+    const bridge = Math.round(params.bridge ?? 0) === 1
+    if (state.scratch.setting !== wait) {
+      state.scratch.turns = []
+      state.scratch.setting = wait
+    }
+
+    const turns = state.scratch.turns as number[]
+    for (let i = 0; i < 10; i++) {
+      const pause = -PAUSE_MEAN_MS * Math.log(1 - Math.random())
+      turns.push(pause > wait ? 100 : 0)
+    }
+    if (turns.length > 400) turns.splice(0, turns.length - 400)
+
+    const answerMs = wait + TRANSCRIBE_MS + llmMs + START_SPEAKING_MS
+    const firstSound = bridge ? wait + START_SPEAKING_MS : answerMs
+    const afterBridge = bridge ? Math.max(0, answerMs - firstSound - BRIDGE_MS) : 0
+    state.scalars.cutoff = 100 * Math.exp(-wait / PAUSE_MEAN_MS)
+    state.scalars.silence = Math.max(firstSound, afterBridge)
+    state.scalars.answerMs = answerMs
+    state.scalars.cut = turns.reduce((a, b) => a + b, 0) / turns.length
+    push(state, 'cut', state.scalars.cut)
+    push(state, 'gap', state.scalars.silence / 100)
+    state.t += dt
+  },
+}
+
 export const SIM_MODELS: Record<string, SimModel> = {
   queue,
   failover,
@@ -1278,4 +1343,5 @@ export const SIM_MODELS: Record<string, SimModel> = {
   replication,
   windows,
   retrieval,
+  voiceTurn,
 }

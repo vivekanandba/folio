@@ -1,0 +1,17 @@
+{
+  "id": "agent-chain-estimate",
+  "kind": "estimate",
+  "title": "How long is this chain?",
+  "conceptIds": [
+    "measuring-speed"
+  ],
+  "intro": "An agent makes 6 calls, each waiting for the one before. Every call takes 0.5 s to its first token and writes 600 tokens at 80 tokens a second.",
+  "prompt": "About how many seconds does the whole chain take?",
+  "unit": "s",
+  "min": 0,
+  "max": 120,
+  "step": 1,
+  "answer": 48,
+  "tolerance": 0.06,
+  "debrief": "One call: 0.5 + 600 ÷ 80 = 0.5 + 7.5 = **8 s**. Six in a row: **48 s**.\n\nAt 1,200 tokens a second, each call takes 0.5 + 0.5 = 1 s and the chain **6 s**: eight times faster, not fifteen. The start-up time did not improve, and it is now half of everything. Speed up one part and the other becomes the bottleneck."
+}

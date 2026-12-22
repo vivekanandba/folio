@@ -1,0 +1,61 @@
+{
+  "id": "direction-classify",
+  "kind": "classify",
+  "title": "Which way does the message go?",
+  "conceptIds": [
+    "voice-in-an-app"
+  ],
+  "intro": "A shopping app with a voice agent. Who tells whom?",
+  "buckets": [
+    {
+      "id": "toapp",
+      "label": "Agent → app",
+      "hint": "Something should appear or change",
+      "tone": "cool"
+    },
+    {
+      "id": "toagent",
+      "label": "App → agent",
+      "hint": "The agent has to know",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Show running shoes under ₹5,000",
+      "bucketId": "toapp"
+    },
+    {
+      "id": "c2",
+      "text": "Highlight the second one",
+      "bucketId": "toapp"
+    },
+    {
+      "id": "c3",
+      "text": "Open the size chart",
+      "bucketId": "toapp"
+    },
+    {
+      "id": "c4",
+      "text": "The user tapped a red pair",
+      "bucketId": "toagent"
+    },
+    {
+      "id": "c5",
+      "text": "Here is the complete basket as it is now",
+      "bucketId": "toagent"
+    },
+    {
+      "id": "c6",
+      "text": "The payment page was closed",
+      "bucketId": "toagent"
+    },
+    {
+      "id": "c7",
+      "text": "The network dropped for ten seconds; this is the current state",
+      "bucketId": "toagent"
+    }
+  ],
+  "debrief": "Both directions matter equally, and the second one is the one people forget. An agent that never hears about clicks will cheerfully discuss a shoe that was removed from the basket a minute ago.\n\nSending the **complete** basket is deliberate. Small updates can get lost; a full state puts everything right the next time it arrives."
+}

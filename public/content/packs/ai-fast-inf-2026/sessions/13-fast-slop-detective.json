@@ -1,0 +1,46 @@
+{
+  "id": "fast-slop-detective",
+  "kind": "detective",
+  "title": "Four times the code, half the progress",
+  "conceptIds": [
+    "fast-coding-agents"
+  ],
+  "intro": "A developer switches to a very fast agent and runs eight sessions at once. Two weeks later the team is slower.",
+  "meterLabel": "Evidence for the real bottleneck",
+  "facts": [
+    {
+      "label": "Lines of code",
+      "value": "Four times as many as before.",
+      "signal": 2
+    },
+    {
+      "label": "Reviews",
+      "value": "Changes of 900 lines, approved in two minutes.",
+      "signal": 4
+    },
+    {
+      "label": "Tests",
+      "value": "Run once a day, in the evening. Usually red, for reasons nobody can place.",
+      "signal": 4
+    },
+    {
+      "label": "Overlap",
+      "value": "Three of the eight sessions edited the same module.",
+      "signal": 3
+    },
+    {
+      "label": "The model",
+      "value": "Each single change looks reasonable on its own.",
+      "signal": 1
+    }
+  ],
+  "question": "What should change first?",
+  "choices": [
+    "Go back to the slower model",
+    "Fewer sessions, smaller changes, and checks after every step",
+    "Buy a larger context window",
+    "Let another agent approve the changes"
+  ],
+  "answerIndex": 1,
+  "debrief": "The model is doing its part. What broke is the **checking**: nobody reads 900 lines in two minutes, and a test run at night mixes the results of a whole day's changes.\n\nTwo or three sessions on separate work, small changes, verification after each. That gives up some raw speed and gains progress. An agent as reviewer can help find mistakes, but it doesn't replace the person who has to answer for the code."
+}

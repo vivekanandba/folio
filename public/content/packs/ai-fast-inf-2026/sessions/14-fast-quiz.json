@@ -1,0 +1,113 @@
+{
+  "id": "fast-quiz",
+  "kind": "quiz",
+  "title": "Fast inference — check what stuck",
+  "conceptIds": [
+    "measuring-speed",
+    "memory-wall",
+    "engineering-shifts",
+    "fast-coding-agents"
+  ],
+  "intro": "Nine questions. Some are in the spirit of the course's own final quiz.",
+  "questions": [
+    {
+      "prompt": "What separates time to first token from total time?",
+      "choices": [
+        "The first measures quality, the second speed",
+        "The first is when the answer begins, the second when it is complete",
+        "They are the same if you stream",
+        "The first includes the network, the second does not"
+      ],
+      "answerIndex": 1,
+      "explanation": "One tells you when something appears, the other when all of it is there."
+    },
+    {
+      "prompt": "How do you measure time to first token?",
+      "choices": [
+        "Divide the total time by the number of tokens",
+        "Stream the answer and note when the first token arrives",
+        "Ask the model",
+        "Turn streaming off"
+      ],
+      "answerIndex": 1,
+      "explanation": "Without streaming, everything arrives at once and there is no first token to time."
+    },
+    {
+      "prompt": "Why is generating text called memory-bound?",
+      "choices": [
+        "Models forget earlier text",
+        "The weights must be fetched from memory for every token, and that takes longer than the maths",
+        "Computers run out of memory",
+        "The answers are stored in memory"
+      ],
+      "answerIndex": 1,
+      "explanation": "The processor waits for the weights. A wider road helps; a faster calculator hardly does."
+    },
+    {
+      "prompt": "What does batching improve, and what does it cost?",
+      "choices": [
+        "Speed for one user; it costs memory bandwidth",
+        "Total output; each user waits longer",
+        "Quality; it costs time",
+        "Nothing; it is free"
+      ],
+      "answerIndex": 1,
+      "explanation": "One trip with the weights serves many users, and each step takes longer the more there are."
+    },
+    {
+      "prompt": "How does a wafer-scale chip cope with faulty spots?",
+      "choices": [
+        "It has none",
+        "They are cut out",
+        "Its connections are led around them",
+        "The model is trained to tolerate them"
+      ],
+      "answerIndex": 2,
+      "explanation": "That is what makes it possible to leave the wafer whole."
+    },
+    {
+      "prompt": "A call becomes 15 times faster at writing tokens, yet the whole call only 8 times faster. Why?",
+      "choices": [
+        "The benchmark is wrong",
+        "The time before the first token did not change",
+        "The answers got longer",
+        "The network got slower"
+      ],
+      "answerIndex": 1,
+      "explanation": "Total = start + flow. Speed up the flow and the start becomes the larger share."
+    },
+    {
+      "prompt": "Your model now answers in 300 ms. What must you still keep?",
+      "choices": [
+        "The spinner",
+        "Polling",
+        "A time limit on the call",
+        "The nightly batch job"
+      ],
+      "answerIndex": 2,
+      "explanation": "Fast calls fail too. A time limit and a fallback are about failure, not about waiting."
+    },
+    {
+      "prompt": "Why put a quick classification in front of an expensive flow?",
+      "choices": [
+        "To train the model",
+        "So that only the items that deserve it get the long treatment",
+        "Because models like short prompts",
+        "To avoid storing data"
+      ],
+      "answerIndex": 1,
+      "explanation": "Most inputs need little. One cheap step decides."
+    },
+    {
+      "prompt": "A fast agent has filled 85% of its context. What now?",
+      "choices": [
+        "Continue; it is nearly done",
+        "Write the state to files and start a new session",
+        "Ask it to try harder",
+        "Switch off the tests"
+      ],
+      "answerIndex": 1,
+      "explanation": "Quality slips as the context fills. With the state in files, a fresh session loses nothing."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "haul-estimate",
+  "kind": "estimate",
+  "title": "The speed limit of the road",
+  "conceptIds": [
+    "memory-wall"
+  ],
+  "intro": "Weights: 70 GB. Memory delivers 2,000 GB a second. Every token needs one full pass over the weights. Ignore the arithmetic itself.",
+  "prompt": "What is the most tokens per second that **one** reader can get?",
+  "unit": "tok/s",
+  "min": 0,
+  "max": 100,
+  "step": 1,
+  "answer": 29,
+  "tolerance": 0.05,
+  "debrief": "70 ÷ 2,000 = 0.035 s for each token, and 1 ÷ 0.035 ≈ **29 tokens a second**.\n\nNo faster processor will help: the road is full. Halve the size of the weights (8-bit instead of 16) and the limit doubles to 57. Serve 20 readers with each pass and all of them together get about 570, though each still sees at most 29."
+}

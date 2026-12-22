@@ -1,0 +1,46 @@
+{
+  "id": "drifting-board-detective",
+  "kind": "detective",
+  "title": "It plays on an occupied square",
+  "conceptIds": [
+    "voice-in-an-app"
+  ],
+  "intro": "After six or seven moves, the voice agent tries to play on squares that are already taken.",
+  "meterLabel": "Evidence about who holds the truth",
+  "facts": [
+    {
+      "label": "Early moves",
+      "value": "Always correct.",
+      "signal": 2
+    },
+    {
+      "label": "Games played by voice only",
+      "value": "The mistakes appear, but later.",
+      "signal": 2
+    },
+    {
+      "label": "Games with many clicks",
+      "value": "The mistakes come sooner.",
+      "signal": 3
+    },
+    {
+      "label": "Messages after a click",
+      "value": "The app sends \"user clicked\" with the position, and nothing else.",
+      "signal": 4
+    },
+    {
+      "label": "The prompt",
+      "value": "\"Keep track of the board as you play.\"",
+      "signal": 4
+    }
+  ],
+  "question": "What is the best repair?",
+  "choices": [
+    "A larger model with a better memory",
+    "Send the full board after every move and tell the agent to trust it",
+    "Allow voice moves only",
+    "Ask the user to correct the agent"
+  ],
+  "answerIndex": 1,
+  "debrief": "The agent has been asked to do the thing models do badly: keep an exact state in its head over many turns. Clicks make it worse, since each one is a small update it may overlook.\n\nThe app already knows the board perfectly. **Let it own the state**, send all of it every time, and change the prompt from \"keep track\" to \"the last board you were sent is the true one\". A larger model would still be relying on its memory."
+}

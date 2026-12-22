@@ -6,7 +6,7 @@ const concepts = drillableConcepts()
 
 test('at least one drillable concept per pack', () => {
   const packs = new Set(concepts.map((k) => k.split('::')[0]))
-  for (const p of ['sysarch-lss-2026', 'sysarch-data-2026', 'sysarch-streams-2026', 'ai-rag-2026', 'ai-vllm-inf-2026', 'finance-mfi-2026-07', 'equity-wi-2026-07']) {
+  for (const p of ['sysarch-lss-2026', 'sysarch-data-2026', 'sysarch-streams-2026', 'ai-rag-2026', 'ai-fast-inf-2026', 'ai-voice-2026', 'ai-vllm-inf-2026', 'finance-mfi-2026-07', 'equity-wi-2026-07']) {
     assert.ok(packs.has(p), `${p} has drills`)
   }
 })
@@ -60,11 +60,14 @@ const FROM_PROMPT: Record<string, (n: number[]) => number> = {
   'rc-lost-writes': ([writes, ms]) => (writes * ms) / 1000,
   'sw-copies': ([size, hop]) => size / hop,
   'sw-split': ([limit]) => 2 * limit,
+  'fi-chain': ([calls, ttft, tokens, tps]) => calls * (ttft + tokens / tps),
+  'fi-road': ([weights, bandwidth]) => bandwidth / weights,
+  'va-silence': ([wait, stt, llm, tts]) => wait + stt + llm + tts,
   'rag-chunks': ([length, size, overlap]) => 1 + (length - size) / (size - overlap),
   'rag-window-tokens': ([keep, window, perSentence]) => keep * (2 * window + 1) * perSentence,
 }
 
-test('the drills listed above follow from the numbers in their prompts, and no slider starts on one', () => {
+test('the drills listed above follow from the numbers in their prompts', () => {
   const seen = new Set<string>()
   for (const key of concepts) {
     const [p, c] = key.split('::')
@@ -75,9 +78,21 @@ test('the drills listed above follow from the numbers in their prompts, and no s
       seen.add(dr.id)
       const numbers = (dr.prompt.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((x) => Number(x.replace(/,/g, '')))
       assert.ok(Math.abs(dr.answer - solve(numbers)) < 1e-9, `${dr.id}: "${dr.prompt}" → ${dr.answer}`)
-      const start = (dr.min + dr.max) / 2
-      assert.ok(Math.abs(start - dr.answer) > 1e-9, `${dr.id}: the slider starts on ${dr.answer}`)
     }
   }
   assert.deepEqual([...seen].sort(), Object.keys(FROM_PROMPT).sort(), 'every listed drill was minted')
+})
+
+test('a drill nobody touched earns nothing, on any day', () => {
+  // The slider starts at `min` (src/gauntlet/drill.ts); partial credit reaches
+  // 2.5 × tolerance. Starting halfway, ten drills were sometimes "close" and
+  // three sometimes right before anyone moved the slider.
+  for (const key of concepts) {
+    const [p, c] = key.split('::')
+    for (let d = 0; d < 400; d++) {
+      const dr = dailyDrill(p, c, `day-${d}`)!
+      const relErr = Math.abs(dr.min - dr.answer) / Math.abs(dr.answer)
+      assert.ok(relErr > dr.tolerance * 2.5, `${dr.id}: untouched at ${dr.min}, answer ${dr.answer}`)
+    }
+  }
 })

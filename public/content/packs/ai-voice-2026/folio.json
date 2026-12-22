@@ -1,0 +1,41 @@
+{
+  "id": "ai-voice-2026",
+  "title": "Voice Agents — Talk, Listen, Act",
+  "subject": "ai-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'Voice for AI Agents and Applications' (DeepLearning.AI × Vocal Bridge, own completion). Vendor-taught course. Not affiliated; for personal revision only.",
+  "summary": "Why talking machines had to choose between quick and clever, how to stop choosing, the three places voice fits in a product, and how to test something whose output is a conversation.",
+  "tags": [
+    "voice-ai",
+    "speech",
+    "latency",
+    "turn-taking",
+    "agents",
+    "tool-use",
+    "evaluation",
+    "realtime"
+  ],
+  "concepts": [
+    "voice-architectures",
+    "voice-in-an-app",
+    "voice-for-agents",
+    "voice-evals"
+  ],
+  "sessions": [
+    "01-voice-explainer.json",
+    "02-architecture-classify.json",
+    "03-turn-lab.json",
+    "04-cascade-estimate.json",
+    "05-in-app-explainer.json",
+    "06-direction-classify.json",
+    "07-drifting-board-detective.json",
+    "08-agent-voice-explainer.json",
+    "09-concierge-blueprint.json",
+    "10-call-sequence.json",
+    "11-evals-explainer.json",
+    "12-which-layer-classify.json",
+    "13-silent-regression-detective.json",
+    "14-voice-quiz.json"
+  ]
+}

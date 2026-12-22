@@ -1,0 +1,117 @@
+{
+  "id": "concierge-blueprint",
+  "kind": "blueprint",
+  "title": "Wire the two-agent design",
+  "conceptIds": [
+    "voice-architectures",
+    "voice-for-agents"
+  ],
+  "intro": "A quick front, a clever back, and one way between them.",
+  "briefing": "The **caller** talks only to the **voice layer**. It passes real questions to **your agent**, which uses the **knowledge base** and the **order system**. Every conversation is written to the **log**, which feeds the **evaluation**.",
+  "parts": [
+    {
+      "id": "caller",
+      "label": "Caller",
+      "fixed": true
+    },
+    {
+      "id": "voice",
+      "label": "Voice layer (quick)",
+      "max": 1
+    },
+    {
+      "id": "agent",
+      "label": "Your agent (clever)",
+      "max": 1
+    },
+    {
+      "id": "kb",
+      "label": "Knowledge base",
+      "max": 1
+    },
+    {
+      "id": "orders",
+      "label": "Order system",
+      "max": 1
+    },
+    {
+      "id": "log",
+      "label": "Recording and log",
+      "max": 1
+    },
+    {
+      "id": "evals",
+      "label": "Evaluation",
+      "max": 1
+    }
+  ],
+  "rules": [
+    {
+      "rule": "connected",
+      "a": "caller",
+      "b": "voice",
+      "label": "The caller talks to the voice layer"
+    },
+    {
+      "rule": "connected",
+      "a": "voice",
+      "b": "agent",
+      "label": "Real questions are passed on"
+    },
+    {
+      "rule": "connected",
+      "a": "agent",
+      "b": "kb",
+      "label": "The agent can look things up"
+    },
+    {
+      "rule": "connected",
+      "a": "agent",
+      "b": "orders",
+      "label": "…and act on orders"
+    },
+    {
+      "rule": "connected",
+      "a": "voice",
+      "b": "log",
+      "label": "Every conversation is recorded"
+    },
+    {
+      "rule": "connected",
+      "a": "log",
+      "b": "evals",
+      "label": "Recordings feed the evaluation"
+    },
+    {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "caller",
+          "voice"
+        ],
+        [
+          "voice",
+          "agent"
+        ],
+        [
+          "agent",
+          "kb"
+        ],
+        [
+          "agent",
+          "orders"
+        ],
+        [
+          "voice",
+          "log"
+        ],
+        [
+          "log",
+          "evals"
+        ]
+      ],
+      "label": "No other shortcuts"
+    }
+  ],
+  "debrief": "Two missing wires do the work. **Voice layer → order system** is absent, so that a quick, chatty model cannot cancel anything; actions go through the agent that has your rules. **Caller → agent** is absent, because it would bring back the long silence.\n\nThe log hangs on the voice layer and not on the agent: only there can you hear the pauses, the interruptions and the tone."
+}

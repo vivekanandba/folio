@@ -1,0 +1,41 @@
+{
+  "id": "call-sequence",
+  "kind": "sequence",
+  "title": "One call, from request to result",
+  "conceptIds": [
+    "voice-for-agents"
+  ],
+  "intro": "A clinic's assistant is told: \"Call Mr Rao and confirm two o'clock tomorrow.\"",
+  "prompt": "Put the steps in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "The model picks the phone tool and fills in the purpose"
+    },
+    {
+      "id": "s2",
+      "text": "The system checks that this number may be called"
+    },
+    {
+      "id": "s3",
+      "text": "With the number cleared, the purpose is added to the caller's fixed instructions"
+    },
+    {
+      "id": "s4",
+      "text": "The call begins; it says it is an automated assistant"
+    },
+    {
+      "id": "s5",
+      "text": "They talk, and Mr Rao asks for three o'clock instead"
+    },
+    {
+      "id": "s6",
+      "text": "A short result comes back: not confirmed, wants 3 pm"
+    },
+    {
+      "id": "s7",
+      "text": "The model reports to the clinic and asks what to do"
+    }
+  ],
+  "debrief": "The check comes **before** the call, since nothing can be un-said afterwards. And look at the end: the caller didn't agree to three o'clock on its own. Its purpose was to confirm two. A clear purpose also sets the limit of what it may decide."
+}

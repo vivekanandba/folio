@@ -1,0 +1,49 @@
+{
+  "id": "in-app-explainer",
+  "kind": "explainer",
+  "title": "Say it, click it, same thing",
+  "conceptIds": [
+    "voice-in-an-app"
+  ],
+  "intro": "A game of noughts and crosses that you can play by voice and by mouse, in the same game.",
+  "steps": [
+    {
+      "title": "Two hands on one board",
+      "body": "You say \"centre\". Then you click a corner. The agent has to know about both, and the board has to show both."
+    },
+    {
+      "title": "One open line",
+      "body": "Not a request now and then, but **one channel, open the whole time, both directions**. Each message has a name and a fixed shape."
+    },
+    {
+      "title": "One owner",
+      "body": "Who knows what the board looks like? **The app.** After every move it sends the whole board, and the agent trusts it over its own memory."
+    },
+    {
+      "title": "Never end in silence",
+      "body": "A turn that ends with an action and no words leaves the user listening to nothing. Always finish by saying something.",
+      "viz": {
+        "type": "annotated",
+        "title": "How does this turn end?",
+        "prompt": "Tap each ending.",
+        "points": [
+          {
+            "label": "places O. (silence)",
+            "value": 1,
+            "note": "It worked, and it seems broken."
+          },
+          {
+            "label": "places O. \"Your turn.\"",
+            "value": 4,
+            "note": "Two words, and the game goes on."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Ask by voice, answer on screen",
+      "body": "Speaking is quick for wishes. Reading is quick for comparing. Use each for what it does best."
+    }
+  ],
+  "recap": "**One channel, both directions, one owner of the truth.**\n\n- Clicks reach the agent mid-conversation.\n- The app sends the full state; the agent believes it.\n- Every turn ends with speech.\n- Browser gets a short-lived token, never the key."
+}

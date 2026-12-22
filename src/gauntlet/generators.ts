@@ -137,10 +137,7 @@ const TEMPLATES: Record<string, Template[]> = {
       id: 'rc-read-quorum',
       make(rand) {
         const n = pick(rand, [3, 5, 7, 9])
-        // Never the plain majority: the slider starts in the middle, and there
-        // the middle would be the answer.
-        const majority = (n + 1) / 2
-        const w = pick(rand, Array.from({ length: n - 1 }, (_, i) => i + 1).filter((k) => k !== majority))
+        const w = 1 + Math.floor(rand() * (n - 1))
         const answer = n - w + 1
         return {
           id: 'rc-read-quorum',
@@ -165,7 +162,9 @@ const TEMPLATES: Record<string, Template[]> = {
           id: 'rc-lost-writes',
           prompt: `A leader takes ${writes} writes a second and copies them to its follower ${lagMs} ms later. It dies without warning. About how many confirmed writes are lost?`,
           unit: 'writes',
-          ...sliderFor(answer),
+          min: 0,
+          max: answer * pick(rand, [3, 4, 5, 6]),
+          step: 1,
           answer,
           tolerance: 0.08,
           debrief: `Whatever had not left yet dies with it: ${writes} × ${lagMs / 1000} s = **${answer} writes**. Waiting for the follower brings this to zero, and adds ${lagMs} ms to every write.`,
@@ -205,7 +204,7 @@ const TEMPLATES: Record<string, Template[]> = {
           prompt: `An alarm fires when a tumbling window holds more than ${limit} errors. What is the largest burst, falling across one window edge, that can pass without any alarm?`,
           unit: 'errors',
           min: 0,
-          max: limit * pick(rand, [3, 5, 6, 8]), // never 4: the slider starts halfway
+          max: limit * pick(rand, [3, 4, 5, 6, 8]),
           step: 1,
           answer,
           tolerance: 0.02,
@@ -229,7 +228,7 @@ const TEMPLATES: Record<string, Template[]> = {
           prompt: `A document of ${length.toLocaleString('en')} characters is cut into chunks of ${size.toLocaleString('en')}, each overlapping the last by ${overlap}. How many chunks is that?`,
           unit: 'chunks',
           min: 0,
-          max: answer * 3,
+          max: answer * pick(rand, [3, 4, 5, 6]),
           step: 1,
           answer,
           tolerance: 0.06,
@@ -250,11 +249,82 @@ const TEMPLATES: Record<string, Template[]> = {
           prompt: `You keep ${keep} matches and give the model each one with ${window} sentence${window > 1 ? 's' : ''} on either side. At about 25 tokens a sentence, how many tokens of context is that?`,
           unit: 'tokens',
           min: 0,
-          max: answer * 3,
+          max: answer * pick(rand, [3, 4, 5, 6]),
           step: 5,
           answer,
           tolerance: 0.08,
           debrief: `Each match brings ${window} + 1 + ${window} = ${2 * window + 1} sentences. ${keep} × ${2 * window + 1} × 25 = **${answer} tokens**, paid on every question. Keeping fewer matches is usually the cheapest saving.`,
+        }
+      },
+    },
+  ],
+
+  // ——— Fast inference ———
+  'ai-fast-inf-2026::measuring-speed': [
+    {
+      id: 'fi-chain',
+      make(rand) {
+        const calls = pick(rand, [3, 4, 5, 8])
+        const tps = pick(rand, [50, 100, 200])
+        const seconds = pick(rand, [2, 4, 6])
+        const tokens = tps * seconds
+        const answer = calls * COMPUTES.answerTime({ ttft: 0.5, tokens, tps })
+        return {
+          id: 'fi-chain',
+          prompt: `An agent makes ${calls} calls, one after another. Each takes 0.5 s to its first token, then writes ${tokens} tokens at ${tps} a second. How long is the chain?`,
+          unit: 's',
+          min: 0,
+          max: answer * pick(rand, [3, 4, 5, 6]),
+          step: 0.5,
+          answer,
+          tolerance: 0.06,
+          debrief: `One call: 0.5 + ${tokens} ÷ ${tps} = ${0.5 + seconds} s. Times ${calls}: **${answer} s**. In a chain every delay is paid once per step, so shortening the chain is worth as much as a faster model.`,
+        }
+      },
+    },
+  ],
+  'ai-fast-inf-2026::memory-wall': [
+    {
+      id: 'fi-road',
+      make(rand) {
+        const weightsGB = pick(rand, [10, 20, 40, 80])
+        const bandwidth = pick(rand, [1000, 2000, 4000, 8000])
+        const answer = bandwidth / weightsGB
+        return {
+          id: 'fi-road',
+          prompt: `A model has ${weightsGB} GB of weights and memory delivers ${bandwidth.toLocaleString('en')} GB a second. Every token needs all the weights once. What is the most tokens per second one reader can get?`,
+          unit: 'tok/s',
+          min: 0,
+          max: answer * pick(rand, [3, 4, 5, 6]),
+          step: 0.5,
+          answer,
+          tolerance: 0.06,
+          debrief: `${bandwidth.toLocaleString('en')} ÷ ${weightsGB} = **${answer} tokens a second**, however fast the processor is. To go faster for one reader: smaller weights, faster memory, or more chips sharing the weights.`,
+        }
+      },
+    },
+  ],
+
+  // ——— Voice agents ———
+  'ai-voice-2026::voice-architectures': [
+    {
+      id: 'va-silence',
+      make(rand) {
+        const wait = pick(rand, [400, 500, 600, 800])
+        const stt = pick(rand, [200, 300])
+        const llm = pick(rand, [600, 900, 1400, 2000])
+        const tts = pick(rand, [100, 200])
+        const answer = wait + stt + llm + tts
+        return {
+          id: 'va-silence',
+          prompt: `A voice agent waits for ${wait} ms of quiet, needs ${stt} ms to transcribe, ${llm} ms to think and ${tts} ms to begin speaking. How long is the silence, with no filler sentence?`,
+          unit: 'ms',
+          min: 0,
+          max: 8000,
+          step: 10,
+          answer,
+          tolerance: 0.03,
+          debrief: `One after another: ${wait} + ${stt} + ${llm} + ${tts} = **${answer} ms**. ${answer > 2000 ? 'Over two seconds, and many callers think the line is dead.' : 'Noticeable, and not far from where callers give up.'} A short "let me check" would cut it to about ${wait + tts} ms.`,
         }
       },
     },
