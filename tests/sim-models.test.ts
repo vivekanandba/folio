@@ -503,11 +503,14 @@ test('review-queue lab: won by the limit alone, at 13 or less', () => {
     }
     if (best >= hold) winners.push(limit)
   }
+  const faster: Record<string, number> = { ...lab.params, code: 20, limit: 15 }
+  assert.ok(met(lab, run(lab.model, faster, 200), faster) < lab.goals.length, 'coding faster is not a way out')
   assert.equal(Math.min(...winners), 2)
   assert.equal(Math.max(...winners), 13)
   assert.equal(winners.length, 12, 'every limit in between wins too')
-  // Moving the dial back and forth drains the pile for a while; that must not
-  // last long enough to win (a 4 s hold did, at limits up to 17).
+  // Moving the dial drains the pile for a while; that must not last long enough
+  // to win (a 4 s hold did, at limits up to 17). Counted from the move: time
+  // already spent at a winning limit was earned.
   for (const [first, days, then] of [[100, 20, 14], [100, 20, 17], [2, 10, 100], [2, 40, 60], [5, 30, 20]]) {
     const p: Record<string, number> = { ...lab.params, limit: first }
     const m = SIM_MODELS[lab.model]

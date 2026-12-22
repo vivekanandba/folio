@@ -18,7 +18,13 @@
       "metric": "code",
       "op": ">=",
       "value": 10,
-      "label": "Coding pace unchanged (10 a day)"
+      "label": "Coding pace not lowered (10 a day)"
+    },
+    {
+      "metric": "code",
+      "op": "<=",
+      "value": 10,
+      "label": "…and not raised"
     },
     {
       "metric": "review",

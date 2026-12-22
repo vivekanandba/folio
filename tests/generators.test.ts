@@ -85,8 +85,8 @@ test('the drills listed above follow from the numbers in their prompts', () => {
 
 test('a drill nobody touched earns nothing, on any day', () => {
   // The slider starts at `min` (src/gauntlet/drill.ts); partial credit reaches
-  // 2.5 × tolerance. Starting halfway, ten drills were sometimes "close" and
-  // three sometimes right before anyone moved the slider.
+  // 2.5 × tolerance. Starting halfway, ten drills sometimes earned
+  // credit before anyone moved the slider, three of them full.
   for (const key of concepts) {
     const [p, c] = key.split('::')
     for (let d = 0; d < 400; d++) {

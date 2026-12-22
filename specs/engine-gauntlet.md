@@ -16,8 +16,8 @@
    99.5% of the range; tolerance ∈ (0, 1]; prompts/debriefs substantial.
    Sweep: 28 days × all concepts. *(generators.test)*
 4. **Nothing for nothing:** the slider starts at `min`, and `min` never earns
-   credit. Starting halfway, ten templates were sometimes partly right and three
-   sometimes fully right untouched. Sweep: 400 days. *(generators.test)*
+   credit. Starting halfway, ten templates sometimes earned credit untouched,
+   three of them full. Sweep: 400 days. *(generators.test, shell.test)*
 5. **Variety:** ≥ 4 distinct prompts per concept over 30 days. *(generators.test)*
 6. **Coverage:** at least one drillable concept per pack; unknown concepts
    return null and the gauntlet degrades to flashcards. *(generators.test)*

@@ -44,12 +44,12 @@
     },
     {
       "id": "c4",
-      "text": "The wording of the email that tells customers about a price change",
+      "text": "A new discount rule, behind a switch you can turn off",
       "bucketId": "both"
     },
     {
       "id": "c5",
-      "text": "Which library handles all our payments",
+      "text": "Which library draws all our charts",
       "bucketId": "both"
     },
     {
