@@ -1,0 +1,66 @@
+{
+  "id": "call-or-publish-classify",
+  "kind": "classify",
+  "title": "Call it, or publish it?",
+  "conceptIds": [
+    "message-brokers"
+  ],
+  "intro": "For each step: does someone need the answer right now, or can it happen in a moment?",
+  "buckets": [
+    {
+      "id": "call",
+      "label": "Direct call",
+      "hint": "The caller cannot go on without the answer",
+      "tone": "cool"
+    },
+    {
+      "id": "publish",
+      "label": "Publish to a broker",
+      "hint": "It must happen, but nobody is waiting",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Check a password during login",
+      "bucketId": "call"
+    },
+    {
+      "id": "c2",
+      "text": "Send the order confirmation email",
+      "bucketId": "publish"
+    },
+    {
+      "id": "c3",
+      "text": "Add the sale to the analytics dashboard",
+      "bucketId": "publish"
+    },
+    {
+      "id": "c4",
+      "text": "Show the current price on the product page",
+      "bucketId": "call"
+    },
+    {
+      "id": "c5",
+      "text": "Tell the warehouse to start packing",
+      "bucketId": "publish"
+    },
+    {
+      "id": "c6",
+      "text": "Ask the bank whether this card payment is approved, while the shopper watches",
+      "bucketId": "call"
+    },
+    {
+      "id": "c7",
+      "text": "Make three thumbnail sizes from an uploaded photo",
+      "bucketId": "publish"
+    },
+    {
+      "id": "c8",
+      "text": "Save a product review without blocking the reader",
+      "bucketId": "publish"
+    }
+  ],
+  "debrief": "The test is not how important the step is; packing the order matters more than the price tag. The test is **whether the person in front of the screen is waiting for the result**. If they are, a queue only adds delay. If they are not, a direct call ties their experience to a service they never see."
+}

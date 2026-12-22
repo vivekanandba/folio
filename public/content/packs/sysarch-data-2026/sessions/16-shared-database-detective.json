@@ -1,0 +1,46 @@
+{
+  "id": "shared-database-detective",
+  "kind": "detective",
+  "title": "Twelve services, one release day",
+  "conceptIds": [
+    "architecture-patterns"
+  ],
+  "intro": "A company split its application into twelve services a year ago. Releases are now slower than before.",
+  "meterLabel": "Evidence of hidden coupling",
+  "facts": [
+    {
+      "label": "Release calendar",
+      "value": "All twelve services go out together, every second Thursday, after a joint meeting.",
+      "signal": 3
+    },
+    {
+      "label": "Last outage",
+      "value": "The billing team renamed a column. Shipping and Reports both stopped working.",
+      "signal": 4
+    },
+    {
+      "label": "Code",
+      "value": "Each service has its own small, tidy repository. Builds take two minutes.",
+      "signal": 1
+    },
+    {
+      "label": "Infrastructure",
+      "value": "Twelve services run on their own machines. One database cluster, one schema, used by all.",
+      "signal": 4
+    },
+    {
+      "label": "Service scope",
+      "value": "Each one covers a single business area. Names are clear.",
+      "signal": 1
+    }
+  ],
+  "question": "Why did splitting the application not help?",
+  "choices": [
+    "The services are too small and should be merged in pairs",
+    "They share one database, so they are still tied together",
+    "The build pipeline is too slow",
+    "They need an API gateway in front"
+  ],
+  "answerIndex": 1,
+  "debrief": "The code was split and the **data** was not. A shared schema is a contract between all twelve teams that nobody wrote down, so any change to it needs all of them: hence the meeting, the shared release day, and the renamed column that broke two strangers.\n\nThe small repositories and clear scopes are done well, and they cannot help while the coupling sits underneath. The fix is one database per service, with other services getting what they need through an API or through events. Some data will be stored twice. That is the price, and it buys the independence the split was for."
+}

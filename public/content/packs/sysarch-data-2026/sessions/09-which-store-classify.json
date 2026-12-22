@@ -1,0 +1,84 @@
+{
+  "id": "which-store-classify",
+  "kind": "classify",
+  "title": "Where should this live?",
+  "conceptIds": [
+    "choosing-a-store"
+  ],
+  "intro": "One product, many kinds of data. Send each to a store that suits it.",
+  "buckets": [
+    {
+      "id": "sql",
+      "label": "Relational",
+      "hint": "Rules, joins, transactions",
+      "tone": "cool"
+    },
+    {
+      "id": "kv",
+      "label": "Key/value",
+      "hint": "One key, very fast",
+      "tone": "warm"
+    },
+    {
+      "id": "doc",
+      "label": "Document",
+      "hint": "Every record its own shape",
+      "tone": "neutral"
+    },
+    {
+      "id": "graph",
+      "label": "Graph",
+      "hint": "The links matter most",
+      "tone": "cool"
+    },
+    {
+      "id": "obj",
+      "label": "Object store",
+      "hint": "Files",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Invoices and payments that must add up",
+      "bucketId": "sql"
+    },
+    {
+      "id": "c2",
+      "text": "Seats on a flight, each sold only once",
+      "bucketId": "sql"
+    },
+    {
+      "id": "c3",
+      "text": "The signed-in session, read on every request",
+      "bucketId": "kv"
+    },
+    {
+      "id": "c4",
+      "text": "A cache of the product page in front of a slow query",
+      "bucketId": "kv"
+    },
+    {
+      "id": "c5",
+      "text": "Product details, where a shoe and a laptop share almost no fields",
+      "bucketId": "doc"
+    },
+    {
+      "id": "c6",
+      "text": "Accounts that share a phone, a card or an address, three steps out",
+      "bucketId": "graph"
+    },
+    {
+      "id": "c7",
+      "text": "Holiday photos uploaded by users",
+      "bucketId": "obj"
+    },
+    {
+      "id": "c8",
+      "text": "Seven years of database backups",
+      "bucketId": "obj"
+    }
+  ],
+  "debrief": "Look for the *verb* in each. \"Must add up\" and \"only once\" ask for transactions. \"On every request\" asks for speed on one key. \"Share almost no fields\" asks for a loose shape. \"Three steps out\" asks a question about links. And a photo or a backup is a file: a database would store it badly and charge you for it."
+}

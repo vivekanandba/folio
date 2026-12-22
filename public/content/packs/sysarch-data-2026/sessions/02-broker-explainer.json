@@ -1,0 +1,38 @@
+{
+  "id": "broker-explainer",
+  "kind": "explainer",
+  "title": "Put a queue in the middle",
+  "conceptIds": [
+    "message-brokers"
+  ],
+  "intro": "Checkout calls payment, payment calls stock, stock calls email. Then the email server goes down.",
+  "steps": [
+    {
+      "title": "The chain that breaks together",
+      "body": "In a chain of direct calls, everybody waits for everybody. One slow service at the end makes the shopper wait at the front, and one dead service fails the whole order."
+    },
+    {
+      "title": "Drop it and go",
+      "body": "With a **broker**, checkout writes *OrderPlaced* into a queue and is done. Email reads it when email is back. The message waits; the shopper does not.\n\n> [!key] They no longer need to be alive **at the same time**."
+    },
+    {
+      "title": "Spikes become a longer queue",
+      "body": "A sale sends ten times the orders. Without a queue that is ten times the load on every service, at once. With one, the queue grows and the workers keep their own pace until it is empty again.",
+      "viz": {
+        "type": "sim",
+        "model": "queue",
+        "title": "A spike meets a fixed crew",
+        "caption": "Push traffic past capacity and the queue grows. Bring it back down and watch the backlog drain."
+      }
+    },
+    {
+      "title": "One event, many readers",
+      "body": "With **publish/subscribe**, the sender announces and any number of services listen: fulfilment, analytics, notifications. A new listener needs no change to the sender."
+    },
+    {
+      "title": "Queue or stream?",
+      "body": "A **queue** (SQS, RabbitMQ) is a to-do list: done means gone. A **stream** (Kafka) is a logbook: every reader keeps its own place and can start again from the beginning.\n\nAsk: *will anyone need to read this again?*"
+    }
+  ],
+  "recap": "**Publish and move on, unless the user needs the answer now.**\n\n- Decouples in time: the receiver may be down.\n- Buffers spikes instead of passing them on.\n- Queue = work done once. Stream = history you can replay.\n- Expect some messages twice; make handling them twice harmless."
+}

@@ -1,9 +1,8 @@
 # Spec 001 — Data-storage machines (sysarch §6)
 
-**Status:** draft — blocked on source notes (`learning` repo: sysarch §5–10
-lesson.ipynb files are empty skeletons; the user fills notes first, per the
-pack pipeline). The spec exists ahead of the notes so the feature starts
-spec-first when unblocked.
+**Status:** delivered by [specs/018](../018-sysarch-data-pack/spec.md),
+2026-12-22. Written ahead of its source notes; both open questions were settled
+there: one combined concept, and kill-node only.
 **Constitution check:** Art. I (machines hand-written, no deps), Art. III
 (each model lands with analytic tests), Art. VI (models whitelisted; content
 stays data), Art. VIII (debriefs claim only what the sim proves).
@@ -38,21 +37,21 @@ touchable system can. Today the pack simply stops before them.
 
 ## Acceptance criteria — each line names its gate
 
-- [ ] Quorum model: consistency flag ≡ (R+W > N) for all N ≤ 9 combinations;
+- [x] Quorum model: consistency flag ≡ (R+W > N) for all N ≤ 9 combinations;
       availability under k failures matches closed-form C(N,k) arithmetic
       *(gate: tests/sim-models.test.ts)*
-- [ ] Replication model: follower lag is finite and monotone in the lag knob;
+- [x] Replication model: follower lag is finite and monotone in the lag knob;
       leader kill triggers promotion within the stated window
       *(gate: tests/sim-models.test.ts)*
-- [ ] Lab goals reference only metrics the models produce
+- [x] Lab goals reference only metrics the models produce
       *(gate: tests/content-contract.test.ts — already generic)*
-- [ ] Blueprint solution + traps proven from the shipped JSON
+- [x] Blueprint solution + traps proven from the shipped JSON
       *(gate: tests/blueprint.test.ts)*
-- [ ] New models registered in linter whitelist ≡ registry
+- [x] New models registered in linter whitelist ≡ registry
       *(gate: tests/content-contract.test.ts parity)*
-- [ ] Concept page boots with machines mounted
+- [x] Concept page boots with machines mounted
       *(gate: smoke — new route added to CHECKS)*
-- [ ] Drill templates for the new concept (quorum arithmetic is ideal
+- [x] Drill templates for the new concept (quorum arithmetic is ideal
       generator material) *(gate: tests/generators.test.ts sweep)*
 
 ## Open questions

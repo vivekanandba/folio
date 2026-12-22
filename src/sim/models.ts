@@ -830,6 +830,227 @@ const glidepath: SimModel = {
   },
 }
 
+/* ----------------------------------------------------------------- quorum --
+ * N copies of every record; a write waits for W of them, a read asks R of
+ * them. If R + W > N the two groups must share a node, so a read always meets
+ * the latest acknowledged write. Smaller groups survive more dead nodes and
+ * can miss it. Stale reads are SAMPLED (random groups of live nodes, no
+ * catch-up in between: the worst case); availability is the exact binomial.  */
+function choose(n: number, k: number): number {
+  if (k < 0 || k > n) return 0
+  let c = 1
+  for (let i = 1; i <= k; i++) c = (c * (n - k + i)) / i
+  return Math.round(c)
+}
+
+/** P(at least `need` of `n` independent nodes are up), as a percentage. */
+function atLeastUp(n: number, need: number, pUp: number): number {
+  let p = 0
+  for (let k = need; k <= n; k++) p += choose(n, k) * Math.pow(pUp, k) * Math.pow(1 - pUp, n - k)
+  return p * 100
+}
+
+const QUORUM_WINDOW = 400 // reads remembered by the observed-stale readout
+const quorum: SimModel = {
+  id: 'quorum',
+  title: 'Quorum of replicas',
+  params: [
+    { key: 'n', label: 'Copies (N)', min: 1, max: 9, step: 1, value: 3 },
+    { key: 'w', label: 'Write waits for (W)', min: 1, max: 9, step: 1, value: 1 },
+    { key: 'r', label: 'Read asks (R)', min: 1, max: 9, step: 1, value: 1 },
+    { key: 'nodeUp', label: 'Each node is up', min: 90, max: 99.9, step: 0.1, value: 99, unit: '%' },
+  ],
+  series: [
+    { key: 'stale', label: 'Stale reads (%)', color: '#f4a26b' },
+    { key: 'up', label: 'Nodes up', color: '#4fd1c5' },
+  ],
+  readouts: [
+    { key: 'stale', label: 'Stale reads', unit: '%', decimals: 0 },
+    { key: 'overlap', label: 'Overlap R+W−N', decimals: 0 },
+    { key: 'tolerates', label: 'Dead nodes survived', decimals: 0 },
+    { key: 'readAvail', label: 'Reads available', unit: '%', decimals: 3 },
+    { key: 'writeAvail', label: 'Writes available', unit: '%', decimals: 3 },
+    { key: 'serving', label: 'Serving now (0–2)', decimals: 0 },
+  ],
+  actions: [
+    {
+      id: 'kill',
+      label: 'Kill a node',
+      apply(state, params) {
+        const n = Math.round(params.n ?? 3)
+        state.scratch.dead = Math.min(n, (state.scratch.dead as number) + 1)
+      },
+    },
+    {
+      id: 'repair',
+      label: 'Repair all',
+      apply(state) {
+        state.scratch.dead = 0
+      },
+    },
+  ],
+  init() {
+    const s = baseState()
+    s.scratch.dead = 0
+    s.scratch.reads = [] as number[]
+    s.scratch.setting = ''
+    return s
+  },
+  step(state, params, dt) {
+    const n = Math.round(params.n ?? 3)
+    // A group can never be larger than the cluster.
+    const w = Math.min(n, Math.round(params.w ?? 1))
+    const r = Math.min(n, Math.round(params.r ?? 1))
+    const dead = Math.min(n, state.scratch.dead as number)
+    state.scratch.dead = dead
+    const up = n - dead
+    const pUp = (params.nodeUp ?? 99) / 100
+
+    // Old samples describe the old cluster: drop them when a knob or a node moves.
+    const setting = `${n}/${w}/${r}/${dead}`
+    if (setting !== state.scratch.setting) {
+      state.scratch.reads = []
+      state.scratch.setting = setting
+    }
+    const reads = state.scratch.reads as number[]
+    const canWrite = up >= w
+    const canRead = up >= r
+    if (canWrite && canRead) {
+      for (let i = 0; i < 20; i++) {
+        // Nodes 0..w-1 hold the newest write (labels are arbitrary); ask r
+        // random live nodes and see whether any of them has it.
+        const pool = Array.from({ length: up }, (_, k) => k)
+        let fresh = false
+        for (let j = 0; j < r; j++) {
+          const at = j + Math.floor(Math.random() * (pool.length - j))
+          ;[pool[j], pool[at]] = [pool[at], pool[j]]
+          if (pool[j] < w) fresh = true
+        }
+        reads.push(fresh ? 0 : 1)
+      }
+      if (reads.length > QUORUM_WINDOW) reads.splice(0, reads.length - QUORUM_WINDOW)
+    }
+
+    state.scalars.stale = reads.length ? (reads.reduce((a, b) => a + b, 0) / reads.length) * 100 : 0
+    // Exact chance that r of the live nodes miss the w that took the write.
+    state.scalars.staleRisk = canWrite && canRead ? (choose(up - w, r) / choose(up, r)) * 100 : 0
+    state.scalars.overlap = r + w - n
+    state.scalars.consistent = r + w > n ? 1 : 0
+    state.scalars.tolerates = Math.min(n - r, n - w)
+    state.scalars.readAvail = atLeastUp(n, r, pUp)
+    state.scalars.writeAvail = atLeastUp(n, w, pUp)
+    state.scalars.serving = (canRead ? 1 : 0) + (canWrite ? 1 : 0)
+    state.scalars.up = up
+    push(state, 'stale', state.scalars.stale)
+    push(state, 'up', up)
+    state.t += dt
+  },
+}
+
+/* ------------------------------------------------------------ replication --
+ * One leader takes every write and streams it to its followers. Async: the
+ * writer never waits, so followers trail by the lag and a leader crash loses
+ * whatever had not left yet. Sync: nothing is lost, and every write pays the
+ * trip. A follower read is stale when it arrives sooner after the write than
+ * the lag; reads are taken as spread evenly over the second after a write.   */
+const READ_SPREAD_MS = 1000
+const LOCAL_WRITE_MS = 5
+export const ELECTION_S = 3 // a follower is promoted this long after a crash
+const REJOIN_S = 10 // the old leader comes back as a follower
+const REBOOT_S = 12 // nobody to promote: wait for the only copy to restart
+const replication: SimModel = {
+  id: 'replication',
+  title: 'Leader and followers',
+  params: [
+    { key: 'followers', label: 'Followers', min: 0, max: 5, step: 1, value: 2 },
+    { key: 'lagMs', label: 'Trip to followers', min: 50, max: 3000, step: 50, value: 500, unit: 'ms' },
+    { key: 'sync', label: 'Write waits for them (0 no, 1 yes)', min: 0, max: 1, step: 1, value: 0 },
+    { key: 'followerReads', label: 'Reads sent to followers', min: 0, max: 100, step: 5, value: 50, unit: '%' },
+    { key: 'writes', label: 'Writes', min: 10, max: 500, step: 10, value: 100, unit: '/s' },
+  ],
+  series: [
+    { key: 'behind', label: 'Writes not yet copied', color: '#f4a26b' },
+    { key: 'stale', label: 'Stale reads (%)', color: '#4fd1c5' },
+  ],
+  readouts: [
+    { key: 'behind', label: 'Not yet copied', decimals: 0 },
+    { key: 'stale', label: 'Stale reads', unit: '%', decimals: 0 },
+    { key: 'writeMs', label: 'Write takes', unit: 'ms', decimals: 0 },
+    { key: 'lost', label: 'Writes lost', decimals: 0 },
+    { key: 'failovers', label: 'Failovers', decimals: 0 },
+    { key: 'writeUp', label: 'Accepting writes (1 yes)', decimals: 0 },
+  ],
+  actions: [
+    {
+      id: 'kill',
+      label: 'Kill the leader',
+      apply(state, params) {
+        if ((state.scratch.electing as number) > 0) return // already down
+        const away = state.scratch.away as number[]
+        const live = Math.max(0, Math.round(params.followers ?? 2) - away.length)
+        if (live > 0) {
+          // What had not reached a follower dies with the leader.
+          state.scratch.lost = (state.scratch.lost as number) + Math.ceil(state.scratch.behind as number)
+          state.scratch.electing = ELECTION_S
+          state.scratch.promoting = true
+          away.push(ELECTION_S + REJOIN_S)
+        } else {
+          state.scratch.electing = REBOOT_S
+          state.scratch.promoting = false
+        }
+        state.scratch.behind = 0
+      },
+    },
+  ],
+  init() {
+    const s = baseState()
+    s.scratch.behind = 0
+    s.scratch.lost = 0
+    s.scratch.failovers = 0
+    s.scratch.electing = 0
+    s.scratch.promoting = false
+    s.scratch.away = [] as number[]
+    return s
+  },
+  step(state, params, dt) {
+    const lagMs = params.lagMs ?? 500
+    const sync = Math.round(params.sync ?? 0) === 1
+    const writes = params.writes ?? 100
+
+    const away = (state.scratch.away as number[]).map((t) => t - dt).filter((t) => t > 0)
+    state.scratch.away = away
+    const live = Math.max(0, Math.round(params.followers ?? 2) - away.length)
+
+    let electing = state.scratch.electing as number
+    if (electing > 0) {
+      electing = Math.max(0, electing - dt)
+      if (electing < 1e-9) {
+        electing = 0
+        if (state.scratch.promoting) state.scratch.failovers = (state.scratch.failovers as number) + 1
+      }
+      state.scratch.electing = electing
+    }
+    const leaderUp = electing === 0
+
+    // The backlog fills at the write rate until the first copy lands, then
+    // holds at one trip's worth of writes.
+    const settled = sync || live === 0 ? 0 : (writes * lagMs) / 1000
+    if (leaderUp) state.scratch.behind = Math.min(settled, (state.scratch.behind as number) + writes * dt)
+
+    const missShare = sync || live === 0 ? 0 : Math.min(1, lagMs / READ_SPREAD_MS)
+    state.scalars.behind = state.scratch.behind as number
+    state.scalars.stale = (params.followerReads ?? 50) * missShare
+    state.scalars.writeMs = LOCAL_WRITE_MS + (sync && live > 0 ? lagMs : 0)
+    state.scalars.lost = state.scratch.lost as number
+    state.scalars.failovers = state.scratch.failovers as number
+    state.scalars.writeUp = leaderUp ? 1 : 0
+    state.scalars.live = live
+    push(state, 'behind', state.scalars.behind)
+    push(state, 'stale', state.scalars.stale)
+    state.t += dt
+  },
+}
+
 export const SIM_MODELS: Record<string, SimModel> = {
   queue,
   failover,
@@ -842,4 +1063,6 @@ export const SIM_MODELS: Record<string, SimModel> = {
   llmServe,
   kvcache,
   glidepath,
+  quorum,
+  replication,
 }

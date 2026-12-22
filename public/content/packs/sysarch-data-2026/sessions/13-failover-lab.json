@@ -1,0 +1,46 @@
+{
+  "id": "failover-lab",
+  "kind": "lab",
+  "title": "Lose the leader, lose nothing",
+  "conceptIds": [
+    "replication-and-cap"
+  ],
+  "intro": "The leader will die. Your job is to make that boring.",
+  "model": "replication",
+  "params": {
+    "followers": 2,
+    "lagMs": 800,
+    "sync": 0,
+    "followerReads": 100,
+    "writes": 200
+  },
+  "briefing": "Followers are 800 ms behind and serve every read. Set the system up, then press **Kill the leader** and prove it: a failover must have happened, **no write lost**, **no stale read**, and each write still finished within 60 ms. Losses are counted for good, so if you lose any, fix the settings and press Reset before trying again.",
+  "goals": [
+    {
+      "metric": "failovers",
+      "op": ">=",
+      "value": 1,
+      "label": "At least one failover survived"
+    },
+    {
+      "metric": "lost",
+      "op": "<=",
+      "value": 0,
+      "label": "No confirmed write lost"
+    },
+    {
+      "metric": "stale",
+      "op": "<=",
+      "value": 0,
+      "label": "No stale reads"
+    },
+    {
+      "metric": "writeMs",
+      "op": "<=",
+      "value": 60,
+      "label": "Writes finish within 60 ms"
+    }
+  ],
+  "holdSeconds": 4,
+  "debrief": "Two moves, and neither works alone. Making writes **wait** for the followers means nothing confirmed can be lost and followers are never behind. But at 800 ms away, each write then takes 805 ms. So you also bring the followers **closer**, to 50 ms.\n\nThat is the real bargain. Synchronous copying is affordable between buildings in one city, and painful between continents. Systems that need both usually do both: a synchronous copy nearby, and an asynchronous one far away for the disaster that takes out the city.\n\nIn this machine a synchronous write waits for every follower. Real databases often wait for one or for a majority, so that a single slow follower cannot hold up every write."
+}

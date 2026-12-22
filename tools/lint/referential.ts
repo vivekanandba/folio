@@ -32,6 +32,7 @@ export const SIM_MODELS = new Set([
   'queue', 'failover', 'compound', 'retention',
   'sipVsLump', 'retryStorm', 'fanout', 'marketCycle',
   'llmServe', 'kvcache', 'glidepath',
+  'quorum', 'replication',
 ])
 const LAB_OPS = new Set(['<', '<=', '>', '>='])
 
@@ -40,6 +41,7 @@ export const COMPUTES = new Set([
   'compound', 'sipFuture', 'realReturn', 'weightedYield', 'downtime', 'feeImpact',
   'impliedCagr', 'simpleIncome', 'availabilityPct',
   'kvCacheGB', 'modelMemory', 'gpusNeeded', 'usersFit',
+  'tripTime',
 ])
 
 /** Widget spec types — keep in sync with build() in src/widgets.ts. */

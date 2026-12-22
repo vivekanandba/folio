@@ -30,7 +30,15 @@
    noise) and holds at equityEnd past target; the crash action costs exactly
    30% × current equity share — early crashes must hurt >2× more than
    post-glide ones. *(sim-models: "glidepath")*
-7. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
+7. `quorum`: the consistency flag is exactly R + W > N, and the stale risk is
+   zero exactly when it holds, for every N ≤ 9; read and write availability
+   are the exact binomial. A group larger than the cluster means the whole
+   cluster. *(sim-models: "quorum")*
+8. `replication`: the backlog settles at writes × lag and both it and the
+   stale share are monotone in the lag; a leader kill loses exactly the
+   backlog (none when sync) and a follower is promoted within 3 s; with no
+   follower there is no promotion. *(sim-models: "replication")*
+9. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
    model's teachable window must survive that (e.g. sipVsLump runs at 1s ≈ 3
    months for this reason). *(convention; enforced by authoring review)*
 

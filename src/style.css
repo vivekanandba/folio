@@ -1547,7 +1547,10 @@ input[type='range'] {
   padding: 0.55rem 0;
   border-bottom: 1px solid rgba(148, 163, 184, 0.15);
 }
-.knob-label { display: grid; gap: 0.1rem; color: #e2e8f0; }
+/* On a concept page a machine sits on the page itself, so its labels take the
+   page's ink; the stage is dark in both themes and keeps its light text. */
+.knob-label { display: grid; gap: 0.1rem; color: var(--ink); }
+.stage .knob-label { color: #e2e8f0; }
 .knob-row input[type='range'] {
   accent-color: #14b8a6;
   height: 1.5rem;

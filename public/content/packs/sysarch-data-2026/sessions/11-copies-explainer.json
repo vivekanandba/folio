@@ -1,0 +1,67 @@
+{
+  "id": "copies-explainer",
+  "kind": "explainer",
+  "title": "Copies, pieces, and what happens when they disagree",
+  "conceptIds": [
+    "replication-and-cap"
+  ],
+  "intro": "One machine is too slow, too risky or too small. Three different problems, three different answers.",
+  "steps": [
+    {
+      "title": "Index, replicate, partition",
+      "body": "- **Index:** a sorted shortcut, so a lookup jumps instead of reading everything. Each write now has more to update.\n- **Replicate:** several machines hold *all* of it. One can die.\n- **Partition:** several machines each hold *part* of it. Together they hold more than one ever could.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which one fixes it?",
+        "prompt": "Tap each complaint.",
+        "points": [
+          {
+            "label": "\"This query reads every row\"",
+            "value": 3,
+            "note": "Index. The data fits and is safe; you only need to find it faster."
+          },
+          {
+            "label": "\"If that disk dies we are finished\"",
+            "value": 4,
+            "note": "Replicate. You need another complete copy."
+          },
+          {
+            "label": "\"The table no longer fits\"",
+            "value": 4,
+            "note": "Partition. A second full copy would not fit either."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Copies take time",
+      "body": "A leader takes the writes and passes them on. For a moment the followers are behind. Read from one in that moment and you get yesterday's answer, a few milliseconds old.",
+      "viz": {
+        "type": "sim",
+        "model": "replication",
+        "title": "Watch the gap",
+        "caption": "Lengthen the trip and the backlog grows. Kill the leader and that backlog is what you lose."
+      }
+    },
+    {
+      "title": "Make the groups overlap",
+      "body": "Another way needs no leader. Write to **W** of **N** copies, read from **R**. If R + W is more than N, the readers cannot avoid the writers: some copy is in both groups.\n\nThree copies, write to two, read from two: 2 + 2 > 3.",
+      "viz": {
+        "type": "sim",
+        "model": "quorum",
+        "title": "R + W against N",
+        "caption": "Try W=1, R=1. Then W=2, R=2. Then kill one node.",
+        "params": {
+          "n": 3,
+          "w": 1,
+          "r": 1
+        }
+      }
+    },
+    {
+      "title": "When the network splits",
+      "body": "Now cut the cable between the copies. A copy on the wrong side is asked for a value it can no longer check. It has two honest options: **\"I can't tell you\"** (consistency) or **\"last I heard, it was 6\"** (availability).\n\nThat forced choice is the **CAP theorem**. It applies only while the split lasts."
+    }
+  ],
+  "recap": "**Copies for safety, pieces for size, and a decision for the bad day.**\n\n- Replicas hold everything; shards hold a part.\n- Async copying is fast and can lose the newest writes; sync is safe and slower.\n- R + W > N makes reads meet the latest finished write.\n- In a split: refuse (CP) or answer with something old (AP)."
+}

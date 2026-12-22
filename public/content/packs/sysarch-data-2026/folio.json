@@ -1,0 +1,48 @@
+{
+  "id": "sysarch-data-2026",
+  "title": "Building Blocks, Data & Patterns — Architecture at Scale",
+  "subject": "system-design",
+  "category": "Software",
+  "type": "course",
+  "source": "Personal study notes paraphrased from Michael Pogrebinsky's 'Software Architecture & Design of Large-Scale Systems' (Udemy, §5–7, own copy). The quorum and leader-follower machines go beyond the course. Not affiliated; for personal revision only.",
+  "summary": "The parts every large system is built from (load balancers, brokers, gateways, CDNs), how data survives and spreads across machines, and the three patterns that hold it all together.",
+  "tags": [
+    "system-design",
+    "software-architecture",
+    "load-balancing",
+    "message-broker",
+    "databases",
+    "replication",
+    "cap-theorem",
+    "microservices",
+    "event-driven"
+  ],
+  "concepts": [
+    "load-balancing",
+    "message-brokers",
+    "edge-gateway-cdn",
+    "choosing-a-store",
+    "replication-and-cap",
+    "architecture-patterns"
+  ],
+  "sessions": [
+    "01-front-door-explainer.json",
+    "02-broker-explainer.json",
+    "03-call-or-publish-classify.json",
+    "04-edge-explainer.json",
+    "05-cdn-estimate.json",
+    "06-which-block-classify.json",
+    "07-edge-blueprint.json",
+    "08-stores-explainer.json",
+    "09-which-store-classify.json",
+    "10-half-transfer-detective.json",
+    "11-copies-explainer.json",
+    "12-quorum-lab.json",
+    "13-failover-lab.json",
+    "14-cp-or-ap-classify.json",
+    "15-patterns-explainer.json",
+    "16-shared-database-detective.json",
+    "17-compensate-sequence.json",
+    "18-blocks-data-quiz.json"
+  ]
+}

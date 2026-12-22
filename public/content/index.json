@@ -150,6 +150,34 @@
       "math-xii-2026::relations-functions"
     ],
     [
+      "sysarch-data-2026::architecture-patterns",
+      "sysarch-data-2026::message-brokers"
+    ],
+    [
+      "sysarch-data-2026::architecture-patterns",
+      "sysarch-data-2026::replication-and-cap"
+    ],
+    [
+      "sysarch-data-2026::choosing-a-store",
+      "sysarch-data-2026::replication-and-cap"
+    ],
+    [
+      "sysarch-data-2026::edge-gateway-cdn",
+      "sysarch-data-2026::load-balancing"
+    ],
+    [
+      "sysarch-data-2026::edge-gateway-cdn",
+      "sysarch-data-2026::message-brokers"
+    ],
+    [
+      "sysarch-data-2026::load-balancing",
+      "sysarch-lss-2026::quality-attributes"
+    ],
+    [
+      "sysarch-data-2026::message-brokers",
+      "sysarch-lss-2026::api-design"
+    ],
+    [
       "sysarch-lss-2026::api-design",
       "sysarch-lss-2026::quality-attributes"
     ],

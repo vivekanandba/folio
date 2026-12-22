@@ -1,0 +1,46 @@
+{
+  "id": "half-transfer-detective",
+  "kind": "detective",
+  "title": "The report that was ₹5,000 short",
+  "conceptIds": [
+    "choosing-a-store"
+  ],
+  "intro": "Every night a report adds up all account balances. Once or twice a month the total is a little short. By morning it is right again.",
+  "meterLabel": "Evidence about the kind of failure",
+  "facts": [
+    {
+      "label": "The accounts",
+      "value": "Every single account is correct. Each debit has its matching credit.",
+      "signal": 3
+    },
+    {
+      "label": "The timing",
+      "value": "Each bad report ran during a burst of transfers between accounts.",
+      "signal": 3
+    },
+    {
+      "label": "The size of the gap",
+      "value": "Always exactly the amount of one or more transfers that were running at that moment.",
+      "signal": 3
+    },
+    {
+      "label": "The logs",
+      "value": "No crashes, no restarts, no failed transactions that night.",
+      "signal": 2
+    },
+    {
+      "label": "The next run",
+      "value": "Running the same report ten minutes later gives the right total.",
+      "signal": 2
+    }
+  ],
+  "question": "Which promise is not being kept?",
+  "choices": [
+    "Atomicity: some transfers are only half applied",
+    "Isolation: the report reads accounts in the middle of a transfer",
+    "Durability: some transfers are being lost",
+    "Partition tolerance: a replica is cut off"
+  ],
+  "answerIndex": 1,
+  "debrief": "Nothing is lost and nothing is half applied: every account ends up right, and there were no crashes. That rules out **durability** and **atomicity**. The report simply looked between the debit and the credit, after the money left one account and before it reached the other. That is a missing **isolation** guarantee.\n\nThe fix is to let the report read from a consistent snapshot: the database as it was at one instant. Most relational databases offer that as an isolation level. The default is often weaker, which is why this bug is so common."
+}

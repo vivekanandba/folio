@@ -1,0 +1,55 @@
+{
+  "id": "stores-explainer",
+  "kind": "explainer",
+  "title": "Pick a store by what you can lose",
+  "conceptIds": [
+    "choosing-a-store"
+  ],
+  "intro": "Every database gives something up. Good choices start by deciding what.",
+  "steps": [
+    {
+      "title": "Two writes that must be one",
+      "body": "Take ₹100 from A, give ₹100 to B. If the power fails in between, money has vanished. A **transaction** makes the pair behave as one step.\n\nThat promise, and three like it, are called **ACID**. Relational databases are built around it."
+    },
+    {
+      "title": "The four promises",
+      "body": "- **Atomic:** all or nothing.\n- **Consistent:** the rules hold, and later reads see the result.\n- **Isolated:** others never see it half done.\n- **Durable:** once confirmed, a crash cannot undo it.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which promise was broken?",
+        "prompt": "Tap each incident.",
+        "points": [
+          {
+            "label": "A debited, B not credited",
+            "value": 4,
+            "note": "Atomicity. Half a transaction became visible for good."
+          },
+          {
+            "label": "Report total is ₹100 short, just for a moment",
+            "value": 3,
+            "note": "Isolation. The report read between the two writes."
+          },
+          {
+            "label": "Confirmed payment gone after a restart",
+            "value": 4,
+            "note": "Durability. It was only in memory."
+          },
+          {
+            "label": "Balance below zero, against the rules",
+            "value": 2,
+            "note": "Consistency. The database accepted a state the rules forbid."
+          }
+        ]
+      }
+    },
+    {
+      "title": "What you give up for speed",
+      "body": "Non-relational stores drop the fixed schema and, usually, transactions and joins. In return you get records that can differ and very quick simple reads.\n\n- **Key/value:** a dictionary. Sessions, counters, caches.\n- **Document:** records with their own shape. Profiles, articles.\n- **Graph:** the links are the data. Fraud, recommendations."
+    },
+    {
+      "title": "Big files go elsewhere",
+      "body": "A film is not a row. An **object store** such as S3 keeps any number of files behind plain HTTP; you replace a file rather than edit it. A **distributed file system** is faster and lets you edit in place, with a limit on how many files it can manage.\n\nKeep the file there and its address in the database."
+    }
+  ],
+  "recap": "**Name what you cannot lose, then choose.**\n\n- Must two records agree? Relational.\n- One key, very fast? Key/value.\n- Every record different? Document.\n- Are the links the question? Graph.\n- Is it a file? Object store."
+}

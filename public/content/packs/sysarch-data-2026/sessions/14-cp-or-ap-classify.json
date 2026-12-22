@@ -1,0 +1,66 @@
+{
+  "id": "cp-or-ap-classify",
+  "kind": "classify",
+  "title": "The cable is cut: refuse or answer?",
+  "conceptIds": [
+    "replication-and-cap"
+  ],
+  "intro": "The network between your copies just failed. This copy cannot check whether its data is current. For each request: is an old answer worse than no answer?",
+  "buckets": [
+    {
+      "id": "cp",
+      "label": "Refuse (CP)",
+      "hint": "A wrong answer does real damage",
+      "tone": "cool"
+    },
+    {
+      "id": "ap",
+      "label": "Answer anyway (AP)",
+      "hint": "A slightly old answer is fine",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Is there still one ticket left for seat 14C?",
+      "bucketId": "cp"
+    },
+    {
+      "id": "c2",
+      "text": "Can this account cover a ₹40,000 withdrawal?",
+      "bucketId": "cp"
+    },
+    {
+      "id": "c3",
+      "text": "How many likes does this photo have?",
+      "bucketId": "ap"
+    },
+    {
+      "id": "c4",
+      "text": "Show the reviews for this restaurant",
+      "bucketId": "ap"
+    },
+    {
+      "id": "c5",
+      "text": "Is this access badge still valid for the vault?",
+      "bucketId": "cp"
+    },
+    {
+      "id": "c6",
+      "text": "What did my friends post today?",
+      "bucketId": "ap"
+    },
+    {
+      "id": "c7",
+      "text": "How many people are watching this stream?",
+      "bucketId": "ap"
+    },
+    {
+      "id": "c8",
+      "text": "Has this one-time discount code been used?",
+      "bucketId": "cp"
+    }
+  ],
+  "debrief": "The question is never \"is consistency good?\". It is **what does a wrong answer cost, compared with no answer?** Selling one seat twice costs you a passenger at the gate. Showing 99 likes instead of 100 costs nothing.\n\nNotice that a single product holds both kinds. You make this choice for each kind of data, not once for the whole system, and it only applies while the network is broken."
+}
