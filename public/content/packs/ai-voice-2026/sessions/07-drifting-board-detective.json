@@ -42,5 +42,5 @@
     "Ask the user to correct the agent"
   ],
   "answerIndex": 1,
-  "debrief": "The agent has been asked to do the thing models do badly: keep an exact state in its head over many turns. Clicks make it worse, since each one is a small update it may overlook.\n\nThe app already knows the board perfectly. **Let it own the state**, send all of it every time, and change the prompt from \"keep track\" to \"the last board you were sent is the true one\". A larger model would make the same mistake a few moves later."
+  "debrief": "The agent has been asked to do the thing models do badly: keep an exact state in its head over many turns. Clicks make it worse, since each one is a small update it may overlook.\n\nThe app already knows the board perfectly. **Let it own the state**, send all of it every time, and change the prompt from \"keep track\" to \"the last board you were sent is the true one\". A larger model would still be relying on its memory."
 }

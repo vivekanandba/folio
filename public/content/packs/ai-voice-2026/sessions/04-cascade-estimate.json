@@ -9,9 +9,9 @@
   "prompt": "How long is the silence the user hears?",
   "unit": "ms",
   "min": 0,
-  "max": 5000,
+  "max": 8000,
   "step": 50,
   "answer": 2400,
-  "tolerance": 0.04,
+  "tolerance": 0.015,
   "debrief": "600 + 250 + 1,400 + 150 = **2,400 ms**. The parts run one after another, so they add up.\n\nIn practice they are made to overlap: transcribe while the person is still talking, and begin speaking as soon as the first sentence of the answer is ready. That removes most of the 250 and a good part of the 1,400. And notice the largest item nobody thinks of: a quarter of the silence is just waiting to be sure."
 }

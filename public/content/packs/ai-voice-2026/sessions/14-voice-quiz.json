@@ -8,7 +8,7 @@
     "voice-for-agents",
     "voice-evals"
   ],
-  "intro": "Nine questions. A few follow the course's own final quiz.",
+  "intro": "Nine questions across all four topics.",
   "questions": [
     {
       "prompt": "What is the main trade between a cascade and a voice-to-voice model?",

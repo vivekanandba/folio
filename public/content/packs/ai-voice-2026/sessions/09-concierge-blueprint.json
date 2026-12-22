@@ -6,7 +6,7 @@
     "voice-architectures",
     "voice-for-agents"
   ],
-  "intro": "A quick front, a clever back, and nothing that lets the caller fall into silence.",
+  "intro": "A quick front, a clever back, and one way between them.",
   "briefing": "The **caller** talks only to the **voice layer**. It passes real questions to **your agent**, which uses the **knowledge base** and the **order system**. Every conversation is written to the **log**, which feeds the **evaluation**.",
   "parts": [
     {

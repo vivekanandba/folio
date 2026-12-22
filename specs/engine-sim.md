@@ -49,7 +49,8 @@
     embed it say so. *(sim-models: "retrieval")*
 11. `voiceTurn`: the share cut off falls exactly as exp(−wait ÷ 200 ms);
     silence is the longer of the gap before the first sound and any gap after
-    the bridge line; the bridge line never changes when the answer begins. The
+    the bridge line; the bridge line never changes when the answer is
+    ready (a short thought may be ready while the line is still being spoken). The
     figures are declared assumptions. *(sim-models: "voiceTurn")*
 12. **Time scale:** the engine seeds ~3 sim-seconds of history on mount — a
    model's teachable window must survive that (e.g. sipVsLump runs at 1s ≈ 3

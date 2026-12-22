@@ -15,7 +15,7 @@ Miss one, and voice and screen drift apart.
 ## Two rules that save the experience
 
 1. **Always end with speech.** If the agent's turn ends with a silent action, the user hears nothing and thinks it has crashed.
-2. **The app owns the state.** After each change it sends the full state, and the agent believes it over its own memory. Language models are poor at remembering a board after twelve moves.
+2. **The app owns the state.** After each change it sends the full state, and the agent believes it over its own memory. Language models are poor at keeping an exact state in mind over many turns.
 
 
 

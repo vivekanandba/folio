@@ -29,7 +29,7 @@ The hardest small problem in voice. Answer after too short a silence and you int
 
 *(A simplified model with assumed pauses and delays, not a measurement.)*
 
-> [!tip] The **bridge line**: before doing anything slow, say something short. *"Let me check that for you."* The answer takes just as long. The silence is gone.
+> [!tip] The **bridge line**: before doing anything slow, say something short. *"Let me check that for you."* The answer takes just as long. Most of the silence is gone.
 
 > [!more] What else is in the box
 > Microphone permission, echo removal, detecting speech, telling speakers apart, telephone lines, reconnecting, interruptions. Only one block of a voice system is about *your* product; the rest is plumbing, and that is why platforms for it exist.

@@ -454,6 +454,7 @@ test('turn-taking lab: exactly the waits its debrief gives, and never without th
   const lab = loadLab('ai-voice-2026/sessions/03-turn-lab.json')
   assert.ok(met(lab, run(lab.model, lab.params, 1), lab.params) < lab.goals.length)
   const waits = new Set<number>()
+  let longest = 0
   for (let wait = 100; wait <= 1500; wait += 50) {
     for (let llmMs = 200; llmMs <= 4000; llmMs += 100) {
       for (const bridge of [0, 1]) {
@@ -461,8 +462,10 @@ test('turn-taking lab: exactly the waits its debrief gives, and never without th
         if (met(lab, run(lab.model, p, 0.1), p) < lab.goals.length) continue
         assert.equal(bridge, 1)
         waits.add(wait)
+        longest = Math.max(longest, llmMs)
       }
     }
   }
   assert.deepEqual([...waits], [600, 650])
+  assert.equal(longest, 2300, 'the thinking time its debrief allows')
 })

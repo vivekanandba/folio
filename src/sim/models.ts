@@ -1284,13 +1284,13 @@ const voiceTurn: SimModel = {
     { key: 'bridge', label: 'Bridge line (0 off, 1 on)', min: 0, max: 1, step: 1, value: 0 },
   ],
   series: [
-    { key: 'cut', label: 'Callers cut off (%)', color: '#f4a26b' },
+    { key: 'cut', label: 'Turns cut off (%)', color: '#f4a26b' },
     { key: 'gap', label: 'Longest silence (tenths of a second)', color: '#4fd1c5' },
   ],
   readouts: [
-    { key: 'cutoff', label: 'Cut off mid-sentence', unit: '%', decimals: 1 },
+    { key: 'cutoff', label: 'Turns cut off', unit: '%', decimals: 1 },
     { key: 'silence', label: 'Longest silence', unit: 'ms', decimals: 0 },
-    { key: 'answerMs', label: 'Real answer begins', unit: 'ms', decimals: 0 },
+    { key: 'answerMs', label: 'Answer ready after', unit: 'ms', decimals: 0 },
   ],
   init() {
     const s = baseState()

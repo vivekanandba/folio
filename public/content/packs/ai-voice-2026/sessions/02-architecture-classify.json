@@ -54,9 +54,9 @@
     },
     {
       "id": "c6",
-      "text": "Give your existing, well-tested text agent a phone number",
+      "text": "Give your existing, well-tested text agent a phone number; callers expect a quick, natural conversation",
       "bucketId": "two"
     }
   ],
-  "debrief": "Two questions settle most cases. **Does a person wait for each reply?** If not, the cascade's delay costs nothing. **Does it need your data and rules?** If not, a voice-to-voice model on its own is the simplest thing that works. When both answers are yes, you need two agents."
+  "debrief": "Three questions settle most cases. **Must every word be controlled?** Then use a cascade, and work on its delay. **Does a person wait for each reply?** If not, the cascade's delay costs nothing. **Does it need your data and rules?** If not, a voice-to-voice model on its own is the simplest thing that works. When the last two are both yes, you need two agents."
 }
