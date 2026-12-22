@@ -13,7 +13,7 @@
     },
     {
       "title": "Way two: choose a query",
-      "body": "You write `most_expensive()`, `cheapest()`, `between(low, high)`. It chooses. It can't do what you didn't write."
+      "body": "You write `most_expensive()`, `cheapest()`, `between(low, high)`. It chooses. It can't do what you didn't write, as long as its arguments are bound and not pasted into the SQL."
     },
     {
       "title": "Start narrow",

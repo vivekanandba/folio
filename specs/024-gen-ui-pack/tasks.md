@@ -5,4 +5,4 @@
 - [x] 1. Concepts ×4, sessions ×10
 - [x] 2. Tests
 - [x] 3. Baselines
-- [ ] 4. Ship
+- [x] 4. Ship — with two sister packs in one PR, 2 review rounds before opening

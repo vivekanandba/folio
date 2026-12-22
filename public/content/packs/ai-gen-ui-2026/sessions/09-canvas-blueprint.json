@@ -113,5 +113,5 @@
       "label": "No side doors"
     }
   ],
-  "debrief": "Two wires are missing on purpose. **Agent → task list**: if the agent changed it behind the app's back, the screen and the truth could drift apart. Its changes arrive as events, and the app applies them. **Agent → delete**: whatever the prompt says, the only way there leads through the confirmation.\n\nThe board does not show who answers it, nor stop tasks being deleted one by one. It is an interface design, not a security system: the server must check the same rights again."
+  "debrief": "Two wires are missing on purpose. **Agent → task list**: if the agent changed it behind the app's back, the screen and the truth could drift apart. Its changes arrive as events, and the app applies them. **Agent → delete**: whatever the prompt says, the only way there leads through the confirmation.\n\nThe board does not show who answers the confirmation, nor stop tasks being deleted one by one. It is an interface design, not a security system: the server must check the same rights again."
 }

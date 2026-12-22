@@ -35,7 +35,7 @@
           {
             "label": "Miscopies a figure",
             "value": 4,
-            "note": "In the data: let the component fetch them by identifier."
+            "note": "In the data: let the component fetch it by identifier."
           },
           {
             "label": "Page breaks when a price is missing",

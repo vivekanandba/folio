@@ -9,7 +9,7 @@
 | The agent decides | Which component, with what data | How to arrange your blocks | Everything |
 | Looks | Exactly as designed | Consistent, not perfect | Anything, for better or worse |
 | Speed and reliability | Highest | Middle | Lowest |
-| Every new need costs | A new component | Usually nothing | No building, but the most generation time and tokens |
+| Every new need costs | A new component | Usually nothing | No building; if written on the spot, the most generation time and tokens |
 | Best for | The few screens everyone uses | The many that few people use | One-off and experimental |
 
 
