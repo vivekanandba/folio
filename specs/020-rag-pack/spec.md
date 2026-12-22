@@ -34,6 +34,10 @@ of the passage arrives, what it costs.
 - The SDK versions in the labs are old, so no framework code is quoted beyond
   Cypher patterns, which have not changed.
 
+- An estimate's tolerance is a share of its range and the slider starts
+  halfway, so an untouched slider could already be right. It was in three
+  shipped sessions. Fixed there, and a contract test now refuses it.
+
 ## Not in scope
 
 Fine-tuning and evaluation of models (a later pack).
@@ -46,4 +50,5 @@ Fine-tuning and evaluation of models (a later pack).
 - [x] The filings blueprint is winnable, and a manager tied to a chunk, a loose
       chunk or a loose manager fails *(blueprint.test.ts)*
 - [x] Drills for the pipeline and for retrieval *(generators.test.ts)*
+- [x] An untouched slider is never right, in any pack *(content-contract.test.ts)*
 - [x] Renders, plays and reads in both themes *(session-mount, e2e)*

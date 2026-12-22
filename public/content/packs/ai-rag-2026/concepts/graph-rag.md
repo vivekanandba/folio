@@ -27,7 +27,7 @@
 
 
 ```viz
-{"type": "annotated", "title": "Which search?", "prompt": "Tap each.", "points": [{"label": "Vector", "value": 3, "note": "Similar meaning. \"Which films are about love?\""}, {"label": "Full text", "value": 3, "note": "Similar spelling. \"royal bank\", even mistyped."}, {"label": "Pattern", "value": 4, "note": "Exact connections. \"Who owns shares in both of these?\""}, {"label": "Distance", "value": 2, "note": "Places. \"Which firms are within 10 km?\""}]}
+{"type": "annotated", "title": "Which search?", "prompt": "Tap each.", "points": [{"label": "Vector", "value": 3, "note": "Similar meaning. \"Which films are about love?\""}, {"label": "Full text", "value": 3, "note": "Matching words. \"royal bank\". A misspelt word needs fuzzy search."}, {"label": "Pattern", "value": 4, "note": "Exact connections. \"Who owns shares in both of these?\""}, {"label": "Distance", "value": 2, "note": "Places. \"Which firms are within 10 km?\""}]}
 ```
 
 ## Let the model write the query

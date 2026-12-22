@@ -109,7 +109,7 @@
         "A bigger graph"
       ],
       "answerIndex": 1,
-      "explanation": "In the course, one example with a distance query was enough for questions about other places too."
+      "explanation": "In the course, \"near Santa Clara\" failed until the prompt held one example of a distance query."
     },
     {
       "prompt": "Two sources, and questions keep going to the wrong one. Where do you look first?",

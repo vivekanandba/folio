@@ -13,7 +13,7 @@
     },
     {
       "title": "You cannot send it all",
-      "body": "Your documents may run to hundreds of millions of tokens. The model reads a few hundred thousand at best, and you pay for each. So: pick the few pages that matter for **this** question."
+      "body": "Your documents may run to hundreds of millions of tokens. The model reads a few hundred thousand, perhaps a million, and you pay for each. So: pick the few pages that matter for **this** question."
     },
     {
       "title": "Ingest: once",

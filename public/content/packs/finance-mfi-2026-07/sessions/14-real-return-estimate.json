@@ -9,7 +9,7 @@
   "prompt": "A fund returns 12% nominal while inflation runs at 6%. Estimate the approximate real (inflation-adjusted) return.",
   "unit": "%",
   "min": 0,
-  "max": 12,
+  "max": 15,
   "step": 0.1,
   "answer": 5.7,
   "tolerance": 0.1,

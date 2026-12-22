@@ -9,7 +9,7 @@
   "prompt": "If a ₹46 crore business compounded its value at ~25% a year for 20 years, roughly what would it be worth (₹ crore)?",
   "unit": "₹ cr",
   "min": 46,
-  "max": 8000,
+  "max": 12000,
   "step": 1,
   "answer": 3988,
   "tolerance": 0.08,

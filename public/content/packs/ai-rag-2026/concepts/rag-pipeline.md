@@ -20,7 +20,7 @@ An embedding model turns text into a long list of numbers, placed so that texts 
 
 ## Chunks
 
-Long text is cut into pieces of a set size with some **overlap**, so a sentence at a cut appears whole in at least one piece. Small chunks match a question precisely and say little. Large ones say more and match vaguely. [Better retrieval](#/pack/ai-rag-2026/concept/better-retrieval) is mostly about escaping that trade-off.
+Long text is cut into pieces of a set size with some **overlap**, so a sentence at a cut appears whole in at least one piece, as long as it is no longer than the overlap. Small chunks match a question precisely and say little. Large ones say more and match vaguely. [Better retrieval](#/pack/ai-rag-2026/concept/better-retrieval) is mostly about escaping that trade-off.
 
 > [!warn] Always embed the question with the **same model** that embedded the documents. Two models use two different maps, and distances between maps mean nothing.
 

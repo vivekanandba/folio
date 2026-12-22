@@ -18,7 +18,7 @@
         "type": "sim",
         "model": "retrieval",
         "title": "Widen the window",
-        "caption": "The passage is seven sentences long. Watch when it becomes whole, and what each extra sentence costs."
+        "caption": "The passage is seven sentences long. Watch when it becomes whole, and what each extra sentence costs. (A simplified model with made-up odds, not a measurement.)"
       }
     },
     {
@@ -31,7 +31,7 @@
     },
     {
       "title": "More is not better",
-      "body": "Every extra chunk costs tokens, and past some point it distracts the model. In the course's example groundedness was best at a window of 3, and lower at both 1 and 5."
+      "body": "Every extra chunk costs tokens, and past some point it distracts the model. On the one failing question the course follows, groundedness was best at a window of 3 and lower at 5."
     }
   ],
   "recap": "**Search small, read wide, keep few.**\n\n- Window: one sentence found, its surroundings read.\n- Auto-merge: many small hits become one passage.\n- Rerank: fetch 6, keep 2.\n- Both too little and too much context hurt."

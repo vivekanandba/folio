@@ -16,7 +16,7 @@
     {
       "id": "text",
       "label": "Full text",
-      "hint": "Similar spelling",
+      "hint": "Matching words",
       "tone": "warm"
     },
     {
@@ -45,7 +45,7 @@
     },
     {
       "id": "c3",
-      "text": "Find the firm called \"Palo Aalto Netwroks\", or something like it",
+      "text": "Find the firm called \"Palo Aalto Networks\", or something like it",
       "bucketId": "text"
     },
     {
@@ -69,5 +69,5 @@
       "bucketId": "geo"
     }
   ],
-  "debrief": "Meaning, spelling, connections, places. Real questions **chain** them: full text to find the misspelled company, distance to find its neighbours, a pattern to find who invests in those. Being able to do that in one query is the strongest argument for keeping it all in one graph."
+  "debrief": "Meaning, words, connections, places. Real questions **chain** them: full text to find the company by most of its name, distance to find its neighbours, a pattern to find who invests in those. Being able to do that in one query is the strongest argument for keeping it all in one graph."
 }

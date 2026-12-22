@@ -8,12 +8,12 @@
 
 Embed every sentence on its own, and store its neighbours beside it. Search matches one sharp sentence. Before the model reads it, swap in the whole window.
 
-How wide? In the course's example a window of 1 left the model guessing; 3 fixed it; 5 cost more tokens and groundedness slipped. **More context helps until it starts to distract.**
+How wide? On the one failing question the course follows, a window of 1 left the model guessing; 3 fixed it; 5 cost more tokens and groundedness slipped. **More context helps until it starts to distract.**
 
 
 
 ```viz
-{"type": "sim", "model": "retrieval", "title": "Tune the retriever", "caption": "The answer here is seven sentences in a row. Widen the window until it is whole. Search more candidates until it is found. Keep only the best to pay less."}
+{"type": "sim", "model": "retrieval", "title": "Tune the retriever", "caption": "The answer here is seven sentences in a row. Widen the window until it is whole. Search more candidates until it is found. Keep only the best two to pay less."}
 ```
 
 *(The machine is a simplified model with fixed odds, not a measurement.)*

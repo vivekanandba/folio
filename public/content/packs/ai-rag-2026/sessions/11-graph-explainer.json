@@ -38,9 +38,9 @@
             "note": "…(film)<-[:ACTED_IN]-(other)"
           },
           {
-            "label": "Films by their directors",
+            "label": "Their other films",
             "value": 3,
-            "note": "…and on. Each question adds an arrow to the picture."
+            "note": "…(other)-[:ACTED_IN]->(film2). Each question adds an arrow to the picture."
           }
         ]
       }

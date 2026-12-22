@@ -13,7 +13,7 @@
     },
     {
       "title": "Did it fetch the right pages?",
-      "body": "**Context relevance** compares the question with the chunks. Low? The model was handed the wrong book. Nothing you do to the prompt will help."
+      "body": "**Context relevance** compares the question with the chunks. Low? The model was handed the wrong book. No prompt puts the right page in front of it; at best it teaches the model to say \"I don't know\"."
     },
     {
       "title": "Did it stick to the pages?",
