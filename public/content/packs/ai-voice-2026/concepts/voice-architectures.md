@@ -24,7 +24,7 @@ The hardest small problem in voice. Answer after too short a silence and you int
 
 
 ```viz
-{"type": "sim", "model": "voiceTurn", "title": "Whose turn is it?", "caption": "Shorten the wait and count the people you cut off. Lengthen it and listen to the silence. Then switch on the short filler sentence."}
+{"type": "sim", "model": "voiceTurn", "title": "Whose turn is it?", "caption": "Shorten the wait and count the turns you cut off. Lengthen it and listen to the silence. Then switch on the short filler sentence."}
 ```
 
 *(A simplified model with assumed pauses and delays, not a measurement.)*

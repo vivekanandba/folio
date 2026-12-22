@@ -79,7 +79,8 @@ test('the drills listed above follow from the numbers in their prompts, and no s
       const numbers = (dr.prompt.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((x) => Number(x.replace(/,/g, '')))
       assert.ok(Math.abs(dr.answer - solve(numbers)) < 1e-9, `${dr.id}: "${dr.prompt}" → ${dr.answer}`)
       const start = (dr.min + dr.max) / 2
-      assert.ok(Math.abs(start - dr.answer) > 1e-9, `${dr.id}: the slider starts on ${dr.answer}`)
+      // 2.5 × tolerance is where partial credit ends (src/gauntlet/drill.ts).
+      assert.ok(Math.abs(start - dr.answer) / dr.answer > dr.tolerance * 2.5, `${dr.id}: untouched at ${start}, answer ${dr.answer}`)
     }
   }
   assert.deepEqual([...seen].sort(), Object.keys(FROM_PROMPT).sort(), 'every listed drill was minted')

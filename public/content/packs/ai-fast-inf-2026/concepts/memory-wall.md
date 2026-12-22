@@ -11,7 +11,7 @@ A model with 140 GB of weights, and memory that delivers 8 TB per second: 140 ÷
 
 
 ```viz
-{"type": "sim", "model": "llmServe", "title": "Haul the weights, do the maths", "caption": "Watch \"GPU doing math\" at batch size 1. Then raise the batch: the haul is shared, and each reader waits a little longer. This machine uses 1.5 TB/s memory.", "params": {"batch": 1}}
+{"type": "sim", "model": "llmServe", "title": "Haul the weights, do the maths", "caption": "Watch \"GPU doing math\" at batch size 1. Then raise the batch: the haul is shared, and each reader waits longer. This machine uses 1.5 TB/s memory.", "params": {"batch": 1}}
 ```
 
 ## Three ways out
