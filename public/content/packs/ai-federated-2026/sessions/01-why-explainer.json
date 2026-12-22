@@ -47,7 +47,7 @@
     },
     {
       "title": "You use it already",
-      "body": "Phone keyboards learn new words like this, from millions of people whose messages nobody read."
+      "body": "Phone keyboards learn like this, from millions of people whose messages were never collected."
     }
   ],
   "recap": "**Move the model, not the data.**\n\n- A missing class means 0% on it, with full confidence.\n- Reasons not to pool: law, trust, size, decency.\n- If the data may be pooled, pool it: that is simpler."

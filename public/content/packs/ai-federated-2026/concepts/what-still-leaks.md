@@ -27,7 +27,7 @@ The third is no theory: researchers have rebuilt recognisable faces from updates
 
 
 ```viz
-{"type": "annotated", "title": "Who must be trusted with what?", "prompt": "Each step adds protection. Tap them.", "points": [{"label": "Plain federated learning", "value": 2, "note": "The server sees every single update."}, {"label": "+ secure aggregation", "value": 3, "note": "The server sees only the sum. The finished model may still give something away."}, {"label": "+ differential privacy", "value": 4, "note": "Even the finished model reveals next to nothing about one person. Accuracy pays for it."}]}
+{"type": "annotated", "title": "Who must be trusted with what?", "prompt": "Each step adds protection. Tap them.", "points": [{"label": "Plain federated learning", "value": 2, "note": "The server sees every single update."}, {"label": "+ secure aggregation", "value": 3, "note": "The server sees only the sum. The finished model may still give something away."}, {"label": "+ differential privacy", "value": 4, "note": "With enough noise, even the finished model says little about any one person. Accuracy pays for it."}]}
 ```
 
 > [!warn] "We use federated learning, so it is private" is a wrong sentence. Ask: who sees the individual updates? Is anything clipped and noised? How much?

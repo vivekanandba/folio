@@ -1,12 +1,12 @@
 {
   "id": "leaky-test-detective",
   "kind": "detective",
-  "title": "98% in the lab, 60% outside",
+  "title": "95% in the lab, 60% outside",
   "conceptIds": [
     "measuring-accuracy",
     "making-training-data"
   ],
-  "intro": "After tuning, the model reaches 98% on the test. With real users it is right about 60% of the time.",
+  "intro": "After tuning, the model reaches 95% on the test. With real users it is right about 60% of the time.",
   "meterLabel": "Evidence of a leak",
   "facts": [
     {
@@ -35,7 +35,7 @@
       "signal": 4
     }
   ],
-  "question": "What does the 98% mean?",
+  "question": "What does the 95% mean?",
   "choices": [
     "The model is excellent and the users are asking badly",
     "It learnt the test questions, or close copies of them, by heart",

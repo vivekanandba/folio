@@ -25,4 +25,4 @@ A pack, `ai-llm-accuracy-2026`, AI hall: 4 concepts, 9 sessions:
 
 - [x] `loraShare` matches the closed form *(computes.test.ts)*
 - [x] Pack registers cleanly *(lint:content)* · renders and plays
-      *(session-mount)* · reads in both themes *(e2e)*
+      *(session-mount)* · every kind reads in both themes *(e2e, sampled)*

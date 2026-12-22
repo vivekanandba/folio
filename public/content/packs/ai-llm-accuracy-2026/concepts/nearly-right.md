@@ -17,11 +17,11 @@ The course's example is a model that writes database queries.
 {"type": "annotated", "title": "Which mistake is more dangerous?", "prompt": "Tap each result.", "points": [{"label": "Error message", "value": 1, "note": "Everybody sees that something is wrong."}, {"label": "Empty result", "value": 2, "note": "Suspicious. Someone will ask."}, {"label": "A plausible number", "value": 4, "note": "It goes into the presentation."}]}
 ```
 
-> [!warn] So count two figures separately: how many answers are **valid**, and how many are **correct**. In the course the base model had 55% valid and 30% correct. A single "success rate" of 55% would have hidden nearly half of the problem.
+> [!warn] So count two figures separately: how many answers are **valid**, and how many are **correct**. In the course the base model had 55% valid and 30% correct. A single "success rate" of 55% would have hidden more than a third of the failures: 25 of every 70.
 
 ## Tell it what it can't know
 
-Half of the improvement came free: put the **schema** in the prompt, with **examples of the values**. Not "SALARY: text", but "SALARY: text, e.g. $9,945,830; missing values are --". Nobody could guess that.
+The cheapest improvement is in the prompt: put the **schema** there, with **examples of the values**. In the course, taking the examples out made the answers measurably worse. Not "SALARY: text", but "SALARY: text, e.g. $9,945,830; missing values are --". Nobody could guess that.
 
 > [!more] Would a person get it right?
 > The best test of whether the model has a chance: give a careful colleague the same prompt and nothing else. If they would have to ask, so would the model, but it doesn't ask. It guesses.

@@ -58,5 +58,5 @@
       "bucketId": "dp"
     }
   ],
-  "debrief": "Three different attackers. A thief who wants everything: keep it at home. A server that is too curious: show it only the sum. Somebody holding the **finished model**: only noise helps, because at that point nothing is being sent any more.\n\nSecure aggregation doesn't protect the sum itself. That is why the two are used together."
+  "debrief": "Three different attackers. A thief who wants everything: keep it at home. A server that is too curious: show it only the sum. Somebody holding the **finished model**: only noise helps, because at that point nothing is being sent any more.\n\nSecure aggregation doesn't protect the sum itself. That is why the two are used together. (Noise added by each client would also blunt a curious server, at a higher cost in accuracy. Showing it only the sum is the direct answer.)"
 }

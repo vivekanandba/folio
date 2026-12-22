@@ -46,7 +46,7 @@
     },
     {
       "id": "noise",
-      "label": "Clipping and noise",
+      "label": "Noise",
       "max": 1
     },
     {
@@ -143,5 +143,5 @@
       "label": "No record and no single update goes anywhere else"
     }
   ],
-  "debrief": "Look at what the server is **not** connected to: no clinic, no record. It receives one noised sum.\n\nThis drawing simplifies in two ways. The shared model also travels back to the clinics, which would be a second set of arrows. And clipping has to happen for each update **before** they are added up, so in a real system the clinics do that part themselves."
+  "debrief": "Look at what the server is **not** connected to: no clinic, no record. It receives one noised sum.\n\nThis drawing simplifies in two ways. The shared model also travels back to the clinics, which would be a second set of arrows. And clipping is not drawn: it has to happen to each update **before** they are added up, so the clinics do it themselves."
 }

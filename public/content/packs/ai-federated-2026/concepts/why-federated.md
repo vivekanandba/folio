@@ -24,7 +24,7 @@ Zero, not "a bit worse". A model that has never seen a 7 cannot answer "7", and 
 ## Where it is used
 
 - **One company, many countries:** detecting money laundering without moving transactions across borders.
-- **One company, millions of devices:** a phone keyboard that learns new words from everybody and reads nobody's messages.
+- **One company, millions of devices:** a phone keyboard that learns from what everybody types without collecting the messages.
 - **Many organisations:** hospitals training one early-warning model together.
 
 > [!more] It isn't only about secrecy

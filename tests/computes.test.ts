@@ -66,6 +66,7 @@ test('loraShare and fedTraffic: closed forms', () => {
   close(COMPUTES.loraShare({ width: 4096, rank: 32 }), (262144 / 16777216) * 100)
   // The course's worked example: 53 MB, two clients, one round = 212 MB.
   close(COMPUTES.fedTraffic({ modelMB: 53, clients: 2, rounds: 1 }), 0.212)
+  close(COMPUTES.fedTraffic({ modelMB: 40, clients: 50, rounds: 25 }), 100)
 })
 
 test('tripTime: trips times one-way time', () => {
