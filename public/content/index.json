@@ -34,6 +34,10 @@
       "ai-agent-skills-2026::writing-a-skill"
     ],
     [
+      "ai-agent-skills-2026::what-is-a-skill",
+      "ai-tabular-2026::agent-and-model"
+    ],
+    [
       "ai-agent-skills-2026::writing-a-skill",
       "ai-gen-ui-2026::controlled-ui"
     ],
@@ -82,8 +86,28 @@
       "ai-agents-control-2026::how-much-agency"
     ],
     [
+      "ai-agents-control-2026::containing-code",
+      "ai-agents-improve-2026::guarding-the-borders"
+    ],
+    [
       "ai-agents-control-2026::seeing-what-happened",
       "ai-llm-accuracy-2026::measuring-accuracy"
+    ],
+    [
+      "ai-agents-improve-2026::cheapest-layer",
+      "ai-llm-accuracy-2026::when-to-tune"
+    ],
+    [
+      "ai-agents-improve-2026::four-loops",
+      "ai-agents-improve-2026::learning-from-runs"
+    ],
+    [
+      "ai-agents-improve-2026::guarding-the-borders",
+      "ai-agents-improve-2026::the-harness"
+    ],
+    [
+      "ai-agents-improve-2026::learning-from-runs",
+      "ai-rag-2026::knowledge-graphs"
     ],
     [
       "ai-claude-code-2026::cc-features-mcp",
@@ -100,6 +124,30 @@
     [
       "ai-claude-code-2026::cc-workflow",
       "ai-sdd-2026::feature-cycle"
+    ],
+    [
+      "ai-cloud-to-local-2026::running-locally",
+      "ai-vllm-inf-2026::quantization"
+    ],
+    [
+      "ai-code-review-2026::context-beats-model",
+      "ai-rag-2026::rag-pipeline"
+    ],
+    [
+      "ai-code-review-2026::measuring-a-reviewer",
+      "ai-tabular-2026::reading-predictions"
+    ],
+    [
+      "ai-code-review-2026::the-review-flow",
+      "ai-teamwork-2026::the-moved-bottleneck"
+    ],
+    [
+      "ai-device-memory-2026::memory-as-vectors",
+      "ai-rag-2026::rag-pipeline"
+    ],
+    [
+      "ai-device-memory-2026::near-is-not-same",
+      "ai-tabular-2026::reading-predictions"
     ],
     [
       "ai-fast-inf-2026::engineering-shifts",
@@ -164,6 +212,10 @@
     [
       "ai-mcp-2026::mcp-architecture",
       "ai-sdd-2026::sdd-anywhere"
+    ],
+    [
+      "ai-mcp-2026::mcp-architecture",
+      "ai-tabular-2026::agent-and-model"
     ],
     [
       "ai-mcp-2026::mcp-architecture",
@@ -248,6 +300,10 @@
     [
       "ai-sdd-2026::feature-cycle",
       "ai-teamwork-2026::team-and-workflow"
+    ],
+    [
+      "ai-tabular-2026::agent-and-model",
+      "ai-tabular-2026::tables-as-context"
     ],
     [
       "ai-tool-use-2026::calling-functions",

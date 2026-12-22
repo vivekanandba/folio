@@ -1,0 +1,61 @@
+{
+  "id": "who-does-classify",
+  "kind": "classify",
+  "title": "Large or small?",
+  "conceptIds": [
+    "big-and-small"
+  ],
+  "intro": "You have a strong, expensive model and a small, cheap one. Who gets which piece?",
+  "buckets": [
+    {
+      "id": "large",
+      "label": "The large one",
+      "hint": "Much is open; mistakes are costly",
+      "tone": "cool"
+    },
+    {
+      "id": "small",
+      "label": "The small one, with a clear note",
+      "hint": "Little is open, and it can be tested",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Divide the project into stages",
+      "bucketId": "large"
+    },
+    {
+      "id": "c2",
+      "text": "Decide how payments and orders fit together",
+      "bucketId": "large"
+    },
+    {
+      "id": "c3",
+      "text": "Read a change for security problems",
+      "bucketId": "large"
+    },
+    {
+      "id": "c4",
+      "text": "Find out why it fails only sometimes",
+      "bucketId": "large"
+    },
+    {
+      "id": "c5",
+      "text": "Create a form on the pattern of an existing one",
+      "bucketId": "small"
+    },
+    {
+      "id": "c6",
+      "text": "Write tests for ten given examples",
+      "bucketId": "small"
+    },
+    {
+      "id": "c7",
+      "text": "Rename a field in twelve named files",
+      "bucketId": "small"
+    }
+  ],
+  "debrief": "The question isn't \"important or unimportant?\" but **\"how much is left to decide?\"** and **\"will a test notice if it goes wrong?\"** Where both answers are favourable, the small one is enough.\n\nReading for security problems looks like routine and isn't: nobody notices what was overlooked."
+}

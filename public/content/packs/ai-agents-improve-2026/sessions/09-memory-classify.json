@@ -1,0 +1,78 @@
+{
+  "id": "memory-classify",
+  "kind": "classify",
+  "title": "What kind of memory?",
+  "conceptIds": [
+    "learning-from-runs"
+  ],
+  "intro": "An agent remembers eight things. Sort them.",
+  "buckets": [
+    {
+      "id": "work",
+      "label": "Working",
+      "hint": "This session",
+      "tone": "cool"
+    },
+    {
+      "id": "epi",
+      "label": "Episodic",
+      "hint": "What happened",
+      "tone": "warm"
+    },
+    {
+      "id": "sem",
+      "label": "Semantic",
+      "hint": "What is so",
+      "tone": "neutral"
+    },
+    {
+      "id": "proc",
+      "label": "Procedural",
+      "hint": "How it is done",
+      "tone": "cool"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "The error message from a moment ago",
+      "bucketId": "work"
+    },
+    {
+      "id": "c2",
+      "text": "The file it is editing right now",
+      "bucketId": "work"
+    },
+    {
+      "id": "c3",
+      "text": "\"On 3 March the deployment failed because of a missing key\"",
+      "bucketId": "epi"
+    },
+    {
+      "id": "c4",
+      "text": "\"Last week the customer rejected version two\"",
+      "bucketId": "epi"
+    },
+    {
+      "id": "c5",
+      "text": "\"This project runs on Postgres 16\"",
+      "bucketId": "sem"
+    },
+    {
+      "id": "c6",
+      "text": "\"The customer's head office is in Pune\"",
+      "bucketId": "sem"
+    },
+    {
+      "id": "c7",
+      "text": "\"First run the migration, then restart the service\"",
+      "bucketId": "proc"
+    },
+    {
+      "id": "c8",
+      "text": "\"To release: tag, build, check, announce\"",
+      "bucketId": "proc"
+    }
+  ],
+  "debrief": "Four test questions. Is it needed only **right now**? Working. Does it have a **date**? Episodic. Is it a statement about **how things are**? Semantic. Could you follow it as **steps**? Procedural.\n\nLearning often means turning one into another: from three episodes about failed deployments comes one procedure."
+}

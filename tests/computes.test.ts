@@ -61,6 +61,17 @@ test('answerTime: first token plus the flow', () => {
   close(COMPUTES.answerTime({ ttft: 0.5, tokens: 600, tps: 1200 }), 1)
 })
 
+test('passWithin, freshness, f1, flaggedReal: closed forms', () => {
+  close(COMPUTES.passWithin({ p: 50, tries: 3 }), 87.5)
+  close(COMPUTES.passWithin({ p: 40, tries: 1 }), 40)
+  close(COMPUTES.freshness({ days: 0, half: 7 }), 100)
+  close(COMPUTES.freshness({ days: 28, half: 7 }), 6.25)
+  close(COMPUTES.f1({ precision: 40, recall: 60 }), 48)
+  close(COMPUTES.f1({ precision: 0, recall: 0 }), 0)
+  close(COMPUTES.flaggedReal({ people: 1000, cases: 20, recall: 90, falseAlarm: 5 }), (18 / 67) * 100)
+  close(COMPUTES.flaggedReal({ people: 1000, cases: 0, recall: 0, falseAlarm: 0 }), 0)
+})
+
 test('loraShare and fedTraffic: closed forms', () => {
   // 4096² = 16,777,216 numbers; two 4096 × 32 strips = 262,144 → 1.5625%.
   close(COMPUTES.loraShare({ width: 4096, rank: 32 }), (262144 / 16777216) * 100)

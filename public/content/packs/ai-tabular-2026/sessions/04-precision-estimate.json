@@ -1,0 +1,17 @@
+{
+  "id": "precision-estimate",
+  "kind": "estimate",
+  "title": "How many are really ill?",
+  "conceptIds": [
+    "reading-predictions"
+  ],
+  "intro": "1,000 people are tested. 20 are ill. The test finds 90% of the ill, and wrongly flags 5% of the healthy.",
+  "prompt": "Of all those flagged, what percentage is really ill?",
+  "unit": "%",
+  "min": 0,
+  "max": 100,
+  "step": 0.5,
+  "answer": 26.9,
+  "tolerance": 0.03,
+  "debrief": "Ill and found: 0.9 × 20 = 18. Healthy and wrongly flagged: 0.05 × 980 = 49. Flagged altogether: 67. 18 ÷ 67 ≈ **27%**.\n\nSo nearly three in four alarms are false, though the test is \"90% sensitive\". It isn't the test's fault. The illness is rare, and 5% of a great many healthy people is more than 90% of a few ill ones. Before you trust an alarm, ask how common the thing is."
+}

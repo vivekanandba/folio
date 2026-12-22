@@ -1,0 +1,62 @@
+{
+  "id": "measure-explainer",
+  "kind": "explainer",
+  "title": "Louder isn't better",
+  "conceptIds": [
+    "measuring-a-reviewer"
+  ],
+  "intro": "Tool A reports 5 things, all real. Tool B reports 60, of which 10 are real. There were 12 faults.",
+  "steps": [
+    {
+      "title": "A: precise",
+      "body": "All 5 correct: precision 100%. Found 5 of 12: recall 42%."
+    },
+    {
+      "title": "B: thorough",
+      "body": "10 of 60 correct: precision 17%. Found 10 of 12: recall 83%."
+    },
+    {
+      "title": "One figure for both",
+      "body": "F1 for A: 59%. For B: 28%. Something that is weak on one side can't make up for it on the other.",
+      "viz": {
+        "type": "what-if",
+        "title": "Try A and B",
+        "compute": "f1",
+        "inputs": [
+          {
+            "key": "precision",
+            "label": "Precision",
+            "min": 1,
+            "max": 100,
+            "step": 1,
+            "value": 100,
+            "unit": "%"
+          },
+          {
+            "key": "recall",
+            "label": "Recall",
+            "min": 1,
+            "max": 100,
+            "step": 1,
+            "value": 42,
+            "unit": "%"
+          }
+        ],
+        "output": {
+          "label": "F1",
+          "unit": "%",
+          "decimals": 0
+        }
+      }
+    },
+    {
+      "title": "And yet",
+      "body": "On your own machine you might prefer B: skim 50 false alarms to find 5 more faults. In front of the whole team, never."
+    },
+    {
+      "title": "Your own cases count",
+      "body": "Take old changes whose faults you know today. Then nobody has to argue."
+    }
+  ],
+  "recap": "**Precision and recall, and where the reviewer stands.**\n\n- Alone: better thorough. Before others: precise. As a gate: certain.\n- F1 is high only if both are.\n- False alarms use up trust.\n- Test with old changes whose faults are known."
+}

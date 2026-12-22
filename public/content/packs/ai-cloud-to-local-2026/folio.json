@@ -1,0 +1,37 @@
+{
+  "id": "ai-cloud-to-local-2026",
+  "title": "Cloud to Local — Choosing Your Coding Setup",
+  "subject": "ai-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'AI Coding Workflows: From Cloud to Local' (DeepLearning.AI × JetBrains). Figures are from single runs of one small project. Not affiliated; for personal revision only.",
+  "summary": "Which agent, which model, whose computer? Three choices most people never make, because the tool made them already. What each one costs, and how to cut work so that a small model can do it.",
+  "tags": [
+    "coding-agents",
+    "local-llm",
+    "subagents",
+    "model-routing",
+    "privacy",
+    "cost",
+    "open-models"
+  ],
+  "concepts": [
+    "three-choices",
+    "big-and-small",
+    "running-locally",
+    "shaping-work"
+  ],
+  "sessions": [
+    "01-choices-explainer.json",
+    "02-dial-classify.json",
+    "03-small-explainer.json",
+    "04-split-estimate.json",
+    "05-who-does-classify.json",
+    "06-local-explainer.json",
+    "07-fits-estimate.json",
+    "08-shape-explainer.json",
+    "09-spec-gone-detective.json",
+    "10-stage-sequence.json",
+    "11-local-quiz.json"
+  ]
+}

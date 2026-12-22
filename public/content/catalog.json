@@ -111,6 +111,26 @@
     {
       "id": "ai-agents-control-2026",
       "path": "packs/ai-agents-control-2026"
+    },
+    {
+      "id": "ai-agents-improve-2026",
+      "path": "packs/ai-agents-improve-2026"
+    },
+    {
+      "id": "ai-device-memory-2026",
+      "path": "packs/ai-device-memory-2026"
+    },
+    {
+      "id": "ai-tabular-2026",
+      "path": "packs/ai-tabular-2026"
+    },
+    {
+      "id": "ai-code-review-2026",
+      "path": "packs/ai-code-review-2026"
+    },
+    {
+      "id": "ai-cloud-to-local-2026",
+      "path": "packs/ai-cloud-to-local-2026"
     }
   ]
 }

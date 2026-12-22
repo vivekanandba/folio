@@ -408,6 +408,114 @@ const TEMPLATES: Record<string, Template[]> = {
     },
   ],
 
+  // ——— Agents that improve, memory, tables, review, local ———
+  'ai-agents-improve-2026::four-loops': [
+    {
+      id: 'ag-attempts',
+      make(rand) {
+        const p = pick(rand, [30, 40, 50, 60, 70])
+        const tries = pick(rand, [2, 3, 4])
+        const answer = COMPUTES.passWithin({ p, tries })
+        return {
+          id: 'ag-attempts',
+          prompt: `An agent passes its check ${p}% of the time, and each new attempt has the same chance, independent of the last. With ${tries} attempts allowed, what percentage of tasks passes in the end?`,
+          unit: '%',
+          min: 0,
+          max: 100,
+          step: 0.5,
+          answer,
+          tolerance: 0.03,
+          debrief: `${tries === 2 ? 'Both' : `All ${tries}`} fail with a chance of ${(1 - p / 100).toFixed(1)}^${tries}, so **${answer.toFixed(1)}%** pass. Each further attempt adds less than the one before. If a task is simply too hard, no number of attempts helps.`,
+        }
+      },
+    },
+  ],
+  'ai-device-memory-2026::teach-and-forget': [
+    {
+      id: 'dm-fresh',
+      make(rand) {
+        const half = pick(rand, [5, 7, 10, 14, 30])
+        const halvings = pick(rand, [1, 2, 3])
+        const answer = COMPUTES.freshness({ days: half * halvings, half })
+        return {
+          id: 'dm-fresh',
+          prompt: `A memory loses half its freshness every ${half} days. It started at 100%. How fresh is it after ${half * halvings} days?`,
+          unit: '%',
+          min: 0,
+          max: 100,
+          step: 0.5,
+          answer,
+          tolerance: 0.04,
+          debrief: `${half * halvings} ÷ ${half} = ${halvings} half-${halvings === 1 ? 'life' : 'lives'}: **${answer}%** is left. Freshness should decide between similar memories, not hide the only one that fits.`,
+        }
+      },
+    },
+  ],
+  'ai-tabular-2026::reading-predictions': [
+    {
+      id: 'tb-precision',
+      make(rand) {
+        const cases = pick(rand, [10, 20, 50, 100])
+        const recall = pick(rand, [80, 90])
+        const falseAlarm = pick(rand, [2, 5, 10])
+        const answer = COMPUTES.flaggedReal({ people: 1000, cases, recall, falseAlarm })
+        return {
+          id: 'tb-precision',
+          prompt: `1,000 people are tested and ${cases} of them are ill. The test finds ${recall}% of the ill and wrongly flags ${falseAlarm}% of the healthy. What percentage of those flagged is really ill?`,
+          unit: '%',
+          min: 0,
+          max: 100,
+          step: 0.5,
+          answer,
+          tolerance: 0.05,
+          debrief: `Rightly flagged: ${((recall * cases) / 100).toFixed(0)}. Wrongly flagged: ${((falseAlarm * (1000 - cases)) / 100).toFixed(1)}. So **${answer.toFixed(0)}%** of the flagged are ill. The rarer the illness, the more of the alarms are false, with the very same test.`,
+        }
+      },
+    },
+  ],
+  'ai-code-review-2026::measuring-a-reviewer': [
+    {
+      id: 'cr-f1',
+      make(rand) {
+        const p = pick(rand, [10, 20, 30, 40, 50, 60])
+        const r = pick(rand, [40, 60, 80, 90, 100])
+        const answer = COMPUTES.f1({ precision: p, recall: r })
+        return {
+          id: 'cr-f1',
+          prompt: `A reviewer has a precision of ${p}% and a recall of ${r}%. What is its F1, in per cent?`,
+          unit: '%',
+          min: 0,
+          max: 100,
+          step: 0.5,
+          answer,
+          tolerance: 0.04,
+          debrief: `2 × ${p} × ${r} ÷ (${p} + ${r}) = **${answer.toFixed(1)}%**; the ordinary average would be ${(p + r) / 2}. The further apart the two are, the more F1 leans towards the smaller.`,
+        }
+      },
+    },
+  ],
+  'ai-cloud-to-local-2026::running-locally': [
+    {
+      id: 'cl-fits',
+      make(rand) {
+        const paramsB = pick(rand, [4, 8, 12, 20, 27, 32])
+        const bits = pick(rand, [4, 6, 8])
+        const answer = COMPUTES.modelMemory({ paramsB, bits })
+        return {
+          id: 'cl-fits',
+          prompt: `You want to run a model with ${paramsB} billion parameters on your laptop, at ${bits} bits each. How many GB do the weights alone take?`,
+          unit: 'GB',
+          min: 0,
+          max: answer * pick(rand, [3, 4, 5, 6]),
+          step: 0.5,
+          answer,
+          tolerance: 0.05,
+          debrief: `${paramsB} × ${bits} ÷ 8 = **${answer} GB**. Then come the conversation and everything else that is running, so leave a good part of the memory free.`,
+        }
+      },
+    },
+  ],
+
   // ——— Mutual Fund Insight ———
   'finance-mfi-2026-07::expense-ratio-ter': [
     {

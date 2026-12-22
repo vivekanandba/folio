@@ -59,6 +59,16 @@ export function labelPolicy(scale: number): { hallTitle: boolean; conceptNames: 
   return { hallTitle: near, conceptNames: near }
 }
 
+/**
+ * A hall's name from far away: "HALL 07", or "07" once the words would be
+ * wider than the narrowest hall. All halls change together, so a number never
+ * looks like another kind of thing. With 33 halls a 360px screen shows the
+ * whole museum so small that "HALL 01" ran into "HALL 02" (specs/031).
+ */
+export function farPlaque(num: string, wordWidth: number, room: number): string {
+  return wordWidth <= room ? `HALL ${num}` : num
+}
+
 /** Text sizes on screen at a zoom: a floor so names stay legible zoomed out. */
 const plaquePx = (scale: number): number => Math.max(10, 11 * scale)
 const labelPx = (scale: number): number => Math.max(9, 11 * scale)
@@ -268,8 +278,8 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
     ox = v.ox
     oy = v.oy
   }
-  /** Zooming out stops at the whole museum: further out, even the "HALL nn"
-   *  numbers are wider than the halls they name (review of PR #87). */
+  /** Zooming out stops at the whole museum: further out there is nothing more
+   *  to see. */
   const minScale = (): number => Math.min(0.3, fitView().scale)
 
   /** Fly the view to one hall — the phone way to walk the museum. */
@@ -328,6 +338,10 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
     // hall rings + plaques
     const cw = canvas.width / dpr
     const names = labelPolicy(scale)
+    // On-screen width every hall has to itself, on both sides of its centre.
+    const room = Math.min(...halls.map((h) => 2 * Math.min(h.foot.left, h.foot.right))) * scale
+    ctx.font = plaqueFont(plaquePx(scale))
+    const wordWidth = ctx.measureText('HALL 00').width
     for (const hall of halls) {
       // Each hall's region in its subject's colour: a faint wash and a ring.
       ctx.beginPath()
@@ -349,7 +363,7 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
       // caption someone else's lamps). A titled plaque is never nudged: its
       // place is part of the hall's footprint, and moving it would carry it
       // onto a neighbour's names (review of PR #87).
-      const plaque = names.hallTitle ? hall.lines : [`HALL ${hall.num}`]
+      const plaque = names.hallTitle ? hall.lines : [farPlaque(hall.num, wordWidth, room)]
       let tw = 0
       for (const line of plaque) tw = Math.max(tw, ctx.measureText(line).width)
       const anchorX = sx(hall.x)

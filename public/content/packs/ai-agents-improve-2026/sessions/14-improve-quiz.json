@@ -1,0 +1,125 @@
+{
+  "id": "improve-quiz",
+  "kind": "quiz",
+  "title": "Agents that improve — check what stuck",
+  "conceptIds": [
+    "the-harness",
+    "guarding-the-borders",
+    "four-loops",
+    "learning-from-runs",
+    "cheapest-layer"
+  ],
+  "intro": "Ten questions across all five topics.",
+  "questions": [
+    {
+      "prompt": "What does the harness do that the model doesn't?",
+      "choices": [
+        "It has the ideas",
+        "It runs the tools, keeps the record and stops the loop",
+        "It words the answer",
+        "It chooses the next step"
+      ],
+      "answerIndex": 1,
+      "explanation": "The model decides. Everything that has to happen reliably is done by the code around it."
+    },
+    {
+      "prompt": "What is the simplest way to make sure an agent never deletes a file?",
+      "choices": [
+        "Ask it not to",
+        "Don't give it a tool for deleting",
+        "Use a better model",
+        "Check afterwards"
+      ],
+      "answerIndex": 1,
+      "explanation": "What it can't call, it can't do."
+    },
+    {
+      "prompt": "A key is hidden in ordinary meeting notes. Which check finds it?",
+      "choices": [
+        "The one that looks at the file name",
+        "The one that looks at the content after reading",
+        "Neither",
+        "The one before the user's question"
+      ],
+      "answerIndex": 1,
+      "explanation": "The name is harmless. Only the content gives it away."
+    },
+    {
+      "prompt": "What makes a grader's feedback useful?",
+      "choices": [
+        "It is polite",
+        "It says exactly what is missing",
+        "It is long",
+        "It gives a mark out of ten"
+      ],
+      "answerIndex": 1,
+      "explanation": "The next attempt needs something it can act on."
+    },
+    {
+      "prompt": "The grader sends back nearly every first attempt with the same remark. What is that a case for?",
+      "choices": [
+        "More attempts",
+        "The learning loop: put the remark into the instructions",
+        "A different grader",
+        "Fewer criteria"
+      ],
+      "answerIndex": 1,
+      "explanation": "One change instead of a repair every time."
+    },
+    {
+      "prompt": "Why must a person approve what an agent has \"learnt\"?",
+      "choices": [
+        "Out of politeness",
+        "It will apply to every matching task from then on, mistakes included",
+        "Models can't write",
+        "Because of the cost"
+      ],
+      "answerIndex": 1,
+      "explanation": "And because foreign text in the traces may have planted something."
+    },
+    {
+      "prompt": "\"Tests here run with make test\" is what kind of memory?",
+      "choices": [
+        "Working",
+        "Episodic",
+        "Procedural",
+        "None"
+      ],
+      "answerIndex": 2,
+      "explanation": "It says how something is done."
+    },
+    {
+      "prompt": "Two files are always changed together but share no word. What finds the second one?",
+      "choices": [
+        "Word search",
+        "A graph with an edge for \"changed together\"",
+        "A longer prompt",
+        "A larger model"
+      ],
+      "answerIndex": 1,
+      "explanation": "The connection is in the history, not in the text."
+    },
+    {
+      "prompt": "Right documents, right instructions, still the wrong tone. Which layer is left?",
+      "choices": [
+        "Instructions",
+        "Retrieval",
+        "The model's weights",
+        "None"
+      ],
+      "answerIndex": 2,
+      "explanation": "The most expensive one, and for manner a legitimate one."
+    },
+    {
+      "prompt": "Why are weights a poor place for facts?",
+      "choices": [
+        "They are too small",
+        "Facts there can't be looked up, corrected or deleted",
+        "It is forbidden",
+        "Facts are too long"
+      ],
+      "answerIndex": 1,
+      "explanation": "What changes belongs where you can change it."
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "needs-context-classify",
+  "kind": "classify",
+  "title": "Visible in the change alone?",
+  "conceptIds": [
+    "context-beats-model"
+  ],
+  "intro": "Which faults can be seen from the changed lines, and which need more?",
+  "buckets": [
+    {
+      "id": "diff",
+      "label": "The change is enough",
+      "hint": "You can see it there",
+      "tone": "cool"
+    },
+    {
+      "id": "more",
+      "label": "Needs context",
+      "hint": "Ticket, conventions or other code",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "A password in plain text",
+      "bucketId": "diff"
+    },
+    {
+      "id": "c2",
+      "text": "A loop that never ends",
+      "bucketId": "diff"
+    },
+    {
+      "id": "c3",
+      "text": "User input pasted into an SQL query",
+      "bucketId": "diff"
+    },
+    {
+      "id": "c4",
+      "text": "The login check that all other endpoints have is missing",
+      "bucketId": "more"
+    },
+    {
+      "id": "c5",
+      "text": "The ticket demands an error 409, the code returns 200",
+      "bucketId": "more"
+    },
+    {
+      "id": "c6",
+      "text": "Another service still reads the field that was removed here",
+      "bucketId": "more"
+    },
+    {
+      "id": "c7",
+      "text": "There is already a function for this in another folder",
+      "bucketId": "more"
+    }
+  ],
+  "debrief": "Much of the first group can be found by ordinary tools, without AI. The second group is what you want a clever reviewer for, and it is precisely the one it can't find if you show it nothing but the change.\n\nNotice how many of them have to do with something that is **not there**."
+}

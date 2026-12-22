@@ -1,0 +1,54 @@
+{
+  "id": "loops-explainer",
+  "kind": "explainer",
+  "title": "Three loops round the loop",
+  "conceptIds": [
+    "four-loops"
+  ],
+  "intro": "Your agent analyses requirements. Quite well. Usually.",
+  "steps": [
+    {
+      "title": "\"Done\" isn't \"good\"",
+      "body": "The agent stops when it thinks it is finished. Let somebody else look: a **grader** with three clear questions."
+    },
+    {
+      "title": "Send it back, with reasons",
+      "body": "\"Say for each open point what would settle it.\" The second attempt is better, because it knows what is missing."
+    },
+    {
+      "title": "Don't wait to be called",
+      "body": "A new ticket starts the run. The result is waiting as a comment before anyone has asked."
+    },
+    {
+      "title": "The same remark again?",
+      "body": "If the grader writes the same thing four times out of five, the fault isn't in the documents. Change the instructions once.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which loop helps?",
+        "prompt": "Tap each problem.",
+        "points": [
+          {
+            "label": "This report is missing a section",
+            "value": 2,
+            "note": "Verification."
+          },
+          {
+            "label": "Nobody uses the agent",
+            "value": 3,
+            "note": "Events: put it where the work is."
+          },
+          {
+            "label": "Every report is missing the same section",
+            "value": 4,
+            "note": "Learning: change the instructions."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Limits everywhere",
+      "body": "Three rounds, not thirty. Otherwise two models argue at your expense."
+    }
+  ],
+  "recap": "**Act, check, trigger, learn.**\n\n- Criteria with yes or no, feedback you can act on.\n- Events bring the agent to the work.\n- Verification repairs one result; learning repairs the agent.\n- Every loop needs a limit."
+}

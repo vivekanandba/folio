@@ -1,0 +1,78 @@
+{
+  "id": "four-goals-classify",
+  "kind": "classify",
+  "title": "What is this remark about?",
+  "conceptIds": [
+    "what-review-is-for"
+  ],
+  "intro": "Eight remarks from a review. Which of the four goals does each serve?",
+  "buckets": [
+    {
+      "id": "correct",
+      "label": "Correct",
+      "hint": "Does it do the right thing?",
+      "tone": "cool"
+    },
+    {
+      "id": "clear",
+      "label": "Understandable",
+      "hint": "Can the next person change it?",
+      "tone": "warm"
+    },
+    {
+      "id": "share",
+      "label": "Knowledge",
+      "hint": "Does the team learn something?",
+      "tone": "neutral"
+    },
+    {
+      "id": "risk",
+      "label": "Risk",
+      "hint": "Could it do harm?",
+      "tone": "cool"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "\"For old orders this field is empty, and then it crashes\"",
+      "bucketId": "correct"
+    },
+    {
+      "id": "c2",
+      "text": "\"This counts from 1, but the list begins at 0\"",
+      "bucketId": "correct"
+    },
+    {
+      "id": "c3",
+      "text": "\"Please split this 500-line file\"",
+      "bucketId": "clear"
+    },
+    {
+      "id": "c4",
+      "text": "\"What does `tmp2` mean?\"",
+      "bucketId": "clear"
+    },
+    {
+      "id": "c5",
+      "text": "\"We have a helper for that, look in utils/dates. Useful for the others too\"",
+      "bucketId": "share"
+    },
+    {
+      "id": "c6",
+      "text": "\"Good solution! Let's put it in the guidelines\"",
+      "bucketId": "share"
+    },
+    {
+      "id": "c7",
+      "text": "\"Anyone can call this address without logging in\"",
+      "bucketId": "risk"
+    },
+    {
+      "id": "c8",
+      "text": "\"The key is in the source code\"",
+      "bucketId": "risk"
+    }
+  ],
+  "debrief": "Good reviews contain all four. If you only ever read the first and the last kind, something is missing: praise and explanations are how a team arrives at a shared style.\n\nThe third kind is also the one a machine reviewer does worst, unless you have written down what your team already knows."
+}

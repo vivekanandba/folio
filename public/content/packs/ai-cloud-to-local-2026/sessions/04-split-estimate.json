@@ -1,0 +1,17 @@
+{
+  "id": "split-estimate",
+  "kind": "estimate",
+  "title": "What does it save?",
+  "conceptIds": [
+    "big-and-small"
+  ],
+  "intro": "A task costs $1.00 if the large model does everything. Divided up, planning and checking by the large model cost $0.35, and the small ones cost $0.15. One time in four the small ones fail; then the large one does the whole task again for $1.00.",
+  "prompt": "What does a task cost on average when it is divided up, in cents?",
+  "unit": "cents",
+  "min": 0,
+  "max": 200,
+  "step": 1,
+  "answer": 75,
+  "tolerance": 0.02,
+  "debrief": "35 + 15 = 50 cents always, plus a quarter of the time another 100 cents: 50 + 25 = **75 cents**.\n\nSo you save a quarter, not half. And at a failure rate of one in two the saving would be gone: 50 + 50 = 100. The quality of the hand-over determines whether dividing pays, because it determines how often it fails."
+}

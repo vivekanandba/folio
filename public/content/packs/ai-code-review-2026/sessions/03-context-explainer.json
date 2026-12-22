@@ -1,0 +1,54 @@
+{
+  "id": "context-explainer",
+  "kind": "explainer",
+  "title": "What isn't in the change",
+  "conceptIds": [
+    "context-beats-model"
+  ],
+  "intro": "Twelve new lines. Clean, tested, wrong.",
+  "steps": [
+    {
+      "title": "Nothing to see",
+      "body": "A new address in your interface. It reads, saves, answers."
+    },
+    {
+      "title": "All the others check the login",
+      "body": "This one doesn't. In the twelve lines there is no fault. The fault is the **missing** thirteenth."
+    },
+    {
+      "title": "Show it the neighbours",
+      "body": "With two similar endpoints beside it, the gap is obvious. To a machine too."
+    },
+    {
+      "title": "And the ticket",
+      "body": "\"Must be refused while under review.\" Only with that sentence is the behaviour wrong."
+    },
+    {
+      "title": "But not everything",
+      "body": "The whole code base would bury the important part. The most relevant few pieces are enough.",
+      "viz": {
+        "type": "annotated",
+        "title": "What do you give it?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Only the change",
+            "value": 1,
+            "note": "It sees what is wrong in the lines, not what is missing."
+          },
+          {
+            "label": "The change, the ticket, similar places",
+            "value": 4,
+            "note": "It sees gaps."
+          },
+          {
+            "label": "The whole repository",
+            "value": 2,
+            "note": "It sees a haystack."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Many faults are gaps, and gaps need something to compare with.**\n\n- Ticket, conventions, affected code.\n- Select; don't pour everything in.\n- Better context can be worth more than a better model.\n- Unwritten rules can't be checked."
+}

@@ -36,6 +36,11 @@ test('zoomed out: halls by number only, and no concept names', () => {
   }
 })
 
+test('from far away a hall is "HALL 07" where the words fit, and "07" where they do not', () => {
+  assert.equal(floor.farPlaque('07', 42, 42), 'HALL 07')
+  assert.equal(floor.farPlaque('07', 42, 41.9), '07')
+})
+
 test('zoomed in: hall titles and concept names', () => {
   for (const scale of [0.75, 1, 2.2, 3.5]) {
     assert.deepEqual(floor.labelPolicy(scale), { hallTitle: true, conceptNames: true }, `at ${scale}`)

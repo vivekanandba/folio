@@ -1,0 +1,54 @@
+{
+  "id": "small-explainer",
+  "kind": "explainer",
+  "title": "The architect and the bricklayers",
+  "conceptIds": [
+    "big-and-small"
+  ],
+  "intro": "Your best model spends most of its time on dull work. At the highest price.",
+  "steps": [
+    {
+      "title": "Divide by difficulty",
+      "body": "Think, plan, check: large. Carry out: small."
+    },
+    {
+      "title": "The note decides",
+      "body": "\"Build the page\" leaves a hundred questions open. The large model answers them itself. The small one guesses."
+    },
+    {
+      "title": "So be exact",
+      "body": "Task, files, details, example, test."
+    },
+    {
+      "title": "It isn't free",
+      "body": "The large one now writes notes and checks. In one of the course's runs it was a fifth cheaper and clearly slower; in another, the large one alone was cheaper.",
+      "viz": {
+        "type": "annotated",
+        "title": "Worth dividing?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "Rename a variable",
+            "value": 1,
+            "note": "No. The note is longer than the work."
+          },
+          {
+            "label": "Twelve similar forms",
+            "value": 4,
+            "note": "Yes. One note, twelve times."
+          },
+          {
+            "label": "A tricky algorithm",
+            "value": 1,
+            "note": "No. Let the large one do it."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Check, don't trust",
+      "body": "Tests first, then a look by the large model, then yours."
+    }
+  ],
+  "recap": "**Large models plan and check; small ones carry out.**\n\n- The smaller the model, the more exact the note.\n- Dividing costs coordination.\n- Failed cheap attempts are expensive.\n- Fresh helpers keep the main conversation clear."
+}

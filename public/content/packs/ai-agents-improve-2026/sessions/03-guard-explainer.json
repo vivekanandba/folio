@@ -1,0 +1,54 @@
+{
+  "id": "guard-explainer",
+  "kind": "explainer",
+  "title": "Where do you put the guard?",
+  "conceptIds": [
+    "guarding-the-borders"
+  ],
+  "intro": "Your agent reads files and sends their contents to a model somewhere on the internet.",
+  "steps": [
+    {
+      "title": "The danger is quiet",
+      "body": "It doesn't delete anything. It reads a file with a password in it, and off it goes."
+    },
+    {
+      "title": "Look at the arrows",
+      "body": "User to code, code to tool, tool to code, code to model, and back. At each arrow you can check."
+    },
+    {
+      "title": "Two different checks",
+      "body": "Before reading: is the **name** suspicious? After reading: does the **content** look like a key?"
+    },
+    {
+      "title": "Three reactions",
+      "body": "Refuse. Blank out. Ask. The more often it will be a false alarm, the gentler.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which reaction?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "File called server.key",
+            "value": 4,
+            "note": "Refuse."
+          },
+          {
+            "label": "\"sk-…\" in the middle of notes",
+            "value": 3,
+            "note": "Blank out and carry on."
+          },
+          {
+            "label": "Contract to be moved to \"Confidential\"",
+            "value": 2,
+            "note": "Ask."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Not wiser, but safer",
+      "body": "The agent is still wrong as often as before. It just can't do certain things any more."
+    }
+  ],
+  "recap": "**Predictable checks at every border.**\n\n- Before and after: names and contents.\n- Refuse, blank out, or ask a person.\n- Tell the model why, or it tries again.\n- Little access first, checks on top."
+}

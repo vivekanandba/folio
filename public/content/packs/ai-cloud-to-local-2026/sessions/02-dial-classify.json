@@ -1,0 +1,67 @@
+{
+  "id": "dial-classify",
+  "kind": "classify",
+  "title": "Which dial?",
+  "conceptIds": [
+    "three-choices"
+  ],
+  "intro": "Seven wishes from a team. What has to change to fulfil each?",
+  "buckets": [
+    {
+      "id": "agent",
+      "label": "The agent",
+      "hint": "How work is done, what is allowed",
+      "tone": "cool"
+    },
+    {
+      "id": "model",
+      "label": "The model",
+      "hint": "How well it thinks, what it costs",
+      "tone": "warm"
+    },
+    {
+      "id": "place",
+      "label": "The place",
+      "hint": "Whose computer",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "\"It should ask before it runs a command\"",
+      "bucketId": "agent"
+    },
+    {
+      "id": "c2",
+      "text": "\"We want to define helpers of our own\"",
+      "bucketId": "agent"
+    },
+    {
+      "id": "c3",
+      "text": "\"It doesn't understand our complicated algorithm\"",
+      "bucketId": "model"
+    },
+    {
+      "id": "c4",
+      "text": "\"For renaming things, we don't need the most expensive one\"",
+      "bucketId": "model"
+    },
+    {
+      "id": "c5",
+      "text": "\"The customer forbids code from leaving the country\"",
+      "bucketId": "place"
+    },
+    {
+      "id": "c6",
+      "text": "\"I want to work on the train without a connection\"",
+      "bucketId": "place"
+    },
+    {
+      "id": "c7",
+      "text": "\"No outside provider may see our plans\"",
+      "bucketId": "place"
+    }
+  ],
+  "debrief": "Privacy depends first on the **place** (and on what the agent may send), and not on whether a model is called \"open\". An open model at an outside provider sees your code just the same.\n\nAnd the wish to work on the train has consequences for the model: only one that fits on the laptop comes into question. The dials can be turned separately, but not entirely without regard for one another."
+}

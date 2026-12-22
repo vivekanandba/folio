@@ -1,0 +1,43 @@
+{
+  "id": "ai-agents-improve-2026",
+  "title": "Agents That Improve — Harness, Loops, Learning",
+  "subject": "ai-engineering",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from three DeepLearning.AI courses: 'Agent Harness Engineering' (OpenWorker), 'Loop Engineering with LangChain Deep Agents' and 'Building Adaptive AI Agents' (Oracle). Not affiliated; for personal revision only.",
+  "summary": "The code around the model, and the loops around the code: guarding the borders, checking the work, starting at the right moment, and carrying what was learnt into tomorrow.",
+  "tags": [
+    "ai-agents",
+    "harness",
+    "guardrails",
+    "verification",
+    "memory",
+    "continual-learning",
+    "skills",
+    "code-graph",
+    "lora"
+  ],
+  "concepts": [
+    "the-harness",
+    "guarding-the-borders",
+    "four-loops",
+    "learning-from-runs",
+    "cheapest-layer"
+  ],
+  "sessions": [
+    "01-harness-explainer.json",
+    "02-model-or-harness-classify.json",
+    "03-guard-explainer.json",
+    "04-border-classify.json",
+    "05-loops-explainer.json",
+    "06-which-loop-classify.json",
+    "07-attempts-estimate.json",
+    "08-learn-explainer.json",
+    "09-memory-classify.json",
+    "10-learning-blueprint.json",
+    "11-layers-explainer.json",
+    "12-layer-classify.json",
+    "13-same-remark-detective.json",
+    "14-improve-quiz.json"
+  ]
+}

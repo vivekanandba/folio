@@ -1,0 +1,41 @@
+{
+  "id": "reading-explainer",
+  "kind": "explainer",
+  "title": "81 per cent of what?",
+  "conceptIds": [
+    "reading-predictions"
+  ],
+  "intro": "The model says: ill, 81%. What do you do with that?",
+  "steps": [
+    {
+      "title": "A probability, not a verdict",
+      "body": "81% means: of a hundred such cases, about eighty-one are ill. **If** it is calibrated."
+    },
+    {
+      "title": "You draw the line",
+      "body": "Treat from 50%? From 20%? That depends on how bad it is to miss one, and how bad to alarm someone for nothing."
+    },
+    {
+      "title": "Two kinds of quality",
+      "body": "**Precision:** of those flagged, how many rightly? **Recall:** of the ill, how many found?",
+      "viz": {
+        "type": "sim",
+        "model": "threshold",
+        "title": "Move the line",
+        "caption": "To the left: hardly anyone is missed, many are alarmed. To the right: the reverse. (A simplified model with assumed curves.)",
+        "params": {
+          "share": 20
+        }
+      }
+    },
+    {
+      "title": "Beware of \"95% correct\"",
+      "body": "Among 1,000 people 50 are ill. \"All healthy\" is 95% correct."
+    },
+    {
+      "title": "Numbers with a range",
+      "body": "€76,000 ± a little, or ± a lot? Ask for the range."
+    }
+  ],
+  "recap": "**Ask for probability, range, precision and recall.**\n\n- The line is a decision about costs.\n- Compare with the simplest rule.\n- Narrow range: sure. Wide: guessing.\n- Calibrated means: 80% happens 80% of the time."
+}

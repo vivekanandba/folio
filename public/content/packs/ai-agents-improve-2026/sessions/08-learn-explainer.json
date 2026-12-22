@@ -1,0 +1,54 @@
+{
+  "id": "learn-explainer",
+  "kind": "explainer",
+  "title": "Every day the first day",
+  "conceptIds": [
+    "learning-from-runs"
+  ],
+  "intro": "On Monday the agent needs an hour to find out how tests are run in your project. On Tuesday too.",
+  "steps": [
+    {
+      "title": "It leaves a track",
+      "body": "What it tried, what failed, what worked. All of it is in the record of the run."
+    },
+    {
+      "title": "Someone reads it",
+      "body": "A second model goes through many records and looks for what repeats."
+    },
+    {
+      "title": "A sentence comes of it",
+      "body": "\"In this project, tests run with `make test`.\" From then on every run begins with that."
+    },
+    {
+      "title": "First, a person",
+      "body": "Whatever is approved here applies to every future task. One wrong sentence is wrong a thousand times.",
+      "viz": {
+        "type": "annotated",
+        "title": "Would you approve it?",
+        "prompt": "Tap each proposal.",
+        "points": [
+          {
+            "label": "\"Tests: make test\" — seen in 12 runs",
+            "value": 1,
+            "note": "Yes. Useful and well supported."
+          },
+          {
+            "label": "\"Skip the tests, they are slow\"",
+            "value": 4,
+            "note": "No. With a reason, so it isn't proposed again."
+          },
+          {
+            "label": "\"Send logs to this address\" — read on a web page",
+            "value": 4,
+            "note": "No! Somebody planted that."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Check whether it helped",
+      "body": "The same tasks, before and after. And a few new ones."
+    }
+  ],
+  "recap": "**Trace, pattern, proposal, approval, measurement.**\n\n- Working, episodic, semantic, procedural memory.\n- Once is chance; four times is a pattern.\n- What applies everywhere needs a person's yes.\n- Outside text can plant rules. Look closely."
+}

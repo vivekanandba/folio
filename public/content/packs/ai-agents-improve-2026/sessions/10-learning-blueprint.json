@@ -1,0 +1,112 @@
+{
+  "id": "learning-blueprint",
+  "kind": "blueprint",
+  "title": "Close the learning loop",
+  "conceptIds": [
+    "learning-from-runs",
+    "four-loops"
+  ],
+  "intro": "The agent should get better from week to week, without rewriting itself unobserved.",
+  "briefing": "The **agent** works by its **instructions**. Each run goes into the **traces**. An **analyst** reads the traces and writes a **proposal**. A **person** approves it. Only then do the **instructions** change.",
+  "parts": [
+    {
+      "id": "agent",
+      "label": "Agent",
+      "max": 1
+    },
+    {
+      "id": "rules",
+      "label": "Instructions",
+      "max": 1
+    },
+    {
+      "id": "traces",
+      "label": "Traces",
+      "max": 1
+    },
+    {
+      "id": "analyst",
+      "label": "Analyst (model)",
+      "max": 1
+    },
+    {
+      "id": "proposal",
+      "label": "Proposal",
+      "max": 1
+    },
+    {
+      "id": "person",
+      "label": "Person",
+      "fixed": true
+    }
+  ],
+  "rules": [
+    {
+      "rule": "connected",
+      "a": "agent",
+      "b": "rules",
+      "label": "The agent works by the instructions"
+    },
+    {
+      "rule": "connected",
+      "a": "agent",
+      "b": "traces",
+      "label": "Every run is recorded"
+    },
+    {
+      "rule": "connected",
+      "a": "traces",
+      "b": "analyst",
+      "label": "The analyst reads the traces"
+    },
+    {
+      "rule": "connected",
+      "a": "analyst",
+      "b": "proposal",
+      "label": "…and writes a proposal"
+    },
+    {
+      "rule": "connected",
+      "a": "proposal",
+      "b": "person",
+      "label": "A person sees it"
+    },
+    {
+      "rule": "connected",
+      "a": "person",
+      "b": "rules",
+      "label": "Only the person changes the instructions"
+    },
+    {
+      "rule": "onlyWires",
+      "pairs": [
+        [
+          "agent",
+          "rules"
+        ],
+        [
+          "agent",
+          "traces"
+        ],
+        [
+          "traces",
+          "analyst"
+        ],
+        [
+          "analyst",
+          "proposal"
+        ],
+        [
+          "proposal",
+          "person"
+        ],
+        [
+          "person",
+          "rules"
+        ]
+      ],
+      "label": "No shortcuts"
+    }
+  ],
+  "debrief": "The most tempting shortcut is **analyst → instructions**. It would save ten minutes a week, and one day turn a sentence from a web page into a rule for everything.\n\nThe drawing shows that there is a person on the path. Whether that person reads or merely clicks can't be seen here."
+}

@@ -1,0 +1,54 @@
+{
+  "id": "shape-explainer",
+  "kind": "explainer",
+  "title": "Smaller pieces",
+  "conceptIds": [
+    "shaping-work"
+  ],
+  "intro": "The small model has overwritten your specification and is running the same test for the ninth time.",
+  "steps": [
+    {
+      "title": "It does what it can",
+      "body": "It loses track sooner. So give it less to keep track of."
+    },
+    {
+      "title": "One stage at a time",
+      "body": "With a test of its own. Green? Then the next."
+    },
+    {
+      "title": "Rules, not requests",
+      "body": "No permission to write to the specification. Twelve steps, then stop."
+    },
+    {
+      "title": "Report, don't tinker",
+      "body": "\"Run the test once and tell me what happens.\" Otherwise it repairs until nothing works any more."
+    },
+    {
+      "title": "Twice wrong? Divide",
+      "body": "Not a third attempt. The piece is still too big.",
+      "viz": {
+        "type": "annotated",
+        "title": "What next?",
+        "prompt": "The stage failed twice. Tap each.",
+        "points": [
+          {
+            "label": "Try the same again",
+            "value": 1,
+            "note": "Usually the same result."
+          },
+          {
+            "label": "Divide the stage in two",
+            "value": 4,
+            "note": "Yes."
+          },
+          {
+            "label": "Give this stage to the large model",
+            "value": 3,
+            "note": "Also fine, if it can't be divided."
+          }
+        ]
+      }
+    }
+  ],
+  "recap": "**Small stages, few rights, a limit, a test.**\n\n- What must hold belongs in the settings.\n- Name the files.\n- Report instead of repairing.\n- Failed twice: divide it."
+}

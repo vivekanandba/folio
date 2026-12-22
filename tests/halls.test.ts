@@ -137,6 +137,21 @@ test('the halls page is the halls: compact tiles, each with its progress, and no
   assert.equal(bar?.getAttribute('aria-valuetext'), `0 of ${meta.sessions.length} sessions`)
 })
 
+test('a phone tile may drop the second half of a title only where the first half names one hall', async () => {
+  const el = root()
+  await renderHub(el)
+  const visible = el.querySelectorAll('.pack-card').map((c) => {
+    const h3 = c.querySelector('h3')!
+    return h3.textContent.slice(0, h3.textContent.length - (h3.querySelector('.title-rest')?.textContent.length ?? 0))
+  })
+  assert.equal(new Set(visible).size, visible.length, 'no two halls read the same on a phone')
+  assert.ok(visible.includes('RAG') && visible.includes('Mutual Fund Insight — Jul 2026'))
+  const catalog = await content.loadCatalog()
+  const titles = await Promise.all(catalog.packs.map(async (p) => (await content.loadPackMeta(p.path)).title))
+  const full = el.querySelectorAll('.pack-card').map((c) => c.querySelector('h3')!.textContent)
+  assert.deepEqual([...full].sort(), [...titles].sort(), 'the whole title is still there to be read out')
+})
+
 test('each subject chip carries its tone, so the filter row is a key to the colours', async () => {
   const el = root()
   await renderHub(el)

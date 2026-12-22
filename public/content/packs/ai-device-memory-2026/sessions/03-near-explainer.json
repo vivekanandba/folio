@@ -1,0 +1,38 @@
+{
+  "id": "near-explainer",
+  "kind": "explainer",
+  "title": "It always finds something",
+  "conceptIds": [
+    "near-is-not-same"
+  ],
+  "intro": "You show it a rubber duck. It has never seen one. It says: \"Bicycle.\"",
+  "steps": [
+    {
+      "title": "That isn't a bug",
+      "body": "You asked for the nearest. Of everything it knows, the bicycle was the least far away."
+    },
+    {
+      "title": "Near enough?",
+      "body": "Only a line turns \"nearest\" into \"recognised\". Above it: the same. Below: unknown."
+    },
+    {
+      "title": "Two kinds of mistake",
+      "body": "Recognised a stranger, or failed to know a friend. Move the line, and you exchange one for the other.",
+      "viz": {
+        "type": "sim",
+        "model": "threshold",
+        "title": "Exchange one for the other",
+        "caption": "Slide to the left, then to the right. Watch both numbers. (A simplified model with assumed curves.)"
+      }
+    },
+    {
+      "title": "Measure instead of guessing",
+      "body": "Real pairs, false pairs, look at the scores. Is there a gap? Then that is where the line goes."
+    },
+    {
+      "title": "Each comparison, its own line",
+      "body": "Words with notes: 0.6. Words with photos: 0.23. Photo with photo: 0.8. Different scales, not different quality."
+    }
+  ],
+  "recap": "**Search returns; recognition decides.**\n\n- The threshold trades false alarms for misses.\n- Set it from measured pairs, and leave a margin.\n- One for each model and kind of comparison.\n- \"I don't know\" is a good answer."
+}

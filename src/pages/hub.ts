@@ -7,6 +7,12 @@ import type { FolioPackMeta } from '../types'
 import { packCompletion } from '../progress'
 import { href } from '../router'
 
+/** "RAG — Retrieval You Can Trust" → ["RAG", " — Retrieval You Can Trust"]. */
+export function splitTitle(title: string): [string, string] {
+  const at = title.indexOf(' — ')
+  return at < 0 ? [title, ''] : [title.slice(0, at), title.slice(at)]
+}
+
 function sessionIdFromFile(file: string): string {
   return file.replace(/\.json$/, '').replace(/^\d+-/, '')
 }
@@ -31,9 +37,14 @@ export async function renderHub(root: HTMLElement): Promise<void> {
     group.metas.push(meta)
   }
 
+  // A phone tile has room for a title's first half. That half must still say
+  // which hall it is: the three "Mutual Fund Insight" halls keep their months.
+  const leads = metas.map((m) => splitTitle(m.title)[0])
+  const shared = new Set(leads.filter((lead, i) => leads.indexOf(lead) !== i))
+
   const sections = el('div', { class: 'cat-sections' })
   for (const group of groups) {
-    const grid = el('div', { class: 'pack-grid hall-grid' }, group.metas.map((m) => packCard(m, metas.indexOf(m))))
+    const grid = el('div', { class: 'pack-grid hall-grid' }, group.metas.map((m) => packCard(m, metas.indexOf(m), shared)))
     sections.append(
       el('section', { class: `cat-section hall-${hallTone(group.category)}`, 'data-cat': group.category }, [
         el('h2', { class: 'cat-heading' }, [
@@ -88,22 +99,26 @@ export function museumNum(index: number): string {
   return String(index + 1).padStart(2, '0')
 }
 
-/** One hall tile. `hallIndex` is the catalog position. */
-function packCard(meta: FolioPackMeta, hallIndex: number): HTMLElement {
+/**
+ * One hall tile. `hallIndex` is the catalog position; `shared` holds the title
+ * halves that more than one hall begins with.
+ */
+function packCard(meta: FolioPackMeta, hallIndex: number, shared: Set<string>): HTMLElement {
   const sessionIds = meta.sessions.map(sessionIdFromFile)
   const { done, total } = packCompletion(meta.id, sessionIds)
   const pct = total ? Math.round((done / total) * 100) : 0
   const tone = hallTone(hallCategory(meta))
+  const [lead, rest] = splitTitle(meta.title)
   const card = el('a', {
     class: `pack-card hall-tile hall-${tone}`,
     href: href({ name: 'pack', packId: meta.id }),
   }, [
     el('div', { class: 'pack-card-art', 'aria-hidden': 'true' }, [
-      el('span', { class: 'hall-no' }, [`Hall ${museumNum(hallIndex)}`]),
+      el('span', { class: 'hall-no' }, [el('span', { class: 'hall-word' }, ['Hall ']), museumNum(hallIndex)]),
       hallEmblem(tone),
     ]),
     el('div', { class: 'pack-card-body' }, [
-      el('h3', {}, [meta.title]),
+      el('h3', {}, rest && !shared.has(lead) ? [lead, el('span', { class: 'title-rest' }, [rest])] : [meta.title]),
       el('div', { class: 'pack-progress' }, [
         el('div', {
           class: 'pack-progress-track',

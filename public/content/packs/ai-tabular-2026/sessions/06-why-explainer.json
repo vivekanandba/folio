@@ -1,0 +1,49 @@
+{
+  "id": "why-explainer",
+  "kind": "explainer",
+  "title": "The columns behind the number",
+  "conceptIds": [
+    "why-this-prediction"
+  ],
+  "intro": "98% risk. The doctor asks: \"Why?\"",
+  "steps": [
+    {
+      "title": "This patient",
+      "body": "Start at the average, 45%. Three blocked vessels push it up by 30 points, other findings by 26, a normal scan pulls it down by 3."
+    },
+    {
+      "title": "All patients",
+      "body": "Do that for everybody, and you see what the model looks at most."
+    },
+    {
+      "title": "One dial",
+      "body": "Turn up the maximum pulse and leave the rest: the risk falls. That is how the model reacts."
+    },
+    {
+      "title": "It explains the model",
+      "body": "Not the illness. It has seen what occurs together. What causes what, it doesn't know.",
+      "viz": {
+        "type": "annotated",
+        "title": "Which conclusion is allowed?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "\"The model pays most attention to the vessels\"",
+            "value": 1,
+            "note": "Yes."
+          },
+          {
+            "label": "\"If we lower the pulse, she will get well\"",
+            "value": 4,
+            "note": "No. That is a claim about causes."
+          }
+        ]
+      }
+    },
+    {
+      "title": "An excellent fault-finder",
+      "body": "If the patient number comes top, something is wrong with your data."
+    }
+  ],
+  "recap": "**One case, all cases, one column: three pictures.**\n\n- Contributions lead from the average to the result.\n- They explain the model, not the world.\n- A strange top column points to a leak.\n- Columns saying the same thing share the credit."
+}

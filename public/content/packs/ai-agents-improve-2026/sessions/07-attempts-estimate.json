@@ -1,0 +1,17 @@
+{
+  "id": "attempts-estimate",
+  "kind": "estimate",
+  "title": "Three attempts",
+  "conceptIds": [
+    "four-loops"
+  ],
+  "intro": "An agent gets it right at the first attempt 50% of the time. A grader finds every failure and sends it back. Assume each new attempt again succeeds half of the time, independent of the last.",
+  "prompt": "You allow three attempts. What percentage of tasks is right at the end?",
+  "unit": "%",
+  "min": 0,
+  "max": 100,
+  "step": 0.5,
+  "answer": 87.5,
+  "tolerance": 0.03,
+  "debrief": "All three fail with a chance of 0.5 × 0.5 × 0.5 = 0.125. So **87.5%** are right.\n\nA fourth attempt would add only 6 points, a fifth 3. And the assumption matters: if a task is too hard for the agent, a tenth attempt won't help either. Then attempts aren't independent, and the curve flattens much sooner. That is one reason for a limit."
+}

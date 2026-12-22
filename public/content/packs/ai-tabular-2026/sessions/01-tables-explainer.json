@@ -1,0 +1,49 @@
+{
+  "id": "tables-explainer",
+  "kind": "explainer",
+  "title": "It has seen a million tables",
+  "conceptIds": [
+    "tables-as-context"
+  ],
+  "intro": "You have 900 patients in a spreadsheet and one new one. What now?",
+  "steps": [
+    {
+      "title": "The old way",
+      "body": "Clean, choose a model, tune, test, maintain. For the next table all over again."
+    },
+    {
+      "title": "The new way",
+      "body": "One model that has learnt how tables work. You show it your 900 rows, and it reads them as examples."
+    },
+    {
+      "title": "Nothing is trained",
+      "body": "Its weights stay the same. It is as if you showed an experienced colleague the list: \"Look, that's how it is here.\""
+    },
+    {
+      "title": "Why not a chat model?",
+      "body": "It sees digits as text and has never learnt from your rows. It gives an answer because it always gives an answer.",
+      "viz": {
+        "type": "annotated",
+        "title": "Who would you ask?",
+        "prompt": "Tap each.",
+        "points": [
+          {
+            "label": "\"Summarise this complaint\"",
+            "value": 1,
+            "note": "The language model."
+          },
+          {
+            "label": "\"Will this customer complain?\"",
+            "value": 4,
+            "note": "The tabular model, with rows whose outcome you know."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Reading twice is wasteful",
+      "body": "A thousand questions about the same table? Then let it remember the table."
+    }
+  ],
+  "recap": "**Your table is the example, not the training.**\n\n- One pretrained model, many tables.\n- `fit` hands over; `predict` does the work.\n- A cache pays when the table stays and the questions keep coming.\n- Compare with something simple before you believe it."
+}

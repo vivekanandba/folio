@@ -1,0 +1,47 @@
+{
+  "id": "wrong-code-detective",
+  "kind": "detective",
+  "title": "The locker code from August",
+  "conceptIds": [
+    "teach-and-forget",
+    "near-is-not-same"
+  ],
+  "intro": "You ask for your locker code. The assistant gives the one from August. It was changed in September, and you had told it.",
+  "meterLabel": "Evidence about the ranking",
+  "facts": [
+    {
+      "label": "Both notes",
+      "value": "Are stored.",
+      "signal": 3
+    },
+    {
+      "label": "Scores",
+      "value": "August: 0.83. September: 0.81.",
+      "signal": 4
+    },
+    {
+      "label": "The threshold",
+      "value": "0.6. Both are above it.",
+      "signal": 2
+    },
+    {
+      "label": "The ranking",
+      "value": "By similarity only.",
+      "signal": 4
+    },
+    {
+      "label": "The wording",
+      "value": "August: \"My gym locker code is 4417.\" September: \"New locker code: 9025.\"",
+      "signal": 3
+    }
+  ],
+  "question": "What is missing?",
+  "choices": [
+    "A higher threshold",
+    "Freshness in the ranking",
+    "A better embedding model",
+    "The September note was lost"
+  ],
+  "answerIndex": 1,
+  "debrief": "Both notes fit, and the difference of 0.02 comes only from the wording: the older one happens to be phrased more like the question. Similarity can't know that a code **expires**.\n\nWith freshness in the ranking, the newer one wins clearly. A higher threshold wouldn't help: at 0.82, precisely the *right* one would be dropped."
+}

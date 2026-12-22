@@ -1,0 +1,47 @@
+{
+  "id": "ignored-tool-detective",
+  "kind": "detective",
+  "title": "Nobody reads it any more",
+  "conceptIds": [
+    "measuring-a-reviewer",
+    "the-review-flow"
+  ],
+  "intro": "Three months ago you introduced a machine reviewer. Today it found a serious fault, and it was released all the same.",
+  "meterLabel": "Evidence for where it got lost",
+  "facts": [
+    {
+      "label": "The finding",
+      "value": "Was right, and clearly worded.",
+      "signal": 2
+    },
+    {
+      "label": "Its position",
+      "value": "Number 31 of 38 remarks.",
+      "signal": 4
+    },
+    {
+      "label": "The other 37",
+      "value": "Naming, missing descriptions, formatting.",
+      "signal": 4
+    },
+    {
+      "label": "Clicks",
+      "value": "For eight weeks, \"resolve all\" has been the most used button.",
+      "signal": 4
+    },
+    {
+      "label": "The person responsible",
+      "value": "Conscientious and experienced.",
+      "signal": 2
+    }
+  ],
+  "question": "What is the first repair?",
+  "choices": [
+    "A better model",
+    "Report less, and sort: what blocks goes to the top and separately",
+    "Remind people to read everything",
+    "A second reviewer in addition"
+  ],
+  "answerIndex": 1,
+  "debrief": "The machine found the fault. It was lost **on the way to the person**. Anyone who has seen 37 trifles for eight weeks doesn't read number 31, and no reminder changes that.\n\nLeave formatting to a formatter. Fix trifles automatically or keep them quiet. Whatever blocks goes to the top, in its own place, and must be answered individually. A second tool would only have added 38 more."
+}

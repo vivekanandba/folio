@@ -303,6 +303,12 @@ test('code-agent sandbox blueprint: the sandbox reaches a copy and nothing else'
     [['user', 'agent'], ['agent', 'key'], ['agent', 'sandbox'], ['sandbox', 'copy'], ['export', 'copy'], ['db', 'export'], ['agent', 'record']])
 })
 
+test('the learning blueprint: only the described wiring wins, and no wire is spare', () => {
+  onlyThisWins('ai-agents-improve-2026/sessions/10-learning-blueprint.json',
+    ['agent', 'rules', 'traces', 'analyst', 'proposal', 'person'],
+    [['agent', 'rules'], ['agent', 'traces'], ['traces', 'analyst'], ['analyst', 'proposal'], ['proposal', 'person'], ['person', 'rules']])
+})
+
 test('shortestHops + connectivityAvailability behave analytically', () => {
   const nodes = [N(1, 'a'), N(2, 'm'), N(3, 'm'), N(4, 'b')]
   const parallel: Edge[] = [[1, 2], [2, 4], [1, 3], [3, 4]]

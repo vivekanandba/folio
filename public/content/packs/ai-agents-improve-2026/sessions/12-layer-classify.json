@@ -1,0 +1,67 @@
+{
+  "id": "layer-classify",
+  "kind": "classify",
+  "title": "Which layer would you change?",
+  "conceptIds": [
+    "cheapest-layer"
+  ],
+  "intro": "Seven faults. Where do you start?",
+  "buckets": [
+    {
+      "id": "behave",
+      "label": "Instructions, skills",
+      "hint": "It does it wrongly",
+      "tone": "cool"
+    },
+    {
+      "id": "find",
+      "label": "What it finds",
+      "hint": "It has the wrong material",
+      "tone": "warm"
+    },
+    {
+      "id": "weights",
+      "label": "The model itself",
+      "hint": "Everything else is right",
+      "tone": "neutral"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "It writes the summary before it has read the appendix",
+      "bucketId": "behave"
+    },
+    {
+      "id": "c2",
+      "text": "It releases straight away, though it should always ask first",
+      "bucketId": "behave"
+    },
+    {
+      "id": "c3",
+      "text": "It changes one file and misses the three that depend on it",
+      "bucketId": "find"
+    },
+    {
+      "id": "c4",
+      "text": "It answers from the 2023 handbook, though there is a new one",
+      "bucketId": "find"
+    },
+    {
+      "id": "c5",
+      "text": "It searches for \"cache\" and overlooks \"stored replies\"",
+      "bucketId": "find"
+    },
+    {
+      "id": "c6",
+      "text": "Right documents, detailed instructions, ten examples, and it still misses your unusual format",
+      "bucketId": "weights"
+    },
+    {
+      "id": "c7",
+      "text": "A small model must take on the tone of your brand in every sentence; a prompt with examples isn't enough",
+      "bucketId": "weights"
+    }
+  ],
+  "debrief": "Seven faults, and only two reach the expensive layer. And even those have a condition: that instructions and examples have **really** been tried.\n\nIt pays to write down the reason each time. \"I believe it can't find the file, because the record shows it was never opened\" is a sentence you can check."
+}
