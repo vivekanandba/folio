@@ -1,0 +1,36 @@
+{
+  "id": "ai-federated-2026",
+  "title": "Federated Learning — Send the Model, Not the Data",
+  "subject": "machine-learning",
+  "category": "AI",
+  "type": "course",
+  "source": "Personal study notes paraphrased from 'Intro to Federated Learning' (DeepLearning.AI × Flower Labs, own completion). Not affiliated; for personal revision only.",
+  "summary": "Hospitals can't pool their patients and phones shouldn't upload your messages. How a model can learn from all of them anyway, what still leaks, and what it costs to send a model back and forth.",
+  "tags": [
+    "federated-learning",
+    "fedavg",
+    "privacy",
+    "differential-privacy",
+    "secure-aggregation",
+    "bandwidth",
+    "machine-learning"
+  ],
+  "concepts": [
+    "why-federated",
+    "federated-rounds",
+    "what-still-leaks",
+    "counting-the-traffic"
+  ],
+  "sessions": [
+    "01-why-explainer.json",
+    "02-need-federated-classify.json",
+    "03-round-sequence.json",
+    "04-rounds-explainer.json",
+    "05-fedavg-estimate.json",
+    "06-leaks-explainer.json",
+    "07-which-shield-classify.json",
+    "08-private-round-blueprint.json",
+    "09-traffic-estimate.json",
+    "10-fed-quiz.json"
+  ]
+}

@@ -91,6 +91,14 @@
     {
       "id": "ai-tool-use-2026",
       "path": "packs/ai-tool-use-2026"
+    },
+    {
+      "id": "ai-llm-accuracy-2026",
+      "path": "packs/ai-llm-accuracy-2026"
+    },
+    {
+      "id": "ai-federated-2026",
+      "path": "packs/ai-federated-2026"
     }
   ]
 }

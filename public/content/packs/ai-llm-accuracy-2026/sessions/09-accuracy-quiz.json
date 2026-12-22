@@ -1,0 +1,113 @@
+{
+  "id": "accuracy-quiz",
+  "kind": "quiz",
+  "title": "Accuracy — check what stuck",
+  "conceptIds": [
+    "nearly-right",
+    "measuring-accuracy",
+    "when-to-tune",
+    "making-training-data"
+  ],
+  "intro": "Nine questions across all four topics.",
+  "questions": [
+    {
+      "prompt": "Why is a plausible wrong year worse than an absurd answer?",
+      "choices": [
+        "It is longer",
+        "Nobody notices it",
+        "It costs more",
+        "It isn't worse"
+      ],
+      "answerIndex": 1,
+      "explanation": "Absurd answers get caught. Plausible ones get used."
+    },
+    {
+      "prompt": "55% of queries run, 30% are correct. What does the difference tell you?",
+      "choices": [
+        "Nothing",
+        "A quarter of all answers look fine and are wrong",
+        "The test is broken",
+        "The database is slow"
+      ],
+      "answerIndex": 1,
+      "explanation": "55 − 30 = 25: valid and wrong. Those are the dangerous ones."
+    },
+    {
+      "prompt": "What should go in the prompt besides the names of the columns?",
+      "choices": [
+        "The size of the table",
+        "Examples of how the values look",
+        "The history of the company",
+        "Nothing"
+      ],
+      "answerIndex": 1,
+      "explanation": "\"$9,945,830\" as text and \"--\" for missing: nobody can guess that."
+    },
+    {
+      "prompt": "Which examples belong in a first test set?",
+      "choices": [
+        "The hardest you can find",
+        "The easiest that still fail",
+        "Only ones that work",
+        "Random ones from the internet"
+      ],
+      "answerIndex": 1,
+      "explanation": "They show the next possible step."
+    },
+    {
+      "prompt": "When do you use a model as judge?",
+      "choices": [
+        "Always first",
+        "When exact comparison can't decide, and with its reasons before the verdict",
+        "Never",
+        "Only for numbers"
+      ],
+      "answerIndex": 1,
+      "explanation": "Certain and free checks come first. The judge handles \"same meaning, different form\"."
+    },
+    {
+      "prompt": "Prices change every week. How does the model get them?",
+      "choices": [
+        "Fine-tuning every week",
+        "Retrieval, or a lookup in the database",
+        "A longer prompt with last year's prices",
+        "It should estimate them"
+      ],
+      "answerIndex": 1,
+      "explanation": "What changes belongs outside the weights."
+    },
+    {
+      "prompt": "What does LoRA train?",
+      "choices": [
+        "All the weights, slowly",
+        "A small add-on beside the frozen weights",
+        "Only the last layer",
+        "The prompt"
+      ],
+      "answerIndex": 1,
+      "explanation": "Two thin matrices for each large one. They can be merged in afterwards."
+    },
+    {
+      "prompt": "After tuning, the model sorts everything from high to low. The likely cause?",
+      "choices": [
+        "A faulty database",
+        "Nearly all training examples were of the form \"the highest…\"",
+        "Too few parameters",
+        "The judge"
+      ],
+      "answerIndex": 1,
+      "explanation": "It learnt the imbalance. A few examples the other way round repair it."
+    },
+    {
+      "prompt": "A better base model comes out. What can you take with you?",
+      "choices": [
+        "The tuned weights",
+        "The training data and the test set",
+        "Nothing",
+        "The learning rate"
+      ],
+      "answerIndex": 1,
+      "explanation": "Weights fit one model. Good data and a good test fit the next as well."
+    }
+  ]
+}

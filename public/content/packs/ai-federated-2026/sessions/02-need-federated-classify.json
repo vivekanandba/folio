@@ -1,0 +1,61 @@
+{
+  "id": "need-federated-classify",
+  "kind": "classify",
+  "title": "Does this need federated learning?",
+  "conceptIds": [
+    "why-federated"
+  ],
+  "intro": "It is more complicated than ordinary training. When is it worth it?",
+  "buckets": [
+    {
+      "id": "fed",
+      "label": "Federated",
+      "hint": "The data can't or shouldn't move",
+      "tone": "cool"
+    },
+    {
+      "id": "plain",
+      "label": "Ordinary training",
+      "hint": "Collect it and train",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Twelve hospitals want one X-ray model; records may not leave the building",
+      "bucketId": "fed"
+    },
+    {
+      "id": "c2",
+      "text": "Improve word suggestions from what people type on their phones",
+      "bucketId": "fed"
+    },
+    {
+      "id": "c3",
+      "text": "Rival banks want to detect fraud together",
+      "bucketId": "fed"
+    },
+    {
+      "id": "c4",
+      "text": "Wind turbines produce terabytes a day on a thin connection",
+      "bucketId": "fed"
+    },
+    {
+      "id": "c5",
+      "text": "Photos of your own products, all in one folder",
+      "bucketId": "plain"
+    },
+    {
+      "id": "c6",
+      "text": "Public weather data from forty websites",
+      "bucketId": "plain"
+    },
+    {
+      "id": "c7",
+      "text": "Sales figures from your three shops, all in your own database",
+      "bucketId": "plain"
+    }
+  ],
+  "debrief": "The question is always whether something **prevents** pooling. Data merely being in different places is not enough: forty websites or three shops can be collected this afternoon.\n\nThe turbines are the interesting case. Nobody has to keep anything secret there. The data is just heavier than the model."
+}

@@ -1,0 +1,54 @@
+{
+  "id": "why-explainer",
+  "kind": "explainer",
+  "title": "Three owners, three blind spots",
+  "conceptIds": [
+    "why-federated"
+  ],
+  "intro": "Three clinics each have part of the picture. None may show the others its patients.",
+  "steps": [
+    {
+      "title": "Alone",
+      "body": "Each trains on what it has. For what it has never seen, it isn't a little worse. It is **always wrong**, and sounds sure."
+    },
+    {
+      "title": "Pooling is out",
+      "body": "The law, competition, sheer size, or respect: one of them is nearly always in the way."
+    },
+    {
+      "title": "Turn it round",
+      "body": "Leave the data where it is. Send the **model** on the journey."
+    },
+    {
+      "title": "What comes back",
+      "body": "Not records. A model that has learnt something from them. The server averages what it receives.",
+      "viz": {
+        "type": "annotated",
+        "title": "Digits: alone and together",
+        "prompt": "The course's figures. Tap each.",
+        "points": [
+          {
+            "label": "Alone, digits it never saw",
+            "value": 1,
+            "note": "0%"
+          },
+          {
+            "label": "Alone, all digits",
+            "value": 2,
+            "note": "65–70%"
+          },
+          {
+            "label": "Together, all digits",
+            "value": 4,
+            "note": "96%"
+          }
+        ]
+      }
+    },
+    {
+      "title": "You use it already",
+      "body": "Phone keyboards learn new words like this, from millions of people whose messages nobody read."
+    }
+  ],
+  "recap": "**Move the model, not the data.**\n\n- A missing class means 0% on it, with full confidence.\n- Reasons not to pool: law, trust, size, decency.\n- If the data may be pooled, pool it: that is simpler."
+}

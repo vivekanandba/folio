@@ -61,6 +61,13 @@ test('answerTime: first token plus the flow', () => {
   close(COMPUTES.answerTime({ ttft: 0.5, tokens: 600, tps: 1200 }), 1)
 })
 
+test('loraShare and fedTraffic: closed forms', () => {
+  // 4096² = 16,777,216 numbers; two 4096 × 32 strips = 262,144 → 1.5625%.
+  close(COMPUTES.loraShare({ width: 4096, rank: 32 }), (262144 / 16777216) * 100)
+  // The course's worked example: 53 MB, two clients, one round = 212 MB.
+  close(COMPUTES.fedTraffic({ modelMB: 53, clients: 2, rounds: 1 }), 0.212)
+})
+
 test('tripTime: trips times one-way time', () => {
   close(COMPUTES.tripTime({ trips: 16, ms: 200 }), 3200)
   close(COMPUTES.tripTime({ trips: 16, ms: 50 }), 800)

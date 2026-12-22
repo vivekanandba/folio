@@ -41,7 +41,7 @@ export const COMPUTES = new Set([
   'compound', 'sipFuture', 'realReturn', 'weightedYield', 'downtime', 'feeImpact',
   'impliedCagr', 'simpleIncome', 'availabilityPct',
   'kvCacheGB', 'modelMemory', 'gpusNeeded', 'usersFit',
-  'tripTime', 'answerTime',
+  'tripTime', 'answerTime', 'loraShare', 'fedTraffic',
 ])
 
 /** Widget spec types — keep in sync with build() in src/widgets.ts. */

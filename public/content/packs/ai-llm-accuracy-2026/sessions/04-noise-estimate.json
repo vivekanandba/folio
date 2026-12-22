@@ -1,0 +1,17 @@
+{
+  "id": "noise-estimate",
+  "kind": "estimate",
+  "title": "How big is one question?",
+  "conceptIds": [
+    "measuring-accuracy"
+  ],
+  "intro": "Your test set has 25 questions. Yesterday the system got 18 right, today 19.",
+  "prompt": "By how many **percentage points** did the score rise?",
+  "unit": "points",
+  "min": 0,
+  "max": 20,
+  "step": 1,
+  "answer": 4,
+  "tolerance": 0.05,
+  "debrief": "1 ÷ 25 = **4 points**: 72% became 76%. On a slide this looks like progress. It is one question.\n\nTo trust a difference of four points, you need several hundred questions, or the same result over many runs. With small sets, look for big jumps, and read *which* questions changed."
+}

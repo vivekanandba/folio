@@ -1,0 +1,61 @@
+{
+  "id": "loud-silent-classify",
+  "kind": "classify",
+  "title": "Loud or silent?",
+  "conceptIds": [
+    "nearly-right"
+  ],
+  "intro": "An assistant writes database queries. Which mistakes announce themselves?",
+  "buckets": [
+    {
+      "id": "loud",
+      "label": "Loud",
+      "hint": "You see at once that it failed",
+      "tone": "cool"
+    },
+    {
+      "id": "silent",
+      "label": "Silent",
+      "hint": "It returns something believable",
+      "tone": "warm"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "text": "It uses a function this database doesn't have",
+      "bucketId": "loud"
+    },
+    {
+      "id": "c2",
+      "text": "It asks for a column that doesn't exist",
+      "bucketId": "loud"
+    },
+    {
+      "id": "c3",
+      "text": "A bracket is missing",
+      "bucketId": "loud"
+    },
+    {
+      "id": "c4",
+      "text": "It sorts prices stored as text, so \"$9\" comes after \"$10,000\"",
+      "bucketId": "silent"
+    },
+    {
+      "id": "c5",
+      "text": "It counts cancelled orders as sales",
+      "bucketId": "silent"
+    },
+    {
+      "id": "c6",
+      "text": "It takes the average of all rows instead of this year's",
+      "bucketId": "silent"
+    },
+    {
+      "id": "c7",
+      "text": "It leaves out customers without an address",
+      "bucketId": "silent"
+    }
+  ],
+  "debrief": "Loud errors can be caught by a program: run it and see. Silent ones can only be found by somebody who **knows the right answer**, or by comparing with a case that has been worked out by hand. That is what the twenty questions in your test set are for."
+}

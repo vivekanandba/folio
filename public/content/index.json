@@ -94,6 +94,14 @@
       "ai-vllm-inf-2026::quantization"
     ],
     [
+      "ai-federated-2026::counting-the-traffic",
+      "ai-federated-2026::federated-rounds"
+    ],
+    [
+      "ai-federated-2026::counting-the-traffic",
+      "ai-vllm-inf-2026::quantization"
+    ],
+    [
       "ai-gen-ui-2026::controlled-ui",
       "ai-gen-ui-2026::declarative-ui"
     ],
@@ -104,6 +112,18 @@
     [
       "ai-gen-ui-2026::shared-canvas",
       "ai-voice-2026::voice-in-an-app"
+    ],
+    [
+      "ai-llm-accuracy-2026::making-training-data",
+      "ai-llm-accuracy-2026::measuring-accuracy"
+    ],
+    [
+      "ai-llm-accuracy-2026::measuring-accuracy",
+      "ai-llm-accuracy-2026::nearly-right"
+    ],
+    [
+      "ai-llm-accuracy-2026::measuring-accuracy",
+      "ai-rag-2026::rag-triad"
     ],
     [
       "ai-mcp-2026::mcp-architecture",

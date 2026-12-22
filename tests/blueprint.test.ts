@@ -285,6 +285,12 @@ test('chat-table blueprint: facts are checked, and the assistant never touches t
     [['chats', 'extract'], ['extract', 'check'], ['check', 'table'], ['table', 'queries'], ['queries', 'assistant'], ['assistant', 'manager']])
 })
 
+test('private-round blueprint: the server sees one noised sum and nothing else', () => {
+  onlyThisWins('ai-federated-2026/sessions/08-private-round-blueprint.json',
+    ['ra', 'rb', 'rc', 'ca', 'cb', 'cc', 'agg', 'noise', 'server'],
+    [['ra', 'ca'], ['rb', 'cb'], ['rc', 'cc'], ['ca', 'agg'], ['cb', 'agg'], ['cc', 'agg'], ['agg', 'noise'], ['noise', 'server']])
+})
+
 test('shortestHops + connectivityAvailability behave analytically', () => {
   const nodes = [N(1, 'a'), N(2, 'm'), N(3, 'm'), N(4, 'b')]
   const parallel: Edge[] = [[1, 2], [2, 4], [1, 3], [3, 4]]

@@ -1,0 +1,17 @@
+{
+  "id": "traffic-estimate",
+  "kind": "estimate",
+  "title": "A month of rounds",
+  "conceptIds": [
+    "counting-the-traffic"
+  ],
+  "intro": "A model of 40 MB. In each round, 50 clients take part. You plan 25 rounds.",
+  "prompt": "How many gigabytes pass through the server in total? (1 GB = 1,000 MB)",
+  "unit": "GB",
+  "min": 0,
+  "max": 300,
+  "step": 1,
+  "answer": 100,
+  "tolerance": 0.05,
+  "debrief": "40 MB × 2 (down and up) × 50 clients × 25 rounds = 100,000 MB = **100 GB**.\n\nPeople usually forget the factor of two. For a single client the bill is modest: 80 MB for each round it takes part in. Sending 8-bit instead of 32-bit numbers brings the total down to 25 GB, usually with little loss."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "round-sequence",
+  "kind": "sequence",
+  "title": "One round",
+  "conceptIds": [
+    "federated-rounds"
+  ],
+  "intro": "Two thousand phones are to teach a keyboard new words tonight.",
+  "prompt": "Put the steps in order.",
+  "steps": [
+    {
+      "id": "s1",
+      "text": "The server picks some phones that are charging and on wifi"
+    },
+    {
+      "id": "s2",
+      "text": "It sends them the current shared model"
+    },
+    {
+      "id": "s3",
+      "text": "Each phone trains it briefly on its own words"
+    },
+    {
+      "id": "s4",
+      "text": "Each phone sends back the changed model, not the words"
+    },
+    {
+      "id": "s5",
+      "text": "The server averages the returns, weighted by number of examples"
+    },
+    {
+      "id": "s6",
+      "text": "The new shared model is tested, and the next round begins"
+    }
+  ],
+  "debrief": "Notice who does what. The phones do **all the learning**, the server only picks and averages. And between the first and the fourth step some phones will vanish: battery, tunnel, bedtime. The server averages those that answered in time."
+}
