@@ -127,14 +127,15 @@ function instrument(browser) {
 }
 
 let failures = 0
-const results = []
+// Said as it happens, not at the end: when a run is killed from outside, the
+// last line is where it was.
 async function check(name, fn) {
   try {
     const note = await fn()
-    results.push(`✓ ${name}${note ? ` — ${note}` : ''}`)
+    console.log(`✓ ${name}${note ? ` — ${note}` : ''}`)
   } catch (err) {
     failures += 1
-    results.push(`✗ ${name}: ${err.message}`)
+    console.log(`✗ ${name}: ${err.message}`)
   }
 }
 const assert = (cond, msg) => { if (!cond) throw new Error(msg) }
@@ -577,6 +578,32 @@ try {
         })()`)
       }
       await page.waitFor('!!document.querySelector(".saved-note")', { label: 'session completed' })
+      // Onward (specs/042): the next session opens at its top, though this one
+      // was left at its foot.
+      // Checked here because a stub has no layout to scroll. The plaque below
+      // is awaited first, so that leaving does not cost it.
+      const onward = async () => {
+        await page.waitFor('!!document.querySelector(".saved-next")', { label: 'the way onward' })
+        const from = await page.evaluate(`(() => {
+          document.querySelector('.saved-next').scrollIntoView({ block: 'end' })
+          return { y: scrollY, title: document.querySelector('main h1').textContent }
+        })()`)
+        assert(from.y > 100, `the finished session is too short to test scrolling (at ${from.y})`)
+        await page.evaluate(`document.querySelector('.saved-next').click()`)
+        await page.waitFor(`document.querySelector('main h1')?.textContent && document.querySelector('main h1').textContent !== ${JSON.stringify(from.title)} && document.title.startsWith(document.querySelector('main h1').textContent)`, { label: 'the next session' })
+        const at = await page.evaluate(`({ y: scrollY, top: document.querySelector('main h1').getBoundingClientRect().top })`)
+        assert(at.y === 0 && at.top > 0, `the next session opened scrolled to ${at.y}, its heading at ${at.top}`)
+        // Back is a return, not an opening: a page left part-way down is not
+        // sent to its top. The hall page, because it is long and all cached.
+        await page.evaluate(`document.querySelector('.crumb-hall').click()`)
+        await page.waitFor('!!document.querySelector(".hall-route")', { label: 'the hall' })
+        await page.waitFor('!document.querySelector("main [role=status]") && scrollY === 0', { label: 'the hall at its top' })
+        await page.evaluate('window.scrollTo(0, 300)')
+        await page.evaluate(`document.querySelector('.route-stop').click()`)
+        await page.waitFor('!!document.querySelector(".stage") && scrollY === 0', { label: 'a stop, at its top' })
+        await page.evaluate('history.back()')
+        await page.waitFor('!!document.querySelector(".hall-route") && scrollY > 0', { label: 'the hall again, where it was left' })
+      }
       // The plaque is appended after the catalog resolves, which on a cold
       // profile is a dozen fetches behind the completion callback. Reading it
       // straight after .saved-note raced the feature under test and would go
@@ -588,6 +615,7 @@ try {
         return a ? a.textContent : ''
       })()`)
       assert(plaque, 'finishing the first exhibit put no plaque on the wall')
+      await onward()
 
       // And it is KEPT — the shelf is what makes it a collection rather than
       // a flash of confetti.
@@ -1930,7 +1958,6 @@ try {
   console.error(`\nbrowser coverage: NOT written (${err.message})`)
 }
 
-for (const line of results) console.log(line)
 if (SHOTS_INFORMATIONAL && !UPDATE) {
   console.log('\nnote: screenshot comparison was INFORMATIONAL — this browser is not the one that')
   console.log(`      produced the baselines.\n        running:  ${currentBrowser}`)

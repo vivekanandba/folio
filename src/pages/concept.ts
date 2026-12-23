@@ -5,6 +5,7 @@ import { getConceptState, getSessionResult, markConceptLearned } from '../progre
 import { href } from '../router'
 import { kindIcon, kindLabel } from '../sessions'
 import { masteryBand } from '../srs'
+import { conceptTitle } from '../titles'
 import { renderRichInto } from '../widgets'
 import { resolvePackPath } from './pack'
 
@@ -120,12 +121,12 @@ export async function renderConcept(
   const pager = el('nav', { class: 'concept-pager', 'aria-label': 'Concepts in this hall' })
   if (prevId) {
     pager.append(el('a', { class: 'pager-prev', rel: 'prev', href: href({ name: 'concept', packId, conceptId: prevId }) }, [
-      el('span', { class: 'pager-dir' }, ['Previous']), el('span', { class: 'pager-title' }, [prettyId(prevId)]),
+      el('span', { class: 'pager-dir' }, ['Previous']), el('span', { class: 'pager-title' }, [conceptTitle(packId, prevId)]),
     ]))
   }
   if (nextId) {
     pager.append(el('a', { class: 'pager-next', rel: 'next', href: href({ name: 'concept', packId, conceptId: nextId }) }, [
-      el('span', { class: 'pager-dir' }, ['Next']), el('span', { class: 'pager-title' }, [prettyId(nextId)]),
+      el('span', { class: 'pager-dir' }, ['Next']), el('span', { class: 'pager-title' }, [conceptTitle(packId, nextId)]),
     ]))
   }
 

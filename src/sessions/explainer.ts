@@ -30,7 +30,9 @@ function mountExplainer(
           ]),
         ]),
       )
-      onComplete(1, 1)
+      // Nothing was asked, so nothing was scored. 1 of 1 made clicking Next
+      // five times "A flawless run" (audit of 2026-12-23).
+      onComplete(0, 0)
       return
     }
 

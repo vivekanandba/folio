@@ -2,6 +2,7 @@ import { loadCatalog, loadPackMeta, loadSession } from './content'
 import { prettyId } from './dom'
 import { href, type Route } from './router'
 import { kindLabel } from './sessions'
+import { conceptTitle } from './titles'
 
 export interface SearchDoc {
   type: 'pack' | 'concept' | 'session'
@@ -52,12 +53,13 @@ async function build(): Promise<SearchDoc[]> {
 
     for (const cid of meta.concepts) {
       const r: Route = { name: 'concept', packId: meta.id, conceptId: cid }
-      const title = prettyId(cid)
+      const title = conceptTitle(meta.id, cid)
       docs.push({
         type: 'concept',
         title,
         subtitle: meta.title,
-        haystack: `${title} ${cid} ${meta.title}`.toLowerCase(),
+        // The id's words too: they are often the shorter name for the thing.
+        haystack: `${title} ${prettyId(cid)} ${cid} ${meta.title}`.toLowerCase(),
         route: r,
         href: href(r),
       })

@@ -16,12 +16,17 @@
    entry breaks CI's tsc (it broke main once, PR #18). The parity test makes
    it fail offline first. *(srs.test — the load-bearing guard)*
 
+5. A walkthrough has nothing to score and reports 0 of 0. It counts as
+   finished, not as failed: no lapse, next due in a day on the first pass, and
+   only its small kind weight goes into mastery. *(progress-router.test,
+   pages.test)*
+
 ## Daily queue
 
-5. `buildToday`: overdue + due-today first (most overdue first), then at most
+6. `buildToday`: overdue + due-today first (most overdue first), then at most
    4 brand-new concepts; hard cap 20; the result is **pack-interleaved**
    round-robin. Due items are never displaced by new ones. *(srs.test)*
-6. Streaks count consecutive review days and forgive "haven't reviewed *yet*
+7. Streaks count consecutive review days and forgive "haven't reviewed *yet*
    today". *(srs.test)*
 
 ## Progress store

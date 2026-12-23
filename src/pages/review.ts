@@ -1,7 +1,7 @@
 import { liveAnnounce } from '../a11y'
 import { loadCatalog, loadPackMeta, sessionIdOf } from '../content'
 import { loadingLine } from '../curator'
-import { el, prettyId } from '../dom'
+import { el } from '../dom'
 import { cue, resetRun } from '../feedback'
 import { deriveFlashcards } from '../flashcards'
 import { acquisitionCard, ceremony, countUp } from '../fx'
@@ -12,6 +12,7 @@ import { href } from '../router'
 import { mountFlashcards } from '../sessions/flashcard'
 import { mountSim } from '../sim/engine'
 import { buildToday, today, type ConceptRef } from '../srs'
+import { conceptTitle } from '../titles'
 
 function header(): HTMLElement {
   return el('nav', { class: 'crumb' }, [
@@ -20,6 +21,9 @@ function header(): HTMLElement {
     el('span', {}, ['Today’s review']),
   ])
 }
+
+/** main.ts names the document after the page's h1, and a round had none: the tab said "Folio". */
+const pageName = (): HTMLElement => el('h1', { class: 'sr-only' }, ['Today’s review'])
 
 export async function renderReview(root: HTMLElement): Promise<void> {
   // The daily round is its own run; it does not inherit one from a session.
@@ -114,7 +118,7 @@ export async function renderReview(root: HTMLElement): Promise<void> {
     const cta = el('p', {}, [
       el('a', { class: 'primary', href: href({ name: 'today' }) }, ['Back to Today']),
     ])
-    root.replaceChildren(header(), card)
+    root.replaceChildren(header(), pageName(), card)
     countUp(score, reviewed)
 
     if (reviewed > 0) {
@@ -174,9 +178,11 @@ export async function renderReview(root: HTMLElement): Promise<void> {
         continue
       }
 
+      const title = conceptTitle(item.ref.packId, item.ref.conceptId)
       const host = el('div', { class: 'session-shell immersive' })
       root.replaceChildren(
         header(),
+        pageName(),
         el('p', { class: 'review-progress muted small' }, [
           `Concept ${pos + 1} of ${queue.length} · ${item.status}${drill ? ' · fresh drill waiting' : ''}`,
         ]),
@@ -217,12 +223,12 @@ export async function renderReview(root: HTMLElement): Promise<void> {
           finishConcept(flashAvg, null)
           return
         }
-        mountDrill(host, prettyId(item.ref.conceptId), drill, (score) => finishConcept(flashAvg, score))
+        mountDrill(host, title, drill, (score) => finishConcept(flashAvg, score))
       }
 
       if (cards.length) {
         // Time-box the round: fewer cards when a drill follows.
-        mountFlashcards(host, prettyId(item.ref.conceptId), cards.slice(0, drill ? 5 : 8), runDrill)
+        mountFlashcards(host, title, cards.slice(0, drill ? 5 : 8), runDrill)
       } else {
         runDrill(0.75) // no cards — the drill alone carries the grade at neutral prior
       }

@@ -56,13 +56,41 @@ export function href(route: Route): string {
   }
 }
 
+/**
+ * Did the learner open the page being shown, by a link or the palette, rather
+ * than come back to it with Back or Forward? The hashchange event cannot tell.
+ * Marking history entries with replaceState could, but it made the browser stop
+ * answering a later navigation while offline (9 of 12 runs, 2026-12-23), so the
+ * click is remembered instead and the history is left alone.
+ */
+let opened = false
+export function takeOpened(): boolean {
+  const was = opened
+  opened = false
+  return was
+}
+
+/** A plain click on a link to another page of the app. */
+function noteLink(e: MouseEvent): void {
+  if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+  const link = (e.target as Element | null)?.closest?.('a[href^="#/"]')
+  // A link to the page it is on changes nothing, and must not count for later.
+  if (link && !link.getAttribute('target') && link.getAttribute('href') !== location.hash) opened = true
+}
+
 export function navigate(route: Route): void {
-  location.hash = href(route).slice(1)
+  const to = href(route)
+  if (to !== location.hash) opened = true
+  location.hash = to.slice(1)
 }
 
 export function onRoute(handler: (route: Route) => void): () => void {
   const run = () => handler(parseHash())
   window.addEventListener('hashchange', run)
+  document.addEventListener('click', noteLink)
   run()
-  return () => window.removeEventListener('hashchange', run)
+  return () => {
+    window.removeEventListener('hashchange', run)
+    document.removeEventListener('click', noteLink)
+  }
 }

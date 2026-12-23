@@ -159,7 +159,7 @@ export async function launch(chromePath, { timeoutMs = 20000 } = {}) {
     },
     async close() {
       try {
-        await fetch(`http://127.0.0.1:${port}/json/close`).catch(() => {})
+        await fetch(`http://127.0.0.1:${port}/json/close`, { signal: AbortSignal.timeout(COMMAND_MS) }).catch(() => {})
       } finally {
         await teardown(proc, profile)
         if (process.env.E2E_CHROME_STDERR) console.error(`chrome stderr: ${stderr.bytes} bytes`)
@@ -168,18 +168,30 @@ export async function launch(chromePath, { timeoutMs = 20000 } = {}) {
   }
 }
 
+/** How long one command may go unanswered, doubled at most on a loaded machine. */
+const COMMAND_MS = 60000
+
 /** Open a fresh tab and attach to it. */
 async function newPage(port) {
-  const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })
+  const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT', signal: AbortSignal.timeout(COMMAND_MS) })
   const target = await res.json()
   const ws = new WebSocket(target.webSocketDebuggerUrl)
   await new Promise((resolve, reject) => {
     ws.addEventListener('open', resolve, { once: true })
     ws.addEventListener('error', () => reject(new Error('devtools socket failed')), { once: true })
+    setTimeout(() => reject(new Error(`devtools socket did not open in ${COMMAND_MS}ms`)), COMMAND_MS).unref()
   })
 
   let nextId = 1
   const pending = new Map()
+  // Why this page answers nothing any more. Later commands fail with it at
+  // once: a dead page costs one deadline, not one for every step left.
+  let gone = null
+  ws.addEventListener('close', () => {
+    gone ??= "the page's connection closed"
+    for (const entry of pending.values()) entry.reject(new Error(`the page's connection closed (${entry.method})`))
+    pending.clear()
+  })
   ws.addEventListener('message', (ev) => {
     const msg = JSON.parse(ev.data)
     const entry = pending.get(msg.id)
@@ -189,10 +201,23 @@ async function newPage(port) {
     else entry.resolve(msg.result)
   })
 
+  // Every command has a deadline. Without one, a navigation that Chrome never
+  // answered held the whole suite until CI cancelled the job at 15 minutes,
+  // twice on 2026-12-23 (PR #99), and nothing said which check it was in. It
+  // was a real defect in that change, and looked like a flaky runner.
   const send = (method, params = {}) =>
     new Promise((resolve, reject) => {
+      if (gone) { reject(new Error(`${gone} (${method})`)); return }
       const id = nextId++
-      pending.set(id, { resolve, reject, method })
+      const ms = Math.round(COMMAND_MS * Math.min(2, timeoutScale()))
+      const timer = setTimeout(() => {
+        pending.delete(id)
+        gone = `the page stopped answering at ${method}`
+        const what = String(params.expression ?? params.url ?? '').replace(/\s+/g, ' ').slice(0, 160)
+        reject(new Error(`the page gave no answer to ${method} in ${ms}ms${what ? `: ${what}` : ''}`))
+      }, ms)
+      const settle = (f) => (v) => { clearTimeout(timer); f(v) }
+      pending.set(id, { resolve: settle(resolve), reject: settle(reject), method })
       ws.send(JSON.stringify({ id, method, params }))
     })
 
@@ -337,7 +362,7 @@ async function newPage(port) {
       } catch {
         /* already gone */
       }
-      await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`).catch(() => {})
+      await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`, { signal: AbortSignal.timeout(COMMAND_MS) }).catch(() => {})
     },
   }
   return page

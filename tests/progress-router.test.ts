@@ -51,6 +51,32 @@ test('a saved session result round-trips', () => {
   assert.equal(got.maxScore, 5)
 })
 
+test('a walkthrough is finished, not failed', () => {
+  reset()
+  progress.saveSessionResult(result({ kind: 'explainer', score: 0, maxScore: 0 }) as never, ['c1'])
+  const s = progress.loadProgress()
+  const c = s.concepts['p1::c1']
+  assert.equal(c.lapses, 0, 'reading something is not a lapse')
+  assert.equal(c.reps, 1)
+  assert.equal(c.ease, 2.6, 'the ease a finished walkthrough always gave')
+  assert.ok(Math.abs(c.mastery - 0.3) < 1e-9, 'only the kind weight')
+  assert.equal(s.attempts[0].normalized, 1)
+  assert.equal(progress.resultText(progress.getSessionResult('p1', 's1')!), 'done')
+  assert.equal(progress.resultText(result() as never), '4/5')
+  assert.equal(progress.resultText(result({ kind: 'explainer', score: 1, maxScore: 1 }) as never), 'done', 'as stored before')
+  // A scored session that went to nothing is still a miss.
+  progress.saveSessionResult(result({ sessionId: 's2', score: 0, maxScore: 5 }) as never, ['c2'])
+  assert.equal(progress.loadProgress().concepts['p1::c2'].lapses, 1)
+})
+
+test('a v1 walkthrough migrates as finished', () => {
+  reset()
+  store().setItem('folio-progress-v1', JSON.stringify({
+    version: 1, sessions: { 'p1::s1': result({ kind: 'explainer', score: 0, maxScore: 0 }) },
+  }))
+  assert.equal(progress.loadProgress().attempts[0].normalized, 1)
+})
+
 test('saving a result records an attempt and a daily count', () => {
   reset()
   progress.saveSessionResult(result() as never, ['c1'])
@@ -456,4 +482,34 @@ test('a structurally valid backup is accepted', () => {
     JSON.stringify({ version: 2, sessions: {}, concepts: {}, attempts: [], daily: {} }),
   )
   assert.equal(ok.ok, true, `a well-formed empty backup should import: ${ok.error ?? ''}`)
+})
+
+test('a page opened by a link or the palette is told from one returned to', () => {
+  const doc = globalThis.document as unknown as Document
+  const real = doc.addEventListener
+  let onClick: ((e: unknown) => void) | undefined
+  doc.addEventListener = ((type: string, f: (e: unknown) => void) => { if (type === 'click') onClick = f }) as never
+  location.hash = '#/'
+  const stop = router.onRoute(() => {})
+  doc.addEventListener = real
+  router.takeOpened()
+
+  router.navigate({ name: 'report' } as never)
+  assert.equal(router.takeOpened(), true, 'the palette')
+  assert.equal(router.takeOpened(), false, 'told once: the next change may be Back')
+  router.navigate({ name: 'report' } as never)
+  assert.equal(router.takeOpened(), false, 'already there, so nothing opens')
+
+  const click = (href: string, over: object = {}, attrs: Record<string, string> = {}): boolean => {
+    const link = { getAttribute: (a: string) => ({ href, ...attrs })[a] ?? null }
+    onClick!({ button: 0, target: { closest: () => (href.startsWith('#/') ? link : null) }, ...over })
+    return router.takeOpened()
+  }
+  assert.equal(click('#/halls'), true)
+  assert.equal(click('#/report'), false, 'a link to the page it is on')
+  assert.equal(click('#/halls', { ctrlKey: true }), false, 'opens another tab')
+  assert.equal(click('#/halls', { button: 1 }), false)
+  assert.equal(click('#/halls', {}, { target: '_blank' }), false)
+  assert.equal(click('https://example.com'), false)
+  stop()
 })
