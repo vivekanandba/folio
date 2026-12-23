@@ -74,6 +74,9 @@ test('steps with a code block each keep their words', () => {
 
 test('what is not the end of a sentence', () => {
   const long = 'word '.repeat(60)
+  // A paragraph's end is a stop, so that the "1." after it need not be one.
+  assert.equal(section(`No full stop here\n\n1. ${long}`), 'No full stop here')
+  assert.match(backs('math-xii-2026', 'continuity-differentiability').get('Continuity is not enough')!, /\|x\| at 0 is continuous.*RHD = \+1\.$/)
   // A capital or a number before the full stop does end one.
   assert.match(backs('math-xii-space-2026', 'linear-programming').get('The sign-inversion trap')!, /recover max Z\.$/)
   assert.equal(section(`It holds for xy < 1. Then ${long}.`), 'It holds for xy < 1.')

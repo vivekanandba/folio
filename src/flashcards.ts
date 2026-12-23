@@ -105,7 +105,8 @@ function blocksOf(lines: string[]): Block[] {
       // A `[!more]` line is the title of what unfolds below it. With the line
       // break gone, a colon keeps the two apart.
       add(marker && /\[!more\]/.test(marker[0]) && /[^.!?:]$/.test(text) ? `${text}:` : text, true, bullet)
-    } else if (raw.startsWith('|')) {
+    } else if (/^\|.*\|$/.test(raw)) {
+      // Both ends: a line may begin with |x| and be a sentence.
       if (/^\|[-:| ]+\|$/.test(raw)) {
         firstRow = true
       } else {
