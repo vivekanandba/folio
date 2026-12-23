@@ -2572,6 +2572,14 @@ details.deeper[open] > summary { border-bottom: 1px solid var(--line); margin-bo
   box-shadow: var(--shadow-1);
 }
 .saved-note.plaque-card p { margin: 0; }
+/* Onward first, back to the hall beside it. */
+.saved-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.1rem;
+}
+.saved-next { text-decoration: none; }
 
 /* Springy range thumbs — knobs that feel physical */
 input[type='range']::-webkit-slider-thumb { transition: transform 0.12s ease; }

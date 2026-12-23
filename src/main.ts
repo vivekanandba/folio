@@ -4,7 +4,7 @@ import { loadingLine } from './curator'
 import { el } from './dom'
 import { adoptStoredPreference, cue, feedbackEnabled, FEEDBACK_KEY, setFeedbackEnabled } from './feedback'
 import { initPalette } from './palette'
-import { onRoute } from './router'
+import { onRoute, takeOpened } from './router'
 import { paintTabs, tabBar } from './tabbar'
 import { applyTheme, choseThisSession, currentTheme, resolveTheme, THEME_KEY, themeToggle } from './theme'
 import { renderConcept } from './pages/concept'
@@ -134,6 +134,7 @@ let routeGen = 0
 
 onRoute(async (route) => {
   const gen = ++routeGen
+  const opened = takeOpened()
   paintTabs(tabs, route)
   shell.classList.toggle('in-session', route.name === 'session')
   const render = async (): Promise<void> => {
@@ -180,6 +181,10 @@ onRoute(async (route) => {
         ]),
       )
     }
+    // A page opened by a link starts at its top. Without this, the link at the
+    // foot of a finished session opened the next one with its heading out of
+    // sight. Back and Forward keep the place the browser gives them.
+    if (opened && gen === routeGen) window.scrollTo(0, 0)
   }
 
   // Cross-fade page changes via the View Transitions API where available

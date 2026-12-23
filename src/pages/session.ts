@@ -5,6 +5,7 @@ import { el } from '../dom'
 import { cue, resetRun } from '../feedback'
 import { acquisitionCard, ceremony, extendAcquisitionCard } from '../fx'
 import { awardMilestones, saveSessionResult } from '../progress'
+import { loadHallRoute } from '../hall-route'
 import type { Hall, Milestone } from '../milestones'
 import { href } from '../router'
 import { kindBlurb, kindIcon, kindLabel, mountSession } from '../sessions'
@@ -135,14 +136,26 @@ export async function renderSession(
         if (!shell.isConnected) return
         showPlaques(awardMilestones({ halls }))
       })
-    shell.append(
-      el('div', { class: 'saved-note plaque-card' }, [
-        el('span', { class: 'plaque' }, ['Progress saved']),
-        el('p', {}, [
-          'Recorded on this device. ',
-          el('a', { href: href({ name: 'pack', packId }) }, ['Back to the hall →']),
-        ]),
-      ]),
-    )
+    const note = el('div', { class: 'saved-note plaque-card' }, [
+      el('span', { class: 'plaque' }, ['Progress saved']),
+      el('p', {}, ['Recorded on this device.']),
+    ])
+    shell.append(note)
+    // Onward along the hall's route, for which the rest of the hall's sessions
+    // have to be read. Both links appear together, so the second does not move
+    // as a thumb goes for it. If the hall cannot be read, or this was its last
+    // stop, there is the way back alone.
+    void loadHallRoute(packPath, meta, session.id)
+      .then(({ nextStop }) => nextStop, () => undefined)
+      .then((nextStop) => {
+        note.append(
+          el('p', { class: 'saved-ways' }, [
+            ...(nextStop
+              ? [el('a', { class: 'primary saved-next', href: href({ name: 'session', packId, sessionId: nextStop.id }) }, [`Next: ${nextStop.title}`])]
+              : []),
+            el('a', { href: href({ name: 'pack', packId }) }, ['Back to the hall →']),
+          ]),
+        )
+      })
   })
 }

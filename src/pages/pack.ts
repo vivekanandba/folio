@@ -1,9 +1,10 @@
-import { loadCatalog, loadPackMeta, loadSession } from '../content'
+import { loadCatalog, loadPackMeta } from '../content'
 import { loadingLine } from '../curator'
 import { el } from '../dom'
+import { loadHallRoute } from '../hall-route'
 import { hallCategory, hallEmblem, hallTone } from '../halls'
 import { getConceptState, getSessionResult, resultText } from '../progress'
-import { buildRoute, type RouteStop } from '../route'
+import type { RouteStop } from '../route'
 import { href } from '../router'
 import { kindIcon, kindLabel } from '../sessions'
 import { masteryBand } from '../srs'
@@ -42,11 +43,9 @@ export async function renderPack(
   const category = hallCategory(meta)
   const tone = hallTone(category)
 
-  const sessions = await Promise.all(meta.sessions.map((file) => loadSession(packPath, file)))
-  const route = buildRoute(meta.concepts, sessions, (id) => !!getSessionResult(packId, id))
+  const { sessions, route, nextStop } = await loadHallRoute(packPath, meta)
   const total = sessions.length
   const playedCount = sessions.filter((x) => getSessionResult(packId, x.id)).length
-  const nextStop = route.next ? sessions.find((x) => x.id === route.next) : undefined
 
   const stopLink = (stop: RouteStop): HTMLElement => {
     const prev = getSessionResult(packId, stop.id)
