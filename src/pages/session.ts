@@ -5,6 +5,7 @@ import { el } from '../dom'
 import { cue, resetRun } from '../feedback'
 import { acquisitionCard, ceremony, extendAcquisitionCard } from '../fx'
 import { awardMilestones, saveSessionResult } from '../progress'
+import { loadHallRoute } from '../hall-route'
 import type { Hall, Milestone } from '../milestones'
 import { href } from '../router'
 import { kindBlurb, kindIcon, kindLabel, mountSession } from '../sessions'
@@ -135,14 +136,25 @@ export async function renderSession(
         if (!shell.isConnected) return
         showPlaques(awardMilestones({ halls }))
       })
+    const back = el('a', { href: href({ name: 'pack', packId }) }, ['Back to the hall →'])
+    const ways = el('p', { class: 'saved-ways' }, [back])
     shell.append(
       el('div', { class: 'saved-note plaque-card' }, [
         el('span', { class: 'plaque' }, ['Progress saved']),
-        el('p', {}, [
-          'Recorded on this device. ',
-          el('a', { href: href({ name: 'pack', packId }) }, ['Back to the hall →']),
-        ]),
+        el('p', {}, ['Recorded on this device.']),
+        ways,
       ]),
     )
+    // Onward along the hall's route. The rest of the hall's sessions have to be
+    // read for it, so the way back is there first, and stays the only way if
+    // they cannot be read or if this was the last stop.
+    void loadHallRoute(packPath, meta, session.id)
+      .then(({ nextStop }) => {
+        if (!nextStop) return
+        ways.prepend(
+          el('a', { class: 'primary saved-next', href: href({ name: 'session', packId, sessionId: nextStop.id }) }, [`Next: ${nextStop.title}`]),
+        )
+      })
+      .catch(() => {})
   })
 }
