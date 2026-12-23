@@ -127,14 +127,15 @@ function instrument(browser) {
 }
 
 let failures = 0
-const results = []
+// Said as it happens, not at the end: when a run is killed from outside, the
+// last line is where it was.
 async function check(name, fn) {
   try {
     const note = await fn()
-    results.push(`✓ ${name}${note ? ` — ${note}` : ''}`)
+    console.log(`✓ ${name}${note ? ` — ${note}` : ''}`)
   } catch (err) {
     failures += 1
-    results.push(`✗ ${name}: ${err.message}`)
+    console.log(`✗ ${name}: ${err.message}`)
   }
 }
 const assert = (cond, msg) => { if (!cond) throw new Error(msg) }
@@ -1930,7 +1931,6 @@ try {
   console.error(`\nbrowser coverage: NOT written (${err.message})`)
 }
 
-for (const line of results) console.log(line)
 if (SHOTS_INFORMATIONAL && !UPDATE) {
   console.log('\nnote: screenshot comparison was INFORMATIONAL — this browser is not the one that')
   console.log(`      produced the baselines.\n        running:  ${currentBrowser}`)
