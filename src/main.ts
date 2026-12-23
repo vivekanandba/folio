@@ -4,7 +4,7 @@ import { loadingLine } from './curator'
 import { el } from './dom'
 import { adoptStoredPreference, cue, feedbackEnabled, FEEDBACK_KEY, setFeedbackEnabled } from './feedback'
 import { initPalette } from './palette'
-import { onRoute } from './router'
+import { onRoute, takeOpened } from './router'
 import { paintTabs, tabBar } from './tabbar'
 import { applyTheme, choseThisSession, currentTheme, resolveTheme, THEME_KEY, themeToggle } from './theme'
 import { renderConcept } from './pages/concept'
@@ -132,18 +132,9 @@ function notFound(): void {
 // page they are on now (review of PR #87).
 let routeGen = 0
 
-/**
- * Has this history entry been shown before? The browser hands a stored state
- * back on Back, Forward and reload, and none to a page newly opened. A new
- * page starts at its top; one returned to keeps the place the browser gives
- * it. Without this, a link at the foot of a finished session opened the next
- * one with its heading scrolled out of sight.
- */
-const shownBefore = (): boolean => (history.state as { shown?: boolean } | null)?.shown === true
-
 onRoute(async (route) => {
   const gen = ++routeGen
-  const opened = !shownBefore()
+  const opened = takeOpened()
   paintTabs(tabs, route)
   shell.classList.toggle('in-session', route.name === 'session')
   const render = async (): Promise<void> => {
@@ -190,11 +181,10 @@ onRoute(async (route) => {
         ]),
       )
     }
-    // Marked only now: a page left before it was drawn has not been shown.
-    if (opened && gen === routeGen) {
-      history.replaceState({ shown: true }, '')
-      window.scrollTo(0, 0)
-    }
+    // A page opened by a link starts at its top. Without this, the link at the
+    // foot of a finished session opened the next one with its heading out of
+    // sight. Back and Forward keep the place the browser gives them.
+    if (opened && gen === routeGen) window.scrollTo(0, 0)
   }
 
   // Cross-fade page changes via the View Transitions API where available

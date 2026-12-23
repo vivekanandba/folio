@@ -483,3 +483,33 @@ test('a structurally valid backup is accepted', () => {
   )
   assert.equal(ok.ok, true, `a well-formed empty backup should import: ${ok.error ?? ''}`)
 })
+
+test('a page opened by a link or the palette is told from one returned to', () => {
+  const doc = globalThis.document as unknown as Document
+  const real = doc.addEventListener
+  let onClick: ((e: unknown) => void) | undefined
+  doc.addEventListener = ((type: string, f: (e: unknown) => void) => { if (type === 'click') onClick = f }) as never
+  location.hash = '#/'
+  const stop = router.onRoute(() => {})
+  doc.addEventListener = real
+  router.takeOpened()
+
+  router.navigate({ name: 'report' } as never)
+  assert.equal(router.takeOpened(), true, 'the palette')
+  assert.equal(router.takeOpened(), false, 'told once: the next change may be Back')
+  router.navigate({ name: 'report' } as never)
+  assert.equal(router.takeOpened(), false, 'already there, so nothing opens')
+
+  const click = (href: string, over: object = {}, attrs: Record<string, string> = {}): boolean => {
+    const link = { getAttribute: (a: string) => ({ href, ...attrs })[a] ?? null }
+    onClick!({ button: 0, target: { closest: () => (href.startsWith('#/') ? link : null) }, ...over })
+    return router.takeOpened()
+  }
+  assert.equal(click('#/halls'), true)
+  assert.equal(click('#/report'), false, 'a link to the page it is on')
+  assert.equal(click('#/halls', { ctrlKey: true }), false, 'opens another tab')
+  assert.equal(click('#/halls', { button: 1 }), false)
+  assert.equal(click('#/halls', {}, { target: '_blank' }), false)
+  assert.equal(click('https://example.com'), false)
+  stop()
+})

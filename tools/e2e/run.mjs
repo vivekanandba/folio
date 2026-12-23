@@ -597,10 +597,10 @@ try {
         // sent to its top. The hall page, because it is long and all cached.
         await page.evaluate(`document.querySelector('.crumb-hall').click()`)
         await page.waitFor('!!document.querySelector(".hall-route")', { label: 'the hall' })
-        await page.waitFor('history.state?.shown === true && scrollY === 0', { label: 'the hall at its top' })
+        await page.waitFor('!document.querySelector("main [role=status]") && scrollY === 0', { label: 'the hall at its top' })
         await page.evaluate('window.scrollTo(0, 300)')
         await page.evaluate(`document.querySelector('.route-stop').click()`)
-        await page.waitFor('!!document.querySelector(".stage") && history.state?.shown === true && scrollY === 0', { label: 'a stop, at its top' })
+        await page.waitFor('!!document.querySelector(".stage") && scrollY === 0', { label: 'a stop, at its top' })
         await page.evaluate('history.back()')
         await page.waitFor('!!document.querySelector(".hall-route") && scrollY > 0', { label: 'the hall again, where it was left' })
       }

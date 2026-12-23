@@ -9,5 +9,7 @@ together, once the hall has been read.
 
 That link sits at the foot of a long page, and the app never scrolled up on a
 new route: with every session cached, the next one opened with its heading out
-of sight. `main.ts` now marks history entries it has shown and scrolls up for
-one it has not.
+of sight. The router now remembers that a link was followed, and `main.ts`
+scrolls up for that page and leaves Back and Forward alone. Marking history entries with `replaceState`
+was tried first and withdrawn: the offline check then hung in 9 runs of 12, and
+in none of 12 without it.
