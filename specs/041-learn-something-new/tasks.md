@@ -11,4 +11,4 @@
 - [x] 4. Review page: the empty state leads to learning
 - [x] 5. Specs: rewrite the daily-queue invariant in `specs/srs-scheduler.md`
 - [x] 6. Verify: `npm test`, e2e at both widths and themes, Today baselines
-- [ ] 7. Ship via /ship (PR references `specs/041-learn-something-new/`)
+- [x] 7. Ship via /ship (PR references `specs/041-learn-something-new/`)

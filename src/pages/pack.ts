@@ -84,7 +84,7 @@ export async function renderPack(
     // A concept whose sessions all wait further along (they tie it to a later
     // one) has no stops here: it is a place to read, not an empty fold.
     if (!opts.stops.length && opts.concept) {
-      return el('div', { class: `station station-read ${opts.cls}`.trim() }, [
+      return el('div', { class: `station station-read ${opts.cls}${opts.concept === nextRead ? ' here' : ''}`.trim() }, [
         el('div', { class: 'station-row' }, [
           el('span', { class: 'station-num' }, [opts.num]),
           el('span', { class: 'station-name' }, [opts.name]),

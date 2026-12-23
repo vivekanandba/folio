@@ -171,6 +171,10 @@ test('every Next says the same, in every hall, and none opens an exercise on som
     assert.equal(front.querySelector('.today-start')!.getAttribute('href'), offered, meta.id)
     const marked = hall.querySelectorAll('a').filter((a) => a.getAttribute('aria-current') === 'step')
     assert.deepEqual(marked.map((a) => a.getAttribute('href')), [offered], `${meta.id}: the mark is on what Next opens`)
+    const here = hall.querySelectorAll('.station').filter((s) => /\bhere\b/.test(s.getAttribute('class')!))
+    assert.equal(here.length, 1, meta.id)
+    assert.ok(here[0].querySelectorAll('a').some((a) => a.getAttribute('href') === offered), `${meta.id}: in the station marked as here`)
+    assert.ok(/station-read/.test(here[0].getAttribute('class')!) || here[0].getAttribute('open') !== null, `${meta.id}: which is open`)
     const stop = sessions.find((s) => offered === `#/pack/${meta.id}/session/${s.id}`)
     if (!stop) reads++
     else if (stop.kind !== 'explainer') for (const c of stop.conceptIds) assert.ok(learned(meta.id, c), `${offered} asks about ${c}`)
@@ -212,6 +216,14 @@ test('every stop played but a concept unread: each way on is its page', async ()
   await renderToday(front)
   await renderPack(hall, EQUITY)
   assert.deepEqual([front.querySelector('.today-start'), front.querySelector('.today-next'), hall.querySelector('.route-next')].map((a) => a!.getAttribute('href')), [want, want, want])
+})
+
+test('a new learner sees the page to read first marked, though its station has no stops', async () => {
+  storage.clear()
+  const el = root()
+  await renderPack(el, 'finance-mfi-2026-07')
+  assert.match(el.querySelector('.station-read')!.getAttribute('class')!, /\bhere\b/)
+  assert.match(el.querySelector('.station-read')!.textContent, /· next$/)
 })
 
 test('nothing due: no page sends the learner to an empty review', async () => {
