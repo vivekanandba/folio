@@ -7,15 +7,15 @@ import { getConceptState, getSessionResult, resultText } from '../progress'
 import type { RouteStop } from '../route'
 import { href } from '../router'
 import { kindIcon, kindLabel } from '../sessions'
-import { masteryBand } from '../srs'
+import { isLearned, masteryBand, recallText } from '../srs'
 import { conceptTitle } from '../titles'
 
 const BAND_LABEL: Record<string, string> = { shaky: 'Shaky', developing: 'Developing', solid: 'Solid' }
 
 function conceptStatus(packId: string, cid: string): string {
   const st = getConceptState(packId, cid)
-  if (st && st.reviewCount > 0) return `${BAND_LABEL[masteryBand(st.mastery)]} · next ${st.due}`
-  if (st?.learnedAt) return 'Learned — not yet reviewed'
+  if (st && st.reviewCount > 0) return `${BAND_LABEL[masteryBand(st.mastery)]} · ${recallText(st)}`
+  if (isLearned(st)) return `Learned · ${recallText(st)}`
   return 'New'
 }
 
@@ -43,13 +43,23 @@ export async function renderPack(
   const category = hallCategory(meta)
   const tone = hallTone(category)
 
-  const { sessions, route, nextStop } = await loadHallRoute(packPath, meta)
+  const { sessions, route, step } = await loadHallRoute(packPath, meta)
+  // The mark and the open station follow the Next link: a page to read, or a stop.
+  const nextStop = step?.route.name === 'session' ? step.route.sessionId : null
+  const nextRead = step?.route.name === 'concept' ? step.route.conceptId : null
+  const readLink = (concept: string): HTMLElement => {
+    const link = el('a', { class: 'station-concept', href: href({ name: 'concept', packId, conceptId: concept }) }, [
+      `Read the concept · ${conceptStatus(packId, concept)}${concept === nextRead ? ' · next' : ''}`,
+    ])
+    if (concept === nextRead) link.setAttribute('aria-current', 'step')
+    return link
+  }
   const total = sessions.length
   const playedCount = sessions.filter((x) => getSessionResult(packId, x.id)).length
 
   const stopLink = (stop: RouteStop): HTMLElement => {
     const prev = getSessionResult(packId, stop.id)
-    const isNext = stop.id === route.next
+    const isNext = stop.id === nextStop
     const link = el('a', {
       class: `route-stop kind-${stop.kind}${stop.played ? ' done' : ''}${isNext ? ' next' : ''}`,
       href: href({ name: 'session', packId, sessionId: stop.id }),
@@ -74,21 +84,19 @@ export async function renderPack(
     // A concept whose sessions all wait further along (they tie it to a later
     // one) has no stops here: it is a place to read, not an empty fold.
     if (!opts.stops.length && opts.concept) {
-      return el('div', { class: `station station-read ${opts.cls}`.trim() }, [
+      return el('div', { class: `station station-read ${opts.cls}${opts.concept === nextRead ? ' here' : ''}`.trim() }, [
         el('div', { class: 'station-row' }, [
           el('span', { class: 'station-num' }, [opts.num]),
           el('span', { class: 'station-name' }, [opts.name]),
           el('span', { class: 'station-count' }, ['Read']),
         ]),
         el('div', { class: 'station-body' }, [
-          el('a', { class: 'station-concept', href: href({ name: 'concept', packId, conceptId: opts.concept }) }, [
-            `Read the concept · ${conceptStatus(packId, opts.concept)}`,
-          ]),
+          readLink(opts.concept),
         ]),
       ])
     }
     const done = opts.stops.filter((x) => x.played).length
-    const holdsNext = opts.stops.some((x) => x.id === route.next)
+    const holdsNext = opts.stops.some((x) => x.id === nextStop) || (!!nextRead && opts.concept === nextRead)
     const complete = opts.stops.length > 0 && done === opts.stops.length
     const node = el('details', { class: `station ${opts.cls}${complete ? ' complete' : ''}${holdsNext ? ' here' : ''}`.trim() }, [
       el('summary', {}, [
@@ -98,9 +106,7 @@ export async function renderPack(
       ]),
       el('div', { class: 'station-body' }, [
         ...(opts.concept
-          ? [el('a', { class: 'station-concept', href: href({ name: 'concept', packId, conceptId: opts.concept }) }, [
-              `Read the concept · ${conceptStatus(packId, opts.concept)}`,
-            ])]
+          ? [readLink(opts.concept)]
           : []),
         el('ol', { class: 'route-stops' }, opts.stops.map(stopLink)),
       ]),
@@ -145,8 +151,8 @@ export async function renderPack(
     el('section', { class: `hall-route hall-${tone}`, 'aria-labelledby': 'hall-route-h' }, [
       el('h2', { class: 'sr-only', id: 'hall-route-h' }, ['The route']),
       progress,
-      ...(nextStop
-        ? [el('a', { class: 'route-next', href: href({ name: 'session', packId, sessionId: nextStop.id }) }, [`Next: ${nextStop.title}`])]
+      ...(step
+        ? [el('a', { class: 'route-next', href: href(step.route) }, [`Next: ${step.title}`])]
         : []),
       el('ol', { class: 'route-line' }, stationEls.map((st) => el('li', {}, [st]))),
     ]),

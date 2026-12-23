@@ -3275,6 +3275,8 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
 }
 .today-sub { margin: 0; }
 .today-start { align-self: stretch; text-align: center; }
+.today-learn, .today-other { align-self: center; text-align: center; }
+.learn-step .ls-next { display: inline-block; font-weight: 600; color: var(--accent); }
 .today-resume { border-left: 4px solid var(--hall); }
 .today-resume-row { display: flex; align-items: center; gap: 0.75rem; }
 .today-resume-row .hall-emblem { width: 2.25rem; height: 2.25rem; }

@@ -16,6 +16,7 @@ installDomStub()
 
 const progress = await import('../src/progress.ts')
 const router = await import('../src/router.ts')
+const { addDays, today } = await import('../src/srs.ts')
 const { el, clear, prettyId } = await import('../src/dom.ts')
 
 const store = () => globalThis.localStorage as unknown as Storage
@@ -64,7 +65,8 @@ test('a walkthrough is finished, not failed', () => {
   assert.equal(progress.resultText(progress.getSessionResult('p1', 's1')!), 'done')
   assert.equal(progress.resultText(result() as never), '4/5')
   assert.equal(progress.resultText(result({ kind: 'explainer', score: 1, maxScore: 1 }) as never), 'done', 'as stored before')
-  // A scored session that went to nothing is still a miss.
+  // A scored session on something learned that went to nothing is still a miss.
+  progress.recordConceptReview('p1', 'c2', 1)
   progress.saveSessionResult(result({ sessionId: 's2', score: 0, maxScore: 5 }) as never, ['c2'])
   assert.equal(progress.loadProgress().concepts['p1::c2'].lapses, 1)
 })
@@ -120,6 +122,59 @@ test('marking a concept learned is idempotent about its timestamp', () => {
   assert.ok(first, 'learnedAt should be set')
   progress.markConceptLearned('p1', 'c1')
   assert.equal(progress.getConceptState('p1', 'c1')?.learnedAt, first, 'must not be overwritten')
+})
+
+const concept = (id: string) => progress.getConceptState('p1', id)!
+const walk = (sessionId = 'w1') => result({ sessionId, kind: 'explainer', score: 0, maxScore: 0 }) as never
+
+test('both ways of learning put the first recall on the next day', () => {
+  reset()
+  progress.saveSessionResult(walk(), ['walked'])
+  progress.markConceptLearned('p1', 'marked')
+  for (const c of ['walked', 'marked']) {
+    assert.equal(concept(c).due, addDays(today(), 1), c)
+    assert.ok(concept(c).learnedAt, c)
+    assert.equal(concept(c).lapses, 0, c)
+  }
+})
+
+test('learning again, either way, never moves a date already set', () => {
+  for (const due of [addDays(today(), 12), addDays(today(), -3)]) {
+    reset()
+    const st = { packId: 'p1', conceptId: 'c1', ease: 2.2, intervalDays: 14, reps: 3, lapses: 1, due, lastReviewedAt: '2026-12-01T00:00:00.000Z', mastery: 0.8, reviewCount: 4 }
+    store().setItem('folio-progress-v2', JSON.stringify({ version: 2, sessions: {}, concepts: { 'p1::c1': st }, attempts: [], daily: {} }))
+    progress.saveSessionResult(walk(), ['c1'])
+    progress.markConceptLearned('p1', 'c1')
+    const { ease, intervalDays, reps, lapses, due: now, lastReviewedAt } = concept('c1')
+    assert.deepEqual({ ease, intervalDays, reps, lapses, due: now, lastReviewedAt },
+      { ease: 2.2, intervalDays: 14, reps: 3, lapses: 1, due, lastReviewedAt: '2026-12-01T00:00:00.000Z' })
+  }
+})
+
+test('a concept with an older history, walked through for the first time today, is still recalled by an exercise', () => {
+  reset()
+  const st = { packId: 'p1', conceptId: 'c1', ease: 2.5, intervalDays: 6, reps: 2, lapses: 0, due: addDays(today(), -1), lastReviewedAt: '2026-12-01T00:00:00.000Z', mastery: 0.8, reviewCount: 2 }
+  store().setItem('folio-progress-v2', JSON.stringify({ version: 2, sessions: {}, concepts: { 'p1::c1': st }, attempts: [], daily: {} }))
+  progress.saveSessionResult(walk(), ['c1'])
+  progress.saveSessionResult(result({ score: 5 }) as never, ['c1'])
+  assert.equal(concept('c1').due, addDays(today(), 15))
+})
+
+test('an exercise alone counts as played and moves mastery, but starts no recall', () => {
+  reset()
+  store().setItem('folio-progress-v2', JSON.stringify({ version: 2, sessions: {}, attempts: [], daily: {},
+    concepts: { 'p1::known': { packId: 'p1', conceptId: 'known', ease: 2.5, intervalDays: 1, reps: 1, lapses: 0, due: today(), lastReviewedAt: '', mastery: 0.3, reviewCount: 1, learnedAt: `${addDays(today(), -1)}T08:00:00.000Z` } } }))
+  progress.saveSessionResult(result({ score: 1, maxScore: 5 }) as never, ['known', 'unread'])
+  assert.ok(progress.getSessionResult('p1', 's1'))
+  const c = concept('unread')
+  assert.equal(c.due, undefined)
+  assert.deepEqual([c.lapses, c.reps, c.reviewCount], [0, 0, 1], 'no lapse for something nobody taught')
+  assert.ok(Math.abs(c.mastery - 0.2) < 1e-9)
+  assert.equal(concept('known').lapses, 1, 'the learned one is graded as ever')
+  // Reading it afterwards opens the way in.
+  progress.markConceptLearned('p1', 'unread')
+  assert.equal(concept('unread').due, addDays(today(), 1))
+  assert.equal(concept('unread').reviewCount, 1)
 })
 
 test('a concept review records SRS state', () => {

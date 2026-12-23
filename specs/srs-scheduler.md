@@ -18,14 +18,29 @@
 
 5. A walkthrough has nothing to score and reports 0 of 0. It counts as
    finished, not as failed: no lapse, next due in a day on the first pass, and
-   only its small kind weight goes into mastery. *(progress-router.test,
-   pages.test)*
+   only its small kind weight goes into mastery. Taken again it leaves the
+   recall schedule as it was. *(progress-router.test, pages.test)*
+
+## Learned
+
+- A concept is **learned** when it is marked so or its walkthrough is finished.
+  Learning sets the first recall to the next day, and never moves a date
+  already set. `due` exists exactly when a concept is learned; a state from
+  before 2026-12-23 always has one, so whoever had a recall history keeps it.
+  *(progress-router.test, srs.test)*
+- An exercise on a concept that is not learned counts as played and moves its
+  mastery. It sets no recall date and counts no lapse. The same holds for an
+  exercise played on the day a concept was learned: its first recall stays on
+  the next day. *(progress-router.test; learn.test, every hall in one sitting)*
+- Walkthroughs kept by the first version of the app name no concepts; they are
+  settled once per store from the content. *(learn.test)*
 
 ## Daily queue
 
-6. `buildToday`: overdue + due-today first (most overdue first), then at most
-   4 brand-new concepts; hard cap 20; the result is **pack-interleaved**
-   round-robin. Due items are never displaced by new ones. *(srs.test)*
+6. `buildToday`: overdue and due-today concepts only, most overdue first, hard
+   cap 20, **pack-interleaved** round-robin. **A concept that was never learned
+   is never in it.** *(srs.test)* Every page that calls a concept due asks the
+   same `isDue`. *(learn.test, one store and five pages)*
 7. Streaks count consecutive review days and forgive "haven't reviewed *yet*
    today". *(srs.test)*
 

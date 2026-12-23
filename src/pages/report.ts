@@ -4,7 +4,7 @@ import { el } from '../dom'
 import { hallCategory, hallTone } from '../halls'
 import { earnedMilestones, exportProgress, importProgress, loadProgress, packCompletion } from '../progress'
 import { href } from '../router'
-import { computeStreak, masteryBand, retentionRate, today } from '../srs'
+import { computeStreak, masteryBand, recallText, retentionRate, today } from '../srs'
 import { conceptTitle } from '../titles'
 import type { Attempt, FolioPackMeta } from '../types'
 
@@ -181,7 +181,8 @@ export async function renderReport(root: HTMLElement): Promise<void> {
     el('h1', {}, ['Your museum, measured']),
   ])
 
-  if (!store.attempts.length) {
+  // Reading alone leaves no attempt, but it is something to tally.
+  if (!store.attempts.length && !Object.keys(store.concepts).length) {
     // The outline of what will appear, drawn from real values: the curve's
     // rows say "no data yet", every hall's bar sits at its real zero. No
     // figure is invented to fill the shape.
@@ -189,9 +190,9 @@ export async function renderReport(root: HTMLElement): Promise<void> {
       crumb,
       head,
       el('p', { class: 'lead' }, [
-        'Nothing to tally yet — play a session or run the daily review, and the curator will start keeping records.',
+        'Nothing to tally yet — play a session, and the curator will start keeping records.',
       ]),
-      el('a', { class: 'primary', href: href({ name: 'review' }) }, ['Start today’s review']),
+      el('a', { class: 'primary', href: href({ name: 'today' }) }, ['Learn something new']),
       curveSection(store.attempts),
       hallSection(metas, store.concepts),
       ledgerSection(),
@@ -202,7 +203,8 @@ export async function renderReport(root: HTMLElement): Promise<void> {
   // ---- headline stats -----------------------------------------------------
   const streak = computeStreak(store.daily)
   const recall30 = retentionRate(store.attempts)
-  const states = Object.values(store.concepts)
+  // Only what is still on show: a hall since removed is not in the queue either.
+  const states = metas.flatMap((m) => m.concepts.map((c) => store.concepts[`${m.id}::${c}`])).filter((s) => !!s)
   const touched = states.filter((s) => s.reviewCount > 0 || s.learnedAt)
   const solid = touched.filter((s) => masteryBand(s.mastery) === 'solid').length
   const stat = (value: string, label: string): HTMLElement =>
@@ -238,7 +240,7 @@ export async function renderReport(root: HTMLElement): Promise<void> {
           el('span', { class: `tag band-${masteryBand(s.mastery)}` }, [masteryBand(s.mastery)]),
           el('h3', {}, [conceptTitle(s.packId, s.conceptId)]),
           el('p', { class: 'muted small' }, [
-            `${packTitle.get(s.packId) ?? s.packId} · mastery ${(s.mastery * 100).toFixed(0)}% · due ${s.due}`,
+            `${packTitle.get(s.packId) ?? s.packId} · mastery ${(s.mastery * 100).toFixed(0)}% · ${recallText(s)}`,
           ]),
         ]),
       ),

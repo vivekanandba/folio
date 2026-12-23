@@ -8,7 +8,7 @@ import type {
   SessionResult,
 } from './types'
 import { describe, detect, type Milestone, type MilestoneCtx } from './milestones'
-import { freshState, normalize, schedule, toGrade, today } from './srs'
+import { freshState, awaitsFirstRecall, isLearned, learn, normalize, schedule, toGrade, today } from './srs'
 
 const KEY_V2 = 'folio-progress-v2'
 const KEY_V1 = 'folio-progress-v1'
@@ -30,7 +30,8 @@ function performanceOf(r: SessionResult): number {
 }
 
 /** Build a v2 store from a legacy v1 blob. Carries sessions + seeds daily/attempts from
- *  completedAt. Concept SRS is not seeded (v1 lacks conceptIds) — it fills in on next review. */
+ *  completedAt. Concept SRS is not seeded (v1 lacks conceptIds); src/learn.ts does that from
+ *  the content, for the walkthroughs. */
 function migrate(v1: ProgressStore): ProgressStoreV2 {
   const store = empty()
   store.sessions = v1.sessions ?? {}
@@ -97,6 +98,26 @@ function pushAttempt(store: ProgressStoreV2, attempt: Attempt): void {
   }
 }
 
+/**
+ * What one result does to one concept.
+ *
+ * Only learning opens the way into recall (specs/041). An exercise on a concept
+ * that is not learned moves its mastery and nothing else: no recall date, no
+ * lapse for something nobody taught. A walkthrough taken again leaves the
+ * recall schedule as it was, because reading is not recalling. So does an
+ * exercise played the day a concept was learned: straight after the page it is
+ * practice, and it would push the first recall from tomorrow to next week, or
+ * with a whole hall played in one sitting, to next year.
+ */
+function applyTo(st: ConceptSrsState, normalized: number, source: ReviewSource, kind?: SessionKind): ConceptSrsState {
+  const next = schedule(st, normalized, kind)
+  if (kind === 'explainer') next.learnedAt = st.learnedAt ?? next.lastReviewedAt
+  const asksRecall = source === 'flashcard' || (kind === 'explainer' ? !isLearned(st) : isLearned(st) && !awaitsFirstRecall(st))
+  if (asksRecall) return next
+  const { ease, intervalDays, reps, lapses, due, lastReviewedAt } = st
+  return { ...next, ease, intervalDays, reps, lapses, due, lastReviewedAt }
+}
+
 function applyReview(
   store: ProgressStoreV2,
   packId: string,
@@ -108,7 +129,7 @@ function applyReview(
 ): void {
   for (const cid of conceptIds) {
     const key = conceptKey(packId, cid)
-    store.concepts[key] = schedule(store.concepts[key] ?? freshState(packId, cid), normalized, kind)
+    store.concepts[key] = applyTo(store.concepts[key] ?? freshState(packId, cid), normalized, source, kind)
   }
   pushAttempt(store, {
     id: `${packId}::${ref}::${new Date().toISOString()}`,
@@ -245,13 +266,22 @@ export function getConceptState(
   return loadProgress().concepts[conceptKey(packId, conceptId)]
 }
 
-/** Mark a concept's explainer/page as read (the "Learn" step of the guided path). */
+/** Mark a concept's page as read (the "Learn" step of the guided path). Its first recall is tomorrow. */
 export function markConceptLearned(packId: string, conceptId: string): void {
   const store = loadProgress()
   const key = conceptKey(packId, conceptId)
-  const st = store.concepts[key] ?? freshState(packId, conceptId)
-  if (!st.learnedAt) st.learnedAt = new Date().toISOString()
-  store.concepts[key] = st
+  store.concepts[key] = learn(store.concepts[key] ?? freshState(packId, conceptId), new Date().toISOString())
+  persist(store)
+}
+
+/** Count these concepts as learned at the time given, and with `all`, note that this store is done. */
+export function settleWalkthroughs(taught: { packId: string; conceptId: string; at: string }[], all: boolean): void {
+  const store = loadProgress()
+  for (const { packId, conceptId, at } of taught) {
+    const key = conceptKey(packId, conceptId)
+    store.concepts[key] = learn(store.concepts[key] ?? freshState(packId, conceptId), at)
+  }
+  if (all) store.walkthroughsSettled = true
   persist(store)
 }
 
@@ -270,7 +300,7 @@ export function getResume(): { packId: string; last?: SessionResult } | null {
   if (!store.lastPackId) return null
   let last: SessionResult | undefined
   for (const r of Object.values(store.sessions)) {
-    if (r.packId === store.lastPackId && (!last || r.completedAt > last.completedAt)) last = r
+    if (r?.packId === store.lastPackId && (!last || r.completedAt > last.completedAt)) last = r
   }
   return { packId: store.lastPackId, last }
 }

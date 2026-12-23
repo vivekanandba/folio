@@ -1625,6 +1625,31 @@ try {
     }
   })
 
+  await check('a walkthrough kept by the first version of the app counts as learned (specs/041)', async () => {
+    const page = await browser.newPage()
+    try {
+      await page.goto(`${origin}/index.html?v1=seed#/halls`)
+      await page.waitFor('!!document.querySelector(".pack-card")', { label: 'v1: a page to seed from' })
+      await page.evaluate(`localStorage.clear(); localStorage.setItem('folio-progress-v1', JSON.stringify({ sessions: {
+        'math-xii-2026::matrices-explainer': { packId: 'math-xii-2026', sessionId: 'matrices-explainer', kind: 'explainer', score: 1, maxScore: 1, completedAt: '2026-07-01T10:00:00.000Z' },
+      } }))`)
+      // Opened first on the page that has to know, so main.ts must settle before it renders.
+      await page.goto(`${origin}/index.html?v1=read#/pack/math-xii-2026/concept/matrices`)
+      await page.waitFor('!!document.querySelector(".learn-path")', { label: 'v1: the concept page' })
+      const said = await page.evaluate('document.querySelector(".learn-path").innerText')
+      assert(/Learned ✓/.test(said) && /Next recall \d{4}-/.test(said), `not counted as learned: ${said}`)
+      // And the keyboard is not dropped when the button that was pressed goes away.
+      await page.goto(`${origin}/index.html?v1=mark#/pack/math-xii-2026/concept/determinants`)
+      await page.waitFor('!!document.querySelector(".learn-step button")', { label: 'v1: mark as learned' })
+      await page.evaluate('document.querySelector(".learn-step button").click()')
+      assert(await page.evaluate('document.activeElement.classList.contains("ls-next")'), 'focus was lost with the button')
+      await page.evaluate('localStorage.clear()')
+      return 'learned, with a recall date; focus goes on to the next step'
+    } finally {
+      await page.close()
+    }
+  })
+
   await check('the theme switch flips the museum, says so, and is remembered (specs/017)', async () => {
     const page = await browser.newPage()
     try {

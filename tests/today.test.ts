@@ -76,7 +76,7 @@ test('a zero count is not a review', () => {
 
 /* ---------------------------------------------------------- the page --- */
 
-test('a first visit: nothing due, the new concepts on offer, one way in', async () => {
+test('a first visit: nothing due, the first hall on offer, and a page to read first', async () => {
   seed({})
   const el = root()
   await todayPage.renderToday(el)
@@ -85,8 +85,11 @@ test('a first visit: nothing due, the new concepts on offer, one way in', async 
   assert.match(h1.textContent, /Nothing is due/)
   const start = el.querySelector('.today-start')
   assert.ok(start, 'there is a way to start')
-  assert.equal(start.getAttribute('href'), '#/review')
-  assert.match(el.textContent, /new concepts? ready/)
+  // The first hall begins with a detective case, on a concept not read yet.
+  assert.equal(start.getAttribute('href'), '#/pack/finance-mfi-2026-07/concept/flexi-cap-vs-multi-cap')
+  assert.equal(start.textContent, 'Learn something new in Mutual Fund Insight — Jul 2026')
+  assert.match(el.textContent, /Up next: Flexi-cap/)
+  assert.equal(el.querySelector('.today-other')!.getAttribute('href'), '#/halls')
   assert.equal(el.querySelector('.today-resume'), null, 'no history, so nowhere to resume')
   // "0/0" counts nothing; a ring is drawn only when there is something to count.
   assert.equal(el.querySelector('.today-ring'), null, 'no ring when nothing is due and nothing was reviewed')
@@ -210,8 +213,8 @@ test('where you stopped: the hall last opened, and its next unplayed session', a
   assert.match(resume.textContent, /Class XII Maths/)
   const link = resume.querySelector('a')!
   const next = link.getAttribute('href')!
-  assert.match(next, /^#\/pack\/math-xii-2026\/session\//)
-  assert.notEqual(next, '#/pack/math-xii-2026/session/relations-explainer', 'not the one already played')
+  // Seeded without a recall date, so the concept is unread and its exercise waits for it.
+  assert.equal(next, '#/pack/math-xii-2026/concept/relations-functions')
   assert.match(resume.textContent, /1 of 20 done/)
   assert.match(link.textContent, /^Next: \S/, 'the next session is named, not just linked')
 })
@@ -278,7 +281,8 @@ test('a hall played to the end resumes at the hall page, not a session', async (
     const id = f.replace(/\.json$/, '').replace(/^\d+-/, '')
     sessions[`equity-wi-2026-07::${id}`] = { packId: 'equity-wi-2026-07', sessionId: id, score: 1, maxScore: 1, completedAt: new Date().toISOString() }
   }
-  seed({ lastPackId: 'equity-wi-2026-07', sessions })
+  const concepts = Object.fromEntries((meta.concepts as string[]).map((c) => [`equity-wi-2026-07::${c}`, { ...srs.freshState('equity-wi-2026-07', c), due: '2099-01-01' }]))
+  seed({ lastPackId: 'equity-wi-2026-07', sessions, concepts })
   const el = root()
   await todayPage.renderToday(el)
   const resume = el.querySelector('.today-resume')!
@@ -286,7 +290,7 @@ test('a hall played to the end resumes at the hall page, not a session', async (
   assert.match(resume.textContent, new RegExp(`${meta.sessions.length} of ${meta.sessions.length} done`))
 })
 
-test('nothing due and nothing new: the page says so and points at the halls', async () => {
+test('every concept learned: the page says so, and the unplayed stops are still offered', async () => {
   // Every concept in every hall seen and scheduled for the future.
   const catalog = JSON.parse(readFileSync(join(PUBLIC, 'content/catalog.json'), 'utf8'))
   const concepts: Record<string, unknown> = {}
@@ -301,7 +305,7 @@ test('nothing due and nothing new: the page says so and points at the halls', as
   const el = root()
   await todayPage.renderToday(el)
   assert.match(el.querySelector('h1')!.textContent, /all caught up/i)
-  assert.equal(el.querySelector('.today-start')?.getAttribute('href'), '#/halls')
+  assert.match(el.querySelector('.today-start')!.getAttribute('href')!, /^#\/pack\/finance-mfi-2026-07\/session\//)
 })
 
 async function firstConcept(packId: string): Promise<string> {

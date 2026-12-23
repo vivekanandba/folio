@@ -4,7 +4,6 @@ import type { ConceptSrsState, Grade, SessionKind } from './types'
 const EASE_START = 2.5
 const EASE_FLOOR = 1.3
 const EMA_ALPHA = 0.4 // recency bias for mastery
-const NEW_PER_DAY = 4
 const MAX_QUEUE = 20
 
 /** Audit is self-report, so it's a weaker mastery signal than correctness-based kinds.
@@ -60,11 +59,40 @@ export function freshState(packId: string, conceptId: string): ConceptSrsState {
     intervalDays: 0,
     reps: 0,
     lapses: 0,
-    due: today(),
     lastReviewedAt: '',
     mastery: 0,
     reviewCount: 0,
   }
+}
+
+/**
+ * Learned: marked so, or its walkthrough finished. Both set a recall date, and
+ * so did everything before 2026-12-23, so the date is the whole answer: whoever
+ * has a recall history has learned it.
+ */
+export function isLearned(s: ConceptSrsState | undefined): boolean {
+  return !!s?.due
+}
+
+/** Is a recall due? The queue and every page that says "due" ask here. */
+export function isDue(s: ConceptSrsState | undefined, t: string = today()): boolean {
+  return !!s?.due && s.due <= t
+}
+
+/** When the next recall is, in words. */
+export function recallText(s: ConceptSrsState | undefined): string {
+  return !s?.due ? 'not learned yet' : isDue(s) ? 'due now' : `next recall ${s.due}`
+}
+
+/** Learned, with the first recall still to come tomorrow: learned today, or never recalled at all. */
+export function awaitsFirstRecall(s: ConceptSrsState): boolean {
+  const t = today()
+  return s.due === addDays(t, 1) && (s.intervalDays === 0 || s.learnedAt?.slice(0, 10) === t)
+}
+
+/** Learned without being asked anything: the first recall is tomorrow. A date already set stays. */
+export function learn(s: ConceptSrsState, at: string): ConceptSrsState {
+  return { ...s, learnedAt: s.learnedAt ?? at, due: s.due ?? addDays(today(), 1) }
 }
 
 /**
@@ -123,7 +151,7 @@ export interface ConceptRef {
 export interface QueueItem {
   ref: ConceptRef
   state?: ConceptSrsState
-  status: 'overdue' | 'due' | 'new'
+  status: 'overdue' | 'due'
 }
 
 /** Round-robin by pack so consecutive items aren't all from one pack. */
@@ -151,8 +179,9 @@ function interleaveByPack(items: QueueItem[]): QueueItem[] {
 }
 
 /**
- * Build the review queue: overdue + due-today concepts, then up to NEW_PER_DAY
- * never-seen concepts, interleaved by pack and capped at MAX_QUEUE.
+ * Build the review queue: overdue and due-today concepts, interleaved by pack
+ * and capped at MAX_QUEUE. A concept nobody has learned is not in it: a card
+ * asks about something the learner has met (specs/041).
  */
 export function buildToday(
   concepts: Record<string, ConceptSrsState>,
@@ -160,22 +189,14 @@ export function buildToday(
 ): QueueItem[] {
   const t = today()
   const due: QueueItem[] = []
-  const fresh: QueueItem[] = []
 
   for (const ref of allConcepts) {
     const st = concepts[`${ref.packId}::${ref.conceptId}`]
-    if (!st) {
-      fresh.push({ ref, status: 'new' })
-    } else if (st.due < t) {
-      due.push({ ref, state: st, status: 'overdue' })
-    } else if (st.due === t) {
-      due.push({ ref, state: st, status: 'due' })
-    }
+    if (isDue(st, t)) due.push({ ref, state: st, status: st.due === t ? 'due' : 'overdue' })
   }
 
-  due.sort((a, b) => (a.state!.due).localeCompare(b.state!.due)) // most overdue first
-  const queue = interleaveByPack([...due, ...fresh.slice(0, NEW_PER_DAY)])
-  return queue.slice(0, MAX_QUEUE)
+  due.sort((a, b) => a.state!.due!.localeCompare(b.state!.due!)) // most overdue first
+  return interleaveByPack(due).slice(0, MAX_QUEUE)
 }
 
 /** Count consecutive days with ≥1 review, ending today or yesterday (forgiving). */

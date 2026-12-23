@@ -136,7 +136,8 @@ test('after playing the first stop, the next one is marked, and the header says 
   })()
   const firstId = first.split('/').pop()!
   storage().setItem('folio-progress-v2', JSON.stringify({
-    version: 2, concepts: {}, attempts: [], daily: {},
+    version: 2, attempts: [], daily: {},
+    concepts: { 'math-xii-2026::relations-functions': { packId: 'math-xii-2026', conceptId: 'relations-functions', mastery: 0.3, reviewCount: 1, due: '2099-01-01' } },
     sessions: { [`math-xii-2026::${firstId}`]: { packId: 'math-xii-2026', sessionId: firstId, score: 1, maxScore: 1, completedAt: new Date().toISOString() } },
   }))
   const el = root()
@@ -151,12 +152,13 @@ test('after playing the first stop, the next one is marked, and the header says 
 test('a hall played to the end has no next stop and every station closed', async () => {
   const dir = join(PUBLIC, 'content/packs/equity-wi-2026-07')
   const meta = JSON.parse(readFileSync(join(dir, 'folio.json'), 'utf8'))
+  const concepts = Object.fromEntries((meta.concepts as string[]).map((c) => [`equity-wi-2026-07::${c}`, { packId: 'equity-wi-2026-07', conceptId: c, mastery: 0.3, reviewCount: 1, due: '2099-01-01' }]))
   const sessions: Record<string, unknown> = {}
   for (const f of meta.sessions as string[]) {
     const id = f.replace(/\.json$/, '').replace(/^\d+-/, '')
     sessions[`equity-wi-2026-07::${id}`] = { packId: 'equity-wi-2026-07', sessionId: id, score: 1, maxScore: 1, completedAt: new Date().toISOString() }
   }
-  storage().setItem('folio-progress-v2', JSON.stringify({ version: 2, concepts: {}, attempts: [], daily: {}, sessions }))
+  storage().setItem('folio-progress-v2', JSON.stringify({ version: 2, concepts, attempts: [], daily: {}, sessions }))
   const el = root()
   await renderPack(el, 'equity-wi-2026-07')
   assert.equal(el.querySelectorAll('.route-stop').filter((a) => a.getAttribute('aria-current') === 'step').length, 0)
@@ -201,12 +203,13 @@ test('a stop that ties two concepts says which other one, on the page', async ()
 test('a hall played to the end, finale included, has nothing open and no next stop', async () => {
   const dir = join(PUBLIC, 'content/packs/math-xii-2026')
   const meta = JSON.parse(readFileSync(join(dir, 'folio.json'), 'utf8'))
+  const concepts = Object.fromEntries((meta.concepts as string[]).map((c) => [`math-xii-2026::${c}`, { packId: 'math-xii-2026', conceptId: c, mastery: 0.3, reviewCount: 1, due: '2099-01-01' }]))
   const sessions: Record<string, unknown> = {}
   for (const f of meta.sessions as string[]) {
     const id = f.replace(/\.json$/, '').replace(/^\d+-/, '')
     sessions[`math-xii-2026::${id}`] = { packId: 'math-xii-2026', sessionId: id, score: 1, maxScore: 1, completedAt: new Date().toISOString() }
   }
-  storage().setItem('folio-progress-v2', JSON.stringify({ version: 2, concepts: {}, attempts: [], daily: {}, sessions }))
+  storage().setItem('folio-progress-v2', JSON.stringify({ version: 2, concepts, attempts: [], daily: {}, sessions }))
   const el = root()
   await renderPack(el, 'math-xii-2026')
   assert.ok(el.querySelector('.route-finale'), 'precondition: this hall has a finale')

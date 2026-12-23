@@ -10,6 +10,7 @@ import { dailyDrill } from '../gauntlet/generators'
 import { awardMilestones, loadProgress, recordConceptReview } from '../progress'
 import { href } from '../router'
 import { mountFlashcards } from '../sessions/flashcard'
+import { learnOffer } from '../learn'
 import { mountSim } from '../sim/engine'
 import { buildToday, today, type ConceptRef } from '../srs'
 import { conceptTitle } from '../titles'
@@ -68,14 +69,20 @@ export async function renderReview(root: HTMLElement): Promise<void> {
     // and this used to add `widget-mounted` either way — declaring a figure
     // mounted that may never have been, to anything that reads the class.
     curveHost.classList.add(curve ? 'widget-mounted' : 'widget-failed')
+    const { hall, step } = await learnOffer(metas.map(({ ref, meta }) => ({ path: ref.path, meta })))
     root.replaceChildren(
       header(),
       el('header', { class: 'page-header' }, [
         el('h1', {}, ['All caught up']),
         el('p', { class: 'lead' }, [
-          'Nothing is due right now. Play a session or come back tomorrow to keep concepts fresh.',
+          'Nothing is due right now. What you learn today comes back here tomorrow.',
         ]),
-        el('a', { class: 'primary', href: href({ name: 'today' }) }, ['Back to Today']),
+        el('p', { class: 'saved-ways' }, [
+          step
+            ? el('a', { class: 'primary', href: href(step.route) }, [`Learn something new in ${hall.title}`])
+            : el('a', { class: 'primary', href: href({ name: 'hub' }) }, ['Choose another hall']),
+          el('a', { href: href({ name: 'today' }) }, ['Back to Today']),
+        ]),
       ]),
       curveHost,
     )

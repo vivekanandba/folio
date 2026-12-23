@@ -143,15 +143,15 @@ export async function renderSession(
     shell.append(note)
     // Onward along the hall's route, for which the rest of the hall's sessions
     // have to be read. Both links appear together, so the second does not move
-    // as a thumb goes for it. If the hall cannot be read, or this was its last
-    // stop, there is the way back alone.
+    // as a thumb goes for it. If the hall cannot be read, or is
+    // finished, there is the way back alone.
     void loadHallRoute(packPath, meta, session.id)
-      .then(({ nextStop }) => nextStop, () => undefined)
-      .then((nextStop) => {
+      .then(({ step }) => step, () => null)
+      .then((step) => {
         note.append(
           el('p', { class: 'saved-ways' }, [
-            ...(nextStop
-              ? [el('a', { class: 'primary saved-next', href: href({ name: 'session', packId, sessionId: nextStop.id }) }, [`Next: ${nextStop.title}`])]
+            ...(step
+              ? [el('a', { class: 'primary saved-next', href: href(step.route) }, [`Next: ${step.title}`])]
               : []),
             el('a', { href: href({ name: 'pack', packId }) }, ['Back to the hall →']),
           ]),
