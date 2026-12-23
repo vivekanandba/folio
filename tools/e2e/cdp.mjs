@@ -168,9 +168,12 @@ export async function launch(chromePath, { timeoutMs = 20000 } = {}) {
   }
 }
 
+/** How long one command may go unanswered ; doubled at most on a loaded machine. */
+const COMMAND_MS = 60000
+
 /** Open a fresh tab and attach to it. */
 async function newPage(port) {
-  const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })
+  const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT', signal: AbortSignal.timeout(COMMAND_MS) })
   const target = await res.json()
   const ws = new WebSocket(target.webSocketDebuggerUrl)
   await new Promise((resolve, reject) => {
@@ -180,6 +183,10 @@ async function newPage(port) {
 
   let nextId = 1
   const pending = new Map()
+  ws.addEventListener('close', () => {
+    for (const entry of pending.values()) entry.reject(new Error(`the page's connection closed (${entry.method})`))
+    pending.clear()
+  })
   ws.addEventListener('message', (ev) => {
     const msg = JSON.parse(ev.data)
     const entry = pending.get(msg.id)
@@ -189,10 +196,21 @@ async function newPage(port) {
     else entry.resolve(msg.result)
   })
 
+  // Every command has a deadline. Without one, a navigation that Chrome never
+  // answered held the whole suite until CI cancelled the job at 15 minutes,
+  // twice on 2026-12-23 (PR #99), and nothing said which check it was in. It
+  // was a real defect in that change, and looked like a flaky runner.
   const send = (method, params = {}) =>
     new Promise((resolve, reject) => {
       const id = nextId++
-      pending.set(id, { resolve, reject, method })
+      const ms = Math.round(COMMAND_MS * Math.min(2, timeoutScale()))
+      const timer = setTimeout(() => {
+        pending.delete(id)
+        const what = String(params.expression ?? params.url ?? '').replace(/\s+/g, ' ').slice(0, 160)
+        reject(new Error(`the page gave no answer to ${method} in ${ms}ms${what ? `: ${what}` : ''}`))
+      }, ms)
+      const settle = (f) => (v) => { clearTimeout(timer); f(v) }
+      pending.set(id, { resolve: settle(resolve), reject: settle(reject), method })
       ws.send(JSON.stringify({ id, method, params }))
     })
 
