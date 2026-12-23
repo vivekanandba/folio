@@ -3,12 +3,15 @@ import type { Flashcard, QuizSession } from './types'
 
 const MAX_BACK = 280
 
+/** Markdown to plain words. Text in backticks is code: its brackets and stars are its own. */
 function stripInline(s: string): string {
+  const code: string[] = []
   return s
+    .replace(/`([^`]+)`/g, (_, c: string) => `\u0001${code.push(c) - 1}\u0001`)
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/\*\*(.+?)\*\*/g, '$1')
     .replace(/\*(.+?)\*/g, '$1')
-    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\u0001(\d+)\u0001/g, (_, i: string) => code[Number(i)])
     .trim()
 }
 
@@ -21,7 +24,24 @@ function stripFences(s: string): string {
 const ITEM = '\u001f'
 
 /** Where a sentence may end: punctuation, any closing marks, then a space before a new one. */
-const SENTENCE_END = /[.!?]["'”’)]*(?=\s+["'“‘(•]?[\p{Lu}\d•])/gu
+const SENTENCE_END = /[.!?]["'”’)]*(?=[\s\u001f]+["'“‘(•]?[\p{Lu}\d•])/gu
+/** "e.g." ends no sentence, nor does the initial in "M. Pogrebinsky"; the "2." of a list begins one. */
+const NO_END = /(\b(e\.g|i\.e|vs|cf|approx|Dr|St)|(^|[\s(])\p{Lu}|(^|[\s\u001f])\d+)\.$/u
+
+/** Every place in `s` where a reader could stop: after a sentence, a list item or a table row. */
+function stopsIn(s: string): number[] {
+  const stops: number[] = []
+  for (const m of s.matchAll(SENTENCE_END)) stops.push(m.index + m[0].length)
+  for (let i = s.indexOf(ITEM); i >= 0; i = s.indexOf(ITEM, i + 1)) stops.push(i)
+  return stops
+    .filter((at) => {
+      const before = s.slice(0, at)
+      if (NO_END.test(before)) return false
+      if (before.endsWith(':')) return false // "Three things:" and then none of them
+      return (before.match(/"/g)?.length ?? 0) % 2 === 0 // not inside a quotation
+    })
+    .sort((x, y) => x - y)
+}
 
 /**
  * No more than MAX_BACK characters, ending where a sentence ends. An answer
@@ -32,14 +52,8 @@ const SENTENCE_END = /[.!?]["'”’)]*(?=\s+["'“‘(•]?[\p{Lu}\d•])/gu
 function clip(s: string): string {
   const flat = s.replaceAll(ITEM, ' ')
   if (s.length <= MAX_BACK) return flat
-  let end = s.lastIndexOf(ITEM, MAX_BACK)
-  for (const m of flat.matchAll(SENTENCE_END)) {
-    const at = m.index + m[0].length
-    if (at > MAX_BACK) break
-    // "e.g." ends no sentence, and the "2." of a numbered list begins one.
-    if (!/(\b(e\.g|i\.e|vs|cf|approx|Dr|St)|(^|\s)\d+)\.$/.test(flat.slice(0, at))) end = Math.max(end, at)
-  }
-  if (end > 0) return flat.slice(0, end)
+  const end = stopsIn(s).filter((at) => at > 0 && at <= MAX_BACK).at(-1)
+  if (end) return flat.slice(0, end)
   const cut = flat.slice(0, MAX_BACK - 1)
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 1)).trimEnd()}…`
 }
@@ -51,6 +65,9 @@ interface Block {
   /** A figure or code block stood right after it, and cards cannot show one. */
   beforeFigure: boolean
 }
+
+/** The line that closes a note and says where it comes from. It answers nothing. */
+const FOOTER = /^\*\(Personal study notes\b/
 
 /** One section's lines as text blocks, without markers, fences and table rules. */
 function blocksOf(lines: string[]): Block[] {
@@ -77,15 +94,17 @@ function blocksOf(lines: string[]): Block[] {
       inFence = !inFence
     } else if (inFence) {
       continue
-    } else if (!raw) {
+    } else if (!raw || FOOTER.test(raw)) {
       close()
     } else if (raw.startsWith('>')) {
-      const marker = /^>\s*\[!\w+\]\s*/.exec(raw)
+      const marker = /^>\s*\[![\w-]+\]\s*/.exec(raw)
       if (marker) close() // two callouts in a row are two
-      const text = stripInline(raw.slice(marker ? marker[0].length : 1).replace(/^[\s>]+/, ''))
+      const inner = raw.slice(marker ? marker[0].length : 1).replace(/^[\s>]+/, '')
+      const bullet = /^[-*] /.test(inner)
+      const text = bullet ? `• ${stripInline(inner.slice(2))}` : stripInline(inner)
       // A `[!more]` line is the title of what unfolds below it. With the line
       // break gone, a colon keeps the two apart.
-      add(marker && /\[!more\]/.test(marker[0]) && /[^.!?:]$/.test(text) ? `${text}:` : text, true)
+      add(marker && /\[!more\]/.test(marker[0]) && /[^.!?:]$/.test(text) ? `${text}:` : text, true, bullet)
     } else if (raw.startsWith('|')) {
       if (/^\|[-:| ]+\|$/.test(raw)) {
         firstRow = true
@@ -105,10 +124,7 @@ function blocksOf(lines: string[]): Block[] {
 
 /** "Here is one:" with the figure gone points at nothing: keep what came before it. */
 function withoutDangling(text: string): string {
-  if (!text.endsWith(':')) return text
-  const ends = [...text.matchAll(SENTENCE_END)]
-  const last = ends[ends.length - 1]
-  return last ? text.slice(0, last.index + last[0].length) : ''
+  return text.endsWith(':') ? text.slice(0, stopsIn(text).at(-1) ?? 0) : text
 }
 
 /** A card's back: the section's own text first; a callout only where it still fits. */

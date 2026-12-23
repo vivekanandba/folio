@@ -64,6 +64,35 @@ test('a sentence that only introduced a figure goes with the figure', () => {
   assert.ok(!DRIFT.has('How the story started'), 'a section that was only a figure makes no card')
 })
 
+test('steps with a code block each keep their words', () => {
+  const code = '\n\n```sh\nx\n```\n\n'
+  assert.equal(section(`- First thing.\n- Second thing.\n- Look here:${code}`), '• First thing. • Second thing.')
+  assert.equal(section(`1. Ask why.\n2. Then run:${code}3. Done.`), '1. Ask why. 3. Done.')
+  assert.equal(section(`1. Install it:${code}2. Run it:${code}`), '', 'nothing but pointers is no card')
+  assert.equal(section(`Kept, e.g. Paris is here. See this:${code}`), 'Kept, e.g. Paris is here.')
+})
+
+test('what is not the end of a sentence', () => {
+  const long = 'word '.repeat(60)
+  assert.equal(section(`One. By M. Pogrebinsky ${long}.`), 'One.')
+  assert.equal(section(`One. "A bubble. It is ${long}."`), 'One.', 'not half a quotation')
+  for (const abbr of ['vs', 'cf', 'approx', 'Dr', 'St', 'i.e']) assert.equal(section(`One. It is ${abbr}. Two ${long}`), 'One.')
+  assert.match(section(`Three things:\n- ${long}`), /…$/, 'an introduction is no answer')
+})
+
+test('callouts next to each other, and what is inside them', () => {
+  const at = (n: number): string => 'w'.repeat(n)
+  assert.equal(section(`${at(100)}.\n\n> [!key] ${at(90)}.\n> [!warn] ${at(100)}.`), `${at(100)}. ${at(90)}.`, 'each is weighed against the room left')
+  assert.equal(section('A.\n\n> [!foo-bar] B.\n> - one\n> - two'), 'A. B. • one • two')
+  assert.equal(section('Use `f(*a, *b)` and **`x[i](y)`**.'), 'Use f(*a, *b) and x[i](y).')
+  const idea = cardsFromNotes('# T\n\n> First line\n> second line.\n', 'p', 'c')[0].back
+  assert.equal(idea, 'First line second line.')
+})
+
+test('the note\'s closing line about its source is on no card', () => {
+  assert.equal(section('- One.\n\n*(Personal study notes; not investment advice.)*'), '• One.')
+})
+
 test('no card in the museum shows markup or runs on past the limit', () => {
   let cards = 0
   for (const pack of readdirSync(PACKS)) {
@@ -74,8 +103,10 @@ test('no card in the museum shows markup or runs on past the limit', () => {
         const where = `${pack}/${c.id}: ${c.back}`
         assert.doesNotMatch(c.back, /\[!/, where)
         assert.doesNotMatch(c.back, /^\s*>/, where)
-        assert.doesNotMatch(c.back, /\*\*|\]\(|```|\u001f/, where)
+        assert.doesNotMatch(c.back, /\*\*|\]\(|```|[\u0001\u001f]/, where)
         assert.doesNotMatch(c.back, /:$/, where)
+        assert.doesNotMatch(c.back, /Personal study notes/, where)
+        assert.doesNotMatch(c.back, /(^|\s)\d+\.$/, where)
         assert.ok(c.back.length > 0 && c.back.length <= 280, where)
       }
     }
