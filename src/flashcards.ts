@@ -20,13 +20,13 @@ function stripFences(s: string): string {
   return s.replace(/```[a-zA-Z-]*\n[\s\S]*?```/g, '').replace(/\n{3,}/g, '\n\n').trim()
 }
 
-/** Stands between list items and table rows until the text is clipped: a break to stop at. */
+/** Stands between paragraphs, list items and table rows until the text is clipped: a break to stop at. */
 const ITEM = '\u001f'
 
 /** Where a sentence may end: punctuation, any closing marks, then a space before a new one. */
 const SENTENCE_END = /[.!?]["'”’)]*(?=[\s\u001f]+["'“‘(•]?[\p{Lu}\d•])/gu
-/** "e.g." ends no sentence, nor does the initial in "M. Pogrebinsky"; the "2." of a list begins one. */
-const NO_END = /(\b(e\.g|i\.e|vs|cf|approx|Dr|St)|(^|[\s(])\p{Lu}|(^|[\s\u001f])\d+)\.$/u
+/** "e.g." ends no sentence, and the "2." of a list begins one. */
+const NO_END = /(\b(e\.g|i\.e|vs|cf|approx|Dr|St)|(^|\u001f)\d+)\.$/
 
 /** Every place in `s` where a reader could stop: after a sentence, a list item or a table row. */
 function stopsIn(s: string): number[] {
@@ -135,7 +135,7 @@ function backOf(lines: string[]): string {
   const plain = blocks.filter((b) => !b.callout)
   // A section that is nothing but callouts keeps them: no card at all would
   // be the worse loss.
-  if (!plain.length) return clip(blocks.map((b) => b.text).join(' '))
+  if (!plain.length) return clip(blocks.map((b) => b.text).join(ITEM))
   let room = MAX_BACK - plain.map((b) => b.text).join(' ').length
   const kept = blocks.filter((b) => {
     if (!b.callout) return true
@@ -143,7 +143,7 @@ function backOf(lines: string[]): string {
     room -= b.text.length + 1
     return true
   })
-  return clip(kept.map((b) => b.text).join(' '))
+  return clip(kept.map((b) => b.text).join(ITEM))
 }
 
 /** Turn a concept's markdown note into recall cards: the "big idea" blockquote + each ## section. */

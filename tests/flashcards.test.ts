@@ -74,7 +74,9 @@ test('steps with a code block each keep their words', () => {
 
 test('what is not the end of a sentence', () => {
   const long = 'word '.repeat(60)
-  assert.equal(section(`One. By M. Pogrebinsky ${long}.`), 'One.')
+  // A capital or a number before the full stop does end one.
+  assert.match(backs('math-xii-space-2026', 'linear-programming').get('The sign-inversion trap')!, /recover max Z\.$/)
+  assert.equal(section(`It holds for xy < 1. Then ${long}.`), 'It holds for xy < 1.')
   assert.equal(section(`One. "A bubble. It is ${long}."`), 'One.', 'not half a quotation')
   for (const abbr of ['vs', 'cf', 'approx', 'Dr', 'St', 'i.e']) assert.equal(section(`One. It is ${abbr}. Two ${long}`), 'One.')
   assert.match(section(`Three things:\n- ${long}`), /…$/, 'an introduction is no answer')
@@ -83,6 +85,9 @@ test('what is not the end of a sentence', () => {
 test('callouts next to each other, and what is inside them', () => {
   const at = (n: number): string => 'w'.repeat(n)
   assert.equal(section(`${at(100)}.\n\n> [!key] ${at(90)}.\n> [!warn] ${at(100)}.`), `${at(100)}. ${at(90)}.`, 'each is weighed against the room left')
+  const row = 'r'.repeat(260)
+  assert.match(section(`| Head | er |\n|---|---|\n| ${row} | ${row} |`), /^Head — er r+/, 'a header is no answer without its first row')
+  assert.equal(section(`> [!key] Two:\n> - one\n> - two ${row}${row}`), 'Two: • one')
   assert.equal(section('A.\n\n> [!foo-bar] B.\n> - one\n> - two'), 'A. B. • one • two')
   assert.equal(section('Use `f(*a, *b)` and **`x[i](y)`**.'), 'Use f(*a, *b) and x[i](y).')
   const idea = cardsFromNotes('# T\n\n> First line\n> second line.\n', 'p', 'c')[0].back
@@ -106,7 +111,6 @@ test('no card in the museum shows markup or runs on past the limit', () => {
         assert.doesNotMatch(c.back, /\*\*|\]\(|```|[\u0001\u001f]/, where)
         assert.doesNotMatch(c.back, /:$/, where)
         assert.doesNotMatch(c.back, /Personal study notes/, where)
-        assert.doesNotMatch(c.back, /(^|\s)\d+\.$/, where)
         assert.ok(c.back.length > 0 && c.back.length <= 280, where)
       }
     }
