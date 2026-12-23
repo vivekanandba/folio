@@ -1,12 +1,13 @@
 import { loadCatalog, loadPackMeta, loadSession } from '../content'
 import { loadingLine } from '../curator'
-import { el, prettyId } from '../dom'
+import { el } from '../dom'
 import { hallCategory, hallEmblem, hallTone } from '../halls'
 import { getConceptState, getSessionResult, resultText } from '../progress'
 import { buildRoute, type RouteStop } from '../route'
 import { href } from '../router'
 import { kindIcon, kindLabel } from '../sessions'
 import { masteryBand } from '../srs'
+import { conceptTitle } from '../titles'
 
 const BAND_LABEL: Record<string, string> = { shaky: 'Shaky', developing: 'Developing', solid: 'Solid' }
 
@@ -61,7 +62,7 @@ export async function renderPack(
           ...(isNext ? [' · next'] : prev ? [` · ${resultText(prev)}`] : []),
         ]),
         el('span', { class: 'stop-title' }, [stop.title]),
-        ...(stop.also.length ? [el('span', { class: 'stop-also' }, [`With ${stop.also.map(prettyId).join(', ')}`])] : []),
+        ...(stop.also.length ? [el('span', { class: 'stop-also' }, [`With ${stop.also.map((c) => conceptTitle(packId, c)).join(', ')}`])] : []),
       ]),
     ])
     if (isNext) link.setAttribute('aria-current', 'step')
@@ -109,7 +110,7 @@ export async function renderPack(
     return node
   }
   const stationEls = route.stations.map((st, i) =>
-    station({ cls: '', num: `${hall}.${i + 1}`, name: prettyId(st.conceptId), stops: st.stops, concept: st.conceptId }))
+    station({ cls: '', num: `${hall}.${i + 1}`, name: conceptTitle(packId, st.conceptId), stops: st.stops, concept: st.conceptId }))
   if (route.finale.length) stationEls.push(station({ cls: 'route-finale', num: '★', name: 'Finale', stops: route.finale }))
 
   const progress = el('div', { class: 'route-progress' }, [

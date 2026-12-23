@@ -76,6 +76,7 @@ test('a round where every concept was skipped is not celebrated', async () => {
 
   // Prove we reached the summary before concluding anything from the silence.
   assert.match(node.textContent, /Review complete/, 'the summary should have been reached')
+  assert.equal(node.querySelector('h1')?.textContent, 'Today’s review', 'which still names the document')
   assert.equal(
     node.querySelector('.score-hero')?.textContent,
     '0',
