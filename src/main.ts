@@ -132,8 +132,18 @@ function notFound(): void {
 // page they are on now (review of PR #87).
 let routeGen = 0
 
+/**
+ * Has this history entry been shown before? The browser hands a stored state
+ * back on Back, Forward and reload, and none to a page newly opened. A new
+ * page starts at its top; one returned to keeps the place the browser gives
+ * it. Without this, a link at the foot of a finished session opened the next
+ * one with its heading scrolled out of sight.
+ */
+const shownBefore = (): boolean => (history.state as { shown?: boolean } | null)?.shown === true
+
 onRoute(async (route) => {
   const gen = ++routeGen
+  const opened = !shownBefore()
   paintTabs(tabs, route)
   shell.classList.toggle('in-session', route.name === 'session')
   const render = async (): Promise<void> => {
@@ -179,6 +189,11 @@ onRoute(async (route) => {
           el('a', { href: '#/' }, ['Back home']),
         ]),
       )
+    }
+    // Marked only now: a page left before it was drawn has not been shown.
+    if (opened && gen === routeGen) {
+      history.replaceState({ shown: true }, '')
+      window.scrollTo(0, 0)
     }
   }
 

@@ -578,6 +578,32 @@ try {
         })()`)
       }
       await page.waitFor('!!document.querySelector(".saved-note")', { label: 'session completed' })
+      // Onward (specs/042): the next session opens at its top, though this one
+      // was left at its foot.
+      // Checked here because a stub has no layout to scroll. The plaque below
+      // is awaited first, so that leaving does not cost it.
+      const onward = async () => {
+        await page.waitFor('!!document.querySelector(".saved-next")', { label: 'the way onward' })
+        const from = await page.evaluate(`(() => {
+          document.querySelector('.saved-next').scrollIntoView({ block: 'end' })
+          return { y: scrollY, title: document.querySelector('main h1').textContent }
+        })()`)
+        assert(from.y > 100, `the finished session is too short to test scrolling (at ${from.y})`)
+        await page.evaluate(`document.querySelector('.saved-next').click()`)
+        await page.waitFor(`document.querySelector('main h1')?.textContent && document.querySelector('main h1').textContent !== ${JSON.stringify(from.title)} && document.title.startsWith(document.querySelector('main h1').textContent)`, { label: 'the next session' })
+        const at = await page.evaluate(`({ y: scrollY, top: document.querySelector('main h1').getBoundingClientRect().top })`)
+        assert(at.y === 0 && at.top > 0, `the next session opened scrolled to ${at.y}, its heading at ${at.top}`)
+        // Back is a return, not an opening: a page left part-way down is not
+        // sent to its top. The hall page, because it is long and all cached.
+        await page.evaluate(`document.querySelector('.crumb-hall').click()`)
+        await page.waitFor('!!document.querySelector(".hall-route")', { label: 'the hall' })
+        await page.waitFor('history.state?.shown === true && scrollY === 0', { label: 'the hall at its top' })
+        await page.evaluate('window.scrollTo(0, 300)')
+        await page.evaluate(`document.querySelector('.route-stop').click()`)
+        await page.waitFor('!!document.querySelector(".stage") && history.state?.shown === true && scrollY === 0', { label: 'a stop, at its top' })
+        await page.evaluate('history.back()')
+        await page.waitFor('!!document.querySelector(".hall-route") && scrollY > 0', { label: 'the hall again, where it was left' })
+      }
       // The plaque is appended after the catalog resolves, which on a cold
       // profile is a dozen fetches behind the completion callback. Reading it
       // straight after .saved-note raced the feature under test and would go
@@ -589,6 +615,7 @@ try {
         return a ? a.textContent : ''
       })()`)
       assert(plaque, 'finishing the first exhibit put no plaque on the wall')
+      await onward()
 
       // And it is KEPT — the shelf is what makes it a collection rather than
       // a flash of confetti.

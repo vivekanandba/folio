@@ -136,25 +136,26 @@ export async function renderSession(
         if (!shell.isConnected) return
         showPlaques(awardMilestones({ halls }))
       })
-    const back = el('a', { href: href({ name: 'pack', packId }) }, ['Back to the hall →'])
-    const ways = el('p', { class: 'saved-ways' }, [back])
-    shell.append(
-      el('div', { class: 'saved-note plaque-card' }, [
-        el('span', { class: 'plaque' }, ['Progress saved']),
-        el('p', {}, ['Recorded on this device.']),
-        ways,
-      ]),
-    )
-    // Onward along the hall's route. The rest of the hall's sessions have to be
-    // read for it, so the way back is there first, and stays the only way if
-    // they cannot be read or if this was the last stop.
+    const note = el('div', { class: 'saved-note plaque-card' }, [
+      el('span', { class: 'plaque' }, ['Progress saved']),
+      el('p', {}, ['Recorded on this device.']),
+    ])
+    shell.append(note)
+    // Onward along the hall's route, for which the rest of the hall's sessions
+    // have to be read. Both links appear together, so the second does not move
+    // as a thumb goes for it. If the hall cannot be read, or this was its last
+    // stop, there is the way back alone.
     void loadHallRoute(packPath, meta, session.id)
-      .then(({ nextStop }) => {
-        if (!nextStop) return
-        ways.prepend(
-          el('a', { class: 'primary saved-next', href: href({ name: 'session', packId, sessionId: nextStop.id }) }, [`Next: ${nextStop.title}`]),
+      .then(({ nextStop }) => nextStop, () => undefined)
+      .then((nextStop) => {
+        note.append(
+          el('p', { class: 'saved-ways' }, [
+            ...(nextStop
+              ? [el('a', { class: 'primary saved-next', href: href({ name: 'session', packId, sessionId: nextStop.id }) }, [`Next: ${nextStop.title}`])]
+              : []),
+            el('a', { href: href({ name: 'pack', packId }) }, ['Back to the hall →']),
+          ]),
         )
       })
-      .catch(() => {})
   })
 }

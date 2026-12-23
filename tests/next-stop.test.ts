@@ -110,8 +110,16 @@ test('opened directly by URL, further along: the next stop is the first one not 
 
 test('a session is never its own next stop, even where nothing can be stored', async () => {
   storage.clear()
-  const { nextStop } = await loadHallRoute(PATH, meta, ORDER[0])
-  assert.equal(nextStop?.id, ORDER[1])
+  const first = ORDER[0]
+  assert.ok(WALKTHROUGHS.includes(first), 'fixture: the hall begins with a walkthrough')
+  const setItem = storage.setItem
+  storage.setItem = () => { throw new Error('QuotaExceededError') }
+  try {
+    const note = await finish(first)
+    assert.equal(note.querySelector('.saved-next')!.getAttribute('href'), `#/pack/${HALL}/session/${ORDER[1]}`)
+  } finally {
+    storage.setItem = setItem
+  }
 })
 
 test('where the rest of the hall cannot be read, the way back is still there', async () => {
