@@ -7,15 +7,15 @@ import { getConceptState, getSessionResult, resultText } from '../progress'
 import type { RouteStop } from '../route'
 import { href } from '../router'
 import { kindIcon, kindLabel } from '../sessions'
-import { masteryBand } from '../srs'
+import { isLearned, masteryBand, recallText } from '../srs'
 import { conceptTitle } from '../titles'
 
 const BAND_LABEL: Record<string, string> = { shaky: 'Shaky', developing: 'Developing', solid: 'Solid' }
 
 function conceptStatus(packId: string, cid: string): string {
   const st = getConceptState(packId, cid)
-  if (st && st.reviewCount > 0) return `${BAND_LABEL[masteryBand(st.mastery)]} · next ${st.due}`
-  if (st?.learnedAt) return 'Learned — not yet reviewed'
+  if (st && st.reviewCount > 0) return `${BAND_LABEL[masteryBand(st.mastery)]} · ${recallText(st)}`
+  if (isLearned(st)) return `Learned · ${recallText(st)}`
   return 'New'
 }
 

@@ -1,11 +1,13 @@
 import { loadCatalog, loadConcept, loadPackMeta, loadSession } from '../content'
 import { loadingLine } from '../curator'
 import { el, prettyId } from '../dom'
+import { nextStepIn } from '../learn'
 import { getConceptState, getSessionResult, markConceptLearned } from '../progress'
 import { href } from '../router'
 import { kindIcon, kindLabel } from '../sessions'
-import { masteryBand } from '../srs'
+import { isDue, isLearned, masteryBand, recallText } from '../srs'
 import { conceptTitle } from '../titles'
+import type { Session } from '../types'
 import { renderRichInto } from '../widgets'
 import { resolvePackPath } from './pack'
 
@@ -17,6 +19,8 @@ function titleFromMarkdown(md: string, fallback: string): string {
 const BAND_LABEL: Record<string, string> = {
   shaky: 'Shaky', developing: 'Developing', solid: 'Solid',
 }
+
+const sentence = (s: string): string => s[0].toUpperCase() + s.slice(1)
 
 export async function renderConcept(
   root: HTMLElement,
@@ -40,7 +44,7 @@ export async function renderConcept(
 
   // Sessions that reference this concept, split into walkthrough vs practice.
   const sessions = await Promise.all(meta.sessions.map((f) => loadSession(packPath, f).catch(() => null)))
-  const related = sessions.filter((s): s is NonNullable<typeof s> => !!s && s.conceptIds.includes(conceptId))
+  const related = sessions.filter((s): s is Session => !!s && s.conceptIds.includes(conceptId))
   const walkthroughs = related.filter((s) => s.kind === 'explainer')
   const practice = related.filter((s) => s.kind !== 'explainer')
 
@@ -48,7 +52,7 @@ export async function renderConcept(
   let rail = buildRail()
   function buildRail(): HTMLElement {
     const st = getConceptState(packId, conceptId)
-    const learned = !!st?.learnedAt
+    const learned = isLearned(st)
     const doneCount = practice.filter((s) => getSessionResult(packId, s.id)).length
     const reviewed = (st?.reviewCount ?? 0) > 0
 
@@ -69,8 +73,19 @@ export async function renderConcept(
         const fresh = buildRail()
         rail.replaceWith(fresh)
         rail = fresh
+        // The button that held the focus is gone; the way on takes its place.
+        rail.querySelector<HTMLElement>('.ls-next')?.focus()
       })
       learnStep.append(mark)
+    } else if (sessions.every((s): s is Session => !!s)) {
+      // Onward, as Today would lead: a stop that sent the learner here to read
+      // first is what follows, once nothing it asks about is unread.
+      const step = nextStepIn(meta, sessions)
+      learnStep.append(
+        step
+          ? el('a', { class: 'ls-sub ls-next', href: href(step.route) }, [`Next: ${step.title}`])
+          : el('a', { class: 'ls-sub ls-next', href: href({ name: 'pack', packId }) }, ['Hall finished. Back to the hall →']),
+      )
     }
 
     // Practice
@@ -84,9 +99,9 @@ export async function renderConcept(
     const reviewStep = el('div', { class: `learn-step${st && st.mastery >= 0.8 ? ' done' : ''}` }, [
       el('span', { class: 'ls-kicker' }, ['3 · Review']),
       el('span', { class: 'ls-state' }, [reviewed ? BAND_LABEL[masteryBand(st!.mastery)] : 'Not yet reviewed']),
-      el('span', { class: 'ls-sub' }, [reviewed ? `Next due ${st!.due}` : 'Spaced repetition']),
+      el('span', { class: 'ls-sub' }, [learned ? sentence(recallText(st)) : 'Starts once learned']),
     ])
-    if (reviewed) {
+    if (isDue(st)) {
       reviewStep.append(el('a', { class: 'ls-sub', href: href({ name: 'review' }) }, ['Go to review →']))
     }
 

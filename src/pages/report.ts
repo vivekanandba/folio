@@ -4,7 +4,7 @@ import { el } from '../dom'
 import { hallCategory, hallTone } from '../halls'
 import { earnedMilestones, exportProgress, importProgress, loadProgress, packCompletion } from '../progress'
 import { href } from '../router'
-import { computeStreak, masteryBand, retentionRate, today } from '../srs'
+import { computeStreak, masteryBand, recallText, retentionRate, today } from '../srs'
 import { conceptTitle } from '../titles'
 import type { Attempt, FolioPackMeta } from '../types'
 
@@ -189,9 +189,9 @@ export async function renderReport(root: HTMLElement): Promise<void> {
       crumb,
       head,
       el('p', { class: 'lead' }, [
-        'Nothing to tally yet — play a session or run the daily review, and the curator will start keeping records.',
+        'Nothing to tally yet — play a session, and the curator will start keeping records.',
       ]),
-      el('a', { class: 'primary', href: href({ name: 'review' }) }, ['Start today’s review']),
+      el('a', { class: 'primary', href: href({ name: 'today' }) }, ['Learn something new']),
       curveSection(store.attempts),
       hallSection(metas, store.concepts),
       ledgerSection(),
@@ -238,7 +238,7 @@ export async function renderReport(root: HTMLElement): Promise<void> {
           el('span', { class: `tag band-${masteryBand(s.mastery)}` }, [masteryBand(s.mastery)]),
           el('h3', {}, [conceptTitle(s.packId, s.conceptId)]),
           el('p', { class: 'muted small' }, [
-            `${packTitle.get(s.packId) ?? s.packId} · mastery ${(s.mastery * 100).toFixed(0)}% · due ${s.due}`,
+            `${packTitle.get(s.packId) ?? s.packId} · mastery ${(s.mastery * 100).toFixed(0)}% · ${recallText(s)}`,
           ]),
         ]),
       ),

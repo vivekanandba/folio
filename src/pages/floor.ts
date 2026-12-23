@@ -6,7 +6,7 @@ import { packHalls, wrapWords, type Footprint } from '../floor-layout'
 import { hallCategory, hallTone, type HallTone } from '../halls'
 import { getConceptState, loadProgress } from '../progress'
 import { href } from '../router'
-import { buildToday, masteryBand, today, type ConceptRef } from '../srs'
+import { buildToday, isDue, masteryBand, today, type ConceptRef } from '../srs'
 
 /**
  * The museum floor — navigation as space. Every concept across every pack is
@@ -214,7 +214,7 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
         x: 0,
         y: 0,
         band,
-        due: !!st && (st.reviewCount > 0 || !!st.learnedAt) && st.due <= t,
+        due: isDue(st, t),
       }
       nodes.push(node)
       local.push({ hall: i, dx, dy, node })
@@ -635,11 +635,12 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   const store = loadProgress()
   const allRefs: ConceptRef[] = metas.flatMap((m) => m.concepts.map((cid) => ({ packId: m.id, conceptId: cid })))
   const queue = buildToday(store.concepts, allRefs)
-  const dueCount = queue.filter((q) => q.status !== 'new').length
+  const dueCount = queue.length
   const homeStrip = el('div', { class: 'floor-strip' }, [
-    el('a', { class: 'primary', href: href({ name: 'review' }) }, [
-      dueCount > 0 ? `Review ${dueCount} due concept${dueCount === 1 ? '' : 's'}` : 'Start a review',
-    ]),
+    // With nothing due a review would be empty; Today says what to learn next.
+    dueCount > 0
+      ? el('a', { class: 'primary', href: href({ name: 'review' }) }, [`Review ${dueCount} due concept${dueCount === 1 ? '' : 's'}`])
+      : el('a', { class: 'primary', href: href({ name: 'today' }) }, ['Learn something new']),
     el('a', { class: 'ghost floor-halls-link', href: href({ name: 'hub' }) }, ['Browse the halls →']),
     el('a', { class: 'ghost floor-halls-link', href: href({ name: 'report' }) }, ['Curator’s report']),
   ])

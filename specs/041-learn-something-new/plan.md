@@ -1,7 +1,8 @@
 # Plan 041 — Learn something new
 
-**Spec:** ./spec.md  **Status:** draft (assumes the proposals in the spec's
-open questions; revise after the owner's answers)
+**Spec:** ./spec.md  **Status:** done. As built, `src/learn.ts` holds the hall,
+the next step and the settling of old walkthroughs, and `tests/learn.test.ts`
+most of the gates
 
 ## Approach
 
@@ -51,7 +52,9 @@ version stays 2. A backup from after the change, read by an older version of the
 app, would leave such a concept out of the queue, but its report page would
 print "due undefined".
 
-If the answer to question 2 is the alternative, this change falls away.
+Walkthroughs from the first version of the app carry no concept ids, so the
+store cannot settle them alone: `src/learn.ts` reads the ids from the content,
+once per store (`walkthroughsSettled`, optional, no version change).
 
 ## Verification plan
 

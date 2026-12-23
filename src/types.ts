@@ -381,7 +381,8 @@ export interface ConceptSrsState {
   intervalDays: number
   reps: number // consecutive successful reps
   lapses: number
-  due: string // ISO date yyyy-mm-dd
+  /** Next recall, yyyy-mm-dd. Absent until the concept is learned: an exercise alone sets none. */
+  due?: string
   lastReviewedAt: string // ISO datetime, '' if never
   mastery: number // 0..1 kind-weighted EMA of normalized grades
   reviewCount: number
@@ -424,6 +425,8 @@ export interface ProgressStoreV2 {
   attempts: Attempt[]
   daily: Record<string, number> // yyyy-mm-dd -> reviews done that day
   lastPackId?: string
+  /** Walkthroughs kept by the first version of the app have been given their recall dates (src/learn.ts). */
+  walkthroughsSettled?: boolean
   /**
    * Earned plaques: milestone id -> ISO datetime it was awarded. OPTIONAL and
    * without a version bump on purpose — importProgress() refuses anything

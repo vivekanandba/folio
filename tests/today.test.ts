@@ -76,7 +76,7 @@ test('a zero count is not a review', () => {
 
 /* ---------------------------------------------------------- the page --- */
 
-test('a first visit: nothing due, the new concepts on offer, one way in', async () => {
+test('a first visit: nothing due, the first hall on offer, and a page to read first', async () => {
   seed({})
   const el = root()
   await todayPage.renderToday(el)
@@ -85,8 +85,11 @@ test('a first visit: nothing due, the new concepts on offer, one way in', async 
   assert.match(h1.textContent, /Nothing is due/)
   const start = el.querySelector('.today-start')
   assert.ok(start, 'there is a way to start')
-  assert.equal(start.getAttribute('href'), '#/review')
-  assert.match(el.textContent, /new concepts? ready/)
+  // The first hall begins with a detective case, on a concept not read yet.
+  assert.equal(start.getAttribute('href'), '#/pack/finance-mfi-2026-07/concept/flexi-cap-vs-multi-cap')
+  assert.equal(start.textContent, 'Learn something new in Mutual Fund Insight — Jul 2026')
+  assert.match(el.textContent, /Up next: Flexi-cap/)
+  assert.equal(el.querySelector('.today-other')!.getAttribute('href'), '#/halls')
   assert.equal(el.querySelector('.today-resume'), null, 'no history, so nowhere to resume')
   // "0/0" counts nothing; a ring is drawn only when there is something to count.
   assert.equal(el.querySelector('.today-ring'), null, 'no ring when nothing is due and nothing was reviewed')
@@ -286,7 +289,7 @@ test('a hall played to the end resumes at the hall page, not a session', async (
   assert.match(resume.textContent, new RegExp(`${meta.sessions.length} of ${meta.sessions.length} done`))
 })
 
-test('nothing due and nothing new: the page says so and points at the halls', async () => {
+test('every concept learned: the page says so, and the unplayed stops are still offered', async () => {
   // Every concept in every hall seen and scheduled for the future.
   const catalog = JSON.parse(readFileSync(join(PUBLIC, 'content/catalog.json'), 'utf8'))
   const concepts: Record<string, unknown> = {}
@@ -301,7 +304,7 @@ test('nothing due and nothing new: the page says so and points at the halls', as
   const el = root()
   await todayPage.renderToday(el)
   assert.match(el.querySelector('h1')!.textContent, /all caught up/i)
-  assert.equal(el.querySelector('.today-start')?.getAttribute('href'), '#/halls')
+  assert.match(el.querySelector('.today-start')!.getAttribute('href')!, /^#\/pack\/finance-mfi-2026-07\/session\//)
 })
 
 async function firstConcept(packId: string): Promise<string> {

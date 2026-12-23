@@ -1,6 +1,7 @@
 import './style.css'
 import { liveAnnounce, setLiveRegion } from './a11y'
 import { loadingLine } from './curator'
+import { settleOldWalkthroughs } from './learn'
 import { el } from './dom'
 import { adoptStoredPreference, cue, feedbackEnabled, FEEDBACK_KEY, setFeedbackEnabled } from './feedback'
 import { initPalette } from './palette'
@@ -143,6 +144,7 @@ onRoute(async (route) => {
       el('p', { class: 'muted', role: 'status' }, [loadingLine(route.name)]),
     )
     try {
+      await settleOldWalkthroughs() // before any page says what is due
       switch (route.name) {
         case 'hub':
           await renderHub(main)

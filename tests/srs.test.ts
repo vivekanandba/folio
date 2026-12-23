@@ -7,7 +7,11 @@ import {
   buildToday,
   computeStreak,
   freshState,
+  isDue,
+  isLearned,
+  learn,
   normalize,
+  recallText,
   schedule,
   toGrade,
   today,
@@ -38,7 +42,7 @@ test('normalize clamps, toGrade thresholds', () => {
 
 test('scheduler: SM-2 interval ladder on success, reset on lapse', () => {
   let s = freshState('p', 'c')
-  assert.equal(s.due, today())
+  assert.equal(s.due, undefined, 'nothing to recall yet')
 
   s = schedule(s, 1) // first success
   assert.equal(s.intervalDays, 1)
@@ -66,7 +70,7 @@ test('scheduler: ease never falls below the floor; mastery stays in [0,1]', () =
   assert.ok(s.mastery <= 1)
 })
 
-test('buildToday: overdue first, new capped, interleaved across packs', () => {
+test('buildToday: what is due and nothing else, interleaved across packs', () => {
   const t = today()
   const mk = (packId: string, conceptId: string, due: string): ConceptSrsState => ({
     ...freshState(packId, conceptId),
@@ -81,16 +85,49 @@ test('buildToday: overdue first, new capped, interleaved across packs', () => {
   const refs = [
     { packId: 'a', conceptId: '1' }, { packId: 'a', conceptId: '2' },
     { packId: 'b', conceptId: '1' },
-    // 6 brand-new concepts — more than the daily cap
+    // Never opened: a card must not ask about them.
     ...Array.from({ length: 6 }, (_, i) => ({ packId: 'c', conceptId: `n${i}` })),
   ]
   const queue = buildToday(concepts, refs)
-  const statuses = queue.map((q) => q.status)
-  assert.ok(statuses.filter((s) => s === 'new').length <= 4, 'new concepts capped per day')
   assert.ok(queue.some((q) => q.status === 'overdue') && queue.some((q) => q.status === 'due'))
-  // due items must not be dropped in favour of new ones
-  const dueIds = queue.filter((q) => q.status !== 'new').map((q) => `${q.ref.packId}::${q.ref.conceptId}`)
-  assert.deepEqual(new Set(dueIds), new Set(['a::1', 'a::2', 'b::1']))
+  assert.deepEqual(queue.map((q) => `${q.ref.packId}::${q.ref.conceptId}`), ['a::1', 'b::1', 'a::2'])
+})
+
+test('the queue holds no concept that was not learned, and agrees with isDue', () => {
+  const t = today()
+  const st = (over: Partial<ConceptSrsState>): ConceptSrsState => ({ ...freshState('a', 'x'), ...over })
+  const cases: [string, ConceptSrsState | undefined, boolean][] = [
+    ['never opened', undefined, false],
+    ['an exercise only', st({ reviewCount: 3, mastery: 0.4 }), false],
+    ['learned today', learn(st({}), '2026-12-23T00:00:00.000Z'), false],
+    ['due today', st({ due: t }), true],
+    ['overdue', st({ due: addDays(t, -9) }), true],
+    ['due tomorrow', st({ due: addDays(t, 1) }), false],
+  ]
+  for (const [name, state, want] of cases) {
+    const queue = buildToday(state ? { 'a::x': state } : {}, [{ packId: 'a', conceptId: 'x' }])
+    assert.equal(queue.length === 1, want, name)
+    assert.equal(isDue(state), want, name)
+    assert.equal(/^due now$/.test(recallText(state)), want, `${name}: ${recallText(state)}`)
+  }
+})
+
+test('a store from before "learned" was the way in keeps its queue, on the same dates', () => {
+  // As main wrote them before specs/041: every state has a due date, also one
+  // that only an exercise made, and one only marked as learned.
+  const t = today()
+  const old = JSON.parse(JSON.stringify({
+    'p::exercise': { packId: 'p', conceptId: 'exercise', ease: 1.96, intervalDays: 1, reps: 0, lapses: 1, due: addDays(t, -1), lastReviewedAt: `${addDays(t, -2)}T08:00:00.000Z`, mastery: 0.2, reviewCount: 1 },
+    'p::marked': { packId: 'p', conceptId: 'marked', ease: 2.5, intervalDays: 0, reps: 0, lapses: 0, due: addDays(t, -4), lastReviewedAt: '', mastery: 0, reviewCount: 0, learnedAt: `${addDays(t, -4)}T08:00:00.000Z` },
+    'p::today': { packId: 'p', conceptId: 'today', ease: 2.6, intervalDays: 6, reps: 2, lapses: 0, due: t, lastReviewedAt: `${addDays(t, -6)}T08:00:00.000Z`, mastery: 0.8, reviewCount: 2 },
+    'p::later': { packId: 'p', conceptId: 'later', ease: 2.7, intervalDays: 16, reps: 3, lapses: 0, due: addDays(t, 9), lastReviewedAt: `${addDays(t, -7)}T08:00:00.000Z`, mastery: 0.9, reviewCount: 3 },
+  })) as Record<string, ConceptSrsState>
+  const refs = Object.values(old).map(({ packId, conceptId }) => ({ packId, conceptId }))
+  const queue = buildToday(old, refs)
+  assert.deepEqual(queue.map((q) => [q.ref.conceptId, q.state!.due]), [
+    ['marked', addDays(t, -4)], ['exercise', addDays(t, -1)], ['today', t],
+  ])
+  for (const s of Object.values(old)) assert.ok(isLearned(s), `${s.conceptId} is not sent back to the start`)
 })
 
 test('computeStreak: consecutive days, forgiving about today', () => {

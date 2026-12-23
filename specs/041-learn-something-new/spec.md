@@ -1,6 +1,7 @@
 # Spec 041 — Learn something new
 
-**Status:** draft — waiting for the owner's approval; nothing is implemented
+**Status:** approved by the owner on 2026-12-23, with the proposal taken on all
+four questions; implemented in the same PR
 **Constitution check:** Art. III (the daily queue changes: invariant and tests
 in the same PR); Art. VII (existing progress must keep every recall it has
 earned); Art. VIII (a recall card asks about something the learner has met).
@@ -37,7 +38,8 @@ start.
    unlearned one, and to the stop only when none is left.
 4. When every stop is played but a concept is still not learned, that concept's
    page opens. A hall is finished when every stop is played **and** every
-   concept is learned; then its hall page opens.
+   concept is learned. It has nothing new to offer, so "Choose another hall"
+   takes the button's place, with a link to revisit the finished hall beside it.
 5. A concept enters the recall queue once it is learned, and its first recall
    is due the next day. Learning it again, by a second walkthrough or the
    button, never moves a recall date it already has. Progress carried over from
@@ -76,32 +78,32 @@ concept.
 
 ## Acceptance criteria — each line names its gate
 
-- [ ] Walkthroughs finished before the change count as learned, and so does a
-      recall history *(gate: tests/progress-router.test.ts, old store)*
-- [ ] The queue never holds a concept that was not learned and has no recall
+- [x] Walkthroughs finished before the change count as learned, and so does a
+      recall history *(gate: tests/srs.test.ts and tests/learn.test.ts, old stores)*
+- [x] The queue never holds a concept that was not learned and has no recall
       history *(gate: tests/srs.test.ts)*
-- [ ] Finishing a walkthrough, and marking as learned, each put the first
+- [x] Finishing a walkthrough, and marking as learned, each put the first
       recall on the next day, and neither moves a date already set
       *(gate: tests/progress-router.test.ts)*
-- [ ] A store from before the change keeps the same due concepts on the same
+- [x] A store from before the change keeps the same due concepts on the same
       dates *(gate: tests/srs.test.ts, with a store of the old shape)*
-- [ ] "Learn something new" starts on the last hall worked in, and a chosen
+- [x] "Learn something new" starts on the last hall worked in, and a chosen
       hall leads where the hall page's own "Next" leads, or to a concept page
-      under rules 3 and 4 *(gate: tests/today.test.ts, over every shipped hall)*
-- [ ] Following "Learn something new" again and again finishes every hall: no
+      under rules 3 and 4 *(gate: tests/learn.test.ts, over every shipped hall)*
+- [x] Following "Learn something new" again and again finishes every hall: no
       concept is left unlearned, and it never offers the same page twice in a
-      row once that page's step is done *(gate: tests/today.test.ts, walked over
+      row once that page's step is done *(gate: tests/learn.test.ts, walked over
       every shipped hall)*
-- [ ] With unread concepts in the store and nothing due, the review page offers
-      no cards *(gate: tests/review-empty.test.ts)*
-- [ ] Today, hall, concept page, report and Floor call a concept due only when
-      the queue does *(gate: tests/pages.test.ts, one store, all five)*
-- [ ] Today and the hall choice read at 390px and 1280px in both themes, with
+- [x] With unread concepts in the store and nothing due, the review page offers
+      no cards *(gate: tests/learn.test.ts)*
+- [x] Today, hall, concept page, report and Floor call a concept due only when
+      the queue does *(gate: tests/learn.test.ts, one store, all five)*
+- [x] Today and the hall choice read at 390px and 1280px in both themes, with
       no sideways scrolling *(gate: npm run e2e)*
 
-## Open questions
+## Questions, as put to the owner
 
-These need the owner's answer before the plan is final. Each has a proposal.
+Answered on 2026-12-23: the proposal, for all four.
 
 1. **A next stop that is an exercise on an unread concept.** Proposal: open the
    concept page first, as in rule 3. The alternative is to open the exercise
