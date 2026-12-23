@@ -213,8 +213,8 @@ test('where you stopped: the hall last opened, and its next unplayed session', a
   assert.match(resume.textContent, /Class XII Maths/)
   const link = resume.querySelector('a')!
   const next = link.getAttribute('href')!
-  assert.match(next, /^#\/pack\/math-xii-2026\/session\//)
-  assert.notEqual(next, '#/pack/math-xii-2026/session/relations-explainer', 'not the one already played')
+  // Seeded without a recall date, so the concept is unread and its exercise waits for it.
+  assert.equal(next, '#/pack/math-xii-2026/concept/relations-functions')
   assert.match(resume.textContent, /1 of 20 done/)
   assert.match(link.textContent, /^Next: \S/, 'the next session is named, not just linked')
 })
@@ -281,7 +281,8 @@ test('a hall played to the end resumes at the hall page, not a session', async (
     const id = f.replace(/\.json$/, '').replace(/^\d+-/, '')
     sessions[`equity-wi-2026-07::${id}`] = { packId: 'equity-wi-2026-07', sessionId: id, score: 1, maxScore: 1, completedAt: new Date().toISOString() }
   }
-  seed({ lastPackId: 'equity-wi-2026-07', sessions })
+  const concepts = Object.fromEntries((meta.concepts as string[]).map((c) => [`equity-wi-2026-07::${c}`, { ...srs.freshState('equity-wi-2026-07', c), due: '2099-01-01' }]))
+  seed({ lastPackId: 'equity-wi-2026-07', sessions, concepts })
   const el = root()
   await todayPage.renderToday(el)
   const resume = el.querySelector('.today-resume')!

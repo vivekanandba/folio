@@ -8,7 +8,7 @@ import type {
   SessionResult,
 } from './types'
 import { describe, detect, type Milestone, type MilestoneCtx } from './milestones'
-import { freshState, isLearned, learn, normalize, schedule, toGrade, today } from './srs'
+import { freshState, awaitsFirstRecall, isLearned, learn, normalize, schedule, toGrade, today } from './srs'
 
 const KEY_V2 = 'folio-progress-v2'
 const KEY_V1 = 'folio-progress-v1'
@@ -104,12 +104,15 @@ function pushAttempt(store: ProgressStoreV2, attempt: Attempt): void {
  * Only learning opens the way into recall (specs/041). An exercise on a concept
  * that is not learned moves its mastery and nothing else: no recall date, no
  * lapse for something nobody taught. A walkthrough taken again leaves the
- * recall schedule as it was, because reading is not recalling.
+ * recall schedule as it was, because reading is not recalling. So does an
+ * exercise played the day a concept was learned: straight after the page it is
+ * practice, and it would push the first recall from tomorrow to next week, or
+ * with a whole hall played in one sitting, to next year.
  */
 function applyTo(st: ConceptSrsState, normalized: number, source: ReviewSource, kind?: SessionKind): ConceptSrsState {
   const next = schedule(st, normalized, kind)
   if (kind === 'explainer') next.learnedAt = st.learnedAt ?? next.lastReviewedAt
-  const asksRecall = source === 'flashcard' || (kind === 'explainer' ? !isLearned(st) : isLearned(st))
+  const asksRecall = source === 'flashcard' || (kind === 'explainer' ? !isLearned(st) : isLearned(st) && !awaitsFirstRecall(st))
   if (asksRecall) return next
   const { ease, intervalDays, reps, lapses, due, lastReviewedAt } = st
   return { ...next, ease, intervalDays, reps, lapses, due, lastReviewedAt }
@@ -271,14 +274,14 @@ export function markConceptLearned(packId: string, conceptId: string): void {
   persist(store)
 }
 
-/** Count these concepts as learned at the time given, and note that it has been done for this store. */
-export function settleWalkthroughs(taught: { packId: string; conceptId: string; at: string }[]): void {
+/** Count these concepts as learned at the time given, and with `all`, note that this store is done. */
+export function settleWalkthroughs(taught: { packId: string; conceptId: string; at: string }[], all: boolean): void {
   const store = loadProgress()
   for (const { packId, conceptId, at } of taught) {
     const key = conceptKey(packId, conceptId)
     store.concepts[key] = learn(store.concepts[key] ?? freshState(packId, conceptId), at)
   }
-  store.walkthroughsSettled = true
+  if (all) store.walkthroughsSettled = true
   persist(store)
 }
 

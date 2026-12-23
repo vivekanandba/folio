@@ -43,7 +43,7 @@ export async function renderPack(
   const category = hallCategory(meta)
   const tone = hallTone(category)
 
-  const { sessions, route, nextStop } = await loadHallRoute(packPath, meta)
+  const { sessions, route, step } = await loadHallRoute(packPath, meta)
   const total = sessions.length
   const playedCount = sessions.filter((x) => getSessionResult(packId, x.id)).length
 
@@ -145,8 +145,8 @@ export async function renderPack(
     el('section', { class: `hall-route hall-${tone}`, 'aria-labelledby': 'hall-route-h' }, [
       el('h2', { class: 'sr-only', id: 'hall-route-h' }, ['The route']),
       progress,
-      ...(nextStop
-        ? [el('a', { class: 'route-next', href: href({ name: 'session', packId, sessionId: nextStop.id }) }, [`Next: ${nextStop.title}`])]
+      ...(step
+        ? [el('a', { class: 'route-next', href: href(step.route) }, [`Next: ${step.title}`])]
         : []),
       el('ol', { class: 'route-line' }, stationEls.map((st) => el('li', {}, [st]))),
     ]),

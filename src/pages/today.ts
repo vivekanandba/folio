@@ -12,7 +12,6 @@ import { arrivalLine, loadingLine } from '../curator'
 import { el } from '../dom'
 import { hallCategory, hallEmblem, hallTone, HALL_TONES, type HallTone } from '../halls'
 import { lastHall, learnOffer } from '../learn'
-import { loadHallRoute } from '../hall-route'
 import { loadProgress } from '../progress'
 import { href } from '../router'
 import { mountAurora } from '../shader'
@@ -91,8 +90,8 @@ export async function renderToday(root: HTMLElement): Promise<void> {
     .map(([k, st]) => ({ ...st, packId: k.slice(0, k.indexOf('::')) }))
   const due = states.filter((st) => isDue(st, t))
   // Same unit as `due`: concepts. daily[] counts sessions and cards (new ones
-  // too), so it would put sessions over concepts. What is due again counts as due.
-  const reviewedToday = states.filter((st) => isLearned(st) && !isDue(st, t) && st.lastReviewedAt?.slice(0, 10) === t).length
+  // too), so it would put sessions over concepts.
+  const reviewedToday = states.filter((st) => st.lastReviewedAt?.slice(0, 10) === t).length
 
   // --- what is due, and from where -------------------------------------------
   const byCategory = new Map<string, { tone: HallTone; n: number }>()
@@ -120,12 +119,12 @@ export async function renderToday(root: HTMLElement): Promise<void> {
     due.length > 0
       ? 'A short recall pass keeps them from fading.'
       : step
-        ? `Up next: ${step.title}`
+        ? step.route.name === 'pack' ? 'Pick up where the hall goes on.' : `Up next: ${step.title}`
         : `${hall.title} is finished.`
   const quiet = due.length > 0
   const learn = step
     ? el('a', { class: quiet ? 'today-learn' : 'primary today-start', href: href(step.route) }, [`Learn something new in ${hall.title}`])
-    : el('a', { class: quiet ? 'today-learn' : 'primary today-start', href: href({ name: 'hub' }) }, ['Choose another hall'])
+    : el('a', { class: quiet ? 'today-learn' : 'primary today-start', href: href({ name: 'hub' }) }, [unlearned > 0 ? 'Choose another hall' : 'Browse the halls'])
   const other = step
     ? el('a', { class: 'today-other', href: href({ name: 'hub' }) }, ['Choose another hall'])
     : el('a', { class: 'today-other', href: href({ name: 'pack', packId: hall.id }) }, [`Revisit ${hall.title}`])
@@ -158,10 +157,6 @@ export async function renderToday(root: HTMLElement): Promise<void> {
   if (meta) {
     const ids = meta.sessions.map(sessionIdOf)
     const done = ids.filter((id) => store.sessions[`${meta.id}::${id}`]).length
-    // The stop the hall page offers. It is not the first unplayed session FILE:
-    // the route orders them by concept, and in 14 halls the two differ.
-    const complete = done === ids.length
-    const nextStop = complete ? undefined : await loadHallRoute(pathOf.get(meta.id)!, meta).then((r) => r.nextStop, () => undefined)
     const { tone } = toneOf.get(meta.id)!
     resumeCard = el('section', { class: `today-card today-resume hall-${tone}`, 'aria-labelledby': 'today-resume-h' }, [
       el('h2', { class: 'eyebrow', id: 'today-resume-h' }, ['Where you stopped']),
@@ -172,9 +167,10 @@ export async function renderToday(root: HTMLElement): Promise<void> {
           el('p', { class: 'muted small' }, [`${done} of ${ids.length} done`]),
         ]),
       ]),
-      nextStop
-        ? el('a', { class: 'today-next', href: href({ name: 'session', packId: meta.id, sessionId: nextStop.id }) }, [`Next: ${nextStop.title}`])
-        : el('a', { class: 'today-next', href: href({ name: 'pack', packId: meta.id }) }, [complete ? 'Every session played — revisit the hall' : 'Go on in the hall']),
+      // `hall` is this same hall: both come from lastHall.
+      step
+        ? el('a', { class: 'today-next', href: href(step.route) }, [step.route.name === 'pack' ? 'Go on in the hall' : `Next: ${step.title}`])
+        : el('a', { class: 'today-next', href: href({ name: 'pack', packId: meta.id }) }, ['Hall finished — revisit it']),
     ])
   }
 

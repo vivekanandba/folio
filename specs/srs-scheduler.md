@@ -29,7 +29,9 @@
   before 2026-12-23 always has one, so whoever had a recall history keeps it.
   *(progress-router.test, srs.test)*
 - An exercise on a concept that is not learned counts as played and moves its
-  mastery. It sets no recall date and counts no lapse. *(progress-router.test)*
+  mastery. It sets no recall date and counts no lapse. The same holds for an
+  exercise played on the day a concept was learned: its first recall stays on
+  the next day. *(progress-router.test; learn.test, every hall in one sitting)*
 - Walkthroughs kept by the first version of the app name no concepts; they are
   settled once per store from the content. *(learn.test)*
 

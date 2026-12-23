@@ -1,7 +1,7 @@
 import { loadCatalog, loadConcept, loadPackMeta, loadSession } from '../content'
 import { loadingLine } from '../curator'
 import { el, prettyId } from '../dom'
-import { nextStepIn } from '../learn'
+import { hallProgress } from '../hall-route'
 import { getConceptState, getSessionResult, markConceptLearned } from '../progress'
 import { href } from '../router'
 import { kindIcon, kindLabel } from '../sessions'
@@ -77,14 +77,15 @@ export async function renderConcept(
         rail.querySelector<HTMLElement>('.ls-next')?.focus()
       })
       learnStep.append(mark)
-    } else if (sessions.every((s): s is Session => !!s)) {
+    } else {
       // Onward, as Today would lead: a stop that sent the learner here to read
       // first is what follows, once nothing it asks about is unread.
-      const step = nextStepIn(meta, sessions)
+      const complete = sessions.every((s): s is Session => !!s)
+      const step = complete ? hallProgress(meta, sessions).step : null
       learnStep.append(
         step
           ? el('a', { class: 'ls-sub ls-next', href: href(step.route) }, [`Next: ${step.title}`])
-          : el('a', { class: 'ls-sub ls-next', href: href({ name: 'pack', packId }) }, ['Hall finished. Back to the hall →']),
+          : el('a', { class: 'ls-sub ls-next', href: href({ name: 'pack', packId }) }, [complete ? 'Hall finished. Back to the hall →' : 'Back to the hall →']),
       )
     }
 

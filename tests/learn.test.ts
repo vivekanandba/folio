@@ -32,6 +32,7 @@ const { addDays, buildToday, isLearned, today } = await import('../src/srs.ts')
 const { renderToday } = await import('../src/pages/today.ts')
 const { renderPack } = await import('../src/pages/pack.ts')
 const { renderConcept } = await import('../src/pages/concept.ts')
+const { renderSession } = await import('../src/pages/session.ts')
 const { renderReview } = await import('../src/pages/review.ts')
 const { renderReport } = await import('../src/pages/report.ts')
 const { renderFloor } = await import('../src/pages/floor.ts')
@@ -59,7 +60,7 @@ const learned = (packId: string, id: string): boolean => isLearned(progress.getC
 // First in this file: sessions are remembered once read, so later nothing could refuse them.
 test('old walkthroughs that cannot be read now are settled on a later page', async () => {
   storage.clear()
-  seed({ sessions: { [`${MATH}::relations-explainer`]: { packId: MATH, sessionId: 'relations-explainer', kind: 'explainer', score: 1, maxScore: 1, completedAt: '2026-07-01T10:00:00.000Z' } } })
+  seed({ sessions: { broken: null, [`${MATH}::relations-explainer`]: { packId: MATH, sessionId: 'relations-explainer', kind: 'explainer', score: 1, maxScore: 1, completedAt: '2026-07-01T10:00:00.000Z' } } })
   refuse = /\/sessions\//
   await settleOldWalkthroughs()
   assert.equal(progress.loadProgress().walkthroughsSettled, undefined)
@@ -94,13 +95,13 @@ test('following the offer finishes every shipped hall, and never tests an unread
       assert.ok(step.route.name === 'session')
       const { sessionId } = step.route
       const s = sessions.find((x) => x.id === sessionId)!
-      assert.equal(s.id, (await loadHallRoute(path, meta)).nextStop!.id, 'the stop the hall page offers')
       if (s.kind !== 'explainer') {
         for (const c of s.conceptIds) if (meta.concepts.includes(c)) assert.ok(learned(meta.id, c), `${to} asks about ${c}, unread`)
       }
-      progress.saveSessionResult({ packId: meta.id, sessionId: s.id, kind: s.kind, score: 0, maxScore: s.kind === 'explainer' ? 0 : 5, completedAt: new Date().toISOString() }, s.conceptIds)
+      progress.saveSessionResult({ packId: meta.id, sessionId: s.id, kind: s.kind, score: s.kind === 'explainer' ? 0 : 5, maxScore: s.kind === 'explainer' ? 0 : 5, completedAt: new Date().toISOString() }, s.conceptIds)
     }
-    for (const c of meta.concepts) assert.ok(learned(meta.id, c), `${meta.id}/${c} left unlearned`)
+    // All in one sitting, and still every first recall is tomorrow, as the page promises.
+    for (const c of meta.concepts) assert.equal(progress.getConceptState(meta.id, c)?.due, addDays(today(), 1), `${meta.id}/${c}`)
     for (const s of sessions) assert.ok(progress.getSessionResult(meta.id, s.id), `${meta.id}/${s.id} left unplayed`)
   }
   storage.clear()
@@ -117,13 +118,15 @@ test('the hall is the last one a session was played or a concept learned in, not
   assert.equal(lastHall(metas)!.id, EQUITY, 'marking as learned is working in a hall')
   seed({ sessions: { ...session(MATH, 5), ...session('gone', 1) } })
   assert.equal(lastHall(metas)!.id, MATH, 'a hall since removed is passed over')
+  seed({ sessions: { ...session(MATH, 5), [`${EQUITY}::y`]: { packId: EQUITY, completedAt: 'unknown' }, bad: null } })
+  assert.equal(lastHall(metas)!.id, MATH, 'neither is a record without a real time')
   seed({ lastPackId: EQUITY })
   assert.equal(lastHall(metas)!.id, EQUITY, 'with nothing else, the last card is better than nothing')
 })
 
 test('Today: with something due, the review stays first and learning is the quieter link', async () => {
   const due = addDays(today(), -1)
-  seed({ concepts: { [`${MATH}::matrices`]: { packId: MATH, conceptId: 'matrices', ease: 2.5, intervalDays: 1, reps: 1, lapses: 0, due, lastReviewedAt: due, mastery: 0.5, reviewCount: 1, learnedAt: due } } })
+  seed({ concepts: { [`${MATH}::matrices`]: { packId: MATH, conceptId: 'matrices', ease: 2.5, intervalDays: 1, reps: 1, lapses: 0, due, lastReviewedAt: due, mastery: 0.5, reviewCount: 1, learnedAt: `${due}T08:00:00.000Z` } } })
   const el = root()
   await renderToday(el)
   assert.equal(el.querySelectorAll('.primary').length, 1)
@@ -145,23 +148,93 @@ test('Today: a finished hall offers the choice of another, and itself to revisit
   assert.equal(el.querySelector('.today-other')!.getAttribute('href'), `#/pack/${EQUITY}`)
 })
 
-test('where you stopped names the stop the hall page offers, not the first session file', async () => {
-  // In every hall, with only its first stop played.
+test('every Next says the same, in every hall, and none opens an exercise on something unread', async () => {
   let differs = 0
+  let reads = 0
   for (const { path, meta } of halls) {
     storage.clear()
-    const first = (await loadHallRoute(path, meta)).nextStop!
-    progress.saveSessionResult({ packId: meta.id, sessionId: first.id, kind: first.kind, score: 1, maxScore: 1, completedAt: new Date().toISOString() }, first.conceptIds)
-    const today = root()
+    const { route, sessions } = await loadHallRoute(path, meta)
+    const order = [...route.stations.flatMap((s) => s.stops), ...route.finale]
+    // Up to the first exercise, each walkthrough finished as the app would.
+    const taught = order.slice(0, Math.max(1, order.findIndex((o) => o.kind !== 'explainer')))
+    for (const o of taught) {
+      const s = sessions.find((x) => x.id === o.id)!
+      progress.saveSessionResult({ packId: meta.id, sessionId: s.id, kind: s.kind, score: 0, maxScore: 0, completedAt: new Date().toISOString() }, s.conceptIds)
+    }
+    const front = root()
     const hall = root()
-    await renderToday(today)
+    await renderToday(front)
     await renderPack(hall, meta.id)
-    const offered = hall.querySelector('.route-next')!.getAttribute('href')
-    assert.equal(today.querySelector('.today-next')!.getAttribute('href'), offered, meta.id)
-    const byFile = meta.sessions.map(content.sessionIdOf).find((id) => id !== first.id)
-    if (offered !== `#/pack/${meta.id}/session/${byFile}`) differs++
+    const offered = hall.querySelector('.route-next')!.getAttribute('href')!
+    assert.equal(front.querySelector('.today-next')!.getAttribute('href'), offered, meta.id)
+    assert.equal(front.querySelector('.today-start')!.getAttribute('href'), offered, meta.id)
+    const stop = sessions.find((s) => offered === `#/pack/${meta.id}/session/${s.id}`)
+    if (!stop) reads++
+    else if (stop.kind !== 'explainer') for (const c of stop.conceptIds) assert.ok(learned(meta.id, c), `${offered} asks about ${c}`)
+    const byFile = meta.sessions.map(content.sessionIdOf).find((id) => !taught.some((o) => o.id === id))
+    if (stop && stop.id !== byFile) differs++
   }
-  assert.ok(differs > 0, 'fixture: some hall tells the two orders apart')
+  assert.ok(differs > 0, 'fixture: some hall tells route order and file order apart')
+  assert.ok(reads > 0, 'fixture: some hall has something to read first')
+})
+
+test('the end of a session leads to the page to read, not to the exercise that asks about it', async () => {
+  for (const { path, meta } of halls) {
+    storage.clear()
+    const { route, sessions } = await loadHallRoute(path, meta)
+    const order = [...route.stations.flatMap((s) => s.stops), ...route.finale]
+    const at = order.findIndex((o, i) => order[i - 1]?.kind === 'explainer' && o.kind !== 'explainer' &&
+      sessions.find((s) => s.id === o.id)!.conceptIds.some((c) => !sessions.find((s) => s.id === order[i - 1].id)!.conceptIds.includes(c)))
+    if (at < 0) continue
+    for (const o of order.slice(0, at - 1)) progress.saveSessionResult({ packId: meta.id, sessionId: o.id, kind: 'quiz', score: 1, maxScore: 1, completedAt: new Date().toISOString() }, [])
+    const el = root()
+    await renderSession(el, meta.id, order[at - 1].id)
+    for (let i = 0; i < 40 && !el.querySelector('.saved-note'); i++) el.querySelectorAll('.primary').at(-1)!.click()
+    await new Promise((r) => setTimeout(r, 30))
+    assert.match(el.querySelector('.saved-next')!.getAttribute('href')!, /\/concept\//)
+    return
+  }
+  assert.fail('fixture: no such pair of stops')
+})
+
+test('every stop played but a concept unread: each way on is its page', async () => {
+  const { path, meta } = halls.find((h) => h.meta.id === EQUITY)!
+  storage.clear()
+  const sessions = await Promise.all(meta.sessions.map((f) => content.loadSession(path, f)))
+  for (const s of sessions) progress.saveSessionResult({ packId: EQUITY, sessionId: s.id, kind: 'quiz', score: 1, maxScore: 1, completedAt: new Date().toISOString() }, s.conceptIds)
+  for (const c of meta.concepts.slice(0, -1)) progress.markConceptLearned(EQUITY, c)
+  const want = `#/pack/${EQUITY}/concept/${meta.concepts.at(-1)}`
+  const front = root()
+  const hall = root()
+  await renderToday(front)
+  await renderPack(hall, EQUITY)
+  assert.deepEqual([front.querySelector('.today-start'), front.querySelector('.today-next'), hall.querySelector('.route-next')].map((a) => a!.getAttribute('href')), [want, want, want])
+})
+
+test('nothing due: no page sends the learner to an empty review', async () => {
+  storage.clear()
+  const report = root()
+  await renderReport(report)
+  assert.equal(report.querySelector('.primary')!.getAttribute('href'), '#/')
+  progress.saveSessionResult({ packId: MATH, sessionId: 'relations-explainer', kind: 'explainer', score: 0, maxScore: 0, completedAt: new Date().toISOString() }, ['relations-functions'])
+  const page = root()
+  await renderConcept(page, MATH, 'relations-functions')
+  const floor = root()
+  await renderFloor(floor)
+  for (const el of [page, floor]) assert.ok(!el.querySelectorAll('a').some((a) => a.getAttribute('href') === '#/review'))
+})
+
+test('the report counts reading, and leaves out what is no longer on show', async () => {
+  storage.clear()
+  progress.markConceptLearned(MATH, 'matrices')
+  let el = root()
+  await renderReport(el)
+  assert.doesNotMatch(el.textContent, /Nothing to tally/)
+  const gone = { packId: 'gone', conceptId: 'x', ease: 2.5, intervalDays: 1, reps: 1, lapses: 0, due: '2026-01-01', lastReviewedAt: '', mastery: 0, reviewCount: 1 }
+  seed({ concepts: { 'gone::x': gone } })
+  el = root()
+  await renderReport(el)
+  assert.equal(el.querySelector('.report-lamp'), null)
 })
 
 test('a page read because a stop needed it leads on: to the next unread one, then to the stop', async () => {
@@ -264,19 +337,19 @@ test('walkthroughs kept by the first version of the app count as learned, due th
   storage.clear()
   const at = '2026-07-01T10:00:00.000Z'
   storage.setItem('folio-progress-v1', JSON.stringify({ sessions: {
-    [`${MATH}::relations-explainer`]: { packId: MATH, sessionId: 'relations-explainer', kind: 'explainer', score: 1, maxScore: 1, completedAt: at },
+    [`${MATH}::continuity-explainer`]: { packId: MATH, sessionId: 'continuity-explainer', kind: 'explainer', score: 1, maxScore: 1, completedAt: at },
     [`${MATH}::triad-classify`]: { packId: MATH, sessionId: 'triad-classify', kind: 'classify', score: 9, maxScore: 9, completedAt: at },
     'gone::x': { packId: 'gone', sessionId: 'x', kind: 'explainer', score: 1, maxScore: 1, completedAt: at },
   } }))
   await settleOldWalkthroughs()
   const s = progress.loadProgress()
-  assert.deepEqual(Object.keys(s.concepts), [`${MATH}::relations-functions`], 'only what a walkthrough taught')
-  const st = s.concepts[`${MATH}::relations-functions`]
+  assert.deepEqual(Object.keys(s.concepts), [`${MATH}::continuity-differentiability`], 'only what a walkthrough taught')
+  const st = s.concepts[`${MATH}::continuity-differentiability`]
   assert.deepEqual([st.due, st.learnedAt], [addDays(today(), 1), at])
   assert.equal(s.walkthroughsSettled, true)
 
   // Once: a second run changes nothing, and neither does it move a date.
-  storage.setItem('folio-progress-v2', JSON.stringify({ ...s, walkthroughsSettled: undefined, concepts: { [`${MATH}::relations-functions`]: { ...st, due: '2026-08-01' } } }))
+  storage.setItem('folio-progress-v2', JSON.stringify({ ...s, walkthroughsSettled: undefined, concepts: { [`${MATH}::continuity-differentiability`]: { ...st, due: '2026-08-01' } } }))
   await settleOldWalkthroughs()
-  assert.equal(progress.getConceptState(MATH, 'relations-functions')!.due, '2026-08-01')
+  assert.equal(progress.getConceptState(MATH, 'continuity-differentiability')!.due, '2026-08-01')
 })

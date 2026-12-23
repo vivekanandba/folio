@@ -66,7 +66,7 @@ test('a walkthrough is finished, not failed', () => {
   assert.equal(progress.resultText(result() as never), '4/5')
   assert.equal(progress.resultText(result({ kind: 'explainer', score: 1, maxScore: 1 }) as never), 'done', 'as stored before')
   // A scored session on something learned that went to nothing is still a miss.
-  progress.markConceptLearned('p1', 'c2')
+  progress.recordConceptReview('p1', 'c2', 1)
   progress.saveSessionResult(result({ sessionId: 's2', score: 0, maxScore: 5 }) as never, ['c2'])
   assert.equal(progress.loadProgress().concepts['p1::c2'].lapses, 1)
 })
@@ -153,7 +153,8 @@ test('learning again, either way, never moves a date already set', () => {
 
 test('an exercise alone counts as played and moves mastery, but starts no recall', () => {
   reset()
-  progress.markConceptLearned('p1', 'known')
+  store().setItem('folio-progress-v2', JSON.stringify({ version: 2, sessions: {}, attempts: [], daily: {},
+    concepts: { 'p1::known': { packId: 'p1', conceptId: 'known', ease: 2.5, intervalDays: 1, reps: 1, lapses: 0, due: today(), lastReviewedAt: '', mastery: 0.3, reviewCount: 1, learnedAt: `${addDays(today(), -1)}T08:00:00.000Z` } } }))
   progress.saveSessionResult(result({ score: 1, maxScore: 5 }) as never, ['known', 'unread'])
   assert.ok(progress.getSessionResult('p1', 's1'))
   const c = concept('unread')

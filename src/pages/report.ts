@@ -181,7 +181,8 @@ export async function renderReport(root: HTMLElement): Promise<void> {
     el('h1', {}, ['Your museum, measured']),
   ])
 
-  if (!store.attempts.length) {
+  // Reading alone leaves no attempt, but it is something to tally.
+  if (!store.attempts.length && !Object.keys(store.concepts).length) {
     // The outline of what will appear, drawn from real values: the curve's
     // rows say "no data yet", every hall's bar sits at its real zero. No
     // figure is invented to fill the shape.
@@ -202,7 +203,8 @@ export async function renderReport(root: HTMLElement): Promise<void> {
   // ---- headline stats -----------------------------------------------------
   const streak = computeStreak(store.daily)
   const recall30 = retentionRate(store.attempts)
-  const states = Object.values(store.concepts)
+  // Only what is still on show: a hall since removed is not in the queue either.
+  const states = metas.flatMap((m) => m.concepts.map((c) => store.concepts[`${m.id}::${c}`])).filter((s) => !!s)
   const touched = states.filter((s) => s.reviewCount > 0 || s.learnedAt)
   const solid = touched.filter((s) => masteryBand(s.mastery) === 'solid').length
   const stat = (value: string, label: string): HTMLElement =>

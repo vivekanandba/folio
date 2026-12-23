@@ -30,6 +30,7 @@ const { renderSession } = await import('../src/pages/session.ts')
 const { renderPack } = await import('../src/pages/pack.ts')
 const { loadHallRoute } = await import('../src/hall-route.ts')
 const content = await import('../src/content.ts')
+const { freshState } = await import('../src/srs.ts')
 
 type Node = {
   textContent: string
@@ -52,7 +53,9 @@ const WALKTHROUGHS = ORDER.filter((id) => sessions.find((s) => s.id === id)!.kin
 
 function played(ids: string[]): void {
   storage.setItem('folio-progress-v2', JSON.stringify({
-    version: 2, concepts: {}, attempts: [], daily: {},
+    version: 2, attempts: [], daily: {},
+    // All of it learned: this file is about the order of the stops. learn.test.ts has the unread ones.
+    concepts: Object.fromEntries(meta.concepts.map((c) => [`${HALL}::${c}`, { ...freshState(HALL, c), due: '2099-01-01' }])),
     sessions: Object.fromEntries(ids.map((id) => [`${HALL}::${id}`, {
       packId: HALL, sessionId: id, kind: 'quiz', score: 3, maxScore: 4, completedAt: '2026-12-01T00:00:00.000Z',
     }])),

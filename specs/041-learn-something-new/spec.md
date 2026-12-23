@@ -36,12 +36,16 @@ start.
    opens instead** (question 1). A stop can have several concepts: the first
    unlearned one in the hall's order opens, that page leads on to the next
    unlearned one, and to the stop only when none is left.
+   The same rule is behind every "Next": the hall page, the end of a session,
+   Today's "Where you stopped". Otherwise the unread exercise would only be one
+   tap further away.
 4. When every stop is played but a concept is still not learned, that concept's
    page opens. A hall is finished when every stop is played **and** every
    concept is learned. It has nothing new to offer, so "Choose another hall"
    takes the button's place, with a link to revisit the finished hall beside it.
 5. A concept enters the recall queue once it is learned, and its first recall
-   is due the next day. Learning it again, by a second walkthrough or the
+   is due the next day, also when its exercises are played in the same sitting.
+   Learning it again, by a second walkthrough or the
    button, never moves a recall date it already has. Progress carried over from
    the very first version of the app has walkthroughs but no recall dates: those
    concepts count as learned and are due on the day after the update.

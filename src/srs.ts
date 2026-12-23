@@ -84,6 +84,12 @@ export function recallText(s: ConceptSrsState | undefined): string {
   return !s?.due ? 'not learned yet' : isDue(s) ? 'due now' : `next recall ${s.due}`
 }
 
+/** Learned today, with the first recall still to come tomorrow. */
+export function awaitsFirstRecall(s: ConceptSrsState): boolean {
+  const t = today()
+  return s.learnedAt?.slice(0, 10) === t && s.due === addDays(t, 1)
+}
+
 /** Learned without being asked anything: the first recall is tomorrow. A date already set stays. */
 export function learn(s: ConceptSrsState, at: string): ConceptSrsState {
   return { ...s, learnedAt: s.learnedAt ?? at, due: s.due ?? addDays(today(), 1) }
