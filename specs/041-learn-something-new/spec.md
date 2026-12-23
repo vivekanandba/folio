@@ -19,22 +19,34 @@ The right path exists: on a concept page it is Learn, Practice, Review.
 
 ## What (user-visible behavior)
 
-1. When nothing is due, Today's button reads "Learn something new" and opens a
-   choice of halls. When something is due, the button stays "Start the
-   review", and "Learn something new" is a second, quieter link.
-2. The choice starts on the hall the learner last worked in. Another hall is
-   one tap away. A learner with no history starts on the first hall.
-3. Choosing a hall opens its next stop, the one the hall page offers.
-   **If that stop's concept has not been learned yet, and the stop is not a
-   walkthrough, the concept page opens instead** (see question 1).
-4. A hall whose stops are all played is marked as finished, and opens its page.
-5. A concept enters the recall queue once it has been **learned**: its
-   walkthrough was finished, or "Mark as learned" was pressed. Its first recall
-   is due the next day.
+**Learned** means: "Mark as learned" was pressed, or a walkthrough of the
+concept was finished. Walkthroughs finished before this change count, and so
+does a concept that already has a recall history. Nobody is sent back to the
+start.
+
+1. When nothing is due, Today offers "Learn something new" as its main action.
+   When something is due, "Start the review" stays the main action and "Learn
+   something new" is a second, quieter link.
+2. "Learn something new" starts on the hall the learner last worked in, and
+   another hall can be chosen (question 4 for how). A learner with no history
+   starts on the first hall.
+3. It opens the hall's next stop, the one the hall page offers. **If that stop
+   is an exercise and one of its concepts is not learned yet, the concept page
+   opens instead** (question 1). A stop can have several concepts: the first
+   unlearned one in the hall's order opens. That page then offers the stop as
+   the way on.
+4. When every stop is played but a concept is still not learned, that concept's
+   page opens. A hall is finished when every stop is played **and** every
+   concept is learned; then its hall page opens.
+5. A concept enters the recall queue once it is learned, and its first recall
+   is due the next day. Learning it again, by a second walkthrough or the
+   button, never moves a recall date it already has.
 6. Today's review holds due and overdue concepts only. With none, it says so
    and offers "Learn something new".
-7. Nobody loses anything: a concept with a recall history from before this
-   change stays in the queue on its present date, learned or not.
+7. Every place that says something is due agrees with the queue: Today's
+   heading and counts, the hall page, the concept page, the report, the Floor.
+8. Nobody loses anything: a concept with a recall history from before this
+   change stays in the queue on its present date.
 
 ## What the content looks like today (measured on bcb07f4)
 
@@ -43,11 +55,14 @@ The right path exists: on a concept page it is Learn, Practice, Review.
 | Halls | 38 |
 | Concepts | 172 |
 | Concepts with no walkthrough | 14 |
-| Concepts whose first stop is an exercise, not a walkthrough | 34 (those 14 among them) |
+| Concepts whose first stop, wherever on the route, is an exercise | 35 (those 14 among them) |
 | Halls whose very first stop is an exercise | 1: `finance-mfi-2026-07`, a detective case |
+| Exercises met, in route order, before all their concepts had a walkthrough | 51, of which 23 have several concepts |
+| Concepts with no walkthrough and no stop of their own | 1: `flexi-cap-vs-multi-cap` |
 
-The hall that a new learner would be given by default is that last one. So
-"open the next stop" alone would still test an unread concept.
+The hall that a new learner would be given by default is the one that begins
+with a detective case. So "open the next stop" alone would still test an unread
+concept.
 
 ## Not in scope
 
@@ -59,17 +74,26 @@ The hall that a new learner would be given by default is that last one. So
 
 ## Acceptance criteria — each line names its gate
 
+- [ ] Walkthroughs finished before the change count as learned, and so does a
+      recall history *(gate: tests/progress-router.test.ts, old store)*
 - [ ] The queue never holds a concept that was not learned and has no recall
       history *(gate: tests/srs.test.ts)*
 - [ ] Finishing a walkthrough, and marking as learned, each put the first
-      recall on the next day *(gate: tests/progress-router.test.ts)*
+      recall on the next day, and neither moves a date already set
+      *(gate: tests/progress-router.test.ts)*
 - [ ] A store from before the change keeps the same due concepts on the same
       dates *(gate: tests/srs.test.ts, with a store of the old shape)*
 - [ ] "Learn something new" starts on the last hall worked in, and a chosen
-      hall leads where the hall page's own "Next" leads, or to the concept page
-      under rule 3 *(gate: tests/today.test.ts, over every shipped hall)*
-- [ ] With nothing due, the review page offers no cards
-      *(gate: tests/review-empty.test.ts)*
+      hall leads where the hall page's own "Next" leads, or to a concept page
+      under rules 3 and 4 *(gate: tests/today.test.ts, over every shipped hall)*
+- [ ] Following "Learn something new" again and again finishes every hall: no
+      concept is left unlearned, and it never offers the same page twice in a
+      row once that page's step is done *(gate: tests/today.test.ts, walked over
+      every shipped hall)*
+- [ ] With unread concepts in the store and nothing due, the review page offers
+      no cards *(gate: tests/review-empty.test.ts)*
+- [ ] Today, hall, concept page, report and Floor call a concept due only when
+      the queue does *(gate: tests/pages.test.ts, one store, all five)*
 - [ ] Today and the hall choice read at 390px and 1280px in both themes, with
       no sideways scrolling *(gate: npm run e2e)*
 
@@ -79,19 +103,22 @@ These need the owner's answer before the plan is final. Each has a proposal.
 
 1. **A next stop that is an exercise on an unread concept.** Proposal: open the
    concept page first, as in rule 3. The alternative is to open the exercise
-   anyway: simpler, and in 34 concepts it repeats the problem this spec is
+   anyway: simpler, and for 35 concepts it repeats the problem this spec is
    about.
-2. **An exercise finished on a concept that was never marked as learned.** Today
-   every finished session puts all its concepts into the queue, a closing quiz
-   all of them at once. The brief says only learning does. Proposal: follow the
-   brief. The exercise still counts as played and still moves mastery, but the
-   concept waits for "learned". The price: whoever only plays exercises gets no
-   recalls. The alternative is that passing an exercise also counts as learned.
+2. **An exercise finished on a concept that is not learned.** Today every
+   finished session puts all its concepts into the queue, a closing quiz all of
+   them at once. The brief says only learning does. Proposal: follow the brief.
+   The exercise counts as played and moves mastery, but the concept gets no
+   recall date until it is learned. The price: whoever only plays exercises
+   gets no recalls, until rule 4 leads them to the unlearned pages. The
+   alternative is that passing an exercise also counts as learned.
 3. **"The hall last worked on."** The brief names `lastPackId`. That field is
    also moved by review cards, so after a mixed review it names whichever hall
    the last card came from. Today's "Where you stopped" card already avoids it
    and takes the hall of the last session played. Proposal: use that same rule
    here, and `lastPackId` only when no session was ever played.
-4. **How the choice looks.** Proposal: a small panel on Today with the last hall
-   as the main button and "Choose another hall" leading to the Halls page. The
-   alternative is a list of all 38 halls on Today, which is long on a phone.
+4. **How the choice looks.** Proposal: the button goes straight to the last
+   hall and names it ("Learn something new in Networking"), with "Choose
+   another hall" beside it, leading to the Halls page. That is one tap for the
+   usual case. The alternative is that the button always opens a list of halls
+   first: 38 of them, long on a phone.
