@@ -151,6 +151,15 @@ test('learning again, either way, never moves a date already set', () => {
   }
 })
 
+test('a concept with an older history, walked through for the first time today, is still recalled by an exercise', () => {
+  reset()
+  const st = { packId: 'p1', conceptId: 'c1', ease: 2.5, intervalDays: 6, reps: 2, lapses: 0, due: addDays(today(), -1), lastReviewedAt: '2026-12-01T00:00:00.000Z', mastery: 0.8, reviewCount: 2 }
+  store().setItem('folio-progress-v2', JSON.stringify({ version: 2, sessions: {}, concepts: { 'p1::c1': st }, attempts: [], daily: {} }))
+  progress.saveSessionResult(walk(), ['c1'])
+  progress.saveSessionResult(result({ score: 5 }) as never, ['c1'])
+  assert.equal(concept('c1').due, addDays(today(), 15))
+})
+
 test('an exercise alone counts as played and moves mastery, but starts no recall', () => {
   reset()
   store().setItem('folio-progress-v2', JSON.stringify({ version: 2, sessions: {}, attempts: [], daily: {},

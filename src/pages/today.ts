@@ -68,10 +68,8 @@ export async function renderToday(root: HTMLElement): Promise<void> {
   const t = today()
 
   const toneOf = new Map<string, { tone: HallTone; category: string }>()
-  const pathOf = new Map<string, string>()
   const allConcepts: ConceptRef[] = []
-  for (const [i, meta] of metas.entries()) {
-    pathOf.set(meta.id, catalog.packs[i].path)
+  for (const meta of metas) {
     const category = hallCategory(meta)
     toneOf.set(meta.id, { tone: hallTone(category), category })
     for (const conceptId of meta.concepts) allConcepts.push({ packId: meta.id, conceptId })

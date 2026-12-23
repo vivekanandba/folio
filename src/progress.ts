@@ -300,7 +300,7 @@ export function getResume(): { packId: string; last?: SessionResult } | null {
   if (!store.lastPackId) return null
   let last: SessionResult | undefined
   for (const r of Object.values(store.sessions)) {
-    if (r.packId === store.lastPackId && (!last || r.completedAt > last.completedAt)) last = r
+    if (r?.packId === store.lastPackId && (!last || r.completedAt > last.completedAt)) last = r
   }
   return { packId: store.lastPackId, last }
 }

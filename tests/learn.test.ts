@@ -60,10 +60,11 @@ const learned = (packId: string, id: string): boolean => isLearned(progress.getC
 // First in this file: sessions are remembered once read, so later nothing could refuse them.
 test('old walkthroughs that cannot be read now are settled on a later page', async () => {
   storage.clear()
-  seed({ sessions: { broken: null, [`${MATH}::relations-explainer`]: { packId: MATH, sessionId: 'relations-explainer', kind: 'explainer', score: 1, maxScore: 1, completedAt: '2026-07-01T10:00:00.000Z' } } })
-  refuse = /\/sessions\//
+  seed({ sessions: { broken: null, [`${EQUITY}::anatomy-explainer`]: { packId: EQUITY, sessionId: 'anatomy-explainer', kind: 'explainer', score: 1, maxScore: 1, completedAt: '2026-06-01T10:00:00.000Z' }, [`${MATH}::relations-explainer`]: { packId: MATH, sessionId: 'relations-explainer', kind: 'explainer', score: 1, maxScore: 1, completedAt: '2026-07-01T10:00:00.000Z' } } })
+  refuse = /math-xii-2026\/sessions\//
   await settleOldWalkthroughs()
   assert.equal(progress.loadProgress().walkthroughsSettled, undefined)
+  assert.equal(Object.keys(progress.loadProgress().concepts).filter((k) => k.startsWith(EQUITY)).length > 0, true, 'what could be read is settled')
   // And with the hall unreadable, learning still leads somewhere: its page.
   const offer = await learnOffer(halls)
   assert.equal(href(offer.step!.route), `#/pack/${MATH}`)
@@ -120,7 +121,7 @@ test('the hall is the last one a session was played or a concept learned in, not
   assert.equal(lastHall(metas)!.id, MATH, 'a hall since removed is passed over')
   seed({ sessions: { ...session(MATH, 5), [`${EQUITY}::y`]: { packId: EQUITY, completedAt: 'unknown' }, bad: null } })
   assert.equal(lastHall(metas)!.id, MATH, 'neither is a record without a real time')
-  seed({ lastPackId: EQUITY })
+  seed({ lastPackId: EQUITY, sessions: { bad: null } })
   assert.equal(lastHall(metas)!.id, EQUITY, 'with nothing else, the last card is better than nothing')
 })
 
@@ -168,6 +169,8 @@ test('every Next says the same, in every hall, and none opens an exercise on som
     const offered = hall.querySelector('.route-next')!.getAttribute('href')!
     assert.equal(front.querySelector('.today-next')!.getAttribute('href'), offered, meta.id)
     assert.equal(front.querySelector('.today-start')!.getAttribute('href'), offered, meta.id)
+    const marked = hall.querySelectorAll('a').filter((a) => a.getAttribute('aria-current') === 'step')
+    assert.deepEqual(marked.map((a) => a.getAttribute('href')), [offered], `${meta.id}: the mark is on what Next opens`)
     const stop = sessions.find((s) => offered === `#/pack/${meta.id}/session/${s.id}`)
     if (!stop) reads++
     else if (stop.kind !== 'explainer') for (const c of stop.conceptIds) assert.ok(learned(meta.id, c), `${offered} asks about ${c}`)
@@ -347,6 +350,9 @@ test('walkthroughs kept by the first version of the app count as learned, due th
   const st = s.concepts[`${MATH}::continuity-differentiability`]
   assert.deepEqual([st.due, st.learnedAt], [addDays(today(), 1), at])
   assert.equal(s.walkthroughsSettled, true)
+  // Its exercises, played the same day, leave that date where it is.
+  for (let i = 0; i < 2; i++) progress.saveSessionResult({ packId: MATH, sessionId: 'q', kind: 'quiz', score: 5, maxScore: 5, completedAt: new Date().toISOString() }, ['continuity-differentiability'])
+  assert.equal(progress.getConceptState(MATH, 'continuity-differentiability')!.due, addDays(today(), 1))
 
   // Once: a second run changes nothing, and neither does it move a date.
   storage.setItem('folio-progress-v2', JSON.stringify({ ...s, walkthroughsSettled: undefined, concepts: { [`${MATH}::continuity-differentiability`]: { ...st, due: '2026-08-01' } } }))

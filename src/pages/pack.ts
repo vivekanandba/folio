@@ -44,12 +44,22 @@ export async function renderPack(
   const tone = hallTone(category)
 
   const { sessions, route, step } = await loadHallRoute(packPath, meta)
+  // The mark and the open station follow the Next link: a page to read, or a stop.
+  const nextStop = step?.route.name === 'session' ? step.route.sessionId : null
+  const nextRead = step?.route.name === 'concept' ? step.route.conceptId : null
+  const readLink = (concept: string): HTMLElement => {
+    const link = el('a', { class: 'station-concept', href: href({ name: 'concept', packId, conceptId: concept }) }, [
+      `Read the concept · ${conceptStatus(packId, concept)}${concept === nextRead ? ' · next' : ''}`,
+    ])
+    if (concept === nextRead) link.setAttribute('aria-current', 'step')
+    return link
+  }
   const total = sessions.length
   const playedCount = sessions.filter((x) => getSessionResult(packId, x.id)).length
 
   const stopLink = (stop: RouteStop): HTMLElement => {
     const prev = getSessionResult(packId, stop.id)
-    const isNext = stop.id === route.next
+    const isNext = stop.id === nextStop
     const link = el('a', {
       class: `route-stop kind-${stop.kind}${stop.played ? ' done' : ''}${isNext ? ' next' : ''}`,
       href: href({ name: 'session', packId, sessionId: stop.id }),
@@ -81,14 +91,12 @@ export async function renderPack(
           el('span', { class: 'station-count' }, ['Read']),
         ]),
         el('div', { class: 'station-body' }, [
-          el('a', { class: 'station-concept', href: href({ name: 'concept', packId, conceptId: opts.concept }) }, [
-            `Read the concept · ${conceptStatus(packId, opts.concept)}`,
-          ]),
+          readLink(opts.concept),
         ]),
       ])
     }
     const done = opts.stops.filter((x) => x.played).length
-    const holdsNext = opts.stops.some((x) => x.id === route.next)
+    const holdsNext = opts.stops.some((x) => x.id === nextStop) || (!!nextRead && opts.concept === nextRead)
     const complete = opts.stops.length > 0 && done === opts.stops.length
     const node = el('details', { class: `station ${opts.cls}${complete ? ' complete' : ''}${holdsNext ? ' here' : ''}`.trim() }, [
       el('summary', {}, [
@@ -98,9 +106,7 @@ export async function renderPack(
       ]),
       el('div', { class: 'station-body' }, [
         ...(opts.concept
-          ? [el('a', { class: 'station-concept', href: href({ name: 'concept', packId, conceptId: opts.concept }) }, [
-              `Read the concept · ${conceptStatus(packId, opts.concept)}`,
-            ])]
+          ? [readLink(opts.concept)]
           : []),
         el('ol', { class: 'route-stops' }, opts.stops.map(stopLink)),
       ]),
