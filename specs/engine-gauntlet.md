@@ -26,6 +26,10 @@
 
 ## The daily gauntlet (review loop)
 
+- A card's back is plain words that end where a sentence, bullet or table row
+  ends (only a longer first sentence is cut, with an ellipsis). A callout is
+  added only where it fits; a sentence that introduced a figure goes with it.
+  *(flashcards.test, over every note)*
 - Per due concept: flashcards (5 when a drill follows, 8 otherwise), then
   today's drill. Final SRS grade = `0.6 × self-graded recall + 0.4 × drill`
   (objective performance tempers self-assessment). No cards → drill on a
