@@ -17,9 +17,12 @@ It would let the learner choose and would still ask before teaching.
 - **Modify:** `src/srs.ts` (`buildToday`: no `new` status, no `NEW_PER_DAY`; one
   `isDue(state)` that everything asks), `src/progress.ts` (one `isLearned`; both
   ways of learning set the first recall to tomorrow and never move a later one;
-  an exercise alone sets none), `src/pages/today.ts`, `src/pages/review.ts`
+  an exercise alone sets none; "Mark as learned" records its hall and time for
+  question 3; the v1 migration gives finished walkthroughs a first recall), `src/pages/today.ts`, `src/pages/review.ts`
   (the empty state), `src/pages/concept.ts` (the rail shows "Learned" after a
   walkthrough; the way on to the stop that led here).
+- **Print the date itself** (`report.ts`, `concept.ts`, `pack.ts`): each needs
+  words for a concept without one, or it would read "due undefined".
 - **Read `due` or `reviewCount` on their own today, and must ask `isDue`:**
   `today.ts` (heading and counts), `pack.ts` ("next <date>"), `concept.ts` ("Next
   due"), `report.ts`, `floor.ts` (the pulse, and its "Start a review" button,
@@ -45,7 +48,8 @@ exercise, so neither can carry the difference. Proposal: `due` becomes optional,
 and a state without it is not in the queue. Every state in an old store has a
 `due`, so old stores need no migration, keep their queue exactly, and the store
 version stays 2. A backup from after the change, read by an older version of the
-app, would treat such a concept as not due: harmless.
+app, would leave such a concept out of the queue, but its report page would
+print "due undefined".
 
 If the answer to question 2 is the alternative, this change falls away.
 

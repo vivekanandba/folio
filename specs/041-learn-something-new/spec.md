@@ -33,14 +33,16 @@ start.
 3. It opens the hall's next stop, the one the hall page offers. **If that stop
    is an exercise and one of its concepts is not learned yet, the concept page
    opens instead** (question 1). A stop can have several concepts: the first
-   unlearned one in the hall's order opens. That page then offers the stop as
-   the way on.
+   unlearned one in the hall's order opens, that page leads on to the next
+   unlearned one, and to the stop only when none is left.
 4. When every stop is played but a concept is still not learned, that concept's
    page opens. A hall is finished when every stop is played **and** every
    concept is learned; then its hall page opens.
 5. A concept enters the recall queue once it is learned, and its first recall
    is due the next day. Learning it again, by a second walkthrough or the
-   button, never moves a recall date it already has.
+   button, never moves a recall date it already has. Progress carried over from
+   the very first version of the app has walkthroughs but no recall dates: those
+   concepts count as learned and are due on the day after the update.
 6. Today's review holds due and overdue concepts only. With none, it says so
    and offers "Learn something new".
 7. Every place that says something is due agrees with the queue: Today's
@@ -116,7 +118,8 @@ These need the owner's answer before the plan is final. Each has a proposal.
    also moved by review cards, so after a mixed review it names whichever hall
    the last card came from. Today's "Where you stopped" card already avoids it
    and takes the hall of the last session played. Proposal: use that same rule
-   here, and `lastPackId` only when no session was ever played.
+   here, and count "Mark as learned" as working in a hall too, so that someone
+   who only reads is also led back to the right one.
 4. **How the choice looks.** Proposal: the button goes straight to the last
    hall and names it ("Learn something new in Networking"), with "Choose
    another hall" beside it, leading to the Halls page. That is one tap for the
