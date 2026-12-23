@@ -26,7 +26,7 @@ function empty(): ProgressStoreV2 {
  * small.
  */
 function performanceOf(r: SessionResult): number {
-  return r.maxScore > 0 ? normalize(r.score, r.maxScore) : 1
+  return r.kind === 'explainer' ? 1 : normalize(r.score, r.maxScore)
 }
 
 /** Build a v2 store from a legacy v1 blob. Carries sessions + seeds daily/attempts from
@@ -229,9 +229,9 @@ export function earnedMilestones(ctx: MilestoneCtx): { milestone: Milestone; at:
     .map(({ milestone, at }) => ({ milestone, at }))
 }
 
-/** "7/9", or "done" where there was nothing to score. */
+/** "7/9", or "done" for a walkthrough: 0 of 0 now, 1 of 1 in stores from before 2026-12-23. */
 export function resultText(r: SessionResult): string {
-  return r.maxScore > 0 ? `${r.score}/${r.maxScore}` : 'done'
+  return r.kind === 'explainer' ? 'done' : `${r.score}/${r.maxScore}`
 }
 
 export function getSessionResult(packId: string, sessionId: string): SessionResult | undefined {

@@ -16,10 +16,10 @@
    entry breaks CI's tsc (it broke main once, PR #18). The parity test makes
    it fail offline first. *(srs.test — the load-bearing guard)*
 
-5. A session with nothing to score (a walkthrough reports 0 of 0) counts as
+5. A walkthrough has nothing to score and reports 0 of 0. It counts as
    finished, not as failed: no lapse, next due in a day on the first pass, and
-   only its small kind weight goes into mastery. *(session-play.test,
-   progress-router.test)*
+   only its small kind weight goes into mastery. *(progress-router.test,
+   pages.test)*
 
 ## Daily queue
 

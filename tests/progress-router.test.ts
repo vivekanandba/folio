@@ -51,7 +51,7 @@ test('a saved session result round-trips', () => {
   assert.equal(got.maxScore, 5)
 })
 
-test('a session with nothing to score is finished, not failed', () => {
+test('a walkthrough is finished, not failed', () => {
   reset()
   progress.saveSessionResult(result({ kind: 'explainer', score: 0, maxScore: 0 }) as never, ['c1'])
   const s = progress.loadProgress()
@@ -63,9 +63,18 @@ test('a session with nothing to score is finished, not failed', () => {
   assert.equal(s.attempts[0].normalized, 1)
   assert.equal(progress.resultText(progress.getSessionResult('p1', 's1')!), 'done')
   assert.equal(progress.resultText(result() as never), '4/5')
+  assert.equal(progress.resultText(result({ kind: 'explainer', score: 1, maxScore: 1 }) as never), 'done', 'as stored before')
   // A scored session that went to nothing is still a miss.
   progress.saveSessionResult(result({ sessionId: 's2', score: 0, maxScore: 5 }) as never, ['c2'])
   assert.equal(progress.loadProgress().concepts['p1::c2'].lapses, 1)
+})
+
+test('a v1 walkthrough migrates as finished', () => {
+  reset()
+  store().setItem('folio-progress-v1', JSON.stringify({
+    version: 1, sessions: { 'p1::s1': result({ kind: 'explainer', score: 0, maxScore: 0 }) },
+  }))
+  assert.equal(progress.loadProgress().attempts[0].normalized, 1)
 })
 
 test('saving a result records an attempt and a daily count', () => {

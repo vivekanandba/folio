@@ -109,7 +109,7 @@ export async function renderSession(
     const stageEl = shell.querySelector<HTMLElement>('.stage')
     // "Exhibit revisited" would be wrong for a first walkthrough, and
     // "mastered" for any.
-    if (stageEl) ceremony(stageEl, maxScore > 0 ? { perfect } : { perfect, label: 'Walkthrough finished' })
+    if (stageEl) ceremony(stageEl, session.kind === 'explainer' ? { perfect, label: 'Walkthrough finished' } : { perfect })
     // What was earned without hall knowledge is shown NOW. saveSessionResult
     // has already recorded it, so deferring it behind a network round-trip
     // risked spending a plaque the learner never saw — detect() never offers a
