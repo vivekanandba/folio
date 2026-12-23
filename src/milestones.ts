@@ -177,13 +177,14 @@ export function satisfied(store: ProgressStoreV2, ctx: MilestoneCtx): Milestone[
   if (results.length > 0) ids.push('first-exhibit')
 
   // maxScore > 0 matters: an explainer scores 0 of 0, and `score === maxScore`
-  // would make clicking through one a flawless run.
+  // would make clicking through one a flawless run. Stores and backups from
+  // before 2026-12-23 hold walkthroughs as 1 of 1, hence the kind as well.
   // `r &&`, because importProgress validates that `sessions` is an object but
   // never its VALUES. A backup carrying `{"p::s": null}` imports cleanly, and
   // this runs inside award() BEFORE persist() — so a TypeError here would take
   // down the completion handler and silently lose the session that was just
   // finished. A corrupt ledger may render oddly; it may not cost a save.
-  if (results.some((r) => r && r.maxScore > 0 && r.score === r.maxScore)) ids.push('first-flawless')
+  if (results.some((r) => r && r.kind !== 'explainer' && r.maxScore > 0 && r.score === r.maxScore)) ids.push('first-flawless')
 
   // Both hall rules judge the same set. A hall with no sessions in it would be
   // vacuously COMPLETE ([].every() is true) and permanently UNVISITABLE

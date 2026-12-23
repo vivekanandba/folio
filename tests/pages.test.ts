@@ -458,3 +458,33 @@ test('each hall bar wears its colour and says sessions played and concepts solid
   assert.equal((bar as unknown as { querySelector(s: string): { textContent: string } }).querySelector('.report-bar-note').textContent, '1/20 sessions · 1/5 concepts solid')
   storage.clear()
 })
+
+test('a walkthrough clicked to its end is done, and is no flawless run', async () => {
+  const storage = globalThis.localStorage as unknown as Storage
+  storage.clear()
+  const progress = await import('../src/progress.ts')
+  const id = 'relations-explainer'
+  const el = root()
+  await pages.session.renderSession(el, 'math-xii-2026', id)
+  const node = el as unknown as { textContent: string; querySelector: (s: string) => { click: () => void } | null }
+  for (let i = 0; i < 30 && !progress.getSessionResult('math-xii-2026', id); i++) node.querySelector('.primary')!.click()
+
+  const saved = progress.getSessionResult('math-xii-2026', id)
+  assert.ok(saved, 'finishing it is recorded')
+  assert.deepEqual([saved.score, saved.maxScore], [0, 0])
+  const plaques = progress.loadProgress().milestones ?? {}
+  assert.ok('first-exhibit' in plaques, 'it is still a first exhibit')
+  assert.ok(!('first-flawless' in plaques), 'nothing was answered, so nothing was flawless')
+  assert.match(node.textContent, /Walkthrough finished/)
+  assert.doesNotMatch(node.textContent, /Exhibit mastered/)
+
+  const hall = root()
+  await pages.pack.renderPack(hall, 'math-xii-2026')
+  const stops = (hall as unknown as { querySelectorAll: (s: string) => { textContent: string; getAttribute: (a: string) => string | null }[] })
+    .querySelectorAll('.route-stop')
+  const stop = stops.find((s) => s.getAttribute('href')!.endsWith(`/${id}`))!
+  assert.match(stop.getAttribute('class')!, /\bdone\b/)
+  assert.match(stop.textContent, / · done/)
+  assert.doesNotMatch(stop.textContent, /0\/0/)
+  storage.clear()
+})

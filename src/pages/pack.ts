@@ -2,7 +2,7 @@ import { loadCatalog, loadPackMeta, loadSession } from '../content'
 import { loadingLine } from '../curator'
 import { el, prettyId } from '../dom'
 import { hallCategory, hallEmblem, hallTone } from '../halls'
-import { getConceptState, getSessionResult } from '../progress'
+import { getConceptState, getSessionResult, resultText } from '../progress'
 import { buildRoute, type RouteStop } from '../route'
 import { href } from '../router'
 import { kindIcon, kindLabel } from '../sessions'
@@ -58,7 +58,7 @@ export async function renderPack(
       el('span', { class: 'stop-body' }, [
         el('span', { class: 'stop-kind' }, [
           kindLabel(stop.kind),
-          ...(isNext ? [' · next'] : prev ? [` · ${prev.score}/${prev.maxScore}`] : []),
+          ...(isNext ? [' · next'] : prev ? [` · ${resultText(prev)}`] : []),
         ]),
         el('span', { class: 'stop-title' }, [stop.title]),
         ...(stop.also.length ? [el('span', { class: 'stop-also' }, [`With ${stop.also.map(prettyId).join(', ')}`])] : []),
