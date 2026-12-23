@@ -107,7 +107,9 @@ export async function renderSession(
     cue('complete', { perfect })
     // The room celebrates: bloom + bursts + a brass stamp on the exhibit.
     const stageEl = shell.querySelector<HTMLElement>('.stage')
-    if (stageEl) ceremony(stageEl, { perfect })
+    // "Exhibit revisited" would be wrong for a first walkthrough, and
+    // "mastered" for any.
+    if (stageEl) ceremony(stageEl, maxScore > 0 ? { perfect } : { perfect, label: 'Walkthrough finished' })
     // What was earned without hall knowledge is shown NOW. saveSessionResult
     // has already recorded it, so deferring it behind a network round-trip
     // risked spending a plaque the learner never saw — detect() never offers a

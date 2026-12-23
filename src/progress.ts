@@ -18,6 +18,17 @@ function empty(): ProgressStoreV2 {
   return { version: 2, sessions: {}, concepts: {}, attempts: [], daily: {} }
 }
 
+/**
+ * How well a finished session went, 0..1. A walkthrough scores 0 of 0: nothing
+ * was asked. normalize() would call that 0, and the scheduler would record a
+ * failed recall — a lapse, for having read something. Finishing it is all there
+ * is to do, so it counts as done; KIND_WEIGHT keeps what it says about mastery
+ * small.
+ */
+function performanceOf(r: SessionResult): number {
+  return r.maxScore > 0 ? normalize(r.score, r.maxScore) : 1
+}
+
 /** Build a v2 store from a legacy v1 blob. Carries sessions + seeds daily/attempts from
  *  completedAt. Concept SRS is not seeded (v1 lacks conceptIds) — it fills in on next review. */
 function migrate(v1: ProgressStore): ProgressStoreV2 {
@@ -28,7 +39,7 @@ function migrate(v1: ProgressStore): ProgressStoreV2 {
     a.completedAt.localeCompare(b.completedAt),
   )
   for (const r of results) {
-    const n = normalize(r.score, r.maxScore)
+    const n = performanceOf(r)
     const day = r.completedAt.slice(0, 10)
     store.daily[day] = (store.daily[day] ?? 0) + 1
     store.attempts.push({
@@ -159,7 +170,7 @@ export function saveSessionResult(
 ): Milestone[] {
   const store = loadProgress()
   store.sessions[`${result.packId}::${result.sessionId}`] = result
-  const n = normalize(result.score, result.maxScore)
+  const n = performanceOf(result)
   applyReview(store, result.packId, conceptIds, n, 'session', result.sessionId, result.kind)
   const earned = award(store, ctx)
   persist(store)
@@ -216,6 +227,11 @@ export function earnedMilestones(ctx: MilestoneCtx): { milestone: Milestone; at:
     // (a longer streak, a higher tier) above the one that came with it.
     .sort((a, b) => b.at.localeCompare(a.at) || b.order - a.order)
     .map(({ milestone, at }) => ({ milestone, at }))
+}
+
+/** "7/9", or "done" where there was nothing to score. */
+export function resultText(r: SessionResult): string {
+  return r.maxScore > 0 ? `${r.score}/${r.maxScore}` : 'done'
 }
 
 export function getSessionResult(packId: string, sessionId: string): SessionResult | undefined {

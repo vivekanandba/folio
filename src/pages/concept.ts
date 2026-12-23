@@ -1,7 +1,7 @@
 import { loadCatalog, loadConcept, loadPackMeta, loadSession } from '../content'
 import { loadingLine } from '../curator'
 import { el, prettyId } from '../dom'
-import { getConceptState, getSessionResult, markConceptLearned } from '../progress'
+import { getConceptState, getSessionResult, markConceptLearned, resultText } from '../progress'
 import { href } from '../router'
 import { kindIcon, kindLabel } from '../sessions'
 import { masteryBand } from '../srs'
@@ -142,7 +142,7 @@ export async function renderConcept(
           el('div', { class: 'session-card-body' }, [
             el('span', { class: 'tag kind' }, [kindLabel(s.kind)]),
             el('h3', {}, [s.title]),
-            el('p', { class: 'muted small status-line' }, [prev ? `Done · ${prev.score}/${prev.maxScore}` : 'Not started']),
+            el('p', { class: 'muted small status-line' }, [prev ? (prev.maxScore > 0 ? `Done · ${resultText(prev)}` : 'Done') : 'Not started']),
           ]),
         ]),
       )

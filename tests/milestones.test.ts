@@ -109,6 +109,14 @@ test('a session worth zero points cannot be flawless', () => {
   )
 })
 
+test('a walkthrough stored as 1 of 1 before 2026-12-23 is no flawless run either', () => {
+  const [key, r] = session('hall-a', 'a1', 1, 1)
+  const old = store({ sessions: { [key]: { ...(r as object), kind: 'explainer' } } })
+  const got = ids(satisfied(old, ctx))
+  assert.ok(!got.includes('first-flawless'))
+  assert.ok(got.includes('first-exhibit'))
+})
+
 test('a hall is complete only when every session in it is', () => {
   const half = store({ sessions: Object.fromEntries([session('hall-a', 'a1', 5, 5)]) })
   assert.ok(!ids(satisfied(half, ctx)).includes('hall-complete:hall-a'), 'one of two is not a hall')
