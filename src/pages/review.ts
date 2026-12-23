@@ -22,6 +22,9 @@ function header(): HTMLElement {
   ])
 }
 
+/** main.ts names the document after the page's h1, and a round had none: the tab said "Folio". */
+const pageName = (): HTMLElement => el('h1', { class: 'sr-only' }, ['Today’s review'])
+
 export async function renderReview(root: HTMLElement): Promise<void> {
   // The daily round is its own run; it does not inherit one from a session.
   resetRun()
@@ -115,7 +118,7 @@ export async function renderReview(root: HTMLElement): Promise<void> {
     const cta = el('p', {}, [
       el('a', { class: 'primary', href: href({ name: 'today' }) }, ['Back to Today']),
     ])
-    root.replaceChildren(header(), card)
+    root.replaceChildren(header(), pageName(), card)
     countUp(score, reviewed)
 
     if (reviewed > 0) {
@@ -179,9 +182,7 @@ export async function renderReview(root: HTMLElement): Promise<void> {
       const host = el('div', { class: 'session-shell immersive' })
       root.replaceChildren(
         header(),
-        // main.ts names the document after the page's h1, and this page had
-        // none: the tab said "Folio".
-        el('h1', { class: 'sr-only' }, ['Today’s review']),
+        pageName(),
         el('p', { class: 'review-progress muted small' }, [
           `Concept ${pos + 1} of ${queue.length} · ${item.status}${drill ? ' · fresh drill waiting' : ''}`,
         ]),
