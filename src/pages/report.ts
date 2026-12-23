@@ -1,10 +1,11 @@
 import { loadCatalog, loadPackMeta, sessionIdOf } from '../content'
 import { loadingLine } from '../curator'
-import { el, prettyId } from '../dom'
+import { el } from '../dom'
 import { hallCategory, hallTone } from '../halls'
 import { earnedMilestones, exportProgress, importProgress, loadProgress, packCompletion } from '../progress'
 import { href } from '../router'
 import { computeStreak, masteryBand, retentionRate, today } from '../srs'
+import { conceptTitle } from '../titles'
 import type { Attempt, FolioPackMeta } from '../types'
 
 /**
@@ -235,7 +236,7 @@ export async function renderReport(root: HTMLElement): Promise<void> {
           href: href({ name: 'concept', packId: s.packId, conceptId: s.conceptId }),
         }, [
           el('span', { class: `tag band-${masteryBand(s.mastery)}` }, [masteryBand(s.mastery)]),
-          el('h3', {}, [prettyId(s.conceptId)]),
+          el('h3', {}, [conceptTitle(s.packId, s.conceptId)]),
           el('p', { class: 'muted small' }, [
             `${packTitle.get(s.packId) ?? s.packId} · mastery ${(s.mastery * 100).toFixed(0)}% · due ${s.due}`,
           ]),

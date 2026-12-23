@@ -248,6 +248,14 @@ test('every pack loads over HTTP exactly as the app asks for it', async () => {
   }
 })
 
+test('the concept titles are the notes\' own, and current', async () => {
+  const { titlesModule } = await import('../tools/content-index/build.mjs')
+  assert.equal(
+    readFileSync(join(ROOT, 'src/concept-titles.ts'), 'utf8'), titlesModule(),
+    'src/concept-titles.ts is stale — run `npm run content:index`',
+  )
+})
+
 test('the content index is served, and is current', async () => {
   // Generated files rot. The floor reads this instead of every concept's
   // markdown, so a stale index means missing wires with nothing to notice it.
