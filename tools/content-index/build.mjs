@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Precompute the constellation's wires, and every concept's title.
+// Precompute the constellation's wires, every concept's title, and the text search reads.
 //
 // The museum floor draws a line between two concepts when one links to the
 // other. To find those links it was fetching EVERY concept's full markdown —
@@ -14,6 +14,10 @@
 // markdown files it had no reason to fetch. They go into src/ and not into
 // public/content/: the pages need them at once, not after another request.
 //
+// The notes' words go into a file of their own, search.json, because the floor
+// loads index.json on the first visit and most visits never search. It is
+// fetched when search is opened (src/search.ts).
+//
 //   node tools/content-index/build.mjs           regenerate
 //   node tools/content-index/build.mjs --check   fail if the committed file is stale
 //
@@ -27,6 +31,7 @@ import { join } from 'node:path'
 const ROOT = new URL('../..', import.meta.url).pathname
 const CONTENT = join(ROOT, 'public/content')
 const OUT = join(CONTENT, 'index.json')
+const SEARCH_OUT = join(CONTENT, 'search.json')
 const TITLES_OUT = join(ROOT, 'src/concept-titles.ts')
 
 /** Same shape the floor matched against concept prose. */
@@ -84,6 +89,66 @@ export function buildTitles() {
   return titles
 }
 
+/** The line crediting the course. Every note ends with one, so its words would find them all. */
+const CREDIT_RE = /^\*\(?Personal (study notes|paraphrase).*\*\s*$/
+
+/** One line without its inline markdown. Code spans are literal, as in src/markdown.ts. */
+function plainInline(line) {
+  const spans = []
+  return line
+    .replace(/`([^`]+)`/g, (_m, code) => `\u0000${spans.push(code) - 1}\u0000`)
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/\*(\S[^*]*?)\*/g, '$1')
+    .replace(/\u0000(\d+)\u0000/g, (_m, i) => spans[Number(i)])
+}
+
+/**
+ * The words a note shows, on one line. Left out: the title (search has it),
+ * the credit line, and ```viz blocks, which are JSON. Other code is kept.
+ */
+export function plainText(md) {
+  const out = []
+  let fence = null
+  let titled = false
+  for (const raw of md.split(/\r?\n/)) {
+    // A callout's marker and its "> " go first: a list or a table can sit inside one.
+    const line = fence === null ? raw.replace(/^>\s*\[!\w+\]\s*/, '').replace(/^>\s?/, '') : raw
+    const mark = /^```(\w*)\s*$/.exec(line)
+    if (mark) {
+      fence = fence === null ? mark[1] : null
+    } else if (fence !== null) {
+      if (fence !== 'viz') out.push(line)
+    } else if (!titled && /^# /.test(line)) {
+      titled = true
+    } else if (/^\|/.test(line)) {
+      if (!/^\|[-| ]+\|$/.test(line)) out.push(...line.split('|').slice(1, -1).map((c) => plainInline(c.trim())))
+    } else if (!CREDIT_RE.test(line)) {
+      out.push(plainInline(line.replace(/^(#{1,3}|[-*]|\d+\.)\s+/, '')))
+    }
+  }
+  return out.join(' ').replace(/\s+/g, ' ').trim()
+}
+
+/** `pack::concept` → the note's words. */
+export function buildSearchNotes() {
+  const catalog = JSON.parse(readFileSync(join(CONTENT, 'catalog.json'), 'utf8'))
+  const notes = {}
+  for (const ref of catalog.packs) {
+    const meta = JSON.parse(readFileSync(join(CONTENT, ref.path, 'folio.json'), 'utf8'))
+    for (const cid of meta.concepts) {
+      const file = join(CONTENT, ref.path, 'concepts', `${cid}.md`)
+      if (existsSync(file)) notes[`${meta.id}::${cid}`] = plainText(readFileSync(file, 'utf8'))
+    }
+  }
+  return { version: 1, notes }
+}
+
+/** search.json, as text: one note to a line, so a changed note is one line of diff. */
+export function searchNotesText() {
+  return `${JSON.stringify(buildSearchNotes(), null, 1)}\n`
+}
+
 /** The generated module, as text. */
 export function titlesModule() {
   const rows = Object.entries(buildTitles()).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`)
@@ -111,10 +176,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       console.error('content-index: src/concept-titles.ts is stale — run `npm run content:index`')
       process.exit(1)
     }
+    if ((existsSync(SEARCH_OUT) ? readFileSync(SEARCH_OUT, 'utf8') : '') !== searchNotesText()) {
+      console.error('content-index: public/content/search.json is stale — run `npm run content:index`')
+      process.exit(1)
+    }
     console.log(`content-index: up to date (${index.edges.length} edges)`)
   } else {
     writeFileSync(OUT, text)
     writeFileSync(TITLES_OUT, titlesModule())
+    writeFileSync(SEARCH_OUT, searchNotesText())
     console.log(`content-index: wrote ${index.edges.length} edges → public/content/index.json`)
   }
 }

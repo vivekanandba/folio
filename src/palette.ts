@@ -1,5 +1,7 @@
+import { liveAnnounce, setLiveRegion } from './a11y'
+import { loadSearchNotes } from './content'
 import { navigate } from './router'
-import { buildIndex, query, type SearchDoc } from './search'
+import { buildIndex, query, withNotes, type SearchDoc } from './search'
 
 /**
  * Command palette over the search index. Uses a native <dialog> for free focus-trapping,
@@ -27,22 +29,39 @@ export function initPalette(): { open: () => Promise<void> } {
   list.id = 'cmdk-list'
   list.setAttribute('role', 'listbox')
 
-  box.append(input, list)
+  // The page's own live region is inert while the dialog is open.
+  const spoken = document.createElement('div')
+  spoken.className = 'sr-only'
+  spoken.setAttribute('role', 'status')
+  spoken.setAttribute('aria-live', 'polite')
+
+  box.append(input, list, spoken)
   dialog.append(box)
   document.body.append(dialog)
 
   /**
-   * The index could not be built. Held as STATE, not written straight into
-   * the list, because the input listener is still live while the message is
-   * on screen: the first character the reader types calls render(), which
-   * replaced the explanation with "No matches" — landing them in exactly the
-   * blank-looking list the message exists to prevent.
+   * What there is to search yet: the titles, and the text of the notes. Held
+   * as STATE, not written straight into the list, because the input listener
+   * is still live while a message is on screen: the first character the
+   * reader types calls render(), which replaced the explanation with "No
+   * matches" — landing them in exactly the blank-looking list the message
+   * exists to prevent.
    */
-  let indexFailed = false
-  const INDEX_FAILED = 'The index could not be loaded. Close and open again to retry.'
+  type Load = 'loading' | 'ready' | 'failed'
+  let titles: Load = 'loading'
+  let notes: Load = 'loading'
+  /** Said in place of results. */
+  const nothing = (): string => {
+    if (titles === 'failed') return 'The index could not be loaded. Close and open again to retry.'
+    if (titles === 'loading' || notes === 'loading') return 'Loading…'
+    if (notes === 'failed') return 'No matches in titles. The notes could not be loaded.'
+    return 'No matches'
+  }
   let docs: SearchDoc[] = []
   let results: SearchDoc[] = []
   let active = 0
+  /** The learner chose the active item. The first one is active before that. */
+  let picked = false
 
   const syncActive = () => {
     ;[...list.children].forEach((c, i) => {
@@ -55,17 +74,11 @@ export function initPalette(): { open: () => Promise<void> } {
 
   const render = () => {
     list.replaceChildren()
-    if (indexFailed) {
-      const li = document.createElement('li')
-      li.className = 'cmdk-empty'
-      li.textContent = INDEX_FAILED
-      list.append(li)
-      return
-    }
     if (!results.length) {
+      input.setAttribute('aria-activedescendant', '')
       const li = document.createElement('li')
       li.className = 'cmdk-empty'
-      li.textContent = 'No matches'
+      li.textContent = nothing()
       list.append(li)
       return
     }
@@ -84,10 +97,17 @@ export function initPalette(): { open: () => Promise<void> } {
       sub.className = 'cmdk-sub'
       sub.textContent = d.subtitle
       li.append(type, title, sub)
+      if (d.snippet) {
+        const snip = document.createElement('span')
+        snip.className = 'cmdk-snippet'
+        snip.textContent = d.snippet
+        li.append(snip)
+      }
       li.addEventListener('click', () => choose(i))
       li.addEventListener('mousemove', () => {
         if (active !== i) {
           active = i
+          picked = true
           syncActive()
         }
       })
@@ -96,14 +116,66 @@ export function initPalette(): { open: () => Promise<void> } {
     syncActive()
   }
 
-  const refresh = () => {
-    results = query(docs, input.value)
-    active = 0
-    render()
+  // Announced once the typing pauses, and only when there is something new to say.
+  let timer = 0
+  let said = ''
+  const announce = () => {
+    window.clearTimeout(timer)
+    if (!dialog.open) return // closed while loading: the page has its region back
+    timer = window.setTimeout(() => {
+      const typed = input.value.trim()
+      const n = results.length
+      const count = n === 20 ? 'First 20 results' : n === 1 ? '1 result' : `${n} results`
+      // With nothing typed the list is a sample, not an answer.
+      const message = !n ? nothing() : typed ? count : ''
+      if (!message || `${typed} ${message}` === said) return
+      said = `${typed} ${message}`
+      liveAnnounce(message)
+    }, 500)
   }
 
+  const search = (): SearchDoc[] =>
+    // Empty until there is an index, so Enter cannot open a result of the last search.
+    titles === 'ready' ? query(docs, input.value, notes !== 'loading') : []
+
+  const refresh = () => {
+    results = search()
+    active = 0
+    picked = false
+    render()
+    announce()
+  }
+
+  /** More has loaded: show it, and leave the learner on the item they went to. */
+  const update = () => {
+    const chosen = picked ? results[active] : undefined
+    results = search()
+    active = 0
+    if (chosen) {
+      active = results.findIndex((d) => d.href === chosen.href)
+      if (active < 0) {
+        // Pushed off the end by better matches. It stays, as the last one.
+        results = [...results.slice(0, 19), chosen]
+        active = results.length - 1
+      }
+    }
+    render()
+    announce()
+  }
+
+  let pageRegion: HTMLElement | null = null
+  const released = () => {
+    if (dialog.open) return // the browser reports a close late: it is open again
+    window.clearTimeout(timer)
+    if (pageRegion) setLiveRegion(pageRegion)
+    pageRegion = null
+  }
+  dialog.addEventListener('close', released) // Escape closes it without calling close()
+
   const close = () => {
-    if (dialog.open) dialog.close()
+    if (!dialog.open) return
+    dialog.close()
+    released()
   }
 
   const choose = (i: number) => {
@@ -115,6 +187,7 @@ export function initPalette(): { open: () => Promise<void> } {
 
   input.addEventListener('input', refresh)
   input.addEventListener('keydown', (e) => {
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) picked = true
     if (e.key === 'ArrowDown') {
       e.preventDefault()
       active = Math.min(active + 1, results.length - 1)
@@ -144,24 +217,39 @@ export function initPalette(): { open: () => Promise<void> } {
     if (dialog.open) return
     dialog.showModal()
     input.value = ''
-    list.replaceChildren()
-    indexFailed = false
-    if (!docs.length) {
+    said = ''
+    pageRegion = setLiveRegion(spoken)
+    // Before the wait: the learner types while the index loads.
+    input.focus()
+    if (titles !== 'ready') titles = 'loading'
+    if (notes !== 'ready') notes = 'loading'
+    refresh()
+    // Both states keep what is loaded, and ask again for what failed. If the
+    // palette was closed and opened again meanwhile, both opens wait for the
+    // same requests and end in the same state, with whatever is typed by then.
+    if (notes !== 'ready') loadSearchNotes().catch(() => {}) // beside the index, not after it
+    if (titles !== 'ready') {
       try {
-        docs = await buildIndex()
+        const built = await buildIndex()
+        if (notes !== 'ready') docs = built // not over a copy that has the notes
+        titles = 'ready'
       } catch {
         // Say so, rather than showing an empty list that looks like "no
         // matches for a query you have not typed yet". The index can be
-        // rebuilt — buildIndex no longer caches the failure — so this is
-        // worth retrying rather than reporting as fatal.
-        indexFailed = true
-        render()
-        input.focus()
-        return
+        // rebuilt — buildIndex does not keep the failure — so this is worth
+        // retrying rather than reporting as fatal.
+        titles = 'failed'
       }
+      update()
     }
-    refresh()
-    input.focus()
+    if (titles !== 'ready' || notes === 'ready') return
+    try {
+      docs = await withNotes(docs)
+      notes = 'ready'
+    } catch {
+      notes = 'failed'
+    }
+    update()
   }
 
   return { open }

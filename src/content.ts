@@ -1,5 +1,5 @@
 import type { Hall } from './milestones'
-import type { Catalog, ContentIndex, FolioPackMeta, Session } from './types'
+import type { Catalog, ContentIndex, FolioPackMeta, SearchNotes, Session } from './types'
 
 const base = import.meta.env.BASE_URL
 
@@ -69,6 +69,24 @@ export function loadContentIndex(): Promise<ContentIndex> {
     contentUrl('content/index.json'),
     asJson<ContentIndex>,
     'Failed to load the content index',
+  )
+}
+
+/** The text of the notes, in one file. Search asks for it; no page does. */
+export function loadSearchNotes(): Promise<SearchNotes> {
+  return cachedFetch(
+    contentUrl('content/search.json'),
+    // Checked here, so that a file of the wrong shape counts as a failed
+    // download: cachedFetch forgets it, and the next opening asks again.
+    async (r) => {
+      const data = (await r.json()) as SearchNotes | null
+      const notes = data?.notes
+      if (!notes || typeof notes !== 'object' || !Object.values(notes).every((t) => typeof t === 'string')) {
+        throw new Error('The text of the notes is not in the expected shape')
+      }
+      return data
+    },
+    'Failed to load the text of the notes',
   )
 }
 

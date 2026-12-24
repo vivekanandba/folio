@@ -30,6 +30,12 @@ export interface ContentIndex {
   edges: [string, string][]
 }
 
+/** The words of every concept note, for search: `pack::concept` → plain text. */
+export interface SearchNotes {
+  version: number
+  notes: Record<string, string>
+}
+
 export interface FolioPackMeta {
   id: string
   title: string
