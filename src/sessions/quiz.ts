@@ -82,6 +82,7 @@ export const quizModule: SessionModule<QuizSession> = {
       if (q.answerIndex < 0 || q.answerIndex >= q.choices.length) {
         errs.push(`questions[${i}].answerIndex out of range`)
       }
+      if (q.conceptIds && !q.conceptIds.length) errs.push(`questions[${i}].conceptIds must name at least one concept`)
       for (const id of q.conceptIds ?? []) {
         if (!s.conceptIds.includes(id)) errs.push(`questions[${i}].conceptIds: "${id}" is not one of the quiz's`)
       }

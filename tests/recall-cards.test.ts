@@ -68,35 +68,44 @@ test('shipped: with one concept learned, the review asks nothing about the other
   assert.ok((await cards([first, ...rest])).some((c) => c.origin === 'quiz'), 'quiz cards come once the hall is learned')
 })
 
-test('the review page passes on what is learned, not merely what it has seen', async () => {
+/** Work the review through to its end and return the text of every screen. The first concept is due. */
+async function reviewed(learnedToo: string[]): Promise<string[]> {
   const states: Record<string, unknown> = {}
   meta.concepts.forEach((conceptId, i) => {
     // The first is learned and due. The others were only practised: a state, and no recall date.
     states[`${PACK}::${conceptId}`] = {
       packId: PACK, conceptId, ease: 2.5, intervalDays: 0, reps: 0, lapses: 0, lastReviewedAt: '', mastery: 0.4, reviewCount: 1,
-      ...(i === 0 ? { due: '2026-01-01' } : {}),
+      ...(i === 0 ? { due: '2026-01-01' } : learnedToo.includes(conceptId) ? { due: '2099-01-01' } : {}),
     }
   })
   localStorage.setItem('folio-progress-v2', JSON.stringify({ version: 2, sessions: {}, concepts: states, attempts: [], daily: {} }))
   const root = document.createElement('div') as unknown as HTMLElement
   document.body.append(root as never)
   await renderReview(root)
-  const fronts: string[] = []
+  const screens: string[] = []
   for (let i = 0; i < 60 && !root.querySelector('.review-summary'); i++) {
-    fronts.push(root.textContent ?? '')
+    screens.push(root.textContent ?? '')
     const button = root.querySelectorAll<HTMLElement>('.grade-btn')[0] ?? root.querySelectorAll<HTMLElement>('.primary')[0]
     button?.click()
     await new Promise((r) => setTimeout(r, 5))
   }
   assert.ok(root.querySelector('.review-summary'), 'the round was worked to its end')
+  localStorage.clear()
+  return screens
+}
+
+test('the review page passes on what is learned, not merely what it has seen', async () => {
   const quizzes = meta.sessions.map((f) => JSON.parse(readFileSync(join(PUBLIC, `content/packs/${PACK}/sessions/${f}`), 'utf8')))
     .filter((s) => s.kind === 'quiz' && s.conceptIds.length > 1)
   assert.ok(quizzes.length > 0)
-  for (const q of quizzes.flatMap((s) => s.questions)) {
+  const questions = quizzes.flatMap((s) => s.questions)
+  const alone = await reviewed([])
+  for (const q of questions) {
     if (q.conceptIds && q.conceptIds.every((id: string) => id === meta.concepts[0])) continue
-    assert.ok(!fronts.some((t) => t.includes(q.prompt)), `asked: ${q.prompt}`)
+    assert.ok(!alone.some((t) => t.includes(q.prompt)), `asked: ${q.prompt}`)
   }
-  localStorage.clear()
+  const all = await reviewed(meta.concepts)
+  assert.ok(questions.some((q) => all.some((t) => t.includes(q.prompt))), 'with the hall learned, its quiz is asked')
 })
 
 test('a tag must be one of the quiz\'s own concepts', () => {
