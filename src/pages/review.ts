@@ -3,7 +3,7 @@ import { loadCatalog, loadPackMeta, sessionIdOf } from '../content'
 import { loadingLine } from '../curator'
 import { el } from '../dom'
 import { cue, resetRun } from '../feedback'
-import { deriveFlashcards } from '../flashcards'
+import { cardsForRound, deriveFlashcards } from '../flashcards'
 import { acquisitionCard, ceremony, countUp } from '../fx'
 import { mountDrill } from '../gauntlet/drill'
 import { dailyDrill } from '../gauntlet/generators'
@@ -12,7 +12,7 @@ import { href } from '../router'
 import { mountFlashcards } from '../sessions/flashcard'
 import { learnOffer } from '../learn'
 import { mountSim } from '../sim/engine'
-import { buildToday, isLearned, today, type ConceptRef } from '../srs'
+import { buildToday, isLearned, recallRounds, today, type ConceptRef } from '../srs'
 import { conceptTitle } from '../titles'
 
 function header(): HTMLElement {
@@ -236,7 +236,7 @@ export async function renderReview(root: HTMLElement): Promise<void> {
 
       if (cards.length) {
         // Time-box the round: fewer cards when a drill follows.
-        mountFlashcards(host, title, cards.slice(0, drill ? 5 : 8), runDrill)
+        mountFlashcards(host, title, cardsForRound(cards, recallRounds(item.state), drill ? 2 : 3), runDrill)
       } else {
         runDrill(0.75) // no cards — the drill alone carries the grade at neutral prior
       }

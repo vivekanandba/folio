@@ -388,6 +388,8 @@ export interface ConceptSrsState {
   lastReviewedAt: string // ISO datetime, '' if never
   mastery: number // 0..1 kind-weighted EMA of normalized grades
   reviewCount: number
+  /** Recall rounds in the daily review. Absent is none; the cards of the next one follow from it. */
+  recalls?: number
   learnedAt?: string // ISO datetime the concept's explainer/page was marked read
 }
 

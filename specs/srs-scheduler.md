@@ -44,6 +44,12 @@
    A quiz question is a recall card only when every concept it tests is
    learned; what it tests is its own `conceptIds`, or without them all of its
    quiz's. *(recall-cards.test)*
+   One review shows at most three cards of a concept, two when a drill follows,
+   and goes on from where the last one stopped: every card has its turn, and a
+   note card and a quiz card are both there when both exist. The number of the
+   recall round and the cards there are decide, nothing else: when more of the
+   hall is learned the cards are counted off anew, so one may come up again
+   sooner. *(recall-cards.test)*
 7. Streaks count consecutive review days and forgive "haven't reviewed *yet*
    today". *(srs.test)*
 
