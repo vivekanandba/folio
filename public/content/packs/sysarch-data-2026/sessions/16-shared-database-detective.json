@@ -36,10 +36,10 @@
   ],
   "question": "Why did splitting the application not help?",
   "choices": [
-    "The services are too small and should be merged in pairs",
-    "They share one database, so they are still tied together",
-    "The build pipeline is too slow",
-    "They need an API gateway in front"
+    "The services are too small, so each change has to touch several",
+    "The database is shared, so the services stay tied together",
+    "The build pipeline is slow, so releases have to queue",
+    "The API gateway is missing, so clients call each service"
   ],
   "answerIndex": 1,
   "debrief": "The code was split and the **data** was not. A shared schema is a contract between all twelve teams that nobody wrote down, so any change to it needs all of them: hence the meeting, the shared release day, and the renamed column that broke two strangers.\n\nThe small repositories and clear scopes are done well, and they cannot help while the coupling sits underneath. The fix is one database per service, with other services getting what they need through an API or through events. Some data will be stored twice. That is the price, and it buys the independence the split was for."

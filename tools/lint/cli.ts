@@ -12,6 +12,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { lintCatalog, lintCrossLinks, lintPack, type LinkDoc, type LintIssue, type PackInput } from './referential.ts'
+import { FAIR_OPTIONS_BLOCK, optionReport } from './options.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const flagIndex = process.argv.indexOf('--content')
@@ -43,6 +44,7 @@ function main(): void {
     .filter((path) => path && existsSync(join(contentDir, path, 'folio.json')))
   issues.push(...lintCatalog(catalog, resolvablePaths))
 
+  const inputs: PackInput[] = []
   for (const ref of packs) {
     const packDir = join(contentDir, ref.path)
     const metaPath = join(packDir, 'folio.json')
@@ -58,6 +60,7 @@ function main(): void {
     }))
     const input: PackInput = { packId: ref.id, meta, conceptSlugs, sessionFiles, sessions }
     issues.push(...lintPack(input))
+    inputs.push(input)
   }
 
   // Cross-links are a whole-registry question: a concept in one pack may link
@@ -85,6 +88,15 @@ function main(): void {
     }
   }
   issues.push(...lintCrossLinks(docs, knownConcepts, knownSessions))
+
+  // Do the options give the answer away? (specs/046)
+  const fair = optionReport(inputs)
+  if (fair.lines.length) {
+    console.log(`Fair options (${FAIR_OPTIONS_BLOCK ? 'enforced' : 'report only'}): the correct option against the wrong ones`)
+    for (const line of fair.lines) console.log(`  ${line}`)
+    console.log('')
+  }
+  if (FAIR_OPTIONS_BLOCK) issues.push(...fair.issues)
 
   const errors = issues.filter((i) => i.level === 'error')
   const warns = issues.filter((i) => i.level === 'warn')

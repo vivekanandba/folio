@@ -36,10 +36,10 @@
   ],
   "question": "Which promise is not being kept?",
   "choices": [
-    "Atomicity: some transfers are only half applied",
-    "Isolation: the report reads accounts in the middle of a transfer",
-    "Durability: some transfers are being lost",
-    "Partition tolerance: a replica is cut off"
+    "Atomicity: the credit fails after the debit is done",
+    "Isolation: the report reads while transfers are running",
+    "Durability: the database loses transfers it confirmed",
+    "Partition tolerance: the replica is cut off from the rest"
   ],
   "answerIndex": 1,
   "debrief": "Nothing is lost and nothing is half applied: every account ends up right, and there were no crashes. That rules out **durability** and **atomicity**. The report reads accounts one after another, and transfers finish while it works. It can read B before the money arrives and A after the money has left, and come out short; the other way round, it counts the money twice. That is a missing **isolation** guarantee.\n\nThe fix is to let the report read from a consistent snapshot: the database as it was at one instant. Most relational databases offer that as an isolation level. The default is often weaker: it hides unfinished transactions, but lets the data change between one read and the next, which is all this bug needs."

@@ -13,101 +13,128 @@
     {
       "prompt": "Your checkout has an error, and agents are blocked at the front page. What do you repair first?",
       "choices": [
-        "The checkout",
-        "The block at the front page",
-        "Both at once",
-        "Neither"
+        "The checkout, since that is where the money is lost",
+        "The front page, since nothing behind it is reached yet",
+        "Both together, since a visit needs the two of them",
+        "Whichever is quicker, since each repair helps agents a little"
       ],
       "answerIndex": 1,
-      "explanation": "No agent ever reaches the checkout. The first closed gate comes first."
+      "explanation": "The gates come in order, and the first closed one hides everything after it. No agent has got as far as the checkout.",
+      "conceptIds": [
+        "four-gates"
+      ]
     },
     {
       "prompt": "A user's agent can't read your site. What does the user get?",
       "choices": [
-        "An error message",
-        "An answer made largely from other people's pages",
-        "Your telephone number",
-        "Nothing"
+        "An error that names your site as blocked",
+        "An answer put together from other people's pages",
+        "An answer saying that nothing was found",
+        "A link to your site, to open in a browser"
       ],
       "answerIndex": 1,
-      "explanation": "And you have far less influence on what it says."
+      "explanation": "It answers anyway, from a blog, a competitor or an old article, and you have far less influence on what they say.",
+      "conceptIds": [
+        "four-gates"
+      ]
     },
     {
       "prompt": "Which bot is most like a customer?",
       "choices": [
-        "The one that collects training data",
-        "The one that fetches a page because a person has just asked",
-        "The one that checks for broken links",
-        "None"
+        "The one a lab sends to train a model for its users",
+        "The one an assistant sends to fetch a page for its user",
+        "The one a search engine sends to index for its visitors",
+        "The one an agency sends to check links for its client"
       ],
       "answerIndex": 1,
-      "explanation": "Somebody is waiting for the result."
+      "explanation": "A person has just asked for something and is waiting for the result. Block this bot and you have sent a customer away.",
+      "conceptIds": [
+        "found-and-read"
+      ]
     },
     {
       "prompt": "What does robots.txt protect?",
       "choices": [
-        "Private data",
-        "Nothing by itself; it states your wishes",
-        "The checkout",
-        "Your images"
+        "Private pages; a bot that asks for one is refused",
+        "Nothing by itself; it states what you would like",
+        "Your text; a training crawler is unable to copy it",
+        "Nothing now; polite bots have given up on it too"
       ],
       "answerIndex": 1,
-      "explanation": "Polite bots follow it. Private things need a login."
+      "explanation": "It is a request, not a lock. Polite bots follow it, others don't. Anything private belongs behind a login.",
+      "conceptIds": [
+        "found-and-read"
+      ]
     },
     {
       "prompt": "Why is \"200 OK\" for a missing page a problem?",
       "choices": [
-        "It is slower",
-        "A program takes the error text for the real content",
-        "It costs more",
-        "It isn't one"
+        "An agent waits longer for it than for a plain 404",
+        "An agent takes the error text for the page's content",
+        "An agent reads it as a block and stops visiting you",
+        "An agent tries again and again until the page appears"
       ],
       "answerIndex": 1,
-      "explanation": "A program believes the status code."
+      "explanation": "A program believes the status code, and 200 says that the page exists. A 404 would send it to look elsewhere.",
+      "conceptIds": [
+        "found-and-read"
+      ]
     },
     {
       "prompt": "Which is the best tool to offer?",
       "choices": [
-        "click_button(id)",
+        "click_booking(page, button_id)",
         "change_booking(number, new_date)",
-        "run_sql(query)",
-        "open_page(url)"
+        "query_booking(table, sql_text)",
+        "type_booking(field_id, new_text)"
       ],
       "answerIndex": 1,
-      "explanation": "A whole task, limited to what you allow."
+      "explanation": "A whole task, limited to what you allow. Clicking and typing are gestures, and free SQL leaves it to the agent what is possible.",
+      "conceptIds": [
+        "a-door-for-agents"
+      ]
     },
     {
       "prompt": "The agent finds the $389 fare and forgets the fees. What is missing?",
       "choices": [
-        "A tool",
-        "A bigger model",
-        "Instructions on how to compare properly",
-        "A faster server"
+        "A tool for completing the booking on its own",
+        "A model that makes fewer mistakes in sums",
+        "A procedure for working out the full price",
+        "A search that covers more of the airlines"
       ],
       "answerIndex": 2,
-      "explanation": "It had the figures and the tools. It lacked the procedure."
+      "explanation": "It had the figures and the tools. It lacked the procedure your best employee would follow, and that belongs in a skill.",
+      "conceptIds": [
+        "a-door-for-agents"
+      ]
     },
     {
       "prompt": "Why shouldn't a user give an agent their password?",
       "choices": [
-        "It might be too long",
-        "It allows everything, has no limit in time, and the agent can't be told from the user",
-        "Agents can't type",
-        "It should"
+        "It has to be typed, so an agent without a screen is stuck",
+        "It makes the agent pass for the user, so nothing holds it back",
+        "It runs out with the session, so the agent has to ask every time",
+        "It tells the site an agent is at work, so the visit gets blocked"
       ],
       "answerIndex": 1,
-      "explanation": "A permission can be small, short and withdrawn."
+      "explanation": "A password allows everything, for ever, and nobody can tell the agent from the user. A permission can be small, short and withdrawn.",
+      "conceptIds": [
+        "trust-and-payment"
+      ]
     },
     {
       "prompt": "The agent reports: \"The user has confirmed the purchase.\" What do you need?",
       "choices": [
-        "Nothing more",
-        "A confirmation that came from the user's own screen or signature",
-        "A second agent",
-        "The date"
+        "The agent's signature under that same message",
+        "The user's approval, given on their own screen",
+        "The user's full name and their account number",
+        "The agent's copy of its chat with the user"
       ],
       "answerIndex": 1,
-      "explanation": "A yes counts only if the agent couldn't have produced it."
+      "explanation": "A yes counts only if the agent couldn't have produced it itself. It has to come from the user's own screen, or carry the user's own signature.",
+      "conceptIds": [
+        "trust-and-payment"
+      ]
     }
   ]
 }
