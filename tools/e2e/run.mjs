@@ -582,6 +582,20 @@ try {
       // was left at its foot.
       // Checked here because a stub has no layout to scroll. The plaque below
       // is awaited first, so that leaving does not cost it.
+      // A weak result offers another go, from the top. Whether this run is weak
+      // depends on the shuffle, so a run answered wrong throughout is played.
+      const anotherGo = async () => {
+        await page.goto(`${origin}/index.html?plaques=1&again=1#/pack/finance-mfi-2026-07/session/four-pillar-audit`)
+        await page.waitFor('!!document.querySelector(".stage .score-btn")', { label: 'the audit' })
+        const tiles = await page.evaluate('document.querySelectorAll(".pillar-tile").length')
+        for (let i = 0; i < tiles; i++) await page.evaluate(`document.querySelectorAll('.pillar-tile')[${i}].querySelector('.score-btn').click()`)
+        await page.evaluate(`document.querySelector('.stage .primary').click()`)
+        await page.waitFor('document.querySelector(".saved-ways .primary")?.textContent === "Try again"', { label: 'another go offered' })
+        const y = await page.evaluate(`(() => { document.querySelector('.saved-ways').scrollIntoView({ block: 'end' }); return scrollY })()`)
+        assert(y > 100, `the weak result is too short to test scrolling (at ${y})`)
+        await page.evaluate(`document.querySelector('.saved-ways .primary').click()`)
+        await page.waitFor('!document.querySelector(".saved-note") && !!document.querySelector(".stage .score-btn") && scrollY === 0', { label: 'the session again, at its top' })
+      }
       const onward = async () => {
         await page.waitFor('!!document.querySelector(".saved-next")', { label: 'the way onward' })
         const from = await page.evaluate(`(() => {
@@ -616,6 +630,7 @@ try {
       })()`)
       assert(plaque, 'finishing the first exhibit put no plaque on the wall')
       await onward()
+      await anotherGo()
 
       // And it is KEPT — the shelf is what makes it a collection rather than
       // a flash of confetti.

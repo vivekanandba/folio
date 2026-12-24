@@ -16,6 +16,10 @@ costs a detour through the hall page to find the next one.
    route order. After a session opened out of order that is an earlier one.
 3. The next page opens at its top, whatever link opened it. Going back keeps
    the place the browser remembers.
+   **Since 2026-12-24:** after a scored session that ends below 60%, "Try again"
+   comes first and is the main action, with "Next" and "Back to the hall" as
+   quieter links. The stop counts as played all the same. A first attempt that is
+   not perfect is stamped "Exhibit finished"; "revisited" is for replays.
 4. When every stop is played there is only "Back to the hall". The same holds
    if the rest of the hall cannot be read, offline for example.
 
@@ -31,5 +35,8 @@ The Today page and how a hall's route is ordered.
       *(gate: tests/next-stop.test.ts)*
 - [x] The next session's heading is in view after the click, and Back returns
       to the place a page was left at *(gate: npm run e2e)*
+- [x] Another go below 60%, not at 60%, and not after a walkthrough; it starts at
+      the top with the focus on the page *(gate: tests/session-result.test.ts;
+      the scroll by npm run e2e)*
 - [x] A session never offers itself, even where nothing can be stored
       *(gate: tests/next-stop.test.ts)*

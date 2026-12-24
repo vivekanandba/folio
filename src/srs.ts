@@ -41,11 +41,14 @@ export function normalize(score: number, max: number): number {
   return Math.min(1, Math.max(0, score / max))
 }
 
+/** From here a performance is a pass; below it the scheduler asks again tomorrow. */
+export const PASS_MARK = 0.6
+
 /** Map a 0..1 performance to an SM-2 grade. 3 is the pass threshold. */
 export function toGrade(n: number): Grade {
   if (n >= 0.95) return 5
   if (n >= 0.8) return 4
-  if (n >= 0.6) return 3
+  if (n >= PASS_MARK) return 3
   if (n >= 0.4) return 2
   if (n >= 0.2) return 1
   return 0
