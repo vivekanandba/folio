@@ -103,7 +103,7 @@ test('a round worked to the end tallies what was reviewed, and says so once', as
   // store, which is also the thing that matters.
   const { loadProgress } = await import('../src/progress.ts')
   const store = loadProgress()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = (await import('../src/srs.ts')).today()
   assert.ok((store.daily[today] ?? 0) > 0, 'the round recorded reviews against today')
   assert.ok(store.attempts.length > 0, 'and wrote them to the attempt log')
 

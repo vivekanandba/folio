@@ -16,7 +16,7 @@ installDomStub()
 
 const progress = await import('../src/progress.ts')
 const router = await import('../src/router.ts')
-const { addDays, today } = await import('../src/srs.ts')
+const { addDays, dayOf, today } = await import('../src/srs.ts')
 const { el, clear, prettyId } = await import('../src/dom.ts')
 
 const store = () => globalThis.localStorage as unknown as Storage
@@ -268,7 +268,7 @@ test('a plaque stays on the wall after the thing it records has lapsed', () => {
   reset()
   const storage = globalThis.localStorage as unknown as Storage
   const day = (back: number): string =>
-    new Date(Date.now() - back * 86400000).toISOString().slice(0, 10)
+    addDays(today(), -back)
 
   // Three days running, ending today: streak-3 is live and gets awarded.
   storage.setItem('folio-progress-v2', JSON.stringify({
@@ -424,7 +424,7 @@ test('a v1 store migrates without losing sessions', () => {
   assert.equal(s.version, 2, 'migrated to v2')
   assert.equal(s.sessions['p1::s1']?.score, 4, 'the v1 session survived migration')
   assert.equal(s.attempts.length, 1, 'history was seeded from completedAt')
-  assert.equal(s.daily['2026-02-02'], 1, 'the daily count was seeded on the right day')
+  assert.equal(s.daily[dayOf('2026-02-02T10:00:00.000Z')], 1, 'the daily count was seeded on the right day')
 })
 
 /* ---------------------------------------------------------------- router --- */

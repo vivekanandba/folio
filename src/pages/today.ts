@@ -15,7 +15,7 @@ import { lastHall, learnOffer } from '../learn'
 import { loadProgress } from '../progress'
 import { href } from '../router'
 import { mountAurora } from '../shader'
-import { addDays, buildToday, computeStreak, isDue, isLearned, today, type ConceptRef } from '../srs'
+import { addDays, buildToday, computeStreak, dayOf, isDue, isLearned, today, type ConceptRef } from '../srs'
 
 const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -30,7 +30,7 @@ export interface WeekDay {
 
 /** Monday to Sunday of the week holding `todayIso`, lit where the ledger has reviews. */
 export function weekStrip(daily: Record<string, number>, todayIso: string): WeekDay[] {
-  // getUTCDay: Sunday 0 … Saturday 6. Dates here are UTC yyyy-mm-dd, like srs.today().
+  // getUTCDay: Sunday 0 … Saturday 6. The date is a calendar day already, so it is read as one.
   const dow = new Date(todayIso + 'T00:00:00Z').getUTCDay()
   const monday = addDays(todayIso, -((dow + 6) % 7))
   return DAY_LABELS.map((label, i) => {
@@ -89,7 +89,7 @@ export async function renderToday(root: HTMLElement): Promise<void> {
   const due = states.filter((st) => isDue(st, t))
   // Same unit as `due`: concepts. daily[] counts sessions and cards (new ones
   // too), so it would put sessions over concepts.
-  const reviewedToday = states.filter((st) => st.lastReviewedAt?.slice(0, 10) === t).length
+  const reviewedToday = states.filter((st) => dayOf(st.lastReviewedAt) === t).length
 
   // --- what is due, and from where -------------------------------------------
   const byCategory = new Map<string, { tone: HallTone; n: number }>()
@@ -173,7 +173,7 @@ export async function renderToday(root: HTMLElement): Promise<void> {
   }
 
   // --- this week ------------------------------------------------------------
-  const streak = computeStreak(store.daily)
+  const streak = computeStreak(store.daily, store.attempts)
   const week = weekStrip(store.daily, t)
   // Three days is the first rung the museum hands out a plaque for, so it is
   // the point at which the number stops being a count and becomes a thing you

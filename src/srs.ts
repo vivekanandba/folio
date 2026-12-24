@@ -24,11 +24,24 @@ export const KIND_WEIGHT: Record<SessionKind, number> = {
   blueprint: 1.1, // constructing a valid topology is recall-by-doing
 }
 
-// --- date helpers (yyyy-mm-dd in UTC) ------------------------------------
-export function today(): string {
-  return new Date().toISOString().slice(0, 10)
+// --- date helpers ----------------------------------------------------------
+/**
+ * The calendar day of a moment, yyyy-mm-dd, on the learner's own clock. Moments
+ * are stored in UTC, and are turned into a day only here: in India the UTC day
+ * changes at 05:30 in the morning (specs/045). '' for what is no date.
+ */
+export function dayOf(at: Date | string): string {
+  const d = new Date(at)
+  if (Number.isNaN(d.getTime())) return ''
+  const two = (n: number): string => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`
 }
 
+export function today(): string {
+  return dayOf(new Date())
+}
+
+/** A day some days on. Reckoned in UTC, where every day has 24 hours. */
 export function addDays(iso: string, days: number): string {
   const dt = new Date(iso + 'T00:00:00Z')
   dt.setUTCDate(dt.getUTCDate() + days)
@@ -93,10 +106,14 @@ export function recallText(s: ConceptSrsState | undefined): string {
   return !s?.due ? 'not learned yet' : isDue(s) ? 'due now' : `next recall ${s.due}`
 }
 
-/** Learned, with the first recall still to come tomorrow: learned today, or never recalled at all. */
+/**
+ * Learned, with the first recall still to come tomorrow: learned today, or
+ * never recalled at all. "Tomorrow" may be two days off: until 2026-12-24 dates
+ * were set by the UTC day, which west of Greenwich is a day ahead in the evening.
+ */
 export function awaitsFirstRecall(s: ConceptSrsState): boolean {
   const t = today()
-  return s.due === addDays(t, 1) && (s.intervalDays === 0 || s.learnedAt?.slice(0, 10) === t)
+  return !!s.due && s.due > t && s.due <= addDays(t, 2) && (s.intervalDays === 0 || dayOf(s.learnedAt ?? '') === t)
 }
 
 /** Learned without being asked anything: the first recall is tomorrow. A date already set stays. */
@@ -208,14 +225,23 @@ export function buildToday(
   return interleaveByPack(due).slice(0, MAX_QUEUE)
 }
 
-/** Count consecutive days with ≥1 review, ending today or yesterday (forgiving). */
-export function computeStreak(daily: Record<string, number>): number {
+/**
+ * Count consecutive days with ≥1 review, ending today or yesterday (forgiving).
+ *
+ * Until 2026-12-24 a day was counted under its UTC date, and those counts stay
+ * as they are. Two things keep a streak whole across the change. An evening
+ * west of Greenwich was counted under the next day, so the streak may end
+ * "tomorrow". An early morning in India was counted under the day before, so
+ * the last such day can be missing from the counts; the attempt log knows it
+ * was a day of study, and it is stepped over, not counted twice.
+ */
+export function computeStreak(daily: Record<string, number>, attempts: { at: string }[]): number {
+  const studied = new Set(attempts.map((a) => dayOf(a?.at)))
   const t = today()
-  let cursor = daily[t] ? t : addDays(t, -1)
-  if (!daily[cursor]) return 0
+  let cursor = daily[addDays(t, 1)] ? addDays(t, 1) : daily[t] || studied.has(t) ? t : addDays(t, -1)
   let streak = 0
-  while (daily[cursor]) {
-    streak += 1
+  while (daily[cursor] || studied.has(cursor)) {
+    if (daily[cursor]) streak += 1
     cursor = addDays(cursor, -1)
   }
   return streak
@@ -227,7 +253,7 @@ export function retentionRate(
   days = 30,
 ): number | null {
   const cutoff = addDays(today(), -days)
-  const recent = attempts.filter((a) => a.at.slice(0, 10) >= cutoff)
+  const recent = attempts.filter((a) => dayOf(a.at) >= cutoff)
   if (!recent.length) return null
   return recent.reduce((acc, a) => acc + a.normalized, 0) / recent.length
 }

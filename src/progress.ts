@@ -8,7 +8,7 @@ import type {
   SessionResult,
 } from './types'
 import { describe, detect, type Milestone, type MilestoneCtx } from './milestones'
-import { freshState, awaitsFirstRecall, isLearned, learn, normalize, recallRounds, schedule, toGrade, today } from './srs'
+import { dayOf, freshState, awaitsFirstRecall, isLearned, learn, normalize, recallRounds, schedule, toGrade, today } from './srs'
 
 const KEY_V2 = 'folio-progress-v2'
 const KEY_V1 = 'folio-progress-v1'
@@ -41,7 +41,7 @@ function migrate(v1: ProgressStore): ProgressStoreV2 {
   )
   for (const r of results) {
     const n = performanceOf(r)
-    const day = r.completedAt.slice(0, 10)
+    const day = dayOf(r.completedAt)
     store.daily[day] = (store.daily[day] ?? 0) + 1
     store.attempts.push({
       id: `${r.packId}::${r.sessionId}::${r.completedAt}`,

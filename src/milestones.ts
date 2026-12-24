@@ -214,7 +214,7 @@ export function satisfied(store: ProgressStoreV2, ctx: MilestoneCtx): Milestone[
     ids.push('every-hall')
   }
 
-  const streak = computeStreak(store.daily ?? {})
+  const streak = computeStreak(store.daily ?? {}, store.attempts ?? [])
   for (const [days] of TIERS.streak) if (streak >= days) ids.push(`streak-${days}`)
 
   const solid = Object.values(store.concepts ?? {}).filter(

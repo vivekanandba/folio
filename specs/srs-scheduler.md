@@ -50,8 +50,12 @@
    recall round and the cards there are decide, nothing else: when more of the
    hall is learned the cards are counted off anew, so one may come up again
    sooner. *(recall-cards.test)*
+   A **day** is the learner's own calendar day. Moments are stored in UTC and
+   turned into a day only by `dayOf`; due dates and daily counts are days
+   already and are never converted. *(local-day.test)*
 7. Streaks count consecutive review days and forgive "haven't reviewed *yet*
-   today". *(srs.test)*
+   today". Counts from before 2026-12-24 stand under their UTC date, and a
+   streak survives the change to local days. *(srs.test, local-day.test)*
 
 ## Progress store
 

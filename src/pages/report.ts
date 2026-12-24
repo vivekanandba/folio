@@ -4,7 +4,7 @@ import { el } from '../dom'
 import { hallCategory, hallTone } from '../halls'
 import { earnedMilestones, exportProgress, importProgress, loadProgress, packCompletion } from '../progress'
 import { href } from '../router'
-import { computeStreak, masteryBand, recallText, retentionRate, today } from '../srs'
+import { addDays, computeStreak, dayOf, masteryBand, recallText, retentionRate, today } from '../srs'
 import { conceptTitle } from '../titles'
 import type { Attempt, FolioPackMeta } from '../types'
 
@@ -32,11 +32,12 @@ function retentionByGap(attempts: Attempt[]): GapBucket[] {
     { label: '2–4 weeks', minDays: 14, maxDays: 30, scores: [] },
     { label: '1 month +', minDays: 30, maxDays: Infinity, scores: [] },
   ]
-  // Walk chronologically, tracking each concept's previous attempt time.
+  // Walk chronologically, tracking the day of each concept's previous attempt.
+  // Calendar days, as the labels say: last night to this morning is a day's gap.
   const lastSeen = new Map<string, number>()
   const ordered = [...attempts].sort((a, b) => a.at.localeCompare(b.at))
   for (const attempt of ordered) {
-    const t = Date.parse(attempt.at)
+    const t = Date.parse(dayOf(attempt.at))
     if (!Number.isFinite(t)) continue
     for (const cid of attempt.conceptIds) {
       const key = `${attempt.packId}::${cid}`
@@ -67,11 +68,10 @@ function bar(label: string, pct: number | null, note: string, extra = ''): HTMLE
 /** GitHub-style dot calendar over the last `weeks` weeks of store.daily. */
 function streakCalendar(daily: Record<string, number>, weeks = 8): HTMLElement {
   const grid = el('div', { class: 'streak-grid', 'aria-hidden': 'true' })
-  const now = new Date()
+  const t = today()
   const days = weeks * 7
   for (let i = days - 1; i >= 0; i--) {
-    const d = new Date(now.getTime() - i * 86400000)
-    const iso = d.toISOString().slice(0, 10)
+    const iso = addDays(t, -i)
     const count = daily[iso] ?? 0
     const level = count === 0 ? 0 : count < 3 ? 1 : count < 6 ? 2 : 3
     grid.append(el('span', { class: `streak-dot level-${level}`, title: `${iso}: ${count}` }))
@@ -201,7 +201,7 @@ export async function renderReport(root: HTMLElement): Promise<void> {
   }
 
   // ---- headline stats -----------------------------------------------------
-  const streak = computeStreak(store.daily)
+  const streak = computeStreak(store.daily, store.attempts)
   const recall30 = retentionRate(store.attempts)
   // Only what is still on show: a hall since removed is not in the queue either.
   const states = metas.flatMap((m) => m.concepts.map((c) => store.concepts[`${m.id}::${c}`])).filter((s) => !!s)
@@ -287,7 +287,7 @@ export async function renderReport(root: HTMLElement): Promise<void> {
             // today's date stamped on a streak they completed in September.
             // Printing that bare would be an inference dressed as an
             // observation (CON-DATA-001).
-            el('p', { class: 'muted small acquisition-date' }, [`Recorded ${at.slice(0, 10)}`]),
+            el('p', { class: 'muted small acquisition-date' }, [`Recorded ${dayOf(at)}`]),
           ]),
         ]),
       ),

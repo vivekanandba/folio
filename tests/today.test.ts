@@ -134,7 +134,7 @@ test('the ring counts concepts reviewed today, in the same unit as the concepts 
   seed({
     concepts: Object.fromEntries([
       dueConcept('math-xii-2026', 'matrices'),
-      [k, { ...reviewed, lastReviewedAt: t, due: srs.addDays(t, 3) }],
+      [k, { ...reviewed, lastReviewedAt: new Date().toISOString(), due: srs.addDays(t, 3) }],
     ]),
     daily: { [t]: 3 },
   })
