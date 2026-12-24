@@ -111,6 +111,7 @@ function pushAttempt(store: ProgressStoreV2, attempt: Attempt): void {
  */
 function applyTo(st: ConceptSrsState, normalized: number, source: ReviewSource, kind?: SessionKind): ConceptSrsState {
   const next = schedule(st, normalized, kind)
+  if (source === 'flashcard') next.recalls = (st.recalls ?? 0) + 1
   if (kind === 'explainer') next.learnedAt = st.learnedAt ?? next.lastReviewedAt
   const asksRecall = source === 'flashcard' || (kind === 'explainer' ? !isLearned(st) : isLearned(st) && !awaitsFirstRecall(st))
   if (asksRecall) return next

@@ -243,3 +243,23 @@ export async function deriveFlashcards(
   }
   return cards
 }
+
+/** `n` of `list`, going on where the round before stopped, and round again from the end. */
+function turn<T>(list: T[], round: number, n: number): T[] {
+  return Array.from({ length: Math.min(n, list.length) }, (_, i) => list[(round * n + i) % list.length])
+}
+
+/**
+ * The cards of one review: at most `size`, and the next ones each time, so that
+ * every card gets its turn (specs/044). A note card and a quiz card are both
+ * there whenever both exist; the kind with more cards takes the places left
+ * over. Only the round decides, so the same review always asks the same.
+ */
+export function cardsForRound(cards: Flashcard[], round: number, size: number): Flashcard[] {
+  const notes = cards.filter((c) => c.origin === 'note')
+  const quiz = cards.filter((c) => c.origin === 'quiz')
+  const more = notes.length >= quiz.length ? notes : quiz
+  const fewer = more === notes ? quiz : notes
+  const picked = new Set([...turn(more, round, size - (fewer.length ? 1 : 0)), ...turn(fewer, round, 1)])
+  return cards.filter((c) => picked.has(c))
+}

@@ -30,7 +30,7 @@
   ends (only a longer first sentence is cut, with an ellipsis). A callout is
   added only where it fits; a sentence that introduced a figure goes with it.
   *(flashcards.test, over every note)*
-- Per due concept: flashcards (5 when a drill follows, 8 otherwise), then
+- Per due concept: flashcards (at most 2 when a drill follows, 3 otherwise; which ones: srs-scheduler.md, rule 6), then
   today's drill. Final SRS grade = `0.6 × self-graded recall + 0.4 × drill`
   (objective performance tempers self-assessment). No cards → drill on a
   0.75 neutral prior; no drill → cards alone.

@@ -19,8 +19,9 @@ globalThis.fetch = (async (input: string | URL) => {
   return { ok: true, status: 200, json: async () => JSON.parse(body), text: async () => body } as Response
 }) as typeof fetch
 
-const { cardsFromQuiz, deriveFlashcards } = await import('../src/flashcards.ts')
+const { cardsForRound, cardsFromQuiz, deriveFlashcards } = await import('../src/flashcards.ts')
 const { quizModule } = await import('../src/sessions/quiz.ts')
+const { getConceptState } = await import('../src/progress.ts')
 const { renderReview } = await import('../src/pages/review.ts')
 
 const question = (prompt: string, conceptIds?: string[]) => ({
@@ -125,4 +126,87 @@ test('a tag must be one of the quiz\'s own concepts', () => {
   const ctx = {} as never
   assert.deepEqual(quizModule.validate!(quiz(['a'], question('?', ['a'])), ctx), [])
   assert.equal(quizModule.validate!(quiz(['a'], question('?', ['b'])), ctx).length, 1)
+})
+
+/* ------------------------------------------ which cards, and whose turn ---- */
+
+const card = (origin: 'note' | 'quiz', n: number) => ({ id: `${origin}${n}`, packId: 'p', conceptId: 'c', front: '', back: '', origin })
+const deck = (notes: number, quizzes: number) =>
+  [...Array.from({ length: notes }, (_, n) => card('note', n)), ...Array.from({ length: quizzes }, (_, n) => card('quiz', n))]
+const ids = (cards: { id: string }[]): string[] => cards.map((c) => c.id)
+
+test('a review goes on where the last one stopped, notes and quiz together', () => {
+  const d = deck(5, 2)
+  assert.deepEqual([0, 1, 2, 3].map((r) => ids(cardsForRound(d, r, 3))), [
+    ['note0', 'note1', 'quiz0'],
+    ['note2', 'note3', 'quiz1'],
+    ['note0', 'note4', 'quiz0'],
+    ['note1', 'note2', 'quiz1'],
+  ])
+  assert.deepEqual(ids(cardsForRound(d, 1, 3)), ids(cardsForRound(d, 1, 3)), 'the same round asks the same')
+  assert.deepEqual(ids(cardsForRound(deck(2, 6), 1, 3)), ['note1', 'quiz2', 'quiz3'], 'the larger kind takes the place left over')
+  assert.deepEqual(ids(cardsForRound(deck(4, 0), 1, 3)), ['note0', 'note1', 'note3'], 'one kind alone takes them all')
+  assert.deepEqual(ids(cardsForRound(deck(1, 1), 7, 3)), ['note0', 'quiz0'], 'never the same card twice')
+  assert.deepEqual(cardsForRound([], 3, 3), [])
+})
+
+test('every card of every shipped concept is asked, within the rounds it takes', async () => {
+  const packs = JSON.parse(readFileSync(join(PUBLIC, 'content/catalog.json'), 'utf8')).packs as { id: string; path: string }[]
+  let concepts = 0
+  for (const { id, path } of packs) {
+    const m = JSON.parse(readFileSync(join(PUBLIC, `content/${path}/folio.json`), 'utf8')) as typeof meta
+    for (const conceptId of m.concepts) {
+      const all = await deriveFlashcards(path, id, conceptId, m.sessions, () => true)
+      const both = new Set(all.map((c) => c.origin)).size === 2
+      concepts++
+      for (const size of [2, 3]) {
+        const left = new Set(ids(all))
+        for (let round = 0; round < all.length; round++) {
+          const cards = cardsForRound(all, round, size)
+          assert.ok(cards.length <= size && new Set(cards).size === cards.length)
+          if (both) assert.equal(new Set(cards.map((c) => c.origin)).size, 2, `${id}/${conceptId}: one of each`)
+          cards.forEach((c) => left.delete(c.id))
+        }
+        assert.deepEqual([...left], [], `${id}/${conceptId}, ${size} at a time`)
+      }
+    }
+  }
+  assert.ok(concepts > 150, `${concepts} concepts`)
+})
+
+test('the review page asks three cards, or two before a drill, and others the next time', async () => {
+  const { dailyDrill } = await import('../src/gauntlet/generators.ts')
+  const run = async (pack: string, concept: string): Promise<string[][]> => {
+    const state = { packId: pack, conceptId: concept, ease: 2.5, intervalDays: 6, reps: 2, lapses: 0, lastReviewedAt: '', mastery: 0.6, reviewCount: 9 }
+    let store = { version: 2, sessions: {}, concepts: { [`${pack}::${concept}`]: { ...state, due: '2026-01-01' } as Record<string, unknown> }, attempts: [], daily: {} }
+    const rounds: string[][] = []
+    for (let round = 0; round < 2; round++) {
+      localStorage.setItem('folio-progress-v2', JSON.stringify(store))
+      const root = document.createElement('div') as unknown as HTMLElement
+      document.body.append(root as never)
+      await renderReview(root)
+      const fronts: string[] = []
+      for (let i = 0; i < 40 && !root.querySelector('.review-summary'); i++) {
+        const face = root.querySelector('.flashcard')
+        const grade = root.querySelectorAll<HTMLElement>('.grade-btn')[0]
+        if (face && !grade) fronts.push(face.textContent ?? '')
+        ;(grade ?? root.querySelectorAll<HTMLElement>('.primary').at(-1))?.click() // the last: a drill keeps its lock button
+        await new Promise((r) => setTimeout(r, 5))
+      }
+      rounds.push(fronts)
+      const after = getConceptState(pack, concept)!
+      assert.equal(after.recalls, round + 1, 'the round is counted')
+      store = { ...store, concepts: { [`${pack}::${concept}`]: { ...after, due: '2026-01-01' } } }
+    }
+    localStorage.clear()
+    return rounds
+  }
+  assert.equal(dailyDrill('sysarch-lss-2026', 'what-is-architecture', '2026-12-24'), null, 'fixture: no drill here')
+  const [first, second] = await run('sysarch-lss-2026', 'what-is-architecture')
+  assert.equal(first.length, 3)
+  assert.notDeepEqual(second, first)
+  assert.ok(dailyDrill('sysarch-lss-2026', 'quality-attributes', '2026-12-24'), 'fixture: a drill here')
+  const [a, b] = await run('sysarch-lss-2026', 'quality-attributes')
+  assert.deepEqual([a.length, b.length], [2, 2])
+  assert.deepEqual(a.filter((f) => b.includes(f)), [], 'nothing asked twice running')
 })
