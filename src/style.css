@@ -2580,6 +2580,8 @@ details.deeper[open] > summary { border-bottom: 1px solid var(--line); margin-bo
   gap: 0.6rem 1.1rem;
 }
 .saved-next.primary { text-decoration: none; }
+/* The notes a finished walkthrough comes from, under its recap. */
+.full-notes { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
 
 /* Springy range thumbs — knobs that feel physical */
 input[type='range']::-webkit-slider-thumb { transition: transform 0.12s ease; }
