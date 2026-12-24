@@ -123,7 +123,7 @@ export function schedule(
   let { ease, intervalDays, reps, lapses } = s
 
   if (q >= 3) {
-    intervalDays = reps === 0 ? 1 : reps === 1 ? 6 : Math.min(MAX_INTERVAL, Math.round(intervalDays * ease))
+    intervalDays = reps === 0 ? 1 : reps === 1 ? 6 : Math.min(MAX_INTERVAL, Math.max(1, Math.round(intervalDays * ease) || 1)) // || 1: an import may hold no number
     reps += 1
   } else {
     reps = 0

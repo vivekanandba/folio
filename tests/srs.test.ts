@@ -148,4 +148,5 @@ test('passing again and again never sets a date that cannot be written', () => {
   assert.equal(s.intervalDays, 3650)
   // One that a store already holds comes back in range at its next pass.
   assert.equal(schedule({ ...s, intervalDays: 9e9 }, 1).intervalDays, 3650)
+  for (const broken of [NaN, -9e9, 'x' as never, undefined as never]) assert.equal(schedule({ ...s, intervalDays: broken }, 1).intervalDays, 1)
 })
