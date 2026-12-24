@@ -16,6 +16,8 @@ export async function renderSession(
   root: HTMLElement,
   packId: string,
   sessionId: string,
+  /** Opened by "Try again": a replay even where nothing could be stored. */
+  again = false,
 ): Promise<void> {
   root.replaceChildren(el('p', { class: 'muted' }, [loadingLine('session')]))
   const packPath = await resolvePackPath(packId)
@@ -92,7 +94,7 @@ export async function renderSession(
   mountSession(mount, session, (score, maxScore) => {
     if (saved) return
     saved = true
-    const replay = !!getSessionResult(packId, session.id)
+    const replay = again || !!getSessionResult(packId, session.id)
     const earned = saveSessionResult(
       {
         packId,
@@ -154,15 +156,15 @@ export async function renderSession(
     // another go, and the ways on are the quieter links after it.
     const weak = maxScore > 0 && normalize(score, maxScore) < PASS_MARK
     if (weak) {
-      const again = el('button', { class: 'primary', type: 'button' }, ['Try again'])
-      again.addEventListener('click', () => {
-        void renderSession(root, packId, sessionId).then(() => {
+      const retry = el('button', { class: 'primary', type: 'button' }, ['Try again'])
+      retry.addEventListener('click', () => {
+        void renderSession(root, packId, sessionId, true).then(() => {
           window.scrollTo(0, 0)
           root.focus({ preventScroll: true }) // the button that had it is gone
           liveAnnounce(`${session.title}, from the start`)
         })
       })
-      ways.append(again)
+      ways.append(retry)
     }
     // Onward along the hall's route, for which the rest of the hall's sessions
     // have to be read. Both links appear together, so the second does not move

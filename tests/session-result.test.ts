@@ -32,6 +32,7 @@ globalThis.fetch = (async (input: string | URL) => {
 }) as typeof fetch
 
 const { renderSession } = await import('../src/pages/session.ts')
+const { setLiveRegion } = await import('../src/a11y.ts')
 const { getSessionResult } = await import('../src/progress.ts')
 
 type Node = {
@@ -81,8 +82,15 @@ test('another go starts over, and is saved as a replay', async () => {
   storage.clear()
   const el = await open(QUIZ)
   await answer(el, 1)
+  const region = document.createElement('div')
+  setLiveRegion(region as unknown as HTMLElement)
+  let focused = 0
+  el.focus = () => { focused++ }
   ways(el).querySelector('.primary')!.click()
   await settle()
+  await settle()
+  assert.equal(focused, 1, 'the pressed button is gone, so the page takes the focus')
+  assert.match((region as unknown as Node).textContent, /from the start/)
   assert.equal(el.querySelector('.saved-note'), null, 'the old result is gone')
   assert.match(el.textContent, /Question 1 of 5/)
   await answer(el, 4)
@@ -119,4 +127,21 @@ test('a walkthrough scores nothing, so it is neither weak nor revisited', async 
     assert.equal(stamp(el), 'Walkthrough finished', round)
   }
   storage.clear()
+})
+
+test('another go is a replay even where nothing can be stored', async () => {
+  storage.clear()
+  const setItem = storage.setItem
+  storage.setItem = () => { throw new Error('QuotaExceededError') }
+  try {
+    const el = await open(QUIZ)
+    await answer(el, 0)
+    assert.equal(stamp(el), 'Exhibit finished')
+    ways(el).querySelector('.primary')!.click()
+    await settle()
+    await answer(el, 3)
+    assert.equal(stamp(el), 'Exhibit revisited')
+  } finally {
+    storage.setItem = setItem
+  }
 })

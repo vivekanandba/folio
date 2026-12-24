@@ -233,7 +233,7 @@ export function ceremony(
   const attrs: Record<string, string> = { class: `exhibit-stamp${opts.perfect ? ' mastered' : ''}` }
   if (announce) attrs.role = 'status'
   const stamp = el('div', attrs, [
-    opts.label ?? (opts.perfect ? 'Exhibit mastered' : 'Exhibit revisited'),
+    opts.label ?? (opts.perfect ? 'Exhibit mastered' : 'Exhibit finished'),
   ])
   const inner = stageEl.querySelector('.stage-inner') ?? stageEl
   inner.append(stamp)
