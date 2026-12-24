@@ -1,4 +1,4 @@
-import type { ConceptSrsState, Grade, SessionKind } from './types'
+import type { ConceptSrsState, Grade, ProgressStoreV2, SessionKind } from './types'
 
 // --- tunables -------------------------------------------------------------
 const EASE_START = 2.5
@@ -24,11 +24,24 @@ export const KIND_WEIGHT: Record<SessionKind, number> = {
   blueprint: 1.1, // constructing a valid topology is recall-by-doing
 }
 
-// --- date helpers (yyyy-mm-dd in UTC) ------------------------------------
-export function today(): string {
-  return new Date().toISOString().slice(0, 10)
+// --- date helpers ----------------------------------------------------------
+/**
+ * The calendar day of a moment, yyyy-mm-dd, on the learner's own clock. Moments
+ * are stored in UTC, and are turned into a day only here: in India the UTC day
+ * changes at 05:30 in the morning (specs/045). '' for what is no date.
+ */
+export function dayOf(at: Date | string): string {
+  const d = new Date(at)
+  if (Number.isNaN(d.getTime())) return ''
+  const two = (n: number): string => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`
 }
 
+export function today(): string {
+  return dayOf(new Date())
+}
+
+/** A day some days on. Reckoned in UTC, where every day has 24 hours. */
 export function addDays(iso: string, days: number): string {
   const dt = new Date(iso + 'T00:00:00Z')
   dt.setUTCDate(dt.getUTCDate() + days)
@@ -93,10 +106,14 @@ export function recallText(s: ConceptSrsState | undefined): string {
   return !s?.due ? 'not learned yet' : isDue(s) ? 'due now' : `next recall ${s.due}`
 }
 
-/** Learned, with the first recall still to come tomorrow: learned today, or never recalled at all. */
+/**
+ * Learned, with the first recall still to come tomorrow: learned today, or
+ * never recalled at all. "Tomorrow" may be two days off: until 2026-12-24 dates
+ * were set by the UTC day, which west of Greenwich is a day ahead in the evening.
+ */
 export function awaitsFirstRecall(s: ConceptSrsState): boolean {
   const t = today()
-  return s.due === addDays(t, 1) && (s.intervalDays === 0 || s.learnedAt?.slice(0, 10) === t)
+  return !!s.due && s.due > t && s.due <= addDays(t, 2) && (s.intervalDays === 0 || dayOf(s.learnedAt ?? '') === t)
 }
 
 /** Learned without being asked anything: the first recall is tomorrow. A date already set stays. */
@@ -208,17 +225,44 @@ export function buildToday(
   return interleaveByPack(due).slice(0, MAX_QUEUE)
 }
 
-/** Count consecutive days with ≥1 review, ending today or yesterday (forgiving). */
-export function computeStreak(daily: Record<string, number>): number {
+/**
+ * Count consecutive days with ≥1 review, ending today or yesterday (forgiving).
+ * It may end tomorrow: an evening west of Greenwich was counted under the next
+ * day until 2026-12-24, and a learner may since have flown west. `bridged` is
+ * stepped over, not counted.
+ */
+export function computeStreak(daily: Record<string, number>, bridged = ''): number {
   const t = today()
-  let cursor = daily[t] ? t : addDays(t, -1)
-  if (!daily[cursor]) return 0
+  let cursor = daily[addDays(t, 1)] ? addDays(t, 1) : daily[t] ? t : addDays(t, -1)
   let streak = 0
-  while (daily[cursor]) {
-    streak += 1
+  while (daily[cursor] || cursor === bridged) {
+    if (daily[cursor]) streak += 1
     cursor = addDays(cursor, -1)
   }
   return streak
+}
+
+type StreakStore = Partial<Pick<ProgressStoreV2, 'daily' | 'attempts' | 'bridgedDay'>>
+
+/**
+ * The one day that is missing from the daily counts because of the change to
+ * local days, or ''. In the early morning in India a day was counted under the
+ * day before, so the last such morning before the change leaves a hole where
+ * the next one is counted right. Only the LAST attempt is asked, and the answer
+ * is stored with the first save after the change (progress.ts): any other hole
+ * is a day that was missed.
+ */
+export function bridgedDayOf(store: StreakStore): string {
+  if (typeof store.bridgedDay === 'string') return store.bridgedDay
+  const last = (store.attempts ?? []).reduce((at, a) => (dayOf(a?.at ?? '') && a.at > at ? a.at : at), '')
+  const counted = last.slice(0, 10) // the UTC day, as the counts had it
+  const day = dayOf(last)
+  return day > counted ? day : ''
+}
+
+/** The streak of a store, across the change to local days. */
+export function streakOf(store: StreakStore): number {
+  return computeStreak(store.daily ?? {}, bridgedDayOf(store))
 }
 
 /** Mean normalized performance over attempts within the last `days`. */
@@ -227,7 +271,7 @@ export function retentionRate(
   days = 30,
 ): number | null {
   const cutoff = addDays(today(), -days)
-  const recent = attempts.filter((a) => a.at.slice(0, 10) >= cutoff)
+  const recent = attempts.filter((a) => dayOf(a.at) >= cutoff)
   if (!recent.length) return null
   return recent.reduce((acc, a) => acc + a.normalized, 0) / recent.length
 }

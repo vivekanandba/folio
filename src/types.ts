@@ -431,6 +431,8 @@ export interface ProgressStoreV2 {
   lastPackId?: string
   /** Walkthroughs kept by the first version of the app have been given their recall dates (src/learn.ts). */
   walkthroughsSettled?: boolean
+  /** The day the change to local days left out of `daily`, '' for none. Set once, see srs.ts. */
+  bridgedDay?: string
   /**
    * Earned plaques: milestone id -> ISO datetime it was awarded. OPTIONAL and
    * without a version bump on purpose — importProgress() refuses anything
