@@ -2579,7 +2579,7 @@ details.deeper[open] > summary { border-bottom: 1px solid var(--line); margin-bo
   align-items: center;
   gap: 0.6rem 1.1rem;
 }
-.saved-next { text-decoration: none; }
+.saved-next.primary { text-decoration: none; }
 
 /* Springy range thumbs — knobs that feel physical */
 input[type='range']::-webkit-slider-thumb { transition: transform 0.12s ease; }

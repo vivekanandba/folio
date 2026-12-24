@@ -4,11 +4,12 @@ import { loadingLine } from '../curator'
 import { el } from '../dom'
 import { cue, resetRun } from '../feedback'
 import { acquisitionCard, ceremony, extendAcquisitionCard } from '../fx'
-import { awardMilestones, saveSessionResult } from '../progress'
+import { awardMilestones, getSessionResult, saveSessionResult } from '../progress'
 import { loadHallRoute } from '../hall-route'
 import type { Hall, Milestone } from '../milestones'
 import { href } from '../router'
 import { kindBlurb, kindIcon, kindLabel, mountSession } from '../sessions'
+import { normalize, PASS_MARK } from '../srs'
 import { resolvePackPath } from './pack'
 
 export async function renderSession(
@@ -91,6 +92,7 @@ export async function renderSession(
   mountSession(mount, session, (score, maxScore) => {
     if (saved) return
     saved = true
+    const replay = !!getSessionResult(packId, session.id)
     const earned = saveSessionResult(
       {
         packId,
@@ -108,9 +110,14 @@ export async function renderSession(
     cue('complete', { perfect })
     // The room celebrates: bloom + bursts + a brass stamp on the exhibit.
     const stageEl = shell.querySelector<HTMLElement>('.stage')
-    // "Exhibit revisited" would be wrong for a first walkthrough, and
-    // "mastered" for any.
-    if (stageEl) ceremony(stageEl, session.kind === 'explainer' ? { perfect, label: 'Walkthrough finished' } : { perfect })
+    // "Mastered" would be wrong for any walkthrough, and "revisited" for a
+    // first visit.
+    const label =
+      session.kind === 'explainer' ? 'Walkthrough finished'
+      : perfect ? 'Exhibit mastered'
+      : replay ? 'Exhibit revisited'
+      : 'Exhibit finished'
+    if (stageEl) ceremony(stageEl, { perfect, label })
     // What was earned without hall knowledge is shown NOW. saveSessionResult
     // has already recorded it, so deferring it behind a network round-trip
     // risked spending a plaque the learner never saw — detect() never offers a
@@ -140,7 +147,23 @@ export async function renderSession(
       el('span', { class: 'plaque' }, ['Progress saved']),
       el('p', {}, ['Recorded on this device.']),
     ])
+    const ways = el('p', { class: 'saved-ways' })
+    note.append(ways)
     shell.append(note)
+    // A weak result is played, but not yet understood: the main action is
+    // another go, and the ways on are the quieter links after it.
+    const weak = maxScore > 0 && normalize(score, maxScore) < PASS_MARK
+    if (weak) {
+      const again = el('button', { class: 'primary', type: 'button' }, ['Try again'])
+      again.addEventListener('click', () => {
+        void renderSession(root, packId, sessionId).then(() => {
+          window.scrollTo(0, 0)
+          root.focus({ preventScroll: true }) // the button that had it is gone
+          liveAnnounce(`${session.title}, from the start`)
+        })
+      })
+      ways.append(again)
+    }
     // Onward along the hall's route, for which the rest of the hall's sessions
     // have to be read. Both links appear together, so the second does not move
     // as a thumb goes for it. If the hall cannot be read, or is
@@ -148,13 +171,11 @@ export async function renderSession(
     void loadHallRoute(packPath, meta, session.id)
       .then(({ step }) => step, () => null)
       .then((step) => {
-        note.append(
-          el('p', { class: 'saved-ways' }, [
-            ...(step
-              ? [el('a', { class: 'primary saved-next', href: href(step.route) }, [`Next: ${step.title}`])]
-              : []),
-            el('a', { href: href({ name: 'pack', packId }) }, ['Back to the hall →']),
-          ]),
+        ways.append(
+          ...(step
+            ? [el('a', { class: weak ? 'saved-next' : 'primary saved-next', href: href(step.route) }, [`Next: ${step.title}`])]
+            : []),
+          el('a', { href: href({ name: 'pack', packId }) }, ['Back to the hall →']),
         )
       })
   })
