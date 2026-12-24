@@ -3,9 +3,7 @@
 // review. Every number is read from the progress store — there is no "minutes
 // left", because nothing records how long a card takes.
 //
-// Days are UTC calendar days, as everywhere in srs.ts and the ledger, so the
-// copy says "today" and never claims a local time of day ("tonight") that the
-// arithmetic does not know.
+// Days are the learner's own calendar days, as everywhere (srs.ts, dayOf).
 
 import { loadCatalog, loadPackMeta, sessionIdOf } from '../content'
 import { arrivalLine, loadingLine } from '../curator'
@@ -15,7 +13,7 @@ import { lastHall, learnOffer } from '../learn'
 import { loadProgress } from '../progress'
 import { href } from '../router'
 import { mountAurora } from '../shader'
-import { addDays, buildToday, computeStreak, dayOf, isDue, isLearned, today, type ConceptRef } from '../srs'
+import { addDays, buildToday, dayOf, isDue, isLearned, streakOf, today, type ConceptRef } from '../srs'
 
 const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -173,7 +171,7 @@ export async function renderToday(root: HTMLElement): Promise<void> {
   }
 
   // --- this week ------------------------------------------------------------
-  const streak = computeStreak(store.daily, store.attempts)
+  const streak = streakOf(store)
   const week = weekStrip(store.daily, t)
   // Three days is the first rung the museum hands out a plaque for, so it is
   // the point at which the number stops being a count and becomes a thing you

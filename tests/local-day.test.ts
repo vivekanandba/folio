@@ -46,10 +46,7 @@ const state = (due: string, more: object = {}) => ({
   packId: HALL, conceptId: C, ease: 2.5, intervalDays: 6, reps: 2, lapses: 0, due, lastReviewedAt: '', mastery: 0.5, reviewCount: 2, ...more,
 })
 const attempt = (utc: string) => ({ id: utc, packId: HALL, conceptIds: [C], source: 'flashcard', ref: C, normalized: 1, grade: 5, at: utc })
-const streak = (): number => {
-  const s = progress.loadProgress()
-  return srs.computeStreak(s.daily, s.attempts)
-}
+const streak = (): number => srs.streakOf(progress.loadProgress())
 
 for (const [clock, utc] of [['00:30', '2026-12-23T19:00:00.000Z'], ['05:29', '2026-12-23T23:59:00.000Z']]) {
   test(`India, ${clock} on the 24th: it is the 24th`, () => at(INDIA, utc, () => {
@@ -142,6 +139,59 @@ test('learned in a Los Angeles evening before the change: its first recall is no
     assert.equal(progress.getConceptState(HALL, C)!.due, '2026-12-25')
   }))
 
+/** Study at these moments with the clock and the zone set, through the app itself. */
+const study = async (zone: string, moments: string[]): Promise<void> => {
+  for (const m of moments) await at(zone, m, () => { progress.recordConceptReview(HALL, C, 0.5) })
+}
+
+test('a streak that was broken stays broken', async () => {
+  const everyOther = (from: string, time: string) => [0, 2, 4, 6, 8, 10, 12].map((n) => `${srs.addDays(from, n)}T${time}:00.000Z`)
+  // 02:00 in India, every other night up to the 24th.
+  put(before(everyOther('2026-12-11', '20:30')))
+  await at(INDIA, '2026-12-24T09:00:00.000Z', () => assert.equal(streak(), 1))
+  await study(INDIA, ['2026-12-25T20:30:00.000Z'])
+  await at(INDIA, '2026-12-26T09:00:00.000Z', () => {
+    assert.equal(streak(), 1, 'the 25th was missed')
+    const plaques = Object.keys(progress.loadProgress().milestones ?? {})
+    assert.deepEqual(plaques.filter((id) => id.startsWith('streak')), [], 'and no plaque was given for it')
+  })
+  // 20:00 in Los Angeles, every other evening up to the 23rd.
+  put(before(everyOther('2026-12-12', '04:00')))
+  await at(LA, '2026-12-24T05:00:00.000Z', () => assert.equal(streak(), 1))
+  // One evening missed in the middle of a run.
+  put(before([...daysOf('2026-12-15', 4, '04:00'), ...daysOf('2026-12-20', 5, '04:00')]))
+  await at(LA, '2026-12-24T05:00:00.000Z', () => assert.equal(streak(), 5))
+})
+
+test('days counted after the change mean the same wherever they are read', async () => {
+  localStorage.clear()
+  await study(INDIA, [0, 2, 4, 6].map((n) => `${srs.addDays('2027-01-04', n)}T00:30:00.000Z`)) // six in the morning
+  await at(INDIA, '2027-01-10T06:00:00.000Z', () => assert.equal(streak(), 1))
+  await at(LA, '2027-01-10T06:00:00.000Z', () => assert.equal(streak(), 1))
+  localStorage.clear()
+  await study(INDIA, daysOf('2027-01-04', 4, '00:30'))
+  await at(LA, '2027-01-07T06:00:00.000Z', () => assert.equal(streak(), 4, 'a flight west does not end it'))
+})
+
+test('a streak across the change outlives the attempt log', async () => {
+  put(before(daysOf('2026-12-14', 10, '20:30'))) // ten nights, the last on the 24th
+  await at(INDIA, '2026-12-24T09:00:00.000Z', () => assert.equal(streak(), 10))
+  for (const m of daysOf('2026-12-24', 12, '20:30')) await study(INDIA, Array<string>(50).fill(m))
+  await at(INDIA, '2027-01-04T21:00:00.000Z', () => {
+    assert.equal(progress.loadProgress().attempts[0].at > '2026-12-24', true, 'fixture: the old attempts are gone')
+    assert.equal(streak(), 22)
+  })
+})
+
+test('the first version\'s history is counted under the local day', () => at(INDIA, '2026-12-24T09:00:00.000Z', () => {
+  localStorage.clear()
+  const completedAt = '2026-12-23T19:00:00.000Z'
+  localStorage.setItem('folio-progress-v1', JSON.stringify({ version: 1, sessions: { a: { packId: HALL, sessionId: 'a', kind: 'quiz', score: 1, maxScore: 1, completedAt } } }))
+  assert.deepEqual(progress.loadProgress().daily, { '2026-12-24': 1 })
+  assert.equal(streak(), 1)
+  localStorage.clear()
+}))
+
 /* ------------------------------------------------------------ the pages ---- */
 
 type N = { textContent: string; getAttribute: (a: string) => string | null; querySelector: (s: string) => N | null; querySelectorAll: (s: string) => N[] }
@@ -154,7 +204,10 @@ const page = async (render: (root: HTMLElement) => Promise<void>): Promise<N> =>
 
 test('Today and the report show the local day', () => at(INDIA, '2026-12-23T19:00:00.000Z', async () => {
   put({
-    concepts: { [`${HALL}::${C}`]: state('2026-12-30', { lastReviewedAt: '2026-12-23T18:45:00.000Z' }) },
+    concepts: {
+      [`${HALL}::${C}`]: state('2026-12-30', { lastReviewedAt: '2026-12-23T18:45:00.000Z' }),
+      [`${HALL}::determinants`]: { ...state('2026-12-24'), conceptId: 'determinants' },
+    },
     daily: { '2026-12-23': 1, '2026-12-24': 7 },
     // Half past ten in the evening, then a quarter past midnight: another day.
     attempts: [attempt('2026-12-23T17:00:00.000Z'), attempt('2026-12-23T18:45:00.000Z')],
@@ -170,6 +223,7 @@ test('Today and the report show the local day', () => at(INDIA, '2026-12-23T19:0
   const now = await page(renderToday)
   assert.equal(now.querySelector('.is-today')!.getAttribute('title'), '2026-12-24')
   assert.match(now.querySelector('.is-today')!.getAttribute('class')!, /\blit\b/)
+  assert.equal(now.querySelector('.today-ring')!.getAttribute('aria-label'), '1 of 2 reviewed today')
   assert.match(now.querySelector('.today-week')!.textContent, /2 days running/, 'both days of study are seen')
   localStorage.clear()
 }))
@@ -180,6 +234,6 @@ test('only dayOf turns a moment into a day', () => {
   const cuts = files.filter((f) => f.endsWith('.ts')).flatMap((f) =>
     readFileSync(join(src, f), 'utf8').split('\n')
       .map((line, i) => `${f}:${i + 1}: ${line.trim()}`)
-      .filter((l) => /slice\(0, ?10\)|split\('T'\)|toDateString|toLocaleDateString/.test(l)))
-  assert.deepEqual(cuts.filter((l) => !/dt\.toISOString\(\)/.test(l)), [], 'addDays alone reads a date back from UTC')
+      .filter((l) => /(slice|substring|substr)\(0, ?10\)|split\('T'\)|toDateString|toLocaleDateString|getUTC(Date|Month|FullYear)/.test(l)))
+  assert.deepEqual(cuts.filter((l) => !/\bdt\.|the UTC day, as the counts had it/.test(l)), [], 'but for addDays, and the one look at how days were counted')
 })

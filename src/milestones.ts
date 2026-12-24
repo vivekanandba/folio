@@ -1,4 +1,4 @@
-import { computeStreak, masteryBand } from './srs'
+import { masteryBand, streakOf } from './srs'
 import type { ProgressStoreV2 } from './types'
 
 /**
@@ -214,7 +214,7 @@ export function satisfied(store: ProgressStoreV2, ctx: MilestoneCtx): Milestone[
     ids.push('every-hall')
   }
 
-  const streak = computeStreak(store.daily ?? {}, store.attempts ?? [])
+  const streak = streakOf(store)
   for (const [days] of TIERS.streak) if (streak >= days) ids.push(`streak-${days}`)
 
   const solid = Object.values(store.concepts ?? {}).filter(

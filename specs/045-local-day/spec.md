@@ -18,7 +18,8 @@ was not due yet. West of Greenwich the evening already counted as tomorrow.
 3. Nothing stored is rewritten. A due date is the same date as before, and a
    daily count stays under the date it was stored with.
 4. A streak does not shrink at the change, wherever the learner is and whatever
-   the hour they study at.
+   the hour they study at, and it does not grow: a day that was missed still
+   ends it.
 5. A learner who travels keeps their dates; the day is the one on the device.
 
 ## Not in scope
@@ -32,6 +33,8 @@ Putting old daily counts under the local day. The attempt log goes back only
       recall, daily count *(gate: tests/local-day.test.ts)*
 - [x] A store from before the change keeps its due dates, its counts and its
       streak, in both places, across several days *(gate: tests/local-day.test.ts)*
+- [x] A streak that was broken stays broken, and one that goes on outlives the
+      500 entries of the attempt log *(gate: tests/local-day.test.ts)*
 - [x] The report's calendar and Today's week strip show the local day
       *(gate: tests/local-day.test.ts)*
 - [x] No page or module cuts a day out of a UTC moment

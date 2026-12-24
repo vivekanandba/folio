@@ -8,7 +8,7 @@ import type {
   SessionResult,
 } from './types'
 import { describe, detect, type Milestone, type MilestoneCtx } from './milestones'
-import { dayOf, freshState, awaitsFirstRecall, isLearned, learn, normalize, recallRounds, schedule, toGrade, today } from './srs'
+import { bridgedDayOf, dayOf, freshState, awaitsFirstRecall, isLearned, learn, normalize, recallRounds, schedule, toGrade, today } from './srs'
 
 const KEY_V2 = 'folio-progress-v2'
 const KEY_V1 = 'folio-progress-v1'
@@ -132,6 +132,7 @@ function applyReview(
     const key = conceptKey(packId, cid)
     store.concepts[key] = applyTo(store.concepts[key] ?? freshState(packId, cid), normalized, source, kind)
   }
+  store.bridgedDay = bridgedDayOf(store) // before anything is counted by the local day
   pushAttempt(store, {
     id: `${packId}::${ref}::${new Date().toISOString()}`,
     packId,

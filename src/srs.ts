@@ -1,4 +1,4 @@
-import type { ConceptSrsState, Grade, SessionKind } from './types'
+import type { ConceptSrsState, Grade, ProgressStoreV2, SessionKind } from './types'
 
 // --- tunables -------------------------------------------------------------
 const EASE_START = 2.5
@@ -227,24 +227,42 @@ export function buildToday(
 
 /**
  * Count consecutive days with ≥1 review, ending today or yesterday (forgiving).
- *
- * Until 2026-12-24 a day was counted under its UTC date, and those counts stay
- * as they are. Two things keep a streak whole across the change. An evening
- * west of Greenwich was counted under the next day, so the streak may end
- * "tomorrow". An early morning in India was counted under the day before, so
- * the last such day can be missing from the counts; the attempt log knows it
- * was a day of study, and it is stepped over, not counted twice.
+ * It may end tomorrow: an evening west of Greenwich was counted under the next
+ * day until 2026-12-24, and a learner may since have flown west. `bridged` is
+ * stepped over, not counted.
  */
-export function computeStreak(daily: Record<string, number>, attempts: { at: string }[]): number {
-  const studied = new Set(attempts.map((a) => dayOf(a?.at)))
+export function computeStreak(daily: Record<string, number>, bridged = ''): number {
   const t = today()
-  let cursor = daily[addDays(t, 1)] ? addDays(t, 1) : daily[t] || studied.has(t) ? t : addDays(t, -1)
+  let cursor = daily[addDays(t, 1)] ? addDays(t, 1) : daily[t] ? t : addDays(t, -1)
   let streak = 0
-  while (daily[cursor] || studied.has(cursor)) {
+  while (daily[cursor] || cursor === bridged) {
     if (daily[cursor]) streak += 1
     cursor = addDays(cursor, -1)
   }
   return streak
+}
+
+type StreakStore = Partial<Pick<ProgressStoreV2, 'daily' | 'attempts' | 'bridgedDay'>>
+
+/**
+ * The one day that is missing from the daily counts because of the change to
+ * local days, or ''. In the early morning in India a day was counted under the
+ * day before, so the last such morning before the change leaves a hole where
+ * the next one is counted right. Only the LAST attempt is asked, and the answer
+ * is stored with the first save after the change (progress.ts): any other hole
+ * is a day that was missed.
+ */
+export function bridgedDayOf(store: StreakStore): string {
+  if (typeof store.bridgedDay === 'string') return store.bridgedDay
+  const last = (store.attempts ?? []).reduce((at, a) => (typeof a?.at === 'string' && a.at > at ? a.at : at), '')
+  const counted = last.slice(0, 10) // the UTC day, as the counts had it
+  const day = dayOf(last)
+  return day > counted ? day : ''
+}
+
+/** The streak of a store, across the change to local days. */
+export function streakOf(store: StreakStore): number {
+  return computeStreak(store.daily ?? {}, bridgedDayOf(store))
 }
 
 /** Mean normalized performance over attempts within the last `days`. */

@@ -4,7 +4,7 @@ import { el } from '../dom'
 import { hallCategory, hallTone } from '../halls'
 import { earnedMilestones, exportProgress, importProgress, loadProgress, packCompletion } from '../progress'
 import { href } from '../router'
-import { addDays, computeStreak, dayOf, masteryBand, recallText, retentionRate, today } from '../srs'
+import { addDays, dayOf, masteryBand, recallText, retentionRate, streakOf, today } from '../srs'
 import { conceptTitle } from '../titles'
 import type { Attempt, FolioPackMeta } from '../types'
 
@@ -201,7 +201,7 @@ export async function renderReport(root: HTMLElement): Promise<void> {
   }
 
   // ---- headline stats -----------------------------------------------------
-  const streak = computeStreak(store.daily, store.attempts)
+  const streak = streakOf(store)
   const recall30 = retentionRate(store.attempts)
   // Only what is still on show: a hall since removed is not in the queue either.
   const states = metas.flatMap((m) => m.concepts.map((c) => store.concepts[`${m.id}::${c}`])).filter((s) => !!s)

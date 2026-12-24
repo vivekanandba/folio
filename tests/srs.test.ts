@@ -132,8 +132,8 @@ test('a store from before "learned" was the way in keeps its queue, on the same 
 
 test('computeStreak: consecutive days, forgiving about today', () => {
   const t = today()
-  assert.equal(computeStreak({}, []), 0)
-  assert.equal(computeStreak({ [t]: 1 }, []), 1)
-  assert.equal(computeStreak({ [addDays(t, -1)]: 2, [addDays(t, -2)]: 1 }, []), 2, 'yesterday still counts')
-  assert.equal(computeStreak({ [t]: 1, [addDays(t, -1)]: 1, [addDays(t, -3)]: 1 }, []), 2, 'gap breaks the streak')
+  assert.equal(computeStreak({}), 0)
+  assert.equal(computeStreak({ [t]: 1 }), 1)
+  assert.equal(computeStreak({ [addDays(t, -1)]: 2, [addDays(t, -2)]: 1 }), 2, 'yesterday still counts')
+  assert.equal(computeStreak({ [t]: 1, [addDays(t, -1)]: 1, [addDays(t, -3)]: 1 }), 2, 'gap breaks the streak')
 })
