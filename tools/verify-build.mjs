@@ -82,6 +82,8 @@ for (const origin of external) {
 // The floor cannot draw its constellation without this, and it is generated
 // rather than authored — exactly the kind of file a build can drop silently.
 check(existsSync(join(DIST, 'content/index.json')), 'content/index.json did not make it into the build')
+// Search falls back to titles without this one, so nobody would report it missing.
+check(existsSync(join(DIST, 'content/search.json')), 'content/search.json did not make it into the build')
 
 // An unstamped worker keeps one cache name forever, so `activate` never drops
 // anything and the device accumulates every past deploy.

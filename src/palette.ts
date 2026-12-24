@@ -32,13 +32,14 @@ export function initPalette(): { open: () => Promise<void> } {
   document.body.append(dialog)
 
   /**
-   * The index could not be built. Held as STATE, not written straight into
-   * the list, because the input listener is still live while the message is
+   * Whether there is an index to search yet. Held as STATE, not written
+   * straight into the list, because the input listener is still live while the message is
    * on screen: the first character the reader types calls render(), which
    * replaced the explanation with "No matches" — landing them in exactly the
-   * blank-looking list the message exists to prevent.
+   * blank-looking list the message exists to prevent. "Loading…" is the same
+   * case: nothing has been searched yet, so nothing has failed to match.
    */
-  let indexFailed = false
+  let status: 'loading' | 'ready' | 'failed' = 'loading'
   const INDEX_FAILED = 'The index could not be loaded. Close and open again to retry.'
   let docs: SearchDoc[] = []
   let results: SearchDoc[] = []
@@ -55,17 +56,11 @@ export function initPalette(): { open: () => Promise<void> } {
 
   const render = () => {
     list.replaceChildren()
-    if (indexFailed) {
-      const li = document.createElement('li')
-      li.className = 'cmdk-empty'
-      li.textContent = INDEX_FAILED
-      list.append(li)
-      return
-    }
     if (!results.length) {
+      input.setAttribute('aria-activedescendant', '')
       const li = document.createElement('li')
       li.className = 'cmdk-empty'
-      li.textContent = 'No matches'
+      li.textContent = status === 'loading' ? 'Loading…' : status === 'failed' ? INDEX_FAILED : 'No matches'
       list.append(li)
       return
     }
@@ -97,7 +92,8 @@ export function initPalette(): { open: () => Promise<void> } {
   }
 
   const refresh = () => {
-    results = query(docs, input.value)
+    // Empty until there is an index, so Enter cannot open a result of the last search.
+    results = status === 'ready' ? query(docs, input.value) : []
     active = 0
     render()
   }
@@ -144,24 +140,23 @@ export function initPalette(): { open: () => Promise<void> } {
     if (dialog.open) return
     dialog.showModal()
     input.value = ''
-    list.replaceChildren()
-    indexFailed = false
-    if (!docs.length) {
-      try {
-        docs = await buildIndex()
-      } catch {
-        // Say so, rather than showing an empty list that looks like "no
-        // matches for a query you have not typed yet". The index can be
-        // rebuilt — buildIndex no longer caches the failure — so this is
-        // worth retrying rather than reporting as fatal.
-        indexFailed = true
-        render()
-        input.focus()
-        return
-      }
-    }
-    refresh()
+    // Before the wait: the learner types while the index loads.
     input.focus()
+    status = 'loading'
+    refresh()
+    try {
+      docs = await buildIndex()
+      status = 'ready'
+    } catch {
+      // Say so, rather than showing an empty list that looks like "no
+      // matches for a query you have not typed yet". The index can be
+      // rebuilt — buildIndex no longer caches the failure — so this is
+      // worth retrying rather than reporting as fatal.
+      status = 'failed'
+    }
+    // Whatever is typed by now. If the palette was closed and opened again
+    // meanwhile, both opens end here with the same index and the same input.
+    refresh()
   }
 
   return { open }

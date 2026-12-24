@@ -1,5 +1,5 @@
 import type { Hall } from './milestones'
-import type { Catalog, ContentIndex, FolioPackMeta, Session } from './types'
+import type { Catalog, ContentIndex, FolioPackMeta, SearchNotes, Session } from './types'
 
 const base = import.meta.env.BASE_URL
 
@@ -69,6 +69,15 @@ export function loadContentIndex(): Promise<ContentIndex> {
     contentUrl('content/index.json'),
     asJson<ContentIndex>,
     'Failed to load the content index',
+  )
+}
+
+/** The text of the notes, in one file. Search asks for it; no page does. */
+export function loadSearchNotes(): Promise<SearchNotes> {
+  return cachedFetch(
+    contentUrl('content/search.json'),
+    asJson<SearchNotes>,
+    'Failed to load the text of the notes',
   )
 }
 

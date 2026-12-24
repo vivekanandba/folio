@@ -2338,6 +2338,12 @@ dialog.cmdk::backdrop { background: rgba(2, 6, 23, 0.5); backdrop-filter: blur(2
 .cmdk-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmdk-sub { color: var(--muted); font-size: 0.8rem; }
 .cmdk-empty { padding: 1rem; color: var(--muted); text-align: center; }
+/* On a phone a long subtitle left no room for the title: it gets a line of its own. */
+@media (max-width: 560px) {
+  .cmdk-item { grid-template-columns: auto 1fr; row-gap: 0.1rem; }
+  .cmdk-title { white-space: normal; }
+  .cmdk-sub { grid-column: 2; }
+}
 
 /* Practice-this cross-links spacing */
 .practice-this { margin-top: 2rem; }

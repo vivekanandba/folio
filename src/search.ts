@@ -1,4 +1,4 @@
-import { loadCatalog, loadPackMeta, loadSession } from './content'
+import { loadCatalog, loadPackMeta, loadSearchNotes, loadSession } from './content'
 import { prettyId } from './dom'
 import { href, type Route } from './router'
 import { kindLabel } from './sessions'
@@ -8,7 +8,10 @@ export interface SearchDoc {
   type: 'pack' | 'concept' | 'session'
   title: string
   subtitle: string
+  /** Tags, ids and the hall's name, in lower case. */
   haystack: string
+  /** A concept's note as plain text, when it could be loaded. */
+  note?: string
   route: Route
   href: string
 }
@@ -25,20 +28,35 @@ export function buildIndex(): Promise<SearchDoc[]> {
     // no message and no way back short of a reload. Dropping the handle lets
     // the next open try again, which is what a reader of "build (once)"
     // would reasonably assume it already did.
-    indexPromise = build().catch((err: unknown) => {
-      indexPromise = null
-      throw err
-    })
+    //
+    // An index without the notes' text answers this time, and is not kept
+    // either: the next open asks for the text again. Everything else in it
+    // comes from the content cache, so that costs one request.
+    indexPromise = build().then(
+      ({ docs, complete }) => {
+        if (!complete) indexPromise = null
+        return docs
+      },
+      (err: unknown) => {
+        indexPromise = null
+        throw err
+      },
+    )
   }
   return indexPromise
 }
 
-async function build(): Promise<SearchDoc[]> {
+async function build(): Promise<{ docs: SearchDoc[]; complete: boolean }> {
   const docs: SearchDoc[] = []
+  // Asked for first, so it downloads beside the rest. Without it, search
+  // still finds titles, tags and ids.
+  const notesRequest = loadSearchNotes().catch(() => null)
   const catalog = await loadCatalog()
   const packs = await Promise.all(
     catalog.packs.map(async (ref) => ({ ref, meta: await loadPackMeta(ref.path) })),
   )
+
+  const notes = await notesRequest
 
   for (const { ref, meta } of packs) {
     const packRoute: Route = { name: 'pack', packId: meta.id }
@@ -60,6 +78,7 @@ async function build(): Promise<SearchDoc[]> {
         subtitle: meta.title,
         // The id's words too: they are often the shorter name for the thing.
         haystack: `${title} ${prettyId(cid)} ${cid} ${meta.title}`.toLowerCase(),
+        note: notes?.notes[`${meta.id}::${cid}`],
         route: r,
         href: href(r),
       })
@@ -81,7 +100,7 @@ async function build(): Promise<SearchDoc[]> {
       })
     }
   }
-  return docs
+  return { docs, complete: notes !== null }
 }
 
 function subseq(hay: string, needle: string): boolean {
@@ -93,21 +112,50 @@ function subseq(hay: string, needle: string): boolean {
   return false
 }
 
-function rank(d: SearchDoc, term: string): number {
+/** Where `term` starts a word in a note. "rag" is not in "storage"; "txt" is in "robots.txt". */
+function wordStart(term: string): RegExp {
+  const literal = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(/^[\p{L}\p{N}]/u.test(term) ? `(^|[^\\p{L}\\p{N}])${literal}` : `()${literal}`, 'iu')
+}
+
+/** Title first, then tags and ids, then the note's text. */
+function rank(d: SearchDoc, term: string, inNote: RegExp): number {
   const t = d.title.toLowerCase()
   if (t.startsWith(term)) return 100
   if (t.includes(term)) return 60
   if (d.haystack.includes(term)) return 30
-  return subseq(d.haystack, term) ? 10 : 0
+  return d.note && inNote.test(d.note) ? 10 : 0
+}
+
+/** A few words around the match, to say why a title without the word is listed. */
+function snippet(note: string, inNote: RegExp): string {
+  const m = inNote.exec(note)
+  if (!m) return ''
+  const at = m.index + m[1].length
+  const gap = note.indexOf(' ', at - 14) // whole words only, two or so before the match
+  const start = at <= 14 ? 0 : gap < 0 || gap > at ? at : gap + 1
+  const end = start + 40 >= note.length ? note.length : Math.max(m.index + m[0].length, note.lastIndexOf(' ', start + 40))
+  return `${start > 0 ? '…' : ''}${note.slice(start, end)}${end < note.length ? '…' : ''}`
+}
+
+/** "mtrx" finds "matrix": each word typed has its letters, in order, in one word of the title. */
+function scattered(title: string, term: string): boolean {
+  const words = title.toLowerCase().split(/\s+/)
+  return term.split(/\s+/).every((t) => words.some((w) => subseq(w, t)))
 }
 
 export function query(index: SearchDoc[], q: string): SearchDoc[] {
   const term = q.trim().toLowerCase()
   if (!term) return index.slice(0, 20)
-  return index
-    .map((d) => ({ d, score: rank(d, term) }))
+  const inNote = wordStart(term)
+  const hits = index
+    .map((d) => ({ d, score: rank(d, term, inNote) }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 20)
-    .map((x) => x.d)
+    .map(({ d, score }) => (score === 10 && d.note ? { ...d, subtitle: snippet(d.note, inNote) } : d))
+  if (hits.length) return hits
+  // Scattered letters are a guess, so they are tried last, on titles only and
+  // inside one word: a whole sentence has nearly any few letters in order.
+  return index.filter((d) => scattered(d.title, term)).slice(0, 20)
 }

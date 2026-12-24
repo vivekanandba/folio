@@ -256,6 +256,16 @@ test('the concept titles are the notes\' own, and current', async () => {
   )
 })
 
+test('the text search reads is current, and has every note', async () => {
+  const { searchNotesText } = await import('../tools/content-index/build.mjs')
+  const onDisk = readFileSync(join(ROOT, 'public/content/search.json'), 'utf8')
+  assert.ok(onDisk === searchNotesText(), 'public/content/search.json is stale — run `npm run content:index`')
+  const { CONCEPT_TITLES } = await import('../src/concept-titles.ts')
+  const { notes } = JSON.parse(onDisk) as { notes: Record<string, string> }
+  assert.deepEqual(Object.keys(notes), Object.keys(CONCEPT_TITLES))
+  for (const [key, text] of Object.entries(notes)) assert.ok(text.length > 200, `${key} has almost no text`)
+})
+
 test('the content index is served, and is current', async () => {
   // Generated files rot. The floor reads this instead of every concept's
   // markdown, so a stale index means missing wires with nothing to notice it.
