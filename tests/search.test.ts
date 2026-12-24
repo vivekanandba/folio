@@ -121,6 +121,30 @@ test('the phrase in the title, all words in the title, then labels, then the not
   ])
 })
 
+test('a query with a sign is looked up as it stands', async () => {
+  const integrals = query(await shipped(), 'O(n)')
+  assert.deepEqual(integrals.map((d) => d.title), ['Definite integrals and areas — boundary states, slices, and a free shortcut'])
+  assert.match(integrals[0].snippet!, /O\(n\)/i)
+  for (const sign of ['₹', '%', '→']) {
+    const hits = query(await shipped(), sign)
+    assert.ok(hits.length > 0, sign)
+    for (const d of hits) assert.ok(`${d.title} ${d.haystack} ${d.note}`.includes(sign), `${sign}: ${d.title}`)
+  }
+  assert.match((await first('HTTP/2', 1))[0], /API design/, 'and one with whole words puts it first')
+  assert.deepEqual(await first('C++'), [], 'not everything with a c')
+  assert.deepEqual(await first('?!'), [], 'mere punctuation is no query')
+})
+
+test('the small words of a question are not looked for', async () => {
+  assert.deepEqual(await first('what is rag'), await first('rag'))
+  assert.deepEqual(await first('how does kafka work'), await first('kafka work'))
+  assert.deepEqual(await first('what is kafka?'), [BROKERS])
+  assert.match((await first('check what stuck', 1))[0], /check what stuck/, 'a title that has them is still met whole')
+  const doc = (title: string): SearchDoc => ({ type: 'concept', title, subtitle: '', haystack: '', route: { name: 'hub' }, href: title })
+  assert.equal(query([doc('Limit orders'), doc('To the limit')], 'to the limit')[0].title, 'To the limit')
+  assert.ok((await first('what')).length > 0, 'alone, they are all there is')
+})
+
 test('a note matches where a word starts, not inside one', () => {
   const index = [doc('A', '', 'Cheap storage.'), doc('B', '', 'What (RAG) is.'), doc('C', '', 'Use **kwargs freely.')]
   assert.deepEqual(titles(index, 'rag'), ['B'])

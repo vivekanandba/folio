@@ -60,6 +60,8 @@ export function initPalette(): { open: () => Promise<void> } {
   let docs: SearchDoc[] = []
   let results: SearchDoc[] = []
   let active = 0
+  /** The learner chose the active item. The first one is active before that. */
+  let picked = false
 
   const syncActive = () => {
     ;[...list.children].forEach((c, i) => {
@@ -105,6 +107,7 @@ export function initPalette(): { open: () => Promise<void> } {
       li.addEventListener('mousemove', () => {
         if (active !== i) {
           active = i
+          picked = true
           syncActive()
         }
       })
@@ -118,6 +121,7 @@ export function initPalette(): { open: () => Promise<void> } {
   let said = ''
   const announce = () => {
     window.clearTimeout(timer)
+    if (!dialog.open) return // closed while loading: the page has its region back
     timer = window.setTimeout(() => {
       const typed = input.value.trim()
       const n = results.length
@@ -137,13 +141,14 @@ export function initPalette(): { open: () => Promise<void> } {
   const refresh = () => {
     results = search()
     active = 0
+    picked = false
     render()
     announce()
   }
 
-  /** More has loaded: show it, and leave the learner on the item they were on. */
+  /** More has loaded: show it, and leave the learner on the item they went to. */
   const update = () => {
-    const chosen = results[active]
+    const chosen = picked ? results[active] : undefined
     results = search()
     active = 0
     if (chosen) {
@@ -160,6 +165,7 @@ export function initPalette(): { open: () => Promise<void> } {
 
   let pageRegion: HTMLElement | null = null
   const released = () => {
+    if (dialog.open) return // the browser reports a close late: it is open again
     window.clearTimeout(timer)
     if (pageRegion) setLiveRegion(pageRegion)
     pageRegion = null
@@ -181,6 +187,7 @@ export function initPalette(): { open: () => Promise<void> } {
 
   input.addEventListener('input', refresh)
   input.addEventListener('keydown', (e) => {
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) picked = true
     if (e.key === 'ArrowDown') {
       e.preventDefault()
       active = Math.min(active + 1, results.length - 1)

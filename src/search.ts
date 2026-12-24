@@ -152,14 +152,14 @@ function rank(d: SearchDoc, words: string[]): number {
 }
 
 /** The note around the match, to say why a title without the word is listed. */
-function snippet(d: SearchDoc, words: string[]): string {
+function snippet(d: SearchDoc, words: string[], all: string[]): string {
   const note = d.note ?? ''
   const { labels } = foldDoc(d)
   const tokens = [...note.matchAll(TOKEN)]
     .map((m) => ({ at: m.index, end: m.index + m[0].length, word: fold(m[0]).trim() }))
     .filter((t) => t.word)
-  // The phrase, else the first word that only the note has; whole words before begun ones.
-  const wanted = [words, ...words.filter((w) => !labels.includes(` ${w}`)).map((w) => [w])]
+  // The phrase as typed, or without its small words, else the first word that only the note has; whole words before begun ones.
+  const wanted = [all, words, ...words.filter((w) => !labels.includes(` ${w}`)).map((w) => [w])]
   for (const phrase of wanted) {
     const last = phrase.length - 1
     for (const whole of [true, false]) {
@@ -194,18 +194,52 @@ function scattered(word: string, typed: string): boolean {
   return i === typed.length && typed.length >= word.length * 0.75
 }
 
+/** Left out of a question when it has other words: "what is rag" asks about rag. */
+const SMALL = new Set('a an and are be can do does for how i in is it of on or the to what when where which who why with'.split(' '))
+
+/** A sign that is not punctuation between words: O(n), C++, ₹, %, →. Such a query is also looked up as it stands. */
+const SIGN = /[^\p{L}\p{N}\p{M}\s'’‘"“”?.!,;:–—-]/u
+
+/** Where the text stands exactly as typed: 60 in the title, 50 in the labels, 40 in the note, 0 nowhere. */
+function rankAsTyped(d: SearchDoc, typed: string): number {
+  if (d.title.toLowerCase().includes(typed)) return 60
+  if (d.haystack.includes(typed)) return 50
+  return d.note?.toLowerCase().includes(typed) ? NOTE_AS_TYPED : 0
+}
+const NOTE_AS_TYPED = 40
+
 /** `guess`: try scattered letters when nothing matches. Not while the notes, which may match, are on their way. */
 export function query(index: SearchDoc[], q: string, guess = true): SearchDoc[] {
-  if (!q.trim()) return index.slice(0, 20)
-  const words = fold(q).split(' ').filter(Boolean)
-  if (!words.length) return []
-  const hits = index
-    .map((d) => ({ d, score: rank(d, words) }))
-    .filter((x) => x.score > 0)
+  const typed = q.trim().toLowerCase()
+  if (!typed) return index.slice(0, 20)
+  const all = fold(q).split(' ').filter(Boolean)
+  const key = all.filter((w) => !SMALL.has(w))
+  const words = key.length ? key : all
+  // Everything typed is a little better than the same without the small words.
+  const score = (d: SearchDoc): number => {
+    const full = rank(d, all)
+    return full ? Math.max(full + 0.5, rank(d, words)) : rank(d, words)
+  }
+  let found: { d: SearchDoc; score: number }[] = []
+  const signed = SIGN.test(typed)
+  if (signed) found = index.map((d) => ({ d, score: rankAsTyped(d, typed) })).filter((x) => x.score > 0)
+  // What is left of "O(n)" or "C++" without its signs is single letters, which
+  // begin a word in every entry.
+  if (words.length && !(signed && words.some((w) => w.length === 1))) {
+    const exact = new Set(found.map((x) => x.d))
+    found.push(...index.filter((d) => !exact.has(d)).map((d) => ({ d, score: score(d) })).filter((x) => x.score > 0))
+  }
+  const hits = found
     .sort((a, b) => b.score - a.score)
     .slice(0, 20)
-    .map(({ d, score }) => (score > NOTE_HIT && score < 20 ? { ...d, snippet: snippet(d, words) } : d))
-  if (hits.length || !guess) return hits
+    .map(({ d, score }) => {
+      if (score === NOTE_AS_TYPED) {
+        const at = d.note!.toLowerCase().indexOf(typed)
+        return { ...d, snippet: around(d.note!, at, at + typed.length) }
+      }
+      return score > NOTE_HIT && score < 20 ? { ...d, snippet: snippet(d, words, all) } : d
+    })
+  if (hits.length || !guess || !words.length || signed) return hits
   return index.filter((d) => {
     const title = foldDoc(d).title.split(' ')
     return words.every((w) => title.some((t) => t.startsWith(w) || scattered(t, w)))
