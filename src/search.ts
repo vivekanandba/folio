@@ -8,10 +8,14 @@ export interface SearchDoc {
   type: 'pack' | 'concept' | 'session'
   title: string
   subtitle: string
-  /** Tags, ids and the hall's name, in lower case. */
+  /** Tags, ids, the kind and the hall's name. */
   haystack: string
-  /** A concept's note as plain text, when it could be loaded. */
+  /** Where a concept's text is in the notes' file. */
+  noteKey?: string
+  /** A concept's note as plain text, once it has arrived. */
   note?: string
+  /** The words of the note around the match, on a result found by its note. */
+  snippet?: string
   route: Route
   href: string
 }
@@ -28,35 +32,20 @@ export function buildIndex(): Promise<SearchDoc[]> {
     // no message and no way back short of a reload. Dropping the handle lets
     // the next open try again, which is what a reader of "build (once)"
     // would reasonably assume it already did.
-    //
-    // An index without the notes' text answers this time, and is not kept
-    // either: the next open asks for the text again. Everything else in it
-    // comes from the content cache, so that costs one request.
-    indexPromise = build().then(
-      ({ docs, complete }) => {
-        if (!complete) indexPromise = null
-        return docs
-      },
-      (err: unknown) => {
-        indexPromise = null
-        throw err
-      },
-    )
+    indexPromise = build().catch((err: unknown) => {
+      indexPromise = null
+      throw err
+    })
   }
   return indexPromise
 }
 
-async function build(): Promise<{ docs: SearchDoc[]; complete: boolean }> {
+async function build(): Promise<SearchDoc[]> {
   const docs: SearchDoc[] = []
-  // Asked for first, so it downloads beside the rest. Without it, search
-  // still finds titles, tags and ids.
-  const notesRequest = loadSearchNotes().catch(() => null)
   const catalog = await loadCatalog()
   const packs = await Promise.all(
     catalog.packs.map(async (ref) => ({ ref, meta: await loadPackMeta(ref.path) })),
   )
-
-  const notes = await notesRequest
 
   for (const { ref, meta } of packs) {
     const packRoute: Route = { name: 'pack', packId: meta.id }
@@ -78,7 +67,7 @@ async function build(): Promise<{ docs: SearchDoc[]; complete: boolean }> {
         subtitle: meta.title,
         // The id's words too: they are often the shorter name for the thing.
         haystack: `${title} ${prettyId(cid)} ${cid} ${meta.title}`.toLowerCase(),
-        note: notes?.notes[`${meta.id}::${cid}`],
+        noteKey: `${meta.id}::${cid}`,
         route: r,
         href: href(r),
       })
@@ -100,62 +89,125 @@ async function build(): Promise<{ docs: SearchDoc[]; complete: boolean }> {
       })
     }
   }
-  return { docs, complete: notes !== null }
+  return docs
 }
 
-function subseq(hay: string, needle: string): boolean {
-  let i = 0
-  for (const ch of hay) {
-    if (ch === needle[i]) i += 1
-    if (i === needle.length) return true
+/** The same entries with the text of the notes. Rejects when it cannot be loaded; the next call asks again. */
+export async function withNotes(docs: SearchDoc[]): Promise<SearchDoc[]> {
+  const { notes } = await loadSearchNotes()
+  return docs.map((d) => (d.noteKey === undefined ? d : { ...d, note: notes[d.noteKey] }))
+}
+
+/* ------------------------------------------------------------ matching --- */
+
+const WORD = '\\p{L}\\p{N}\\p{M}'
+const NOT_WORDS = new RegExp(`[^${WORD}]+`, 'gu')
+const TOKEN = new RegExp(`[${WORD}'’‘]+`, 'gu')
+
+/**
+ * Words with one space around each, so " rag" is a word's start and " rag " a
+ * whole word. All punctuation is a space, so "fine-tuning" is "fine tuning".
+ * Apostrophes go without one: "doesn't", "doesn’t" and "doesnt" are the same.
+ */
+function fold(text: string): string {
+  return ` ${text.toLowerCase().replace(/['’‘]/g, '').replace(NOT_WORDS, ' ').trim()} `
+}
+
+interface Folded { title: string; labels: string; all: string }
+const folded = new WeakMap<SearchDoc, Folded>()
+
+function foldDoc(d: SearchDoc): Folded {
+  let f = folded.get(d)
+  if (!f) {
+    const title = fold(d.title)
+    const labels = title + fold(d.haystack)
+    f = { title, labels, all: labels + fold(d.note ?? '') }
+    folded.set(d, f)
   }
-  return false
+  return f
 }
 
-/** Where `term` starts a word in a note. "rag" is not in "storage"; "txt" is in "robots.txt". */
-function wordStart(term: string): RegExp {
-  const literal = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(/^[\p{L}\p{N}]/u.test(term) ? `(^|[^\\p{L}\\p{N}])${literal}` : `()${literal}`, 'iu')
+/** How well the words match one text: the phrase, then whole words, then words begun. 0 is no match. */
+function fit(text: string, words: string[]): number {
+  const phrase = ` ${words.join(' ')}`
+  if (text.includes(`${phrase} `)) return 4
+  if (text.includes(phrase)) return 3
+  if (words.every((w) => text.includes(` ${w} `))) return 2
+  return words.every((w) => text.includes(` ${w}`)) ? 1 : 0
 }
 
-/** Title first, then tags and ids, then the note's text. */
-function rank(d: SearchDoc, term: string, inNote: RegExp): number {
-  const t = d.title.toLowerCase()
-  if (t.startsWith(term)) return 100
-  if (t.includes(term)) return 60
-  if (d.haystack.includes(term)) return 30
-  return d.note && inNote.test(d.note) ? 10 : 0
+const NOTE_HIT = 10
+
+/** Every word typed must start a word of the entry: of its title first, then its labels, then its note. */
+function rank(d: SearchDoc, words: string[]): number {
+  const { title, labels, all } = foldDoc(d)
+  const inTitle = fit(title, words)
+  if (inTitle) return 30 + inTitle * 2 + (title.startsWith(` ${words.join(' ')}`) ? 1 : 0)
+  const inLabels = fit(labels, words)
+  if (inLabels) return 20 + inLabels
+  const anywhere = fit(all, words)
+  if (anywhere) return NOTE_HIT + anywhere
+  // "llm" in "vLLM": worth listing, after everything that starts with it.
+  return words.every((w) => title.includes(w)) ? 1 : 0
 }
 
-/** A few words around the match, to say why a title without the word is listed. */
-function snippet(note: string, inNote: RegExp): string {
-  const m = inNote.exec(note)
-  if (!m) return ''
-  const at = m.index + m[1].length
-  const gap = note.indexOf(' ', at - 14) // whole words only, two or so before the match
+/** The note around the match, to say why a title without the word is listed. */
+function snippet(d: SearchDoc, words: string[]): string {
+  const note = d.note ?? ''
+  const { labels } = foldDoc(d)
+  const tokens = [...note.matchAll(TOKEN)]
+    .map((m) => ({ at: m.index, end: m.index + m[0].length, word: fold(m[0]).trim() }))
+    .filter((t) => t.word)
+  // The phrase, else the first word that only the note has; whole words before begun ones.
+  const wanted = [words, ...words.filter((w) => !labels.includes(` ${w}`)).map((w) => [w])]
+  for (const phrase of wanted) {
+    const last = phrase.length - 1
+    for (const whole of [true, false]) {
+      const i = tokens.findIndex((_t, from) => phrase.every((w, k) => {
+        const word = tokens[from + k]?.word ?? ''
+        return whole || k < last ? word === w : word.startsWith(w)
+      }))
+      if (i >= 0) return around(note, tokens[i].at, tokens[i + last].end)
+    }
+  }
+  return ''
+}
+
+/** Whole words of `note`, from about two before the match. */
+function around(note: string, at: number, matchEnd: number): string {
+  const gap = note.indexOf(' ', at - 14)
   const start = at <= 14 ? 0 : gap < 0 || gap > at ? at : gap + 1
-  const end = start + 40 >= note.length ? note.length : Math.max(m.index + m[0].length, note.lastIndexOf(' ', start + 40))
+  const end = start + 56 >= note.length ? note.length : Math.max(matchEnd, note.lastIndexOf(' ', start + 56))
   return `${start > 0 ? '…' : ''}${note.slice(start, end)}${end < note.length ? '…' : ''}`
 }
 
-/** "mtrx" finds "matrix": each word typed has its letters, in order, in one word of the title. */
-function scattered(title: string, term: string): boolean {
-  const words = title.toLowerCase().split(/\s+/)
-  return term.split(/\s+/).every((t) => words.some((w) => subseq(w, t)))
+/**
+ * A word typed without its vowels ("mtrx" for "matrix"), or with up to a
+ * quarter of its letters missed ("matix"). The first letter must be right, and
+ * fewer than four letters fit too many words.
+ */
+function scattered(word: string, typed: string): boolean {
+  if (typed.length < 4 || typed[0] !== word[0]) return false
+  if ((word[0] + word.slice(1).replace(/[aeiou]/g, '')).startsWith(typed)) return true
+  let i = 0
+  for (const ch of word) if (ch === typed[i]) i += 1
+  return i === typed.length && typed.length >= word.length * 0.75
 }
 
-export function query(index: SearchDoc[], q: string): SearchDoc[] {
-  const term = q.trim().toLowerCase()
-  if (!term) return index.slice(0, 20)
-  const inNote = wordStart(term)
+/** `guess`: try scattered letters when nothing matches. Not while the notes, which may match, are on their way. */
+export function query(index: SearchDoc[], q: string, guess = true): SearchDoc[] {
+  if (!q.trim()) return index.slice(0, 20)
+  const words = fold(q).split(' ').filter(Boolean)
+  if (!words.length) return []
   const hits = index
-    .map((d) => ({ d, score: rank(d, term, inNote) }))
+    .map((d) => ({ d, score: rank(d, words) }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 20)
-    .map(({ d, score }) => (score === 10 && d.note ? { ...d, subtitle: snippet(d.note, inNote) } : d))
-  if (hits.length) return hits
-  // Scattered letters are a guess, so they are tried last, on titles only and
-  // inside one word: a whole sentence has nearly any few letters in order.
-  return index.filter((d) => scattered(d.title, term)).slice(0, 20)
+    .map(({ d, score }) => (score > NOTE_HIT && score < 20 ? { ...d, snippet: snippet(d, words) } : d))
+  if (hits.length || !guess) return hits
+  return index.filter((d) => {
+    const title = foldDoc(d).title.split(' ')
+    return words.every((w) => title.some((t) => t.startsWith(w) || scattered(t, w)))
+  }).slice(0, 20)
 }

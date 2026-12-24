@@ -13,11 +13,14 @@ installModuleHooks()
 const { document } = installDomStub()
 
 const PUBLIC = new URL('../public/', import.meta.url).pathname
-let notes: Promise<void> = Promise.reject(new Error('offline'))
-notes.catch(() => {})
+let answer: () => Promise<unknown> = async () => { throw new Error('offline') }
 globalThis.fetch = (async (input: string | URL) => {
-  if (String(input).endsWith('content/search.json')) await notes
-  const body = readFileSync(join(PUBLIC, String(input)), 'utf8')
+  const file = String(input)
+  if (file.endsWith('content/search.json')) {
+    const data = await answer()
+    return { ok: true, status: 200, json: async () => data } as Response
+  }
+  const body = readFileSync(join(PUBLIC, file), 'utf8')
   return { ok: true, status: 200, json: async () => JSON.parse(body), text: async () => body } as Response
 }) as typeof fetch
 
@@ -43,24 +46,37 @@ test('without the notes, search finds titles; the next open finds the notes', as
   }
   const found = () => list.querySelectorAll('.cmdk-title').map((t) => t.textContent)
 
+  const NO_NOTES = 'No matches in titles. The notes could not be loaded.'
+  const close = () => dialog.dispatchEvent({ type: 'click', target: dialog })
+
   await palette.open()
   type('message brokers')
   assert.ok(found()[0]?.startsWith('Message brokers'), 'titles are still searched')
   type('kafka')
-  assert.equal(list.textContent, 'No matches')
-  type('message brokers')
-  dialog.dispatchEvent({ type: 'click', target: dialog })
+  assert.equal(list.textContent, NO_NOTES)
+  close()
+
+  // JSON, but not the notes: no error, and not remembered either.
+  for (const wrong of [null, {}, [], { notes: null }, { notes: 'text' }, { notes: { 'a::b': 1 } }]) {
+    answer = async () => wrong
+    await palette.open()
+    type('kafka')
+    assert.equal(list.textContent, NO_NOTES, JSON.stringify(wrong))
+    type('message brokers')
+    assert.ok(found()[0]?.startsWith('Message brokers'), JSON.stringify(wrong))
+    close()
+  }
 
   let arrive = () => {}
-  notes = new Promise<void>((resolve) => { arrive = resolve })
+  const gate = new Promise<void>((resolve) => { arrive = resolve })
+  answer = async () => {
+    await gate
+    return JSON.parse(readFileSync(join(PUBLIC, 'content/search.json'), 'utf8'))
+  }
   const again = palette.open()
-  assert.equal(list.textContent, 'Loading…')
-  const where = location.hash
-  input.dispatchEvent({ type: 'keydown', key: 'Enter', preventDefault: () => {}, target: input })
-  assert.equal(location.hash, where, 'Enter does not open a result of the last search')
-  assert.equal(dialog.open, true)
   type('kafka')
+  assert.equal(list.textContent, 'Loading…', 'the text is asked for again')
   arrive()
   await again
-  assert.ok(found()[0]?.startsWith('Message brokers'), 'the text was asked for again')
+  assert.ok(found()[0]?.startsWith('Message brokers'))
 })

@@ -76,7 +76,16 @@ export function loadContentIndex(): Promise<ContentIndex> {
 export function loadSearchNotes(): Promise<SearchNotes> {
   return cachedFetch(
     contentUrl('content/search.json'),
-    asJson<SearchNotes>,
+    // Checked here, so that a file of the wrong shape counts as a failed
+    // download: cachedFetch forgets it, and the next opening asks again.
+    async (r) => {
+      const data = (await r.json()) as SearchNotes | null
+      const notes = data?.notes
+      if (!notes || typeof notes !== 'object' || !Object.values(notes).every((t) => typeof t === 'string')) {
+        throw new Error('The text of the notes is not in the expected shape')
+      }
+      return data
+    },
     'Failed to load the text of the notes',
   )
 }
