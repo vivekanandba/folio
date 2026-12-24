@@ -254,7 +254,7 @@ type StreakStore = Partial<Pick<ProgressStoreV2, 'daily' | 'attempts' | 'bridged
  */
 export function bridgedDayOf(store: StreakStore): string {
   if (typeof store.bridgedDay === 'string') return store.bridgedDay
-  const last = (store.attempts ?? []).reduce((at, a) => (typeof a?.at === 'string' && a.at > at ? a.at : at), '')
+  const last = (store.attempts ?? []).reduce((at, a) => (dayOf(a?.at ?? '') && a.at > at ? a.at : at), '')
   const counted = last.slice(0, 10) // the UTC day, as the counts had it
   const day = dayOf(last)
   return day > counted ? day : ''

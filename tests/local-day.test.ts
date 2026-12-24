@@ -173,6 +173,22 @@ test('days counted after the change mean the same wherever they are read', async
   await at(LA, '2027-01-07T06:00:00.000Z', () => assert.equal(streak(), 4, 'a flight west does not end it'))
 })
 
+test('the last study before the change is the latest, wherever it stands in the log', async () => {
+  const s = before(daysOf('2026-12-19', 5, '20:30'))
+  put({ ...s, attempts: [s.attempts[4], ...s.attempts.slice(0, 4), attempt('zzz'), null] })
+  await at(INDIA, '2026-12-24T20:00:00.000Z', () => assert.equal(streak(), 5))
+})
+
+test('a streak across the change shows on the pages, and earns its plaque', async () => {
+  put(before(daysOf('2026-12-18', 6, '20:30'))) // six nights, the last on the 24th
+  await at(INDIA, '2026-12-24T20:30:00.000Z', async () => {
+    const earned = progress.recordConceptReview(HALL, C, 0.5)
+    assert.ok(earned.some((m) => m.id === 'streak-7'))
+    assert.match((await page(renderToday)).querySelector('.today-week')!.textContent, /7 days running/)
+    assert.match((await page(renderReport)).textContent, /7day streak/)
+  })
+})
+
 test('a streak across the change outlives the attempt log', async () => {
   put(before(daysOf('2026-12-14', 10, '20:30'))) // ten nights, the last on the 24th
   await at(INDIA, '2026-12-24T09:00:00.000Z', () => assert.equal(streak(), 10))

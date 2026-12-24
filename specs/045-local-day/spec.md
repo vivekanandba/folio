@@ -20,7 +20,11 @@ was not due yet. West of Greenwich the evening already counted as tomorrow.
 4. A streak does not shrink at the change, wherever the learner is and whatever
    the hour they study at, and it does not grow: a day that was missed still
    ends it.
+   One exception, once, west of Greenwich: the last evening before the change
+   stands under the next day, so that day counts even if it is then missed.
 5. A learner who travels keeps their dates; the day is the one on the device.
+   A flight east over a whole calendar date can end a streak, because no study
+   fell on that date where the learner was.
 
 ## Not in scope
 
