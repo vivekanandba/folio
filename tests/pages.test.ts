@@ -500,14 +500,14 @@ test('a finished walkthrough links to the full note, one link for each concept',
     await new Promise((r) => setTimeout(r, 40))
     return el
   }
-  const notes = (el: N) => el.querySelector('.result-card')!.querySelectorAll('.full-notes a').map((a) => [a.textContent, a.getAttribute('href')])
+  const notes = (el: N) => el.querySelector('.result-card')!.querySelector('.full-notes')!.querySelectorAll('a').map((a) => [a.textContent, a.getAttribute('href')])
 
   const one = await finish('math-xii-2026', 'relations-explainer')
   assert.deepEqual(notes(one), [
     ['Read the full note: Relations & functions — the structure that makes a system reversible', '#/pack/math-xii-2026/concept/relations-functions'],
   ])
   assert.deepEqual(one.querySelector('.saved-ways')!.querySelectorAll('.primary').length, 1, 'Next stays the main action')
-  assert.equal(one.querySelectorAll('.full-notes .primary').length, 0)
+  assert.equal(one.querySelector('.full-notes')!.querySelectorAll('.primary').length, 0)
   assert.doesNotMatch(one.textContent, /Now practise it/)
 
   const two = await finish('finance-mfi-2026-09', 'weighting-explainer')
@@ -520,7 +520,7 @@ test('a finished walkthrough links to the full note, one link for each concept',
   // Any other kind is an exercise, not a telling: its result is left alone.
   const quiz = root() as unknown as N
   await pages.session.renderSession(quiz as never, 'math-xii-2026', 'math-xii-quiz')
-  for (let i = 0; i < 60 && !quiz.querySelector('.saved-note'); i++) (quiz.querySelectorAll('.stage .primary').at(-1) ?? quiz.querySelectorAll('.choice-btn')[0]).click()
+  for (let i = 0; i < 60 && !quiz.querySelector('.saved-note'); i++) (quiz.querySelectorAll('.primary').at(-1) ?? quiz.querySelectorAll('.choice-btn')[0]).click()
   assert.ok(quiz.querySelector('.saved-note'))
   assert.equal(quiz.querySelector('.full-notes'), null)
   storage.clear()
