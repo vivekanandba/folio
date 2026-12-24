@@ -26,7 +26,6 @@ function mountExplainer(
           el('div', { class: 'result-card pop-in' }, [
             el('h2', {}, ['Recap']),
             recap,
-            el('p', { class: 'muted small' }, ['Now practise it — the linked sessions are on the concept page.']),
           ]),
         ]),
       )

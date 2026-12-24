@@ -10,6 +10,7 @@ import type { Hall, Milestone } from '../milestones'
 import { href } from '../router'
 import { kindBlurb, kindIcon, kindLabel, mountSession } from '../sessions'
 import { normalize, PASS_MARK } from '../srs'
+import { conceptTitle } from '../titles'
 import { resolvePackPath } from './pack'
 
 export async function renderSession(
@@ -120,6 +121,17 @@ export async function renderSession(
       : replay ? 'Exhibit revisited'
       : 'Exhibit finished'
     if (stageEl) ceremony(stageEl, { perfect, label })
+    // A walkthrough is the short telling. The note it comes from is one link
+    // away, under the recap; "Next" below stays the main action.
+    if (session.kind === 'explainer') {
+      shell.querySelector('.result-card')?.append(
+        el('ul', { class: 'full-notes' }, (session.conceptIds ?? []).map((conceptId) =>
+          el('li', {}, [
+            el('a', { href: href({ name: 'concept', packId, conceptId }) }, [`Read the full note: ${conceptTitle(packId, conceptId)}`]),
+          ]),
+        )),
+      )
+    }
     // What was earned without hall knowledge is shown NOW. saveSessionResult
     // has already recorded it, so deferring it behind a network round-trip
     // risked spending a plaque the learner never saw — detect() never offers a

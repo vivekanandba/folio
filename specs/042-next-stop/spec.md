@@ -20,6 +20,8 @@ costs a detour through the hall page to find the next one.
    comes first and is the main action, with "Next" and "Back to the hall" as
    quieter links. The stop counts as played all the same. A first attempt that is
    not perfect is stamped "Exhibit finished"; "revisited" is for replays.
+   A finished walkthrough also links to the full note of each of its concepts,
+   under the recap. "Next" stays the main action.
 4. When every stop is played there is only "Back to the hall". The same holds
    if the rest of the hall cannot be read, offline for example.
 
@@ -35,6 +37,8 @@ The Today page and how a hall's route is ordered.
       *(gate: tests/next-stop.test.ts)*
 - [x] The next session's heading is in view after the click, and Back returns
       to the place a page was left at *(gate: npm run e2e)*
+- [x] One link to the note per concept after a walkthrough, none after an
+      exercise *(gate: tests/pages.test.ts)*
 - [x] Another go below 60%, not at 60%, and not after a walkthrough; it starts at
       the top with the focus on the page *(gate: tests/session-result.test.ts;
       the scroll by npm run e2e)*

@@ -488,3 +488,40 @@ test('a walkthrough clicked to its end is done, and is no flawless run', async (
   assert.doesNotMatch(stop.textContent, /0\/0/)
   storage.clear()
 })
+
+test('a finished walkthrough links to the full note, one link for each concept', async () => {
+  const storage = globalThis.localStorage as unknown as Storage
+  type N = { textContent: string; click: () => void; getAttribute: (a: string) => string | null; querySelector: (s: string) => N | null; querySelectorAll: (s: string) => N[] }
+  const finish = async (hall: string, id: string): Promise<N> => {
+    storage.clear()
+    const el = root() as unknown as N
+    await pages.session.renderSession(el as never, hall, id)
+    for (let i = 0; i < 30 && !el.querySelector('.saved-note'); i++) el.querySelectorAll('.primary').at(-1)!.click()
+    await new Promise((r) => setTimeout(r, 40))
+    return el
+  }
+  const notes = (el: N) => el.querySelector('.result-card')!.querySelectorAll('.full-notes a').map((a) => [a.textContent, a.getAttribute('href')])
+
+  const one = await finish('math-xii-2026', 'relations-explainer')
+  assert.deepEqual(notes(one), [
+    ['Read the full note: Relations & functions — the structure that makes a system reversible', '#/pack/math-xii-2026/concept/relations-functions'],
+  ])
+  assert.deepEqual(one.querySelector('.saved-ways')!.querySelectorAll('.primary').length, 1, 'Next stays the main action')
+  assert.equal(one.querySelectorAll('.full-notes .primary').length, 0)
+  assert.doesNotMatch(one.textContent, /Now practise it/)
+
+  const two = await finish('finance-mfi-2026-09', 'weighting-explainer')
+  assert.deepEqual(notes(two).map(([, to]) => to), [
+    '#/pack/finance-mfi-2026-09/concept/portfolio-checkups',
+    '#/pack/finance-mfi-2026-09/concept/market-cycles-2026',
+  ])
+  assert.equal(new Set(notes(two).map(([text]) => text)).size, 2, 'each names its own note')
+
+  // Any other kind is an exercise, not a telling: its result is left alone.
+  const quiz = root() as unknown as N
+  await pages.session.renderSession(quiz as never, 'math-xii-2026', 'math-xii-quiz')
+  for (let i = 0; i < 60 && !quiz.querySelector('.saved-note'); i++) (quiz.querySelectorAll('.stage .primary').at(-1) ?? quiz.querySelectorAll('.choice-btn')[0]).click()
+  assert.ok(quiz.querySelector('.saved-note'))
+  assert.equal(quiz.querySelector('.full-notes'), null)
+  storage.clear()
+})
