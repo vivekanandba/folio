@@ -63,7 +63,7 @@
         "Backups for databases"
       ],
       "answerIndex": 1,
-      "explanation": "The gateway does what every request needs: identity, limits, routing, monitoring. Business rules belong in the services.",
+      "explanation": "The gateway does what every request needs: identity, limits, routing, monitoring. Business rules, and the data with its locks and backups, belong behind it.",
       "conceptIds": [
         "edge-gateway-cdn"
       ]
