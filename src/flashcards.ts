@@ -195,16 +195,30 @@ export function cardsFromNotes(md: string, packId: string, conceptId: string): F
   return cards
 }
 
-/** Every quiz question becomes a card: prompt → correct answer + explanation. */
-export function cardsFromQuiz(session: QuizSession, packId: string, conceptId: string): Flashcard[] {
-  return session.questions.map((q, i) => ({
-    id: `${session.id}::q${i}`,
-    packId,
-    conceptId,
-    front: q.prompt,
-    back: clip(stripInline(`${q.choices[q.answerIndex]} — ${stripFences(q.explanation)}`)),
-    origin: 'quiz' as const,
-  }))
+/**
+ * A quiz question becomes a card (prompt → correct answer + explanation) for
+ * each concept it tests, once every one of them is learned: recall never asks
+ * about something the learner has not met (specs/043). A question that does not
+ * say what it tests may be about anything in its quiz, so it waits for all of it.
+ */
+export function cardsFromQuiz(
+  session: QuizSession,
+  packId: string,
+  conceptId: string,
+  learned: (conceptId: string) => boolean,
+): Flashcard[] {
+  return session.questions.flatMap((q, i) => {
+    const about = q.conceptIds?.length ? q.conceptIds : session.conceptIds
+    if (!about.includes(conceptId) || !about.every(learned)) return []
+    return {
+      id: `${session.id}::q${i}`,
+      packId,
+      conceptId,
+      front: q.prompt,
+      back: clip(stripInline(`${q.choices[q.answerIndex]} — ${stripFences(q.explanation)}`)),
+      origin: 'quiz' as const,
+    }
+  })
 }
 
 /** Assemble every derivable card for one concept. Ephemeral — grades roll up to the concept. */
@@ -213,6 +227,7 @@ export async function deriveFlashcards(
   packId: string,
   conceptId: string,
   sessionFiles: string[],
+  learned: (conceptId: string) => boolean,
 ): Promise<Flashcard[]> {
   const cards: Flashcard[] = []
   try {
@@ -224,9 +239,7 @@ export async function deriveFlashcards(
     sessionFiles.map((f) => loadSession(packPath, f).catch(() => null)),
   )
   for (const s of sessions) {
-    if (s && s.kind === 'quiz' && s.conceptIds.includes(conceptId)) {
-      cards.push(...cardsFromQuiz(s, packId, conceptId))
-    }
+    if (s?.kind === 'quiz') cards.push(...cardsFromQuiz(s, packId, conceptId, learned))
   }
   return cards
 }

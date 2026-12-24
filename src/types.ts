@@ -49,6 +49,8 @@ export interface QuizQuestion {
   choices: string[]
   answerIndex: number
   explanation: string
+  /** What this question tests: some of the quiz's own conceptIds. Without it, all of them. */
+  conceptIds?: string[]
 }
 
 export interface QuizSession {

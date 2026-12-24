@@ -56,7 +56,7 @@ export const SESSION_SCHEMAS: Record<string, JsonSchema> = {
     {
       questions: {
         type: 'array',
-        items: obj({ prompt: str, choices: strArr, answerIndex: { type: 'integer' }, explanation: str }, ['prompt', 'choices', 'answerIndex', 'explanation']),
+        items: obj({ prompt: str, choices: strArr, answerIndex: { type: 'integer' }, explanation: str, conceptIds: strArr }, ['prompt', 'choices', 'answerIndex', 'explanation', 'conceptIds']),
       },
     },
     ['questions'],

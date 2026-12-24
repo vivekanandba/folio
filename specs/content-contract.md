@@ -17,6 +17,10 @@
   next to each kind (answer indices in range, buckets exist, decision graphs
   reachable with ≥1 ending, estimates inside their sliders, lab goals typed,
   blueprint rules referencing declared parts…).
+- A quiz question may carry `conceptIds`: the concepts it tests, each one of the
+  quiz's own. An unknown or repeated id, or an empty list, is an error. Without
+  the field the question counts as testing all the quiz's concepts, and recall
+  waits for all of them (specs/043). *(linter; tests/recall-cards.test.ts)*
 - Narrative fields (intro/debrief/briefing/explanations) are markdown and
   may embed ```viz fences — every fence must parse and reference known
   widget types / computes / sim models. *(linter)*

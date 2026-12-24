@@ -225,6 +225,14 @@ function lintSession(file: string, s: Json, conceptSet: Set<string>): LintIssue[
         if (!Array.isArray(q.choices) || q.choices.length < 2) err(`questions[${i}].choices needs ≥2`)
         else inRange(q.answerIndex, q.choices.length, `questions[${i}].answerIndex`)
         checkRichField(q.explanation, `questions[${i}].explanation`, err)
+        // Optional: which of the quiz's concepts this question tests (specs/043).
+        if (q.conceptIds === undefined) return
+        const label = `questions[${i}].conceptIds`
+        if (!Array.isArray(q.conceptIds) || !q.conceptIds.length) { err(`${label} must name at least one concept`); return }
+        q.conceptIds.forEach((cid: Json, at: number) => {
+          if (!Array.isArray(s.conceptIds) || !s.conceptIds.includes(cid)) err(`${label}: "${cid}" is not one of the quiz's own conceptIds`)
+          if (q.conceptIds.indexOf(cid) !== at) err(`${label}: "${cid}" is listed twice`)
+        })
       })
       break
     case 'classify': {
