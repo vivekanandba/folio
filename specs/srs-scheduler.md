@@ -41,6 +41,9 @@
    cap 20, **pack-interleaved** round-robin. **A concept that was never learned
    is never in it.** *(srs.test)* Every page that calls a concept due asks the
    same `isDue`. *(learn.test, one store and five pages)*
+   A quiz question is a recall card only when every concept it tests is
+   learned; what it tests is its own `conceptIds`, or without them all of its
+   quiz's. *(recall-cards.test)*
 7. Streaks count consecutive review days and forgive "haven't reviewed *yet*
    today". *(srs.test)*
 

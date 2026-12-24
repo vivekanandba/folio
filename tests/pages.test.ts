@@ -415,8 +415,8 @@ test('flashcards are derived from a quiz', () => {
       'utf8',
     ),
   )
-  const cards = flashcards.cardsFromQuiz(quiz, 'math-xii-2026', 'determinants')
-  assert.equal(cards.length, quiz.questions.length, 'one card per question')
+  const cards = quiz.conceptIds.flatMap((id: string) => flashcards.cardsFromQuiz(quiz, 'math-xii-2026', id, () => true))
+  assert.equal(new Set(cards.map((c: { id: string }) => c.id)).size, quiz.questions.length, 'every question is a card once all is learned')
 })
 
 test('an empty report draws its outline from real values, and invents nothing (specs/016)', async () => {

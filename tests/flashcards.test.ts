@@ -120,7 +120,7 @@ test('no card in the museum shows markup or runs on past the limit', () => {
     for (const file of readdirSync(new URL(`${pack}/sessions/`, PACKS))) {
       const s = JSON.parse(readFileSync(new URL(`${pack}/sessions/${file}`, PACKS), 'utf8'))
       if (s.kind !== 'quiz') continue
-      for (const c of cardsFromQuiz(s, pack, 'x')) {
+      for (const c of cardsFromQuiz(s, pack, s.conceptIds[0], () => true)) {
         assert.doesNotMatch(c.back, /\*\*|\]\(|\u001f/, `${pack}/${c.id}: ${c.back}`)
         assert.ok(c.back.length <= 280)
       }

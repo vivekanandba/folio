@@ -7,12 +7,12 @@ import { deriveFlashcards } from '../flashcards'
 import { acquisitionCard, ceremony, countUp } from '../fx'
 import { mountDrill } from '../gauntlet/drill'
 import { dailyDrill } from '../gauntlet/generators'
-import { awardMilestones, loadProgress, recordConceptReview } from '../progress'
+import { awardMilestones, getConceptState, loadProgress, recordConceptReview } from '../progress'
 import { href } from '../router'
 import { mountFlashcards } from '../sessions/flashcard'
 import { learnOffer } from '../learn'
 import { mountSim } from '../sim/engine'
-import { buildToday, today, type ConceptRef } from '../srs'
+import { buildToday, isLearned, today, type ConceptRef } from '../srs'
 import { conceptTitle } from '../titles'
 
 function header(): HTMLElement {
@@ -177,6 +177,7 @@ export async function renderReview(root: HTMLElement): Promise<void> {
         item.ref.packId,
         item.ref.conceptId,
         info.sessionFiles,
+        (id) => isLearned(getConceptState(item.ref.packId, id)),
       )
       // Today's generated drill for this concept (null → flashcards only).
       const drill = dailyDrill(item.ref.packId, item.ref.conceptId, today())
