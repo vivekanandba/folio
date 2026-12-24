@@ -5,6 +5,12 @@ const EASE_START = 2.5
 const EASE_FLOOR = 1.3
 const EMA_ALPHA = 0.4 // recency bias for mastery
 const MAX_QUEUE = 20
+/**
+ * Ten years. Each pass nearly triples the interval, so without a limit the 14th
+ * in a row set a date no calendar here can write (and the concept came up as due
+ * every day), and the 16th threw while saving, losing the result.
+ */
+const MAX_INTERVAL = 3650
 
 /** Audit is self-report, so it's a weaker mastery signal than correctness-based kinds.
  *  Exported so tests can assert parity with the linter's KNOWN_KINDS (the
@@ -117,7 +123,7 @@ export function schedule(
   let { ease, intervalDays, reps, lapses } = s
 
   if (q >= 3) {
-    intervalDays = reps === 0 ? 1 : reps === 1 ? 6 : Math.round(intervalDays * ease)
+    intervalDays = reps === 0 ? 1 : reps === 1 ? 6 : Math.min(MAX_INTERVAL, Math.round(intervalDays * ease))
     reps += 1
   } else {
     reps = 0

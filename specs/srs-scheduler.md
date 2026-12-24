@@ -5,7 +5,7 @@
 
 ## Scheduler (SM-2 + mastery EMA)
 
-1. Interval ladder on success: 1 day → 6 days → `round(interval × ease)`;
+1. Interval ladder on success: 1 day → 6 days → `round(interval × ease)`, never more than ten years;
    failure resets reps, sets interval 1, counts a lapse. *(srs.test)*
 2. Ease never falls below 1.3; mastery is a kind-weighted EMA clamped to
    [0, 1]. *(srs.test)*
