@@ -137,3 +137,16 @@ test('computeStreak: consecutive days, forgiving about today', () => {
   assert.equal(computeStreak({ [addDays(t, -1)]: 2, [addDays(t, -2)]: 1 }), 2, 'yesterday still counts')
   assert.equal(computeStreak({ [t]: 1, [addDays(t, -1)]: 1, [addDays(t, -3)]: 1 }), 2, 'gap breaks the streak')
 })
+
+test('passing again and again never sets a date that cannot be written', () => {
+  let s = freshState('p', 'c')
+  for (let i = 0; i < 60; i++) {
+    s = schedule(s, 1)
+    assert.match(s.due!, /^\d{4}-\d{2}-\d{2}$/, `pass ${i + 1}: ${s.due}`)
+    assert.ok(!isDue(s), `pass ${i + 1}: not due at once`)
+  }
+  assert.equal(s.intervalDays, 3650)
+  // One that a store already holds comes back in range at its next pass.
+  assert.equal(schedule({ ...s, intervalDays: 9e9 }, 1).intervalDays, 3650)
+  for (const broken of [NaN, -9e9, 'x' as never, undefined as never]) assert.equal(schedule({ ...s, intervalDays: broken }, 1).intervalDays, 1)
+})
