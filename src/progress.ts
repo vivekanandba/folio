@@ -8,7 +8,7 @@ import type {
   SessionResult,
 } from './types'
 import { describe, detect, type Milestone, type MilestoneCtx } from './milestones'
-import { freshState, awaitsFirstRecall, isLearned, learn, normalize, schedule, toGrade, today } from './srs'
+import { freshState, awaitsFirstRecall, isLearned, learn, normalize, recallRounds, schedule, toGrade, today } from './srs'
 
 const KEY_V2 = 'folio-progress-v2'
 const KEY_V1 = 'folio-progress-v1'
@@ -111,7 +111,7 @@ function pushAttempt(store: ProgressStoreV2, attempt: Attempt): void {
  */
 function applyTo(st: ConceptSrsState, normalized: number, source: ReviewSource, kind?: SessionKind): ConceptSrsState {
   const next = schedule(st, normalized, kind)
-  if (source === 'flashcard') next.recalls = (st.recalls ?? 0) + 1
+  if (source === 'flashcard') next.recalls = recallRounds(st) + 1
   if (kind === 'explainer') next.learnedAt = st.learnedAt ?? next.lastReviewedAt
   const asksRecall = source === 'flashcard' || (kind === 'explainer' ? !isLearned(st) : isLearned(st) && !awaitsFirstRecall(st))
   if (asksRecall) return next

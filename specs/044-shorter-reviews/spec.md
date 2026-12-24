@@ -16,8 +16,10 @@ quiz questions could never come up.
    have been asked, it starts again.
 3. When a concept has both note cards and quiz cards, each review has at least
    one of each.
-4. Which cards come depends only on the concept and on how many times it has
-   been recalled. A review that is left half-way asks the same cards again.
+4. Which cards come depends only on the cards the concept has by then and on how
+   many times it has been recalled. Exercises played in between change nothing.
+   When more of the hall is learned there are more cards, and one may come up
+   again before its turn; none is left out. A review that is left half-way asks the same cards again.
 
 ## Not in scope
 

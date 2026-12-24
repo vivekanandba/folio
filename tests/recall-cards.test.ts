@@ -21,7 +21,8 @@ globalThis.fetch = (async (input: string | URL) => {
 
 const { cardsForRound, cardsFromQuiz, deriveFlashcards } = await import('../src/flashcards.ts')
 const { quizModule } = await import('../src/sessions/quiz.ts')
-const { getConceptState } = await import('../src/progress.ts')
+const { getConceptState, recordConceptReview, saveSessionResult } = await import('../src/progress.ts')
+const { recallRounds } = await import('../src/srs.ts')
 const { renderReview } = await import('../src/pages/review.ts')
 
 const question = (prompt: string, conceptIds?: string[]) => ({
@@ -204,9 +205,30 @@ test('the review page asks three cards, or two before a drill, and others the ne
   assert.equal(dailyDrill('sysarch-lss-2026', 'what-is-architecture', '2026-12-24'), null, 'fixture: no drill here')
   const [first, second] = await run('sysarch-lss-2026', 'what-is-architecture')
   assert.equal(first.length, 3)
+  const all = await deriveFlashcards('packs/sysarch-lss-2026', 'sysarch-lss-2026', 'what-is-architecture', [], () => true)
+  assert.deepEqual(first, cardsForRound(all, 0, 3).map((c) => c.front), 'the first recall starts at the first cards, after nine sessions too')
   assert.notDeepEqual(second, first)
   assert.ok(dailyDrill('sysarch-lss-2026', 'quality-attributes', '2026-12-24'), 'fixture: a drill here')
   const [a, b] = await run('sysarch-lss-2026', 'quality-attributes')
   assert.deepEqual([a.length, b.length], [2, 2])
   assert.deepEqual(a.filter((f) => b.includes(f)), [], 'nothing asked twice running')
+})
+
+test('only a recall counts as a round, and a broken count starts over', () => {
+  const put = (recalls: unknown): void => localStorage.setItem('folio-progress-v2', JSON.stringify({
+    version: 2, sessions: {}, attempts: [], daily: {},
+    concepts: { 'p::c': { packId: 'p', conceptId: 'c', ease: 2.5, intervalDays: 6, reps: 2, lapses: 0, due: '2026-01-01', lastReviewedAt: '', mastery: 0.6, reviewCount: 9, recalls } },
+  }))
+  put(4)
+  saveSessionResult({ packId: 'p', sessionId: 's', kind: 'quiz', score: 1, maxScore: 1, completedAt: new Date().toISOString() }, ['c'])
+  assert.equal(getConceptState('p', 'c')!.recalls, 4, 'an exercise is no recall round')
+  recordConceptReview('p', 'c', 1)
+  assert.equal(getConceptState('p', 'c')!.recalls, 5)
+  for (const broken of [-1, 0.5, 'x', '1', null]) {
+    put(broken)
+    assert.equal(recallRounds(getConceptState('p', 'c')), 0, String(broken))
+    recordConceptReview('p', 'c', 1)
+    assert.equal(getConceptState('p', 'c')!.recalls, 1, String(broken))
+  }
+  localStorage.clear()
 })

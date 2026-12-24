@@ -79,6 +79,12 @@ export function isDue(s: ConceptSrsState | undefined, t: string = today()): bool
   return !!s?.due && s.due <= t
 }
 
+/** Recall rounds so far. An import does not validate states, and a round of -1 or 0.5 has no cards. */
+export function recallRounds(s: ConceptSrsState | undefined): number {
+  const n = s?.recalls
+  return typeof n === 'number' && Number.isInteger(n) && n > 0 ? n : 0
+}
+
 /** When the next recall is, in words. */
 export function recallText(s: ConceptSrsState | undefined): string {
   return !s?.due ? 'not learned yet' : isDue(s) ? 'due now' : `next recall ${s.due}`
