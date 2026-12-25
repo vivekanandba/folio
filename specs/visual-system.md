@@ -40,6 +40,6 @@
    focus ring (PR #34) — interactive elements keep theirs.
 7. Verify visual changes at BOTH 390px and 1280px. The map's names come
    with zoom (`labelPolicy` in `src/pages/map.ts`, threshold 0.75): a whole
-   floor (~0.35 on both) sits below it, where a hall is
+   floor (0.30–0.35 on phones, 0.38–0.63 at 1280px) sits below it, where a hall is
    its number in its colour and the chips are the key (specs/016). It used to
    sit between the two, and desktop fit-all drew every name at once.

@@ -1659,6 +1659,93 @@ try {
       await says('at the top', 'lift')
       await uncaughtErrors(page, 'while walking the floors')
 
+      // Back with the lift open: its row is also in the building beside the
+      // page, which a phone hides, and a hidden element takes no focus.
+      await press('.lift-btn')
+      await page.waitFor('!!document.querySelector(".lift-panel[open]")', { label: 'walk: the lift before Back' })
+      await page.evaluate('history.back()')
+      await on('Out in the world', '#/floor/world')
+      await says('Back with the lift open', 'lift')
+
+      // Five quick taps on the stairs are five floors, also with motion on.
+      await motion('no-preference')
+      await press('.lift-btn')
+      await press('.lift-panel a[href="#/floor/money"]')
+      await on('Money', '#/floor/money')
+      const up = JSON.parse(await page.evaluate(`(() => { const r = document.querySelector('[data-keep="up"]').getBoundingClientRect(); return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2 }) })()`))
+      for (let i = 0; i < 5; i++) {
+        for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, ...up, button: 'left', clickCount: 1 })
+        await new Promise((r) => setTimeout(r, 150))
+      }
+      await on('Building agents', '#/floor/agents')
+
+      // Two addresses at once: the last one wins, whatever the first still loads.
+      await page.evaluate(`location.hash = '#/floor/craft'; setTimeout(() => { location.hash = '#/halls/money' }, 2)`)
+      await on('Money', '#/halls/money')
+      await page.evaluate('new Promise((r) => setTimeout(r, 600))')
+      await on('Money', '#/halls/money')
+
+      // The same from page to page, where the change is cross-faded: the next one
+      // cuts the fade short, which is no error.
+      await page.evaluate(`location.hash = '#/report'; setTimeout(() => { location.hash = '#/' }, 2); setTimeout(() => { location.hash = '#/halls/money' }, 60)`)
+      await on('Money', '#/halls/money')
+      await page.evaluate('new Promise((r) => setTimeout(r, 400))')
+      await on('Money', '#/halls/money')
+      await uncaughtErrors(page, 'while changing pages quickly')
+
+      // Eight changes later the document is listened to by one map, not nine.
+      const listeners = async () => {
+        const { result } = await page.send('Runtime.evaluate', { expression: 'document' })
+        const { listeners: all } = await page.send('DOMDebugger.getEventListeners', { objectId: result.objectId })
+        return all.filter((l) => l.type === 'visibilitychange').length
+      }
+      await page.evaluate(`location.hash = '#/floor/money'`)
+      await on('Money', '#/floor/money')
+      const held = await listeners()
+      for (let i = 0; i < 4; i++) for (const id of ['up', 'down']) { await press(`[data-keep="${id}"]`); await on(id === 'up' ? 'Numbers and chance' : 'Money', id === 'up' ? '#/floor/numbers' : '#/floor/money') }
+      assert(await listeners() === held, `eight floors later ${await listeners()} listeners wait for the page to be shown, not ${held}`)
+
+      // The size changes: the map shows what it showed, and the open lift gives
+      // way to the building that now stands beside the floor.
+      const size = (width, height) => page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true })
+      const scale = () => page.evaluate('Number(document.querySelector(".floor-canvas").dataset.scale)')
+      await press('.floor-chip')
+      const small = await scale()
+      await press('.lift-btn')
+      await page.waitFor('!!document.querySelector(".lift-panel[open]")', { label: 'walk: the lift before the screen widens' })
+      await size(844, 390)
+      await page.waitFor('!document.querySelector(".lift-panel[open]")', { label: 'walk: a wide screen closes the lift' })
+      await says('a screen made wide with the lift open', 'floor-money')
+      const beside = await page.evaluate(`document.activeElement.closest('.lift') !== null && document.activeElement.getClientRects().length > 0`)
+      assert(beside, 'the focus is not in the building that can be seen')
+      await page.waitFor(`Number(document.querySelector(".floor-canvas").dataset.scale) > ${small} * 1.1`, { label: 'walk: the whole floor is fitted to the new size' })
+      assert(await page.evaluate(`document.querySelector('.floor-chip').getAttribute('aria-pressed') === 'true'`), 'the map was refitted and says it shows something else')
+      // A screen lower than the building: every floor can be reached in it.
+      const low = JSON.parse(await page.evaluate(`JSON.stringify((() => {
+        const lift = document.querySelector('.lift')
+        const seen = () => { const a = lift.getBoundingClientRect(); return [...lift.querySelectorAll('a')].filter((x) => { const b = x.getBoundingClientRect(); return b.top >= a.top - 1 && b.bottom <= Math.min(a.bottom, innerHeight) + 1 }).map((x) => x.getAttribute('data-keep')) }
+        lift.scrollTop = 0
+        const top = seen()
+        lift.scrollTop = 9999
+        return { bottom: lift.getBoundingClientRect().bottom, vh: innerHeight, top, end: seen() }
+      })())`))
+      assert(low.bottom <= low.vh && low.top.includes('floor-craft') && low.end.includes('floor-money'), `on a low screen the building ends at ${low.bottom}px of ${low.vh}px, showing ${low.top} and then ${low.end}`)
+      await page.goto(`${origin}/index.html?low=1#/halls/money`)
+      await page.waitFor(`location.search === '?low=1' && !!document.querySelector('.lift [aria-current]')`, { label: 'walk: floor 1 on a low screen' })
+      assert(await page.evaluate(`(() => { const l = document.querySelector('.lift').getBoundingClientRect(), r = document.querySelector('.lift [aria-current]').getBoundingClientRect(); return r.top >= l.top && r.bottom <= l.bottom })()`), 'the floor shown is out of sight in the building')
+
+      // The longest name the content check allows, without a space to break at.
+      await size(320, 640)
+      const wideName = await page.evaluate(`(() => {
+        for (const n of document.querySelectorAll('.storey-page h1, .lift-floor, .storey-name')) n.append('W'.repeat(24))
+        document.querySelector('.lift-btn').click()
+        for (const n of document.querySelectorAll('.lift-panel .storey-name')) n.append('W'.repeat(24))
+        const p = document.querySelector('.lift-panel')
+        return Math.max(document.documentElement.scrollWidth, p.scrollWidth)
+      })()`)
+      assert(wideName <= 320, `a long floor name makes a 320px page ${wideName}px wide`)
+      await page.evaluate(`document.querySelector('.lift-panel').close()`)
+
       // Two bars at the foot of a small phone: whatever a floor ends with can be
       // scrolled clear of them, and the first hall and the map are seen at once.
       await page.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 740, deviceScaleFactor: 1, mobile: true })
@@ -1685,7 +1772,7 @@ try {
       await on('Money', '#/floor/money')
       await says('a floor chosen in the building', 'floor-money')
       await page.evaluate('localStorage.clear()')
-      return 'Today, lift, stairs, both views, a hall, Back; focus, Escape and reduced motion; clear of the bars at 360px'
+      return 'Today, lift, stairs, both views, a hall, Back; focus, Escape and reduced motion; quick taps, a turned screen, a low one; clear of the bars at 360px'
     } finally {
       await page.close()
     }

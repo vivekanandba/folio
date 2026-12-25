@@ -3009,7 +3009,14 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
   gap: 0 2.25rem;
   align-items: start;
 }
-.lift { position: sticky; top: 5.5rem; }
+.lift {
+  position: sticky;
+  top: 5.5rem;
+  /* On a screen lower than the building (a phone on its side) it scrolls by itself. */
+  max-height: calc(100vh - 6.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .building {
   list-style: none;
   margin: 0;
@@ -3037,6 +3044,8 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
 .storey[aria-current="page"] { background: var(--accent-soft); border-left-color: var(--accent); }
 .storey-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
 .storey-name { font-family: var(--font); font-weight: 600; line-height: 1.2; }
+/* A floor's name may be one long word. */
+.storey-name, .lift-floor, .storey-page h1 { overflow-wrap: anywhere; }
 .storey-meta { font-size: 0.74rem; color: var(--muted); }
 .storey-meta b, .tile-note b { color: var(--ink); font-weight: 600; }
 .windows { display: flex; flex-wrap: wrap; gap: 3px; }
@@ -3091,7 +3100,7 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
     bottom: calc(3.25rem + env(safe-area-inset-bottom, 0px));
     z-index: 19;
     display: grid;
-    grid-template-columns: 3.5rem 1fr 3.5rem;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem;
     background: var(--surface-2);
     border-top: 1px solid var(--line);
     padding-left: env(safe-area-inset-left, 0px);

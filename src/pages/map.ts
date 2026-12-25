@@ -48,7 +48,7 @@ interface HallRing {
 
 /**
  * Which names the map draws at a zoom (specs/016). Zoomed out — a whole floor
- * is ~0.25 on a phone and ~0.4 on a desktop — names would be a few pixels high: a hall is its
+ * is 0.30–0.35 on a phone and 0.38–0.63 at 1280px — names would be a few pixels high: a hall is its
  * number, in its colour, and the chips under the canvas say which number is
  * which. Names come with zoom, and the halls are packed so that from this
  * scale up no name reaches another hall's.
@@ -118,9 +118,10 @@ const BAND_GLOW: Record<Lamp['band'], number> = {
 
 /**
  * The map of these halls: the elements, and what to run once they are on the
- * page. `whole` is what the chip that shows everything is called.
+ * page. `whole` is what the chip that shows everything is called. When `signal`
+ * is aborted the map lets go of all it listens to.
  */
-export async function hallMap(shown: HallOnFloor[], whole: string): Promise<{ parts: HTMLElement[]; start: () => void }> {
+export async function hallMap(shown: HallOnFloor[], whole: string, signal: AbortSignal): Promise<{ parts: HTMLElement[]; start: () => void }> {
   const canvas = document.createElement('canvas')
   canvas.className = 'floor-canvas'
   canvas.setAttribute('aria-hidden', 'true')
@@ -245,6 +246,8 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<{ pa
   let dpr = 1
   let hovered: Lamp | null = null
   let laidOut = false
+  /** The width last laid out for. */
+  let width = 0
 
 
   const wrap = el('div', { class: 'floor-wrap' })
@@ -311,13 +314,18 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<{ pa
       // fit-all: where the learner stopped, or the first with due lamps, or
       // the first. Wide screens see the whole floor.
       if (w < 520 && halls.length) {
-        const at = shown.findIndex((h2) => h2.stopped)
+        const stopped = shown.findIndex((h2) => h2.stopped)
         const due = shown.findIndex((h2) => h2.due > 0)
-        focusHall(halls[Math.max(0, at >= 0 ? at : due)])
+        focusHall(halls[Math.max(0, stopped >= 0 ? stopped : due)])
       } else {
         fitAll()
       }
+    } else if (w !== width) {
+      // Another size: show again what was shown, unless it was moved by hand.
+      if (at === wholeChip) fitAll()
+      else if (at) focusHall(at as HallRing)
     }
+    width = w
     draw(performance.now())
   }
 
@@ -428,27 +436,16 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<{ pa
   // gentle pulse loop only when due lamps exist and motion is allowed
   const hasDue = nodes.some((n) => n.due)
   let raf = 0
-  let everConnected = false
   function loop(now: number): void {
     raf = 0
-    if (!canvas.isConnected) {
-      if (everConnected) {
-        // navigated away — release the page's listeners
-        document.removeEventListener('visibilitychange', onVisibility)
-        return
-      }
-      raf = requestAnimationFrame(loop)
-      return
-    }
-    everConnected = true
-    if (document.hidden) return
+    if (signal.aborted || document.hidden) return
     draw(now)
     if (hasDue && !reduced) raf = requestAnimationFrame(loop)
   }
   const onVisibility = (): void => {
-    if (!document.hidden && !raf && canvas.isConnected) raf = requestAnimationFrame(loop)
+    if (!document.hidden && !raf) raf = requestAnimationFrame(loop)
   }
-  document.addEventListener('visibilitychange', onVisibility)
+  document.addEventListener('visibilitychange', onVisibility, { signal })
 
   // ---- interactions -------------------------------------------------------
   function toWorld(e: PointerEvent | WheelEvent): { x: number; y: number } {
@@ -602,8 +599,10 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<{ pa
     return [hall, chip]
   }))
   const hallChips = el('div', { class: 'floor-chips', role: 'group', 'aria-label': 'Show on the map' }, [wholeChip, ...chipOf.values()])
-  /** Mark what the map shows; null once the learner has moved it by hand. */
+  /** What the map shows; null once the learner has moved it by hand. */
+  let at: HallRing | typeof wholeChip | null = null
   function showing(what: HallRing | typeof wholeChip | null): void {
+    at = what
     const on = what === null || what === wholeChip ? what : chipOf.get(what as HallRing)
     for (const chip of [wholeChip, ...chipOf.values()]) chip.setAttribute('aria-pressed', chip === on ? 'true' : 'false')
     // Along the row only: scrollIntoView would move the page as well.
@@ -655,7 +654,9 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<{ pa
       ]),
     ],
     start: () => {
-      new ResizeObserver(() => resize()).observe(wrap)
+      const sized = new ResizeObserver(() => resize())
+      sized.observe(wrap)
+      signal.addEventListener('abort', () => sized.disconnect())
       resize()
       raf = requestAnimationFrame(loop)
     },

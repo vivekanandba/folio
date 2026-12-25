@@ -129,6 +129,11 @@ Nothing is stored: the last hall is already known, and the visit is in memory.
   walked with the keyboard. The floor's name is announced.
 - Going up, the page slides in from above; going down, from below. With reduced
   motion it just changes.
+- There is no cross-fade between floors: it swallowed the next tap on the stairs.
+- A page that is ready only after the learner went on never shows, and lets go of
+  what it listened to.
+- On a screen lower than the building (a phone on its side) the building scrolls by
+  itself. If the screen gets wide while the lift is open, the lift closes.
 - No new colours: due marks use `--tone-orange`, the current row `--accent-soft`.
 
 ### 9. With 100 halls
@@ -185,5 +190,7 @@ Answered on 2026-12-25: the proposal, for all four.
 - [x] Any floor's Halls view is at most 2 phone screens; no sideways scroll at 360 and 390px; the bars never cover what a floor ends with *(gate: npm run e2e)*
 - [x] On every floor, no drawn text meets another, zoomed out and with each hall open *(gate: npm run e2e, the specs/017 check run per floor)*
 - [x] Panel focus, Escape, focus kept on a change of floor, no slide under reduced motion *(gate: npm run e2e)*
+- [x] A page never paints over the one the learner went on to *(gate: tests/main-routing.test.ts, through main.ts)*
+- [x] Five quick taps climb five floors; a map leaves no listener behind; a turned, a low and a 320px screen *(gate: npm run e2e)*
 - [x] Contrast in both themes, with the panel open *(gate: npm run e2e)*
 - [ ] A made-up catalog of 100 halls on 10 floors: Floors asks for no hall file *(gate: tests/floors.test.ts)*

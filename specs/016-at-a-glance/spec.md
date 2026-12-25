@@ -45,7 +45,7 @@ every item its own face, and put navigation under the thumb. That is the gap.
 2. **Navigation sits under the thumb.** On a phone a bar at the bottom of the
    screen links Today, Floors and Report (four links, with Halls and Floor
    apart, until specs/048), marks the current one, and
-   respects the safe area. On a wide screen the same four links sit in the top
+   respects the safe area. On a wide screen the same links sit in the top
    bar. During a session the bar steps aside so the stage has the screen.
 3. **The concept page reads at phone width.** The Learn → Practice → Review
    strip is a stepper whose parts do not run together. A table wider than the

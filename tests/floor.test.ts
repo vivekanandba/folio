@@ -95,11 +95,11 @@ test('a floor still waiting for its fonts does not paint over the page the learn
     ready: Promise.resolve(),
   }
   try {
-    location.hash = '#/floor'
+    const page = new AbortController()
     const el = document.createElement('div') as unknown as HTMLElement & Node
-    const done = renderFloors(el, { name: 'map' })
+    const done = renderFloors(el, { name: 'map' }, page.signal)
     await isParked
-    location.hash = '#/review'
+    page.abort()
     const t0 = Date.now()
     release()
     await done
@@ -111,11 +111,55 @@ test('a floor still waiting for its fonts does not paint over the page the learn
 })
 
 test('a floor whose catalog loads after the learner left does not paint either', async () => {
-  location.hash = '#/floor'
+  const page = new AbortController()
   const el = document.createElement('div') as unknown as HTMLElement & Node
-  const done = renderFloors(el, { name: 'map' })
-  // Leave before the first await has returned: the hash is read on entry.
-  location.hash = '#/review'
+  const done = renderFloors(el, { name: 'map' }, page.signal)
+  // Leave before the first await has returned.
+  page.abort()
   await done
   assert.equal(el.querySelectorAll('.floor-canvas').length, 0, 'the floor painted after the learner left during the catalog load')
+})
+
+/* -------------------------------------------------- what the map shows --- */
+
+const pressed = (el: Node): string[] =>
+  el.querySelectorAll('.floor-chip').filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.textContent)
+/** A map as wide as this. The stub has no layout, and 0 means a wide screen. */
+async function mapAt(width: number, floorId: string): Promise<Node> {
+  const proto = (globalThis as unknown as { HTMLElement: { prototype: object } }).HTMLElement.prototype
+  Object.defineProperty(proto, 'clientWidth', { value: width, configurable: true })
+  try {
+    const el = document.createElement('div') as unknown as HTMLElement & Node
+    await renderFloors(el, { name: 'map', floorId })
+    return el
+  } finally {
+    delete (proto as { clientWidth?: number }).clientWidth
+  }
+}
+const store = (over: object): void =>
+  localStorage.setItem('folio-progress-v2', JSON.stringify({ version: 2, sessions: {}, concepts: {}, attempts: [], daily: {}, ...over }))
+
+test('a phone\'s map opens the hall the learner stopped in, else the first with something due, else the first', async () => {
+  localStorage.clear()
+  assert.deepEqual(pressed(await mapAt(358, 'agents')), ['23 Tool Use — From Words to Calls'])
+  const due = { 'ai-mcp-2026::mcp-servers': { packId: 'ai-mcp-2026', conceptId: 'mcp-servers', ease: 2.3, intervalDays: 3, reps: 2, lapses: 0, due: '2026-01-02', lastReviewedAt: '2026-01-01T10:00:00.000Z', mastery: 0.5, reviewCount: 2 } }
+  store({ concepts: due })
+  assert.deepEqual(pressed(await mapAt(358, 'agents')), ['07 MCP — Build Rich-Context AI Apps'])
+  store({ concepts: due, lastPackId: 'ai-agents-improve-2026' })
+  assert.deepEqual(pressed(await mapAt(358, 'agents')), ['29 Agents That Improve — Harness, Loops, Learning'])
+  assert.deepEqual(pressed(await mapAt(640, 'agents')), ['Whole floor'], 'a wide screen shows the floor')
+  localStorage.clear()
+})
+
+test('one chip is pressed: what the map shows; none once it was moved by hand', async () => {
+  const el = await mapAt(640, 'agents')
+  const chips = el.querySelectorAll('.floor-chip') as (Node & { click(): void })[]
+  chips[2].click()
+  assert.deepEqual(pressed(el), [chips[2].textContent])
+  chips[0].click()
+  assert.deepEqual(pressed(el), ['Whole floor'])
+  const zoomIn = el.querySelectorAll('.floor-zoom').find((b) => b.getAttribute('aria-label') === 'Zoom in') as Node & { click(): void }
+  zoomIn.click()
+  assert.deepEqual(pressed(el), [])
+  assert.ok(chips.every((c) => c.getAttribute('aria-pressed') === 'false'), 'and each says so')
 })

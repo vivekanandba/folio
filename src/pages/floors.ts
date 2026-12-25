@@ -59,7 +59,7 @@ function building(floors: Floor[], current: Floor, view: FloorView, on: (f: Floo
 }
 
 /** Stairs and lift, for a phone. The lift's panel is built when it is first called. */
-function floorBar(floors: Floor[], floor: Floor, view: FloorView, elsewhere: number, plan: () => HTMLElement[]): HTMLElement[] {
+function floorBar(floors: Floor[], floor: Floor, view: FloorView, elsewhere: number, plan: () => HTMLElement[], signal: AbortSignal): HTMLElement[] {
   const stair = (by: 1 | -1): HTMLElement => {
     const to = floorBeside(floors, floor, by)
     const arrow = by > 0 ? '↑' : '↓'
@@ -86,6 +86,13 @@ function floorBar(floors: Floor[], floor: Floor, view: FloorView, elsewhere: num
     panel.querySelector<HTMLElement>('[aria-current]')?.focus()
   })
   close.addEventListener('click', () => panel.close())
+  // A phone turned on its side, or a window made wider: the building now stands
+  // open beside the floor, so the lift's copy of it closes, and the focus goes there.
+  window.matchMedia('(max-width: 760px)').addEventListener?.('change', (e) => {
+    if (e.matches || !panel.open) return
+    panel.close()
+    panel.closest('.floors')?.querySelector('.lift')?.querySelector<HTMLElement>('[aria-current]')?.focus()
+  }, { signal })
   panel.addEventListener('click', (e) => { if (e.target === panel) panel.close() })
   return [
     el('div', { class: 'floorbar', role: 'group', 'aria-label': 'Change floor' }, [stair(-1), lift, stair(1)]),
@@ -96,11 +103,12 @@ function floorBar(floors: Floor[], floor: Floor, view: FloorView, elsewhere: num
 /** The floor on the page, to know which way the learner went. */
 let shown: Floor | undefined
 
-export async function renderFloors(root: HTMLElement, route: Extract<Route, { name: FloorView }>): Promise<void> {
-  // Where the learner asked to be, read before anything is awaited: a floor
-  // that finishes loading after they left must not paint over their page.
-  const wantedAt = location.hash
-  const left = (): boolean => location.hash !== wantedAt
+/** `signal` is aborted when the learner leaves: main.ts gives one to each page. */
+export async function renderFloors(
+  root: HTMLElement,
+  route: Extract<Route, { name: FloorView }>,
+  signal: AbortSignal = new AbortController().signal,
+): Promise<void> {
   const view = route.name
   const catalog = await loadCatalog()
   const metas = await Promise.all(catalog.packs.map((ref) => loadPackMeta(ref.path)))
@@ -126,9 +134,10 @@ export async function renderFloors(root: HTMLElement, route: Extract<Route, { na
   const halls = floor ? on(floor) : [...all.values()]
   const due = dueIn(halls)
 
-  const map = view === 'map' ? await hallMap(halls, floor ? 'Whole floor' : 'Whole museum') : undefined
-  // Everything is loaded, and nothing is on the page yet (review of PR #87).
-  if (left()) return
+  const map = view === 'map' ? await hallMap(halls, floor ? 'Whole floor' : 'Whole museum', signal) : undefined
+  // Everything is loaded, and nothing is on the page yet. A floor that is ready
+  // after the learner left must not paint over their page (review of PR #87).
+  if (signal.aborted) return
 
   const switchTo = (to: FloorView, label: string): HTMLElement => {
     const a = el('a', { href: href(floorRoute(floor, to)), 'data-keep': to }, [label])
@@ -157,10 +166,14 @@ export async function renderFloors(root: HTMLElement, route: Extract<Route, { na
     ? el('div', { class: `floors view-${view}` }, [
         el('nav', { class: 'lift', 'aria-label': 'Floors' }, plan(floor)),
         page,
-        ...floorBar(floors, floor, view, dueIn([...all.values()]) - due, () => plan(floor)),
+        ...floorBar(floors, floor, view, dueIn([...all.values()]) - due, () => plan(floor), signal),
       ])
     : page)
   map?.start()
+  // Where the building is taller than the screen, it is scrolled to this floor.
+  const lift = root.querySelector<HTMLElement>('.lift')
+  const row = lift?.querySelector<HTMLElement>('[aria-current]')
+  if (lift && row) lift.scrollTop = row.offsetTop + row.offsetHeight + 8 - lift.clientHeight
 
   // Up slides in from above, down from below.
   if (floor && shown && floor !== shown && floor.no !== shown.no && !prefersReducedMotion()) {

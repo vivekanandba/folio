@@ -97,6 +97,10 @@ const skipLink = el('a', { class: 'skip-link', href: '#main' }, ['Skip to conten
 const liveRegion = el('div', { class: 'sr-only', id: 'sr-status', 'aria-live': 'polite', role: 'status' })
 setLiveRegion(liveRegion)
 
+function freshMain(): HTMLElement {
+  return el('main', { class: 'main', id: 'main', tabindex: '-1' })
+}
+
 const shell = el('div', { class: 'app-shell' }, [
   skipLink,
   el('header', { class: 'topbar' }, [
@@ -104,21 +108,21 @@ const shell = el('div', { class: 'app-shell' }, [
     tabs,
     el('div', { class: 'topbar-actions' }, [themeBtn, soundBtn, searchBtn]),
   ]),
-  el('main', { class: 'main', id: 'main', tabindex: '-1' }),
+  freshMain(),
   el('footer', { class: 'colophon' }, ['Folio · a private museum of things worth remembering']),
   liveRegion,
 ])
 app.append(shell)
 
-const main = shell.querySelector<HTMLElement>('#main')!
+let main = shell.querySelector<HTMLElement>('#main')!
 
 skipLink.addEventListener('click', (e) => {
   e.preventDefault()
   main.focus()
 })
 
-function notFound(): void {
-  main.replaceChildren(
+function notFound(root: HTMLElement): void {
+  root.replaceChildren(
     el('div', { class: 'error' }, [
       el('h1', {}, ['Page not found']),
       el('p', {}, ['That link does not point anywhere in Folio.']),
@@ -127,14 +131,19 @@ function notFound(): void {
   )
 }
 
-// Which navigation is current. A page that finishes after the learner has
+// Aborted when the learner goes on to the next page. A page that finishes after the learner has
 // moved on must not set the title, move focus or announce itself over the
 // page they are on now (review of PR #87).
-let routeGen = 0
-let onFloors = false
+/** The element that shows floors, while it is on the page. */
+let floorsRoot: HTMLElement | null = null
+let onPage = new AbortController()
 
 onRoute(async (route) => {
-  const gen = ++routeGen
+  // The learner has left the page before: what it still waits for is dropped,
+  // and what it listened to is let go.
+  onPage.abort()
+  onPage = new AbortController()
+  const { signal } = onPage
   const opened = takeOpened()
   paintTabs(tabs, route)
   shell.classList.toggle('in-session', route.name === 'session')
@@ -142,47 +151,54 @@ onRoute(async (route) => {
   shell.classList.toggle('on-floors', toFloors)
   // From floor to floor the page stays until the next one is ready, and the
   // control that was used keeps the focus (specs/048).
-  const between = onFloors && toFloors
-  onFloors = toFloors
+  const between = toFloors && main === floorsRoot
   const keep = between ? document.activeElement?.closest('[data-keep]')?.getAttribute('data-keep') : null
   const render = async (): Promise<void> => {
+    if (signal.aborted) return
+    // Every page is drawn in an element of its own. One that is still loading
+    // when the learner goes on then finishes out of sight, whatever it waits
+    // for. Between two floors the element stays, so there the page has to look
+    // at the signal.
     if (!between) {
-      main.classList.remove('main-wide')
-      main.replaceChildren(
-        el('p', { class: 'muted', role: 'status' }, [loadingLine(route.name)]),
-      )
+      const next = freshMain()
+      next.append(el('p', { class: 'muted', role: 'status' }, [loadingLine(route.name)]))
+      main.replaceWith(next)
+      main = next
+      floorsRoot = toFloors ? next : null
     }
+    const root = main
     try {
       await settleOldWalkthroughs() // before any page says what is due
       switch (route.name) {
         case 'halls':
         case 'map':
-          await renderFloors(main, route)
+          await renderFloors(root, route, signal)
           break
         case 'today':
-          await renderToday(main)
+          await renderToday(root)
           break
         case 'review':
-          await renderReview(main)
+          await renderReview(root)
           break
         case 'report':
-          await renderReport(main)
+          await renderReport(root)
           break
         case 'pack':
-          await renderPack(main, route.packId)
+          await renderPack(root, route.packId)
           break
         case 'concept':
-          await renderConcept(main, route.packId, route.conceptId)
+          await renderConcept(root, route.packId, route.conceptId)
           break
         case 'session':
-          await renderSession(main, route.packId, route.sessionId)
+          await renderSession(root, route.packId, route.sessionId)
           break
         case 'notfound':
-          notFound()
+          notFound(root)
           break
       }
     } catch (err) {
-      main.replaceChildren(
+      if (signal.aborted) return
+      root.replaceChildren(
         el('div', { class: 'error' }, [
           el('h1', {}, ['Something broke']),
           el('p', {}, [err instanceof Error ? err.message : String(err)]),
@@ -193,19 +209,23 @@ onRoute(async (route) => {
     // A page opened by a link starts at its top. Without this, the link at the
     // foot of a finished session opened the next one with its heading out of
     // sight. Back and Forward keep the place the browser gives them.
-    if (opened && gen === routeGen) window.scrollTo(0, 0)
+    if (opened && !signal.aborted) window.scrollTo(0, 0)
   }
 
   // Cross-fade page changes via the View Transitions API where available
-  // (progressive enhancement; skipped under reduced motion).
-  const doc = document as Document & { startViewTransition?: (cb: () => Promise<void>) => { finished: Promise<void> } }
-  if (doc.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    await doc.startViewTransition(() => render()).finished.catch(() => {})
+  // (progressive enhancement; skipped under reduced motion). Not from floor to
+  // floor: the picture it lays over the page swallowed the next tap on the
+  // stairs, and floors have a slide of their own.
+  const doc = document as Document & { startViewTransition?: (cb: () => Promise<void>) => { ready: Promise<void>; finished: Promise<void> } }
+  if (!between && doc.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const fade = doc.startViewTransition(() => render())
+    fade.ready.catch(() => {}) // skipped, because the learner went on already
+    await fade.finished.catch(() => {})
   } else {
     await render()
   }
 
-  if (gen !== routeGen) return
+  if (signal.aborted) return
   paintTabs(tabs, route) // the floor now shown is where the Floors tab leads
 
   // Central focus + document.title management on every route change.
@@ -224,7 +244,10 @@ onRoute(async (route) => {
   // baselines encode a framing no user ever sees. The harness pin stays as
   // belt-and-braces; this is the cause.
   // At the top or the bottom there are no more stairs that way: the lift has it.
-  const kept = keep ? main.querySelector<HTMLElement>(`[data-keep="${keep}"]`) ?? main.querySelector<HTMLElement>('.lift-btn') : null
+  // The building is on the page twice, and only one is to be seen.
+  const seen = (sel: string): HTMLElement | undefined =>
+    [...main.querySelectorAll<HTMLElement>(sel)].find((node) => node.getClientRects().length > 0)
+  const kept = keep ? seen(`[data-keep="${keep}"]`) ?? seen('.lift-btn') : undefined
   ;(kept ?? main).focus({ preventScroll: true })
   if (title) liveAnnounce(`${title} loaded`)
 })
