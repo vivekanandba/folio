@@ -21,6 +21,7 @@ import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
 import { launch } from './cdp.mjs'
 import { CONTRAST_AUDIT } from './contrast-audit.mjs'
+import { offlineAfterUpdate } from './offline-update.mjs'
 import { browserIdentity, findChrome } from './chrome.mjs'
 import { toLcov, v8ToLines } from './coverage.mjs'
 
@@ -499,6 +500,8 @@ try {
       await page.close()
     }
   })
+
+  await offlineAfterUpdate({ browser, check, preview: PREVIEW, mime: MIME })
 
   /* --------------------------------------------- every session kind ------ */
 

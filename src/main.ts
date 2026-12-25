@@ -253,7 +253,7 @@ onRoute(async (route) => {
   if (title) liveAnnounce(`${title} loaded`)
 })
 
-// The pocket museum: after one online visit, everything works offline.
+// The pocket museum: after one online visit, folio opens offline (specs/050).
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {

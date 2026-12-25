@@ -93,6 +93,13 @@ check(
   "sw.js is not stamped — old caches would never be dropped (run `node tools/stamp-sw.mjs dist`)",
 )
 
+// The worker installs only if the page asks for nothing beyond its list, and
+// offline there is nothing beyond its list.
+const shell = JSON.parse(/^const SHELL = (\[.*\])$/m.exec(swText)?.[1].replaceAll("'", '"') ?? '[]')
+for (const path of ['./', 'content/catalog.json', 'content/index.json', ...refs.map((ref) => ref.slice(BASE.length))]) {
+  check(shell.includes(path), `the worker's list of files that open the app lacks ${path}`)
+}
+
 const catalogPath = join(DIST, 'content/catalog.json')
 check(existsSync(catalogPath), 'content/catalog.json did not make it into the build')
 if (existsSync(catalogPath)) {
