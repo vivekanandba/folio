@@ -17,10 +17,10 @@
   ],
   "question": "What actually failed?",
   "choices": [
-    "Accelerometer bias is being integrated twice and accumulating",
-    "The integration constant — the initial velocity — was assumed to be zero while the vehicle was already moving, so every velocity since is off by that constant and position drifts linearly",
-    "The numerical integration scheme is accumulating round-off error",
-    "The GPS reference itself is offset"
+    "The accelerometer has a bias, and it was integrated twice",
+    "The starting velocity was taken as zero, and it was not",
+    "The integrals round at every step, and the errors add up",
+    "The GPS track has an offset, and it was used as the truth"
   ],
   "answerIndex": 1,
   "debrief": "The arithmetic is exact and the sensor is healthy. What was lost is **+ C** — and in this system + C has a name: the **initial velocity**.\n\nIntegrating acceleration gives velocity *up to a constant*. Seeding that constant at zero asserts the vehicle was stationary at power-on. It was not; it was already at cruise. Every velocity since is short by that fixed amount, and integrating a constant velocity error gives a position error that grows **linearly** with time — which is precisely the shape in the last clue. Two parallel lines is the signature of a missing constant, not of a noisy sensor.\n\nThe clue that rules out the usual suspect is the bench calibration: an accelerometer *bias* integrated twice produces error growing with t², a curve that accelerates away. This one does not bend. Nor can round-off produce a perfectly steady, single-direction offset.\n\nThe fix is not better integration. It is a measurement: seed the velocity from GPS, or from the known state at power-on. That is the lesson underneath the whole concept — the shape is recoverable from the data, the offset never is, and a default of zero is a claim about the world that someone has to be willing to defend."

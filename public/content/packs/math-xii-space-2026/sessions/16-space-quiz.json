@@ -8,101 +8,110 @@
     {
       "prompt": "What do direction cosines always satisfy, and why is that useful?",
       "choices": [
-        "l + m + n = 1, which normalises the vector",
-        "l² + m² + n² = 1 — a free integrity check on any direction you are handed",
-        "l·m·n = 1, which fixes the scale",
-        "Nothing in particular; it varies with the vector"
+        "l + m + n = 1; any other sum exposes a faulty direction",
+        "l² + m² + n² = 1; any other sum exposes a faulty direction",
+        "l·m·n = 1; any other product exposes a faulty direction",
+        "|l| + |m| + |n| = 1; any other sum exposes a faulty direction"
       ],
       "answerIndex": 1,
-      "explanation": "They are the unit vector's components, so their squares sum to one. A direction that fails it has a dropped sign, a stale component, or a skipped normalisation."
+      "explanation": "They are the components of the unit vector: (3, -4, 12)/13 gives (9 + 16 + 144)/169 = 1. Another sum means a stale component or a skipped normalisation.",
+      "conceptIds": ["vector-algebra"]
     },
     {
       "prompt": "You need the area of the parallelogram two edges span. Which product?",
       "choices": [
-        "Dot — it returns a scalar, and area is a scalar",
-        "Cross — its magnitude |a||b|sin θ IS that area",
-        "Either; they differ only by sign",
-        "Neither; area needs a determinant instead"
+        "Dot; its value |a||b|cos θ is that area",
+        "Cross; its magnitude |a||b|sin θ is that area",
+        "Dot; half its value |a||b|cos θ is that area",
+        "Cross; half its magnitude |a||b|sin θ is that area"
       ],
       "answerIndex": 1,
-      "explanation": "Dot gives alignment, cross gives orientation and area. The giveaway is what type of answer the question demands — though here the cross product's MAGNITUDE is the scalar you want."
+      "explanation": "The dot product measures how far the edges point the same way: for a rectangle it is zero, and the area is not. Half the cross product's magnitude is the triangle on the same two edges.",
+      "conceptIds": ["vector-algebra"]
     },
     {
       "prompt": "Two flight paths are neither parallel nor intersecting. What are they, and what should a monitor compute?",
       "choices": [
-        "Coincident; compute the overlap",
-        "Skew — a 3-D-only possibility — and the monitor must compute the shortest distance, since skew lines have no intersection point to find",
-        "Parallel at a tolerance; compute the offset",
-        "An error state; reject the input"
+        "Coplanar; it computes the shortest distance between them",
+        "Skew; it computes the shortest distance between them",
+        "Skew; it computes the angle between their two directions",
+        "Coplanar; it computes the angle between their two directions"
       ],
       "answerIndex": 1,
-      "explanation": "A monitor built around 'do they intersect?' silently says nothing for skew pairs. The shortest distance exists for every non-parallel pair, which is why it is the thing to threshold on."
+      "explanation": "In a plane, paths that aren't parallel would meet. Looking for a crossing finds nothing here, and the angle doesn't tell how close the paths come. The shortest distance does, so the alert belongs there.",
+      "conceptIds": ["lines-in-space"]
     },
     {
       "prompt": "In the Cartesian form of a line, a direction ratio of zero means…",
       "choices": [
-        "The line is undefined",
-        "That coordinate is frozen — the line lies in the plane where it is constant",
-        "You must divide by a small epsilon instead",
-        "The line passes through the origin"
+        "The line is undefined, as it divides by zero",
+        "The line keeps that coordinate at one value",
+        "The line passes through zero on that coordinate",
+        "The line runs parallel to that coordinate's axis"
       ],
       "answerIndex": 1,
-      "explanation": "It is a constraint to write explicitly, not a division to work around."
+      "explanation": "With c = 0 it lies in the plane z = z₁. Write that down as a condition of its own; there is no division to work around.",
+      "conceptIds": ["lines-in-space"]
     },
     {
       "prompt": "Why is enumerating the corners of an LP's feasible region a complete method?",
       "choices": [
-        "Because the region is small",
-        "Because the objective has a constant gradient, so its contours sweep to a last point of contact at a vertex — the corner-point theorem",
-        "Because interior points are infeasible",
-        "It isn't complete; it's an approximation"
+        "The best value lies at the corner farthest from the origin",
+        "The best value is reached at a corner, as Z is linear",
+        "The best value uses up every resource, and only corners do",
+        "The best value lies between corners, but only just above them"
       ],
       "answerIndex": 1,
-      "explanation": "Infinitely many feasible points, finitely many corners, and the optimum guaranteed among them. That is what makes LP tractable."
+      "explanation": "Z has a constant gradient, so its contours are parallel lines. The last one to touch the region does so at a corner, or along an edge that ends in corners. Infinitely many points come down to a short list.",
+      "conceptIds": ["linear-programming"]
     },
     {
       "prompt": "A planner maximising Z = 30x + 50y returns (0, 0) with Z = 0 and reports 'optimal'. The feasible corners give 0, 600, 1000 and 1080. What happened?",
       "choices": [
-        "The constraints collapsed the region to the origin",
-        "The objective went to a MINIMISER unchanged, so the solver answered the opposite question correctly and returned the worst corner",
-        "The solver hit an iteration limit",
-        "The coefficients are in the wrong units"
+        "The constraints left (0, 0) as the only feasible point",
+        "The solver minimises, and it was given Z without a minus",
+        "The solver maximises, but it stopped where it had started",
+        "The coefficients were swapped, so another corner came first"
       ],
       "answerIndex": 1,
-      "explanation": "linprog strictly minimises. Maximising means passing −c and negating the result. A maximiser cannot return the minimum of its own corner table, which is why the table catches it instantly."
+      "explanation": "linprog strictly minimises, and (0, 0) is the worst corner of the table. To maximise, pass -c and negate the returned value: 1080 at (16, 12).",
+      "conceptIds": ["linear-programming"]
     },
     {
       "prompt": "A condition affects 1%. A 95%-sensitive test with a 5% false-positive rate reads positive. The probability it is present is about…",
       "choices": [
         "95%",
-        "16% — the false positives from 99 good units outnumber the true positives more than five to one",
-        "50%",
-        "5%"
+        "16%",
+        "84%",
+        "50%"
       ],
       "answerIndex": 1,
-      "explanation": "0.01×0.95 / (0.01×0.95 + 0.99×0.05) ≈ 0.161. The evidence is worth a sixteen-fold update AND the condition is still probably absent; both are true."
+      "explanation": "0.01 × 0.95 = 0.0095 true positives against 0.99 × 0.05 = 0.0495 false ones: 0.0095 / 0.059 ≈ 0.161. The result raises the probability sixteen-fold, and the condition is still probably absent.",
+      "conceptIds": ["probability-bayes"]
     },
     {
       "prompt": "With a low base rate, which improvement raises the posterior more?",
       "choices": [
-        "Raising sensitivity from 95% to 100%",
-        "Halving the false-positive rate from 5% to 2.5%",
-        "They are equivalent",
-        "Neither changes the posterior"
+        "Raising the sensitivity from 95% to 100%",
+        "Lowering the false-positive rate from 5% to 2.5%",
+        "Lowering the false-negative rate from 5% to 2.5%",
+        "Raising the specificity from 95% to 96%"
       ],
       "answerIndex": 1,
-      "explanation": "Halving false positives takes it from 16.1% to 27.7%; perfect sensitivity only reaches 16.8%. When the thing is rare, false alarms dominate the denominator."
+      "explanation": "At a base rate of 1% it takes the posterior from 16.1% to 27.7%. 96% specificity gives 19.3%, perfect sensitivity only 16.8%. When the condition is rare, false alarms dominate the denominator.",
+      "conceptIds": ["probability-bayes"]
     },
     {
       "prompt": "In an integrated pipeline, where does the expensive bug usually live?",
       "choices": [
-        "In a wrong formula inside one stage",
-        "In the handoffs — a correct stage fed something that doesn't mean what it assumes: an allocation as a measurement, a magnitude as a vector, a prediction as an observation",
-        "In floating-point accumulation",
-        "In the choice of programming language"
+        "Within a stage, where a formula was written down wrongly",
+        "Between stages, where a result is taken for something else",
+        "Within a stage, where a noisy reading is let through",
+        "Between stages, where a result loses its last few digits"
       ],
       "answerIndex": 1,
-      "explanation": "Every stage can test clean in isolation while the pipeline is wrong, because the defect is in what one stage means and the next one assumes."
+      "explanation": "Each stage tests clean on its own, and the pipeline is still wrong: an allocation is taken for a measurement, a magnitude for a vector, a prediction for an observation.",
+      "conceptIds": ["systems-integration"]
     }
   ]
 }

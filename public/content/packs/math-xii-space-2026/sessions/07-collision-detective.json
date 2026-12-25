@@ -17,10 +17,10 @@
   ],
   "question": "What actually failed?",
   "choices": [
-    "The intersection solver has a numerical tolerance that missed a near-intersection",
-    "The monitor asks whether the paths INTERSECT, but skew paths never intersect — in three dimensions the right question is the shortest distance between them, which it never computes",
-    "The altitude data was missing from the track records",
-    "The separation minimum was configured too low"
+    "The solver's tolerance is too tight, so it missed a crossing",
+    "The monitor looks for a crossing and not for the smallest gap",
+    "The tracks came without altitudes, so the levels were unknown",
+    "The separation minimum was set too low to raise an alert"
   ],
   "answerIndex": 1,
   "debrief": "The solver is correct and the geometry is correct. In three dimensions, two paths that are neither parallel nor intersecting are **skew**, and skew lines genuinely have no intersection point — so a monitor built around 'do they intersect?' has nothing to report, and says nothing.\n\nThe right question is the **shortest distance** `d = |(a₂ − a₁) · (b₁ × b₂)| / |b₁ × b₂|`, with an alert when d falls below the separation minimum. That number exists for every pair of non-parallel lines, including the ones that never meet, which is exactly why it is the one to threshold on.\n\nThe clue that explains how this survived testing is the quiet one: the solver was validated against **crossing-at-the-same-level** cases — all of which genuinely intersect. A test suite built entirely from the intersecting case cannot discover that the skew case is unhandled. That is a 2-D intuition baked into a 3-D system, and the coplanar test data preserved it.\n\nThe broader move: when a model has a case that only appears in higher dimensions, the fixtures have to include it deliberately. Nothing in the lower-dimensional data will ever produce it."
