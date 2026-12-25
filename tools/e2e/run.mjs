@@ -1673,11 +1673,22 @@ try {
       await press('.lift-panel a[href="#/floor/money"]')
       await on('Money', '#/floor/money')
       const up = JSON.parse(await page.evaluate(`(() => { const r = document.querySelector('[data-keep="up"]').getBoundingClientRect(); return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2 }) })()`))
-      for (let i = 0; i < 5; i++) {
-        for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, ...up, button: 'left', clickCount: 1 })
-        await new Promise((r) => setTimeout(r, 150))
+      // Held for a moment and close together; then faster than a floor is drawn.
+      const taps = async (at, hold, gap) => {
+        for (let i = 0; i < 5; i++) {
+          await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at, button: 'left', clickCount: 1 })
+          await new Promise((r) => setTimeout(r, hold))
+          await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at, button: 'left', clickCount: 1 })
+          await new Promise((r) => setTimeout(r, gap))
+        }
       }
+      // On a slow phone: a busy CI runner lost the fifth tap before this was fixed.
+      await page.send('Emulation.setCPUThrottlingRate', { rate: 6 })
+      await taps(up, 60, 60)
       await on('Building agents', '#/floor/agents')
+      await taps({ x: 390 - up.x, y: up.y }, 0, 0)
+      await on('Money', '#/floor/money')
+      await page.send('Emulation.setCPUThrottlingRate', { rate: 1 })
 
       // Two addresses at once: the last one wins, whatever the first still loads.
       await page.evaluate(`location.hash = '#/floor/craft'; setTimeout(() => { location.hash = '#/halls/money' }, 2)`)

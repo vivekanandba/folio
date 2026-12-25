@@ -3107,8 +3107,8 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
     padding-right: env(safe-area-inset-right, 0px);
   }
   .stair { display: grid; place-items: center; min-height: 3.4rem; font-size: 1.35rem; color: var(--line); }
-  a.stair { color: var(--ink); }
-  a.stair:hover { text-decoration: none; }
+  .stair[href] { color: var(--ink); }
+  .stair[href]:hover { text-decoration: none; }
   .lift-btn {
     display: flex;
     flex-direction: column;

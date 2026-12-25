@@ -5,7 +5,7 @@ import { floorBeside, floorRoute, floorsOf, lookAt, openFloor, type Floor, type 
 import { hallCategory, hallTone } from '../halls'
 import { lastHall } from '../learn'
 import { getConceptState, loadProgress } from '../progress'
-import { href, type Route } from '../router'
+import { href, navigate, parseHash, type Route } from '../router'
 import { isDue, isLearned, today } from '../srs'
 import { hallMap } from './map'
 import { hallTiles, museumNum, type HallOnFloor } from './tiles'
@@ -20,12 +20,10 @@ const plural = (n: number, one: string): string => `${n} ${n === 1 ? one : `${on
 const dueIn = (halls: HallOnFloor[]): number => halls.reduce((n, h) => n + h.due, 0)
 
 /**
- * What a control is, across the two pages it is on: `data-keep`. main.ts gives
- * the focus back to it, so that floors can be walked with the keyboard.
+ * The building, top floor first. Links, so a floor can also be opened in a new
+ * tab. `data-keep` says what a control is, across the floors it is drawn on:
+ * main.ts gives the focus back to it, so that floors can be walked by keyboard.
  */
-const LIFT = 'lift'
-
-/** The building, top floor first. Links, so a floor can also be opened in a new tab. */
 function building(floors: Floor[], current: Floor, view: FloorView, on: (f: Floor) => HallOnFloor[], begun: (h: HallOnFloor) => boolean): HTMLElement[] {
   const rows = [...floors].reverse().map((floor) => {
     const halls = on(floor)
@@ -58,27 +56,61 @@ function building(floors: Floor[], current: Floor, view: FloorView, on: (f: Floo
   ]
 }
 
-/** Stairs and lift, for a phone. The lift's panel is built when it is first called. */
-function floorBar(floors: Floor[], floor: Floor, view: FloorView, elsewhere: number, plan: () => HTMLElement[], signal: AbortSignal): HTMLElement[] {
-  const stair = (by: 1 | -1): HTMLElement => {
-    const to = floorBeside(floors, floor, by)
-    const arrow = by > 0 ? '↑' : '↓'
-    if (!to) return el('span', { class: 'stair', 'aria-hidden': 'true' }, [arrow])
-    return el('a', {
-      class: 'stair', href: href(floorRoute(to, view)), 'data-keep': by > 0 ? 'up' : 'down',
-      'aria-label': `${by > 0 ? 'Up' : 'Down'} to floor ${to.no}, ${to.name}`,
-    }, [arrow])
+/** What the bar says and leads to; it changes with the floor. */
+interface BarState {
+  floors: Floor[]
+  floor: Floor
+  view: FloorView
+  elsewhere: number
+  plan: () => HTMLElement[]
+}
+
+/**
+ * Stairs and lift, for a phone. One bar stays on the page while the floors
+ * change behind it: were it drawn anew, a finger resting on a stair at that
+ * moment would lift off another element, and the tap would be lost.
+ */
+function floorBar(): { parts: HTMLElement[]; show: (state: BarState, signal: AbortSignal) => void } {
+  let now: BarState
+  const stair = (by: 1 | -1): { node: HTMLElement; show: () => void } => {
+    const node = el('a', { class: 'stair' }, [by > 0 ? '↑' : '↓'])
+    node.addEventListener('click', (e) => {
+      // Tapped again before the next floor is ready: one more floor from the
+      // one the learner is on the way to, not from the one still shown.
+      const going = parseHash()
+      if (e.ctrlKey || e.metaKey || e.shiftKey || (going.name !== 'halls' && going.name !== 'map')) return
+      const to = now.floors.find((f) => f.id === going.floorId)
+      if (!to || to.id === now.floor.id) return
+      e.preventDefault()
+      const next = floorBeside(now.floors, to, by)
+      if (next) navigate(floorRoute(next, going.name))
+    })
+    return {
+      node,
+      show: () => {
+        const to = floorBeside(now.floors, now.floor, by)
+        // At the top and at the bottom it is an arrow, not a link.
+        const attrs: Record<string, string | null> = {
+          href: to ? href(floorRoute(to, now.view)) : null,
+          'data-keep': to ? (by > 0 ? 'up' : 'down') : null,
+          'aria-label': to ? `${by > 0 ? 'Up' : 'Down'} to floor ${to.no}, ${to.name}` : null,
+          'aria-hidden': to ? null : 'true',
+        }
+        for (const [name, value] of Object.entries(attrs)) {
+          if (value === null) node.removeAttribute(name)
+          else node.setAttribute(name, value)
+        }
+      },
+    }
   }
-  const lift = el('button', { class: 'lift-btn', type: 'button', 'aria-haspopup': 'dialog', 'data-keep': LIFT }, [
-    el('span', { class: 'lift-floor' }, [el('span', { class: 'floor-no' }, [el('span', { class: 'sr-only' }, ['Floor ']), String(floor.no)]), ' ', floor.name]),
-    ' ',
-    el('small', {}, [elsewhere ? `${elsewhere} due on other floors` : 'All floors']),
-  ])
+  const down = stair(-1)
+  const up = stair(1)
+  const lift = el('button', { class: 'lift-btn', type: 'button', 'aria-haspopup': 'dialog', 'data-keep': 'lift' })
   const close = el('button', { class: 'ghost', type: 'button' }, ['Close'])
   const panel = el('dialog', { class: 'lift-panel', 'aria-label': 'Floors' })
   lift.addEventListener('click', () => {
     if (!panel.childNodes.length) {
-      panel.append(el('div', { class: 'lift-head' }, [el('h2', {}, ['Which floor?']), close]), ...plan())
+      panel.append(el('div', { class: 'lift-head' }, [el('h2', {}, ['Which floor?']), close]), ...now.plan())
       // Closed by hand, even for the floor already shown, which changes no page.
       for (const a of panel.querySelectorAll('a')) a.addEventListener('click', () => panel.close())
     }
@@ -86,19 +118,36 @@ function floorBar(floors: Floor[], floor: Floor, view: FloorView, elsewhere: num
     panel.querySelector<HTMLElement>('[aria-current]')?.focus()
   })
   close.addEventListener('click', () => panel.close())
-  // A phone turned on its side, or a window made wider: the building now stands
-  // open beside the floor, so the lift's copy of it closes, and the focus goes there.
-  window.matchMedia('(max-width: 760px)').addEventListener?.('change', (e) => {
-    if (e.matches || !panel.open) return
-    panel.close()
-    panel.closest('.floors')?.querySelector('.lift')?.querySelector<HTMLElement>('[aria-current]')?.focus()
-  }, { signal })
   panel.addEventListener('click', (e) => { if (e.target === panel) panel.close() })
-  return [
-    el('div', { class: 'floorbar', role: 'group', 'aria-label': 'Change floor' }, [stair(-1), lift, stair(1)]),
-    panel,
-  ]
+
+  return {
+    parts: [el('div', { class: 'floorbar', role: 'group', 'aria-label': 'Change floor' }, [down.node, lift, up.node]), panel],
+    show: (state, signal) => {
+      now = state
+      const { floor, elsewhere } = state
+      down.show()
+      up.show()
+      lift.replaceChildren(
+        el('span', { class: 'lift-floor' }, [el('span', { class: 'floor-no' }, [el('span', { class: 'sr-only' }, ['Floor ']), String(floor.no)]), ' ', floor.name]),
+        ' ',
+        el('small', {}, [elsewhere ? `${elsewhere} due on other floors` : 'All floors']),
+      )
+      // Still open after Back. It is built again when it is next called.
+      if (panel.open) panel.close()
+      panel.replaceChildren()
+      // A phone turned on its side, or a window made wider: the building now stands
+      // open beside the floor, so the lift's copy of it closes, and the focus goes there.
+      window.matchMedia('(max-width: 760px)').addEventListener?.('change', (e) => {
+        if (e.matches || !panel.open) return
+        panel.close()
+        panel.closest('.floors')?.querySelector('.lift')?.querySelector<HTMLElement>('[aria-current]')?.focus()
+      }, { signal })
+    },
+  }
 }
+
+/** The floors on a page: what stays between two of them, and what is changed. */
+const standing = new WeakMap<HTMLElement, { frame: HTMLElement; lift: HTMLElement; page: HTMLElement; bar: ReturnType<typeof floorBar> }>()
 
 /** The floor on the page, to know which way the learner went. */
 let shown: Floor | undefined
@@ -162,17 +211,28 @@ export async function renderFloors(
 
   const plan = (f: Floor): HTMLElement[] => building(floors, f, view, on, begun)
   root.classList.add('main-wide')
-  root.replaceChildren(floor
-    ? el('div', { class: `floors view-${view}` }, [
-        el('nav', { class: 'lift', 'aria-label': 'Floors' }, plan(floor)),
-        page,
-        ...floorBar(floors, floor, view, dueIn([...all.values()]) - due, () => plan(floor), signal),
-      ])
-    : page)
+  if (floor) {
+    let on = standing.get(root)
+    if (!on || on.frame.parentNode !== root) {
+      const bar = floorBar()
+      const lift = el('nav', { class: 'lift', 'aria-label': 'Floors' })
+      on = { frame: el('div', {}, [lift, page, ...bar.parts]), lift, page, bar }
+      standing.set(root, on)
+      root.replaceChildren(on.frame)
+    } else {
+      on.page.replaceWith(page)
+      on.page = page
+    }
+    on.frame.className = `floors view-${view}`
+    on.lift.replaceChildren(...plan(floor))
+    on.bar.show({ floors, floor, view, elsewhere: dueIn([...all.values()]) - due, plan: () => plan(floor) }, signal)
+  } else {
+    root.replaceChildren(page)
+  }
   map?.start()
   // Where the building is taller than the screen, it is scrolled to this floor.
-  const lift = root.querySelector<HTMLElement>('.lift')
-  const row = lift?.querySelector<HTMLElement>('[aria-current]')
+  const lift = floor && standing.get(root)?.lift
+  const row = lift && lift.querySelector<HTMLElement>('[aria-current]')
   if (lift && row) lift.scrollTop = row.offsetTop + row.offsetHeight + 8 - lift.clientHeight
 
   // Up slides in from above, down from below.

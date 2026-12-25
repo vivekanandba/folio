@@ -138,8 +138,8 @@ test('the phone\'s bar: stairs to the floors beside, in the same view; the lift 
   assert.equal(panel.open, false, 'choosing closes it')
   page.querySelector('.lift-btn')!.click()
   assert.equal(panel.querySelectorAll('.storey').length, floors.length, 'the building is built once')
-  assert.deepEqual((await draw({ name: 'halls', floorId: 'money' })).querySelector('.floorbar')!.querySelectorAll('a').map((a) => a.getAttribute('data-keep')), ['up'])
-  assert.deepEqual((await draw({ name: 'halls', floorId: 'craft' })).querySelector('.floorbar')!.querySelectorAll('a').map((a) => a.getAttribute('data-keep')), ['down'])
+  assert.deepEqual((await draw({ name: 'halls', floorId: 'money' })).querySelector('.floorbar')!.querySelectorAll('a').map((a) => a.getAttribute('data-keep')), [null, 'up'], 'no way down, and no link')
+  assert.deepEqual((await draw({ name: 'halls', floorId: 'craft' })).querySelector('.floorbar')!.querySelectorAll('a').map((a) => a.getAttribute('data-keep')), ['down', null])
 })
 
 test('an address without a floor opens the learner\'s own; the links on the page name it', async () => {
@@ -157,4 +157,43 @@ test('a floor is found by its name and by its number', async () => {
     assert.equal(query(index, f.name)[0].href, `#/halls/${f.id}`)
     assert.equal(query(index, `floor ${f.no}`)[0].href, `#/halls/${f.id}`)
   }
+})
+
+test('from floor to floor the bar stays where it is, and only what it says changes', async () => {
+  const root = document.createElement('div') as unknown as HTMLElement & Node
+  await renderFloors(root, { name: 'halls', floorId: 'agents' })
+  const [bar, page] = [root.querySelector('.floorbar'), root.querySelector('.storey-page')]
+  const [, up] = root.querySelector('.floorbar')!.querySelectorAll('a')
+  root.querySelector('.lift-btn')!.click()
+  await renderFloors(root, { name: 'map', floorId: 'world' })
+  assert.equal(root.querySelector('.floorbar'), bar, 'a finger on it still rests on the same element')
+  assert.equal(root.querySelectorAll('.floorbar').length + root.querySelectorAll('.storey-page').length + root.querySelectorAll('dialog').length, 3)
+  assert.notEqual(root.querySelector('.storey-page'), page)
+  assert.equal(up.getAttribute('href'), '#/floor/craft')
+  assert.equal(root.querySelector('dialog')!.open, false, 'the lift that was left open is closed')
+  root.querySelector('.lift-btn')!.click()
+  const current = root.querySelector('dialog')!.querySelectorAll('.storey').filter((a) => a.getAttribute('aria-current'))
+  assert.deepEqual(current.map((a) => a.getAttribute('href')), ['#/floor/world'], 'and shows the floor of now')
+})
+
+test('a tap on the stairs before the next floor is ready counts from there', async () => {
+  const page = await draw({ name: 'halls', floorId: 'agents' })
+  const [down, up] = page.querySelector('.floorbar')!.querySelectorAll('a') as unknown as { dispatchEvent(e: object): void }[]
+  const tap = (stair: typeof up, over: object = {}): boolean => {
+    let stopped = false
+    stair.dispatchEvent({ type: 'click', preventDefault: () => { stopped = true }, ...over })
+    return stopped
+  }
+  location.hash = '#/halls/agents'
+  assert.equal(tap(up), false, 'on the floor shown it is a plain link')
+  location.hash = '#/halls/world'
+  assert.equal(tap(up), true)
+  assert.equal(location.hash, '#/halls/craft', 'two floors up, though Building agents is still shown')
+  assert.equal(tap(up), true)
+  assert.equal(location.hash, '#/halls/craft', 'there is no floor above')
+  assert.equal(tap(down), true)
+  assert.equal(location.hash, '#/halls/world')
+  assert.equal(tap(up, { ctrlKey: true }), false, 'a new tab is the browser\'s to open')
+  location.hash = '#/report'
+  assert.equal(tap(up), false)
 })
