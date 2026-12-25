@@ -100,7 +100,7 @@
         "A POST encrypts the password, and a GET sends it as plain text",
         "A GET puts the password in the address, where logs keep it",
         "A GET can only read pages, and has no way to send a password",
-        "A POST is sent only once, and a GET is repeated by the browser"
+        "A POST needs an account, and a GET is open to every visitor"
       ],
       "answerIndex": 1,
       "explanation": "Addresses end up in histories and logs. A POST carries the password in the body. What protects it on the way is HTTPS, not the method.",
@@ -113,7 +113,7 @@
       "choices": [
         "The comment's date, then the post",
         "The post, then the comment",
-        "The post's author, then the date",
+        "The commenter, then the date",
         "The comment, then the post"
       ],
       "answerIndex": 1,

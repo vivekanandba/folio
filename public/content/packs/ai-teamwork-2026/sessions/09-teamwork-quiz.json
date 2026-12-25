@@ -26,7 +26,7 @@
     {
       "prompt": "Where does a limit on work in progress help most?",
       "choices": [
-        "At the first step, which lets work in",
+        "At the step where the most people work",
         "At the slowest step, which holds work up",
         "At the last step, which lets work out",
         "At the fastest step, which makes the most work"
@@ -110,7 +110,7 @@
     {
       "prompt": "Two people are responsible for a release. What often happens in an emergency?",
       "choices": [
-        "Each acts at once, in a different way",
+        "Both agree on a repair at once",
         "Each waits for the other to act",
         "Each does one half of the work",
         "Each asks the manager for leave"
@@ -132,7 +132,6 @@
       "answerIndex": 1,
       "explanation": "Such tests repeat the code's own mistakes. What \"correct\" means has to come from outside, from people who know the rules.",
       "conceptIds": [
-        "who-decides",
         "team-and-workflow"
       ]
     }

@@ -56,7 +56,7 @@
       "prompt": "Why shouldn't the agent that wrote the code review it alone?",
       "choices": [
         "It is likely to spend too long on small details",
-        "It is likely to be satisfied with what it sees",
+        "It is likely to be satisfied with its own work",
         "It is likely to forget what the ticket asked for",
         "It is likely to change code that was fine already"
       ],
@@ -99,7 +99,7 @@
       "choices": [
         "As a gate, before a change can be merged",
         "On your own machine, before others see the change",
-        "In the open change, before colleagues have read it",
+        "In the open change, where colleagues read along",
         "After merging, before the release goes out"
       ],
       "answerIndex": 1,
