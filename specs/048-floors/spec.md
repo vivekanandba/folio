@@ -1,6 +1,7 @@
 # Spec 048 — A museum with floors
 
-**Status:** draft, for the owner. Nothing is built.
+**Status:** agreed by the owner on 2026-12-25, with the proposal taken on all
+four questions; the floors are a starting point and may be moved later
 **Constitution check:** Art. I (no dependency). Art. III (each rule below names
 its test). Art. IV (both themes, 390 and 1280px). Art. V (the slide between
 floors is optional). Art. VI (floors are data). Art. VII (nothing new is stored).
@@ -156,7 +157,9 @@ would be 100. The generated content index should carry the few facts these pages
 Writing the 24 halls. Changing the review queue, the learning order, the progress
 store or hall pages beyond the crumb. Locking floors.
 
-## Questions for the owner
+## Questions, as put to the owner
+
+Answered on 2026-12-25: the proposal, for all four.
 
 1. **Are these the right eight floors, names and halls?** Proposal: yes, with
    Money at the bottom. Moving a hall later is one line.

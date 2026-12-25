@@ -1,6 +1,6 @@
 # Plan 048 — A museum with floors
 
-**Spec:** ./spec.md  **Status:** draft, for the owner
+**Spec:** ./spec.md  **Status:** agreed
 
 `src/floors.ts` (new, no DOM) reads `catalog.floors` and answers: the floor of a
 hall, its number, its neighbours, what is due on it, and which floor an address
