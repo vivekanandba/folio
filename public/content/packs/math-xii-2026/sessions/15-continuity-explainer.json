@@ -35,7 +35,7 @@
         "title": "The two traps",
         "prompt": "Tap each.",
         "points": [
-          { "label": "Tower", "value": 2, "note": "xⁿ needs a constant exponent; aˣ needs a constant base. x^x has neither, so logarithmic differentiation is not a shortcut — it is the only route." },
+          { "label": "Tower", "value": 2, "note": "xⁿ needs a constant exponent; aˣ needs a constant base. x^x has neither, so logarithmic differentiation is not a shortcut — it is the standard route." },
           { "label": "Parametric d²y/dx²", "value": 1, "note": "The tempting (d²y/dt²)/(d²x/dt²) drops the dt/dx scaling entirely. On the circle it gives tan t where the truth is -(1/a)csc³t — at t = π/4, +1.00 against -2.83. Wrong in magnitude and wrong in sign." }
         ]
       }

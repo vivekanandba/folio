@@ -78,7 +78,7 @@
       "conceptIds": ["bond-timing"]
     },
     {
-      "prompt": "Gold doubles and your 8% insurance sleeve becomes 17%. The issue's advice:",
+      "prompt": "Gold doubles while the rest stays flat, and your 8% insurance sleeve becomes about 15%. The issue's advice:",
       "choices": [
         "Keep the gold and its SIP, to let the best performer run",
         "Trim the gold or cut its SIP, to return to the set share",
@@ -86,7 +86,7 @@
         "Sell all of the gold, to lock in the gain while it lasts"
       ],
       "answerIndex": 1,
-      "explanation": "The drifted position is 'a bet that nobody actually decided to make.' Sell-back is fast (taxed); the SIP cut is slow (tax-free); a written trigger makes either stick.",
+      "explanation": "The drifted position is 'a bet that nobody actually decided to make.' The sell-back is fast, the SIP cut slow; a written trigger makes either stick.",
       "conceptIds": ["market-discipline"]
     },
     {

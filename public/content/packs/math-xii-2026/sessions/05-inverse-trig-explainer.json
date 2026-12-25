@@ -17,7 +17,7 @@
         "title": "Why each window",
         "prompt": "Tap each branch.",
         "points": [
-          { "label": "sin⁻¹ → [-π/2, π/2]", "value": 3, "note": "Sine climbs monotonically across it and covers [-1, 1] exactly once. Shift the window and you lose either injectivity or coverage." },
+          { "label": "sin⁻¹ → [-π/2, π/2]", "value": 3, "note": "Sine climbs monotonically across it and covers [-1, 1] exactly once. Shift the window by less than π and you lose either injectivity or coverage." },
           { "label": "cos⁻¹ → [0, π]", "value": 2, "note": "Decreasing, not increasing. Cosine on [-π/2, π/2] rises then falls — not injective — so cos⁻¹ cannot live there." },
           { "label": "tan⁻¹ → (-π/2, π/2)", "value": 4, "note": "Open interval: the asymptotes are excluded. In exchange, every real number has an arctangent." }
         ]

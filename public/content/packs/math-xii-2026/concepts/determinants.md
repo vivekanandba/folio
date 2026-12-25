@@ -42,7 +42,7 @@ For a system `AX = B`, the determinant alone does not finish the story:
 | det A = 0 and (adj A)·B ≠ 0 | **No solution** — inconsistent |
 | det A = 0 and (adj A)·B = 0 | **Infinitely many**, or none — dependent equations |
 
-Geometrically, for two equations in two unknowns those are exactly three pictures: lines that **intersect** (one point), lines that are **identical** (a whole line of solutions), and lines that are **parallel** (nothing). A singular system is not automatically unsolvable — it is unsolvable *or* underdetermined, and the (adj A)·B test is what tells them apart.
+Geometrically, for two equations in two unknowns those are exactly three pictures: lines that **intersect** (one point), lines that are **identical** (a whole line of solutions), and lines that are **parallel** (nothing). A singular system is not automatically unsolvable — it is unsolvable *or* underdetermined, and the (adj A)·B test is what tells them apart for two equations; in larger systems zero can also mean no solution.
 
 > [!more] Why a parameter that makes det = 0 is worth finding
 > When a matrix carries a design parameter k, solving `det A(k) = 0` finds the values at which the system loses its unique solution. That is a design boundary: the component value at which a network floats, the geometry at which a mechanism locks, the gain at which the equations stop being independent. Finding it symbolically once is cheaper than discovering it numerically in production.

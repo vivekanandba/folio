@@ -5,7 +5,7 @@
   "conceptIds": ["relations-functions"],
   "intro": "Post-flight analysis can rebuild the pilot's stick inputs from recorded elevator deflection — except for one band of the envelope, where the reconstruction returns nonsense. Open the clues.",
   "facts": [
-    { "label": "The symptom", "value": "Below 5° of stick, reconstructed input matches the pilot's recorded commands to within 0.01°. Above 5°, the reconstruction returns a different angle on every run — sometimes 6°, sometimes 9°, from identical recorded data.", "signal": 3 },
+    { "label": "The symptom", "value": "Below 5° of stick, reconstructed input matches the pilot's recorded commands to within 0.01°. Above 5°, the reconstruction returns 5° every time, whatever the pilot did.", "signal": 3 },
     { "label": "The recorded channel", "value": "Elevator deflection δ, logged at 200 Hz, 16-bit, no dropouts. Every sample in the bad band reads exactly 10.00°.", "signal": 3 },
     { "label": "The chain", "value": "Stick angle θ → linkage f(θ) = 2θ → hydraulic ram g(x) = clip(x, ±10°) → deflection δ. The ram's mechanical stop is at 10°.", "signal": 3 },
     { "label": "The sensors", "value": "Calibration certificates current. The deflection sensor was bench-tested at 10.00° and reads 10.00°. No drift, no noise floor issue.", "signal": 1 },

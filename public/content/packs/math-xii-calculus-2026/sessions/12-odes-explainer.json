@@ -21,11 +21,11 @@
     },
     {
       "title": "General, then particular",
-      "body": "A second-order equation's general solution carries two arbitrary constants: a whole family of behaviours obeying the same physics. Supply `y(0) = 2` and `y′(0) = 4` and the family collapses to one curve, `y = 2e^(2x)`.\n\nThe reading is the same everywhere. The general solution is the family of conic **orbits**; the boundary conditions are *this* vehicle's position and velocity. The equation is the RLC **ring-down** shape; the conditions are the state at the instant the switch flipped."
+      "body": "A second-order equation's general solution carries two arbitrary constants: a whole family of behaviours obeying the same physics. For `y″ = 4y`, supply `y(0) = 2` and `y′(0) = 4` and the family collapses to one curve, `y = 2e^(2x)`.\n\nThe reading is the same everywhere. The general solution is the family of conic **orbits**; the boundary conditions are *this* vehicle's position and velocity. The equation is the RLC **ring-down** shape; the conditions are the state at the instant the switch flipped."
     },
     {
       "title": "Verify by substituting, not by looking",
-      "body": "Put the candidate back into the equation and simplify. The residual must be **exactly zero**.\n\nA plausible wrong answer announces itself under this test — substituting sin(2x) into one of these leaves a residual of `-8·sin(2x)`, which is neither zero nor subtle. Checking a solution is mechanical and takes less time than second-guessing it."
+      "body": "Put the candidate back into the equation and simplify. The residual must be **exactly zero**.\n\nA plausible wrong answer announces itself under this test — substituting sin(2x) into `y″ - 4y = 0` leaves a residual of `-8·sin(2x)`, which is neither zero nor subtle. Checking a solution is mechanical and takes less time than second-guessing it."
     },
     {
       "title": "The two first-order moves",

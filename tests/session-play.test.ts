@@ -267,6 +267,23 @@ test('detective: opening every clue then answering reaches a verdict', async () 
   assert.ok(host.textContent.length > 0, 'the verdict must render')
 })
 
+test('detective: the board speaks of clues, not of a portfolio, whatever the case', async () => {
+  const session = {
+    ...(samples('detective')[0] as object),
+    title: 'A case', intro: 'An intro',
+    facts: [{ label: 'One', value: 'First', signal: 1 }, { label: 'Two', value: 'Second', signal: 1 }],
+    composition: [{ label: 'Cause', pct: 100, revealAfter: 1 }],
+  }
+  const { host } = mount('detective', session as never)
+  assert.match(host.textContent, /The full picture is locked/)
+  assert.doesNotMatch(host.textContent, /portfolio|book/i)
+
+  host.querySelectorAll('.clue-card')[0].click()
+  await tick()
+  assert.match(host.textContent, /What the clues show/)
+  assert.doesNotMatch(host.textContent, /portfolio|book/i)
+})
+
 /* ------------------------------------------------------------- sequence --- */
 
 test('sequence: reordering and submitting reports a result', async () => {

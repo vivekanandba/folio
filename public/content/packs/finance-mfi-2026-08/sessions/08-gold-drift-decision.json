@@ -3,7 +3,7 @@
   "kind": "decision",
   "title": "The winner that ate the portfolio",
   "conceptIds": ["market-discipline"],
-  "intro": "A doubling gold rally has turned your 8% insurance sleeve into 17% of the portfolio. Steer — and watch the allocation-discipline meter.",
+  "intro": "A doubling gold rally has turned your 8% insurance sleeve into about 15% of the portfolio. Steer — and watch the allocation-discipline meter.",
   "meter": { "label": "Allocation discipline", "min": 0, "max": 100, "start": 55 },
   "startId": "drift",
   "nodes": [
@@ -27,7 +27,7 @@
           "label": "Keep the holding, but cut the gold SIP so new money stops feeding the drift",
           "next": "sipcut",
           "effect": 10,
-          "note": "Sukanya's version — gentler, tax-free, slower."
+          "note": "Sukanya's version — gentler, nothing sold, slower."
         }
       ]
     },
@@ -45,7 +45,7 @@
     },
     {
       "id": "rebalance",
-      "text": "You sell back to 8%. Capital-gains tax is due on the trimmed slice, and gold keeps rising for two more months — the neighbours gloat. Then it corrects. How do you frame the episode?",
+      "text": "You sell back to 8%. Capital-gains tax may be due on the trimmed slice, and gold keeps rising for two more months — the neighbours gloat. Then it corrects. How do you frame the episode?",
       "choices": [
         {
           "label": "Rebalancing means sometimes selling what keeps rising — that's the price of the discipline",
@@ -101,7 +101,7 @@
       "id": "end-good",
       "ending": {
         "principle": "Insurance that doubles is no longer insurance — rebalancing by rule returns the portfolio to the risk you actually chose.",
-        "debrief": "The issue's line carries the whole lesson: the drifted allocation is 'a bet nobody actually decided to make.' Both cures work — the sell-back (fast, taxed) and the SIP cut (slow, tax-free) — and pair well. What makes either stick is the written trigger: a date or a band, so the next rally rebalances the portfolio in the right direction.",
+        "debrief": "The issue's line carries the whole lesson: the drifted allocation is 'a bet nobody actually decided to make.' Both cures work — the sell-back (fast) and the SIP cut (slow, nothing sold) — and pair well. What makes either stick is the written trigger: a date or a band, so the next rally rebalances the portfolio in the right direction.",
         "score": 1
       }
     },

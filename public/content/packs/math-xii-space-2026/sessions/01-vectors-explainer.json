@@ -7,7 +7,7 @@
   "steps": [
     {
       "title": "Direction cosines, and a free integrity check",
-      "body": "For `r = 3î - 4ĵ + 12k̂`, `|r| = √(9 + 16 + 144) = 13`, so the direction cosines are clean thirteenths: `(3/13, -4/13, 12/13)`.\n\nCheck: `(9 + 16 + 144)/169 = 1`. ✓\n\n**l² + m² + n² = 1 always.** That makes it a free integrity test on any direction you are handed — a normalised direction whose squares don't sum to one has a dropped sign, a stale component, or a skipped normalisation. Attitude software checks it every cycle for exactly that reason.",
+      "body": "For `r = 3î - 4ĵ + 12k̂`, `|r| = √(9 + 16 + 144) = 13`, so the direction cosines are clean thirteenths: `(3/13, -4/13, 12/13)`.\n\nCheck: `(9 + 16 + 144)/169 = 1`. ✓\n\n**l² + m² + n² = 1 always.** That makes it a free integrity test on any direction you are handed — a normalised direction whose squares don't sum to one has a stale component or a skipped normalisation. Attitude software checks it every cycle for exactly that reason.",
       "viz": {
         "type": "annotated",
         "title": "Two products, two questions",
@@ -25,7 +25,7 @@
     },
     {
       "title": "The cross product is orientation and area",
-      "body": "`a × b` is perpendicular to both, magnitude `|a||b|sin θ` — the parallelogram's area. For perpendicular vectors of length 2 and 5, that area is 10.\n\nTwo laws **are** cross products. **Torque** `τ = r × F`: push along the spanner and nothing turns, because r and F are parallel and sin θ = 0. **Lorentz force** `F = q(v × B)`: perpendicular to both velocity and field, which is why a charged particle circles in a uniform field instead of being pushed along it.\n\nChoosing is a question about the answer's **type**. Want a scalar saying 'how aligned?' — dot. Want a vector perpendicular to both — cross."
+      "body": "`a × b` is perpendicular to both, magnitude `|a||b|sin θ` — the parallelogram's area. For perpendicular vectors of length 2 and 5, that area is 10.\n\nTwo laws **are** cross products. **Torque** `τ = r × F`: push along the spanner and nothing turns, because r and F are parallel and sin θ = 0. **Lorentz force** `F = q(v × B)`: perpendicular to both velocity and field, which is why a charged particle circles in a uniform field, when it moves at right angles to the field, instead of being pushed along it.\n\nChoosing is a question about the answer's **type**. Want a scalar saying 'how aligned?' — dot. Want a vector perpendicular to both — cross."
     }
   ],
   "recap": "Direction cosines are a unit vector's components and always satisfy l² + m² + n² = 1, which is worth asserting rather than assuming. The dot product projects and tests orthogonality; the cross product orients and measures area. If the type of your answer is wrong, you reached for the wrong product."

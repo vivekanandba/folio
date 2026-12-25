@@ -15,7 +15,7 @@
 Note that cos⁻¹ takes the *decreasing* branch `[0, π]` — it cannot share sine's interval, because cosine is not one-to-one there. Each branch is chosen for exactly one reason: monotonic ⇒ injective ⇒ invertible. Geometrically, the restricted function and its inverse are mirror images across the line y = x.
 
 ```viz
-{"type":"annotated","title":"Why each branch was cut where it was","prompt":"Tap each inverse.","points":[{"label":"sin⁻¹ → [-π/2, π/2]","value":3,"note":"Sine climbs monotonically across this interval and covers all of [-1, 1] exactly once. Shift the window and you either lose surjectivity onto [-1,1] or regain the many-to-one problem."},{"label":"cos⁻¹ → [0, π]","value":2,"note":"Cosine is NOT injective on [-π/2, π/2] — it rises then falls. [0, π] is its nearest monotonic (decreasing) window covering [-1, 1]."},{"label":"tan⁻¹ → (-π/2, π/2)","value":4,"note":"Open interval, not closed: tan blows up at the endpoints. In exchange the domain is all of ℝ — every real number has an arctangent."}]}
+{"type":"annotated","title":"Why each branch was cut where it was","prompt":"Tap each inverse.","points":[{"label":"sin⁻¹ → [-π/2, π/2]","value":3,"note":"Sine climbs monotonically across this interval and covers all of [-1, 1] exactly once. Shift the window by less than π and you either lose surjectivity onto [-1,1] or regain the many-to-one problem."},{"label":"cos⁻¹ → [0, π]","value":2,"note":"Cosine is NOT injective on [-π/2, π/2] — it rises then falls. [0, π] is its nearest monotonic (decreasing) window covering [-1, 1]."},{"label":"tan⁻¹ → (-π/2, π/2)","value":4,"note":"Open interval, not closed: tan blows up at the endpoints. In exchange the domain is all of ℝ — every real number has an arctangent."}]}
 ```
 
 ## The quadrant trap
