@@ -8,123 +8,156 @@
     {
       "prompt": "The main advantage of SDD vs vibe coding is…",
       "choices": [
-        "SDD uses persistent specs to anchor intent across sessions, avoiding the drift of long prompt dialogues",
-        "SDD requires writing all code manually, using the agent only for small suggestions",
-        "SDD lets the agent work fully autonomously with no human review",
-        "SDD eliminates the need for version control since specs replace git history"
+        "Its specs carry your intent from session to session",
+        "Its specs leave the coding to you, not the agent",
+        "Its specs train the model on your own codebase",
+        "Its specs spare you from reviewing each feature"
       ],
       "answerIndex": 0,
-      "explanation": "Persistent specs anchor the agent's work so you can make large changes confidently — no mental load of tracking a messy chat history."
+      "explanation": "A long prompt dialogue drifts and is thrown away. Persistent specs anchor the agent's work so you can make large changes confidently — no mental load of tracking a messy chat history.",
+      "conceptIds": [
+        "vibe-coding-vs-sdd"
+      ]
     },
     {
       "prompt": "The three 'constitution' documents are…",
       "choices": [
         "README.md, CHANGELOG.md, LICENSE.md",
         "user-stories.md, acceptance-criteria.md, sprint-backlog.md",
-        "mission.md, tech-stack.md, and roadmap.md",
+        "mission.md, tech-stack.md, roadmap.md",
         "requirements.md, plan.md, validation.md"
       ],
       "answerIndex": 2,
-      "explanation": "The three pillars: the why (mission.md), the how (tech-stack.md), and the when (roadmap.md). The fourth option is the FEATURE-spec triple — the classic trap."
+      "explanation": "The three pillars: the why (mission.md), the how (tech-stack.md), and the when (roadmap.md). Plan, requirements and validation are the FEATURE-spec triple — the classic trap.",
+      "conceptIds": [
+        "constitution-and-roadmap"
+      ]
     },
     {
       "prompt": "The three feature-spec documents are…",
       "choices": [
         "README.md, CONTRIBUTING.md, CHANGELOG.md",
         "design.md, code.md, tests.md",
-        "plan.md, requirements.md, and validation.md",
+        "plan.md, requirements.md, validation.md",
         "mission.md, tech-stack.md, roadmap.md"
       ],
       "answerIndex": 2,
-      "explanation": "plan.md lays out the task groups, requirements.md captures scope & decisions, validation.md defines how you'll know the feature is done. Constitution = project level; feature spec = per feature."
+      "explanation": "plan.md lays out the task groups, requirements.md captures scope & decisions, validation.md defines how you'll know the feature is done. Constitution = project level; feature spec = per feature.",
+      "conceptIds": [
+        "feature-cycle"
+      ]
     },
     {
       "prompt": "The three phases of the feature cycle are…",
       "choices": [
-        "Design, Code, Ship",
+        "Design, Develop, Deploy",
         "Plan, Implement, Validate",
-        "Specify, Compile, Test",
-        "Research, Write, Deploy"
+        "Specify, Compile, Release",
+        "Research, Prototype, Ship"
       ],
       "answerIndex": 1,
-      "explanation": "Three repeatable phases per feature — and between features you also replan to refine the constitution."
+      "explanation": "Three repeatable phases per feature — and between features you also replan to refine the constitution.",
+      "conceptIds": [
+        "feature-cycle"
+      ]
     },
     {
       "prompt": "The developer's role in SDD is best described as…",
       "choices": [
-        "An architect and reviewer who provides the spec and steers the agent, which handles most implementation",
-        "A project manager who only creates tickets and never touches code or specs",
-        "A QA tester whose only job is finding bugs in the agent's output",
-        "A typist who writes most production code by hand"
+        "You write the blueprint and the agent builds from it",
+        "You state a wish and correct the result by chat",
+        "You write the spec and the agent checks your code",
+        "You write the code and the agent documents it"
       ],
       "answerIndex": 0,
-      "explanation": "The agent is the muscle, the spec is the brain. You define intent, review results, and steer."
+      "explanation": "The agent is the muscle, the spec is the brain. As the architect you define intent, steer and review; the agent handles most of the implementation.",
+      "conceptIds": [
+        "vibe-coding-vs-sdd"
+      ]
     },
     {
       "prompt": "Why route changes through the agent instead of editing files yourself?",
       "choices": [
-        "To save context tokens in the agent's memory",
-        "To prevent drift — the agent updates the related specs at the same time, keeping docs and code in sync",
-        "Because manually editing code is always slower",
-        "Because developers aren't allowed to touch code in an SDD project"
+        "Your own edits take up more of the agent's context",
+        "The agent updates the specs along with the code",
+        "The agent writes the change faster than you would",
+        "The agent keeps to the code style of the project"
       ],
       "answerIndex": 1,
-      "explanation": "Editing code directly risks leaving specs and READMEs out of sync; routing changes through the agent keeps everything aligned."
+      "explanation": "That prevents drift. Editing code directly risks leaving specs and READMEs out of sync; routing changes through the agent keeps everything aligned.",
+      "conceptIds": [
+        "feature-cycle"
+      ]
     },
     {
       "prompt": "Why 'replan' between features?",
       "choices": [
-        "Replanning is optional and most teams skip it to ship faster",
-        "It's a chance to reflect, update the constitution and roadmap, and refine your workflow — a normal step, not a failure",
-        "Replanning means throwing out the constitution and rewriting from scratch",
-        "Replanning is only needed when something has gone badly wrong"
+        "To estimate how long the next feature will take",
+        "To refine the constitution, roadmap and workflow",
+        "To rewrite the constitution from a blank page",
+        "To repair a feature that has failed its validation"
       ],
       "answerIndex": 1,
-      "explanation": "Run slow to run fast: a pause to refine the constitution, tune your process, and set the next feature up for success."
+      "explanation": "Run slow to run fast. It's a normal step, not a sign of failure: a pause to reflect, tune your process, and set the next feature up for success.",
+      "conceptIds": [
+        "replanning-and-skills"
+      ]
     },
     {
       "prompt": "Can SDD be applied to a legacy codebase?",
       "choices": [
-        "No — SDD is only for greenfield projects; legacy code needs a rewrite",
-        "Both: on a legacy project the agent reverse-engineers a constitution from the existing code and docs, then the normal workflow continues",
-        "Only for small personal projects",
-        "Only for projects originally started with an AI agent"
+        "No, the old code has no spec to check it against",
+        "Yes, the agent drafts a constitution from the code",
+        "Yes, once the old features have specs of their own",
+        "No, the agent knows too little about older code"
       ],
       "answerIndex": 1,
-      "explanation": "Brownfield SDD: the agent explores the codebase, drafts an honest constitution (including gaps), and you proceed with the identical feature loop."
+      "explanation": "Brownfield SDD: the agent explores code and docs, names the honest gaps (no linter, no CI), and you proceed with the identical feature loop.",
+      "conceptIds": [
+        "sdd-anywhere"
+      ]
     },
     {
       "prompt": "A 'skill' is… (and when should you create one?)",
       "choices": [
-        "A reusable package of instructions and resources giving the agent a repeatable capability — create one when you catch yourself retyping the same prompt",
-        "A special kind of AI model only certain commercial agents support",
-        "A paid plugin bought from an app store",
-        "A type of spec that replaces plan/requirements/validation"
+        "Reusable instructions; when you keep retyping a prompt",
+        "A fine-tuned model; when the standard one keeps failing",
+        "A paid plug-in; when the agent lacks a tool you need",
+        "A longer spec; when a feature is too big for three files"
       ],
       "answerIndex": 0,
-      "explanation": "Writing the same long prompt repeatedly (like the feature-spec interview)? Turn it into a skill the agent can invoke on demand."
+      "explanation": "A skill packages instructions and resources into a capability the agent can invoke on demand. The feature-spec interview prompt is a typical candidate.",
+      "conceptIds": [
+        "replanning-and-skills"
+      ]
     },
     {
       "prompt": "Why is an agent-agnostic workflow valuable?",
       "choices": [
-        "Agent-agnostic workflows run measurably faster",
-        "The agent landscape moves fast — keeping specs and tools independent of any single agent lets you switch without rebuilding your workflow",
-        "It means you never need a coding agent at all",
-        "It's required by law for enterprise software"
+        "You never have to compare one agent with another",
+        "A better agent can take over your specs and skills",
+        "Any agent then needs less context for the specs",
+        "Each agent then produces much the same code"
       ],
       "answerIndex": 1,
-      "explanation": "Standards like Skills, MCP, and ACP keep the SDD process intact when a better agent arrives — your specs move with you."
+      "explanation": "The agent landscape moves fast. Standards like Skills, MCP, and ACP keep the SDD process intact when a better agent arrives.",
+      "conceptIds": [
+        "sdd-anywhere"
+      ]
     },
     {
       "prompt": "In SDD, what is 'cognitive debt'?",
       "choices": [
-        "The interest you pay on cloud compute",
-        "The mental load of tracking what the code does and how it evolved — which specs exist to remove",
-        "The number of tokens the agent has consumed",
-        "Technical debt that only affects senior engineers"
+        "The clean-up still due on code written in a hurry",
+        "The effort of keeping track of what changed and why",
+        "The context an agent loses as its session fills up",
+        "The training a team needs before it can use agents"
       ],
       "answerIndex": 1,
-      "explanation": "Keep changes manageable and specs in sync to stay fast, in control, and low-debt — cognitive debt is what returns when drift sets in."
+      "explanation": "Specs exist to remove that mental load. Keep changes manageable and specs in sync — cognitive debt is what returns when drift sets in.",
+      "conceptIds": [
+        "feature-cycle"
+      ]
     }
   ]
 }

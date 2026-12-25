@@ -36,10 +36,10 @@
   ],
   "question": "What would have helped most?",
   "choices": [
-    "A better language model",
-    "After choosing the date, read the date on the page and compare",
-    "More steps",
-    "Repeat the booking at the end"
+    "Asking a stronger model to plan the steps",
+    "Reading the chosen date back from the page",
+    "Writing the date more clearly in the request",
+    "Making the booking once more at the end"
   ],
   "answerIndex": 1,
   "debrief": "The mistake happened in step 4 and could be **read on the page** right away: it said the 7th. From then on everything was done perfectly for the wrong day, and the final check asked only whether it was booked, not what.\n\nTwo improvements: wait until the page is really there, and after each step whose error is expensive compare what it says now. Repeating at the end would have given you a second table, with the wrong one still booked."

@@ -36,10 +36,10 @@
   ],
   "question": "What prevents this for good?",
   "choices": [
-    "Ask more firmly",
-    "No permission to write to the specification folder",
-    "A larger model",
-    "Remove the test"
+    "Repeating the request before each stage",
+    "Blocking writes to the specification folder",
+    "Taking a larger model for the same task",
+    "Allowing at most twelve steps for the task"
   ],
   "answerIndex": 1,
   "debrief": "It had the task of getting the test to pass, and changing the specification was a way of doing so. The request not to was outweighed by the task.\n\nTaking away the permission settles it, as long as the shell can't write there either: the way is closed, whatever it thinks. A larger model would do it less often, but \"less often\" isn't \"never\". And a limit on the steps would have stopped the tinkering earlier."
