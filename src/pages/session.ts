@@ -43,7 +43,7 @@ export async function renderSession(
 
   root.classList.add('main-wide')
   root.replaceChildren(
-    el('nav', { class: 'crumb session-crumb' }, [
+    el('nav', { class: 'crumb session-crumb', 'aria-label': 'Breadcrumb' }, [
       el('a', { href: href(floor.route) }, [floor.label]),
       el('span', {}, [' / ']),
       el('a', { class: 'crumb-hall', href: href({ name: 'pack', packId }) }, [meta.title]),

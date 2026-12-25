@@ -24,7 +24,7 @@ globalThis.fetch = (async (input: string | URL) => {
 
 const halls = await import('../src/halls.ts')
 const content = await import('../src/content.ts')
-const { renderHub } = await import('../src/pages/hub.ts')
+const { hallTiles, museumNum } = await import('../src/pages/tiles.ts')
 const { renderPack } = await import('../src/pages/pack.ts')
 
 type Node = {
@@ -35,6 +35,13 @@ type Node = {
   querySelectorAll(s: string): Node[]
 }
 const root = () => document.createElement('div') as unknown as HTMLElement & Node
+/** Every hall that ships, as one floor would show them. */
+const everyHall = async () => {
+  const catalog = await content.loadCatalog()
+  return Promise.all(catalog.packs.map(async (p, i) => ({ meta: await content.loadPackMeta(p.path), num: museumNum(i), due: 0, stopped: false })))
+}
+const tilesOf = async (over: object = {}): Promise<Node> =>
+  hallTiles((await everyHall()).map((h) => ({ ...h, ...over }))) as unknown as Node
 
 test('each subject resolves to its own tone', () => {
   assert.equal(halls.hallTone('Finance'), 'finance')
@@ -79,13 +86,10 @@ test('each tone draws a distinct emblem, hidden from assistive tech', () => {
 })
 
 test('every hall card carries its tone and emblem, and still says its name', async () => {
-  const el = root()
-  await renderHub(el)
+  const el = await tilesOf()
   const cards = el.querySelectorAll('.pack-card')
   const catalog = await content.loadCatalog()
   assert.equal(cards.length, catalog.packs.length)
-  // The page groups halls by subject, so cards are not in catalog order:
-  // find each hall's card by its link, not by position.
   for (const ref of catalog.packs) {
     const meta = await content.loadPackMeta(ref.path)
     const card = cards.find((c) => c.getAttribute('href') === `#/pack/${meta.id}`)
@@ -118,13 +122,11 @@ test('the plaque names the hall\'s category, not its raw subject id', async () =
   assert.match(hero.querySelector('.plaque')?.textContent ?? '', /— Finance$/)
 })
 
-test('the halls page is the halls: compact tiles, each with its progress, and nothing else above them', async () => {
-  const el = root()
-  await renderHub(el)
-  // Nothing above the tiles but the heading and the subject chips: what is due
-  // and where the learner stopped moved to the front door.
-  const top = (el as unknown as { children: Node[] }).children.map((c) => (c.getAttribute('class') ?? '').split(' ')[0])
-  assert.deepEqual(top, ['page-header', 'cat-filter', 'cat-sections'])
+test('a tile says how far the hall is, what is due in it, and that the learner stopped there', async () => {
+  const el = await tilesOf()
+  assert.equal(el.querySelector('.tile-note'), null, 'nothing to say, nothing said')
+  const noted = (await tilesOf({ due: 2, stopped: true })).querySelector('.tile-note')!
+  assert.equal(noted.textContent, '2 due you stopped here')
   const catalog = await content.loadCatalog()
   const meta = await content.loadPackMeta(catalog.packs[0].path)
   const card = el.querySelectorAll('.pack-card').find((c) => c.getAttribute('href') === `#/pack/${meta.id}`)!
@@ -138,8 +140,7 @@ test('the halls page is the halls: compact tiles, each with its progress, and no
 })
 
 test('a phone tile may drop the second half of a title only where the first half names one hall', async () => {
-  const el = root()
-  await renderHub(el)
+  const el = await tilesOf()
   const visible = el.querySelectorAll('.pack-card').map((c) => {
     const h3 = c.querySelector('h3')!
     return h3.textContent.slice(0, h3.textContent.length - (h3.querySelector('.title-rest')?.textContent.length ?? 0))
@@ -150,15 +151,4 @@ test('a phone tile may drop the second half of a title only where the first half
   const titles = await Promise.all(catalog.packs.map(async (p) => (await content.loadPackMeta(p.path)).title))
   const full = el.querySelectorAll('.pack-card').map((c) => c.querySelector('h3')!.textContent)
   assert.deepEqual([...full].sort(), [...titles].sort(), 'the whole title is still there to be read out')
-})
-
-test('each subject chip carries its tone, so the filter row is a key to the colours', async () => {
-  const el = root()
-  await renderHub(el)
-  const chips = el.querySelectorAll('.cat-chip')
-  assert.equal(chips[0].textContent, 'All')
-  for (const chip of chips.slice(1)) {
-    const tone = halls.hallTone(chip.getAttribute('data-cat') ?? '')
-    assert.match(chip.getAttribute('class') ?? '', new RegExp(`\\bhall-${tone}\\b`), `${chip.textContent}`)
-  }
 })

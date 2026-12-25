@@ -128,6 +128,7 @@ Answered on 2026-12-23: the proposal, for all four.
    who only reads is also led back to the right one.
 4. **How the choice looks.** Proposal: the button goes straight to the last
    hall and names it ("Learn something new in Networking"), with "Choose
-   another hall" beside it, leading to the Halls page. That is one tap for the
+   another hall" beside it, leading to the Halls page (to that hall's floor since
+   specs/048). That is one tap for the
    usual case. The alternative is that the button always opens a list of halls
    first: 38 of them, long on a phone.

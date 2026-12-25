@@ -27,9 +27,39 @@ export function floorLabel(floor: Floor): string {
   return `Floor ${floor.no} · ${floor.name}`
 }
 
-/** Where a floor's name leads. The page of one floor is specs/048 task 3; until then every floor leads to the halls. */
-export function floorRoute(_floor?: Floor): Route {
-  return { name: 'hub' }
+/** A floor is seen as its halls, or as a map of its lamps. */
+export type FloorView = 'halls' | 'map'
+
+/** The address of a floor. Without one, the page picks (openFloor). */
+export function floorRoute(floor?: Floor, view: FloorView = 'halls'): Route {
+  return floor ? { name: view, floorId: floor.id } : { name: view }
+}
+
+/**
+ * The floor an address opens: the one it names, else the floor of the hall last
+ * worked in, else the first. A floor id nobody knows is no floor named. None at
+ * all with a catalog from before floors: the page then shows every hall.
+ */
+export function openFloor(floors: Floor[], asked?: string, stoppedIn?: string): Floor | undefined {
+  return floors.find((f) => f.id === asked) ?? floorOfHall(floors, stoppedIn ?? '') ?? floors[0]
+}
+
+/** One floor up or down, if there is one. */
+export function floorBeside(floors: Floor[], floor: Floor, by: 1 | -1): Floor | undefined {
+  return floors[floor.no - 1 + by]
+}
+
+/**
+ * The floor last looked at in this visit, which the Floors tab leads back to.
+ * Kept in the tab's address and not read by #/halls itself: Back to #/halls has
+ * to show what it showed before.
+ */
+let viewed: Floor | undefined
+export function lookAt(floor: Floor | undefined): void {
+  viewed = floor
+}
+export function lastLookedAt(): Floor | undefined {
+  return viewed
 }
 
 /** The first crumb of everything inside a hall: its floor, or the museum when the hall stands on none. */

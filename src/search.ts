@@ -1,12 +1,12 @@
 import { loadCatalog, loadPackMeta, loadSearchNotes, loadSession } from './content'
 import { prettyId } from './dom'
-import { floorLabel, floorOfHall, floorsOf } from './floors'
+import { floorLabel, floorOfHall, floorRoute, floorsOf } from './floors'
 import { href, type Route } from './router'
 import { kindLabel } from './sessions'
 import { conceptTitle } from './titles'
 
 export interface SearchDoc {
-  type: 'pack' | 'concept' | 'session'
+  type: 'floor' | 'pack' | 'concept' | 'session'
   title: string
   subtitle: string
   /** Tags, ids, the kind and the hall's name. */
@@ -48,6 +48,18 @@ async function build(): Promise<SearchDoc[]> {
   const packs = await Promise.all(
     catalog.packs.map(async (ref) => ({ ref, meta: await loadPackMeta(ref.path) })),
   )
+
+  for (const floor of floors) {
+    const r = floorRoute(floor)
+    docs.push({
+      type: 'floor',
+      title: floor.name,
+      subtitle: `Floor ${floor.no}`,
+      haystack: `floor ${floor.no} ${floor.about}`.toLowerCase(),
+      route: r,
+      href: href(r),
+    })
+  }
 
   for (const { ref, meta } of packs) {
     const packRoute: Route = { name: 'pack', packId: meta.id }

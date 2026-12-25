@@ -6,12 +6,13 @@
 hall, its number, its neighbours, what is due on it, and which floor an address
 opens. Every page asks it, so two pages cannot disagree.
 
-The router gives the `hub` and `floor` routes an optional `floorId`. Addresses
-without one still parse as they do today. `src/building.ts` (new) draws the list
-of floors once; the side column and the phone panel both use it.
+The two views are the routes `halls` and `map` (they were `hub` and `floor`; a
+floor is now a storey), with an optional `floorId`. Addresses without one still
+parse. `src/pages/floors.ts` (new) is the page: it draws the list of floors once,
+for the side column and for the phone's panel.
 
-`hub.ts` renders one floor's tiles and loses the subject chips. `floor.ts` keeps
-its canvas, packing and zoom, and takes one floor's halls instead of all of them;
+`tiles.ts` (was `hub.ts`) renders one floor's tiles and loses the subject chips.
+`map.ts` (was `floor.ts`; its nodes are now lamps) keeps its canvas, packing and zoom, and takes one floor's halls instead of all of them;
 links that leave are drawn as stairs and listed. Its greeting and review strip
 go, because Today has both.
 

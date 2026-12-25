@@ -21,14 +21,14 @@ globalThis.fetch = (async (input: string | URL) => {
 }) as typeof fetch
 
 const { buildIndex, query, withNotes } = await import('../src/search.ts')
-const { renderFloor } = await import('../src/pages/floor.ts')
+const { renderFloors } = await import('../src/pages/floors.ts')
 const { renderMarkdown } = await import('../src/markdown.ts')
 const { plainText } = await import('../tools/content-index/build.mjs')
 
 const SEARCH = 'content/search.json'
 
 test('the home page does not download the text of the notes; search does, once', async () => {
-  await renderFloor(document.createElement('div') as unknown as HTMLElement)
+  await renderFloors(document.createElement('div') as unknown as HTMLElement, { name: 'map' })
   assert.ok(fetched.includes('content/index.json'), 'the floor loaded')
   assert.ok(!fetched.includes(SEARCH), 'and left the text of the notes alone')
   await withNotes(await buildIndex())
@@ -97,7 +97,7 @@ test('"rag" starts with RAG, not with averaging; "redis" with Redis, not with re
 })
 
 const doc = (title: string, haystack = '', note?: string): SearchDoc => ({
-  type: 'concept', title, subtitle: 'Hall', haystack, note, route: { name: 'hub' }, href: `#/${title}`,
+  type: 'concept', title, subtitle: 'Hall', haystack, note, route: { name: 'halls' }, href: `#/${title}`,
 } as SearchDoc)
 const titles = (index: SearchDoc[], q: string) => query(index, q).map((d) => d.title)
 
@@ -140,7 +140,7 @@ test('the small words of a question are not looked for', async () => {
   assert.deepEqual(await first('how does kafka work'), await first('kafka work'))
   assert.deepEqual(await first('what is kafka?'), [BROKERS])
   assert.match((await first('check what stuck', 1))[0], /check what stuck/, 'a title that has them is still met whole')
-  const doc = (title: string): SearchDoc => ({ type: 'concept', title, subtitle: '', haystack: '', route: { name: 'hub' }, href: title })
+  const doc = (title: string): SearchDoc => ({ type: 'concept', title, subtitle: '', haystack: '', route: { name: 'halls' }, href: title })
   assert.equal(query([doc('Limit orders'), doc('To the limit')], 'to the limit')[0].title, 'To the limit')
   assert.ok((await first('what')).length > 0, 'alone, they are all there is')
 })

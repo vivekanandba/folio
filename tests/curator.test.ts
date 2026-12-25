@@ -13,7 +13,7 @@ installModuleHooks()
 
 const { arrivalLine, loadingLine } = await import('../src/curator.ts')
 
-const ROUTES = ['hub', 'today', 'floor', 'report', 'pack', 'concept', 'session', 'notfound'] as const
+const ROUTES = ['halls', 'today', 'map', 'report', 'pack', 'concept', 'session', 'notfound'] as const
 
 test('every route the shell can wait on has a line, and none of them says "Loading"', () => {
   for (const route of ROUTES) {
@@ -33,7 +33,7 @@ test('every route the shell can wait on has a line, and none of them says "Loadi
 test('the two lines the museum already had keep their words', () => {
   // These were in floor.ts and report.ts before curator.ts existed. Moving
   // copy should not quietly rewrite it.
-  assert.equal(loadingLine('floor'), 'Lighting the halls…')
+  assert.equal(loadingLine('map'), 'Lighting the halls…')
   assert.equal(loadingLine('report'), 'The curator is tallying…')
   // The review's line moved with the review when Today became the front door.
   assert.equal(loadingLine('review'), 'Building your review…')

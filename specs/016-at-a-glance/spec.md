@@ -43,7 +43,8 @@ every item its own face, and put navigation under the thumb. That is the gap.
    progress all carry them. A hall's name is always shown beside its colour, so
    colour never carries meaning alone.
 2. **Navigation sits under the thumb.** On a phone a bar at the bottom of the
-   screen links Today, Halls, Floor and Report, marks the current one, and
+   screen links Today, Floors and Report (four links, with Halls and Floor
+   apart, until specs/048), marks the current one, and
    respects the safe area. On a wide screen the same four links sit in the top
    bar. During a session the bar steps aside so the stage has the screen.
 3. **The concept page reads at phone width.** The Learn → Practice → Review
@@ -56,7 +57,8 @@ every item its own face, and put navigation under the thumb. That is the gap.
    constellation floor moves to its own tab, unchanged.
 5. **The halls fit on a screen.** Halls are compact tiles, two to a row on a
    phone, each with its emblem, number, title and a progress bar coloured by
-   its subject, filterable by subject.
+   its subject. *(One floor at a time since specs/048, which replaced the
+   filter by subject.)*
 6. **A hall is a route.** The hall page groups sessions under the concept they
    belong to, as stations on a line, marks the next unplayed stop, and collapses
    the stations the learner is not on. A session that ties two concepts
@@ -115,8 +117,8 @@ PR 2 — Today and Halls
       stopped" appears only when `lastPackId` names a real hall
       *(gate: tests/today.test.ts)*
 - [ ] The halls page shows every hall as a tile, and the subject filter hides
-      and shows whole groups *(gate: tests/pages-interaction.test.ts)*
-- [ ] Halls page ≤ 3 phone screens with all fifteen halls *(gate: npm run e2e —
+      and shows whole groups *(until specs/048; now tests/floors-page.test.ts)*
+- [ ] Halls page ≤ 3 phone screens with all fifteen halls (any floor ≤ 2 since specs/048) *(gate: npm run e2e —
       measured page height at 390px)*
 
 PR 3 — the hall route

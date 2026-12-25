@@ -438,8 +438,11 @@ test('parseHash maps every route shape', () => {
     // Today is the front door (specs/016); the floor has its own address.
     ['', { name: 'today' }],
     ['#/', { name: 'today' }],
-    ['#/floor', { name: 'floor' }],
-    ['#/halls', { name: 'hub' }],
+    // Older than floors, and bookmarked: both stay (specs/048).
+    ['#/floor', { name: 'map' }],
+    ['#/halls', { name: 'halls' }],
+    ['#/floor/agents', { name: 'map', floorId: 'agents' }],
+    ['#/halls/agents', { name: 'halls', floorId: 'agents' }],
     ['#/review', { name: 'review' }],
     // The old address of the review, kept: an installed PWA's shortcut and
     // any bookmark still point at it.
@@ -458,10 +461,12 @@ test('parseHash maps every route shape', () => {
 
 test('href and parseHash are inverses', () => {
   const routes = [
-    { name: 'hub' },
+    { name: 'halls' },
     { name: 'today' },
     { name: 'review' },
-    { name: 'floor' },
+    { name: 'map' },
+    { name: 'halls', floorId: 'agents' },
+    { name: 'map', floorId: 'agents' },
     { name: 'report' },
     { name: 'pack', packId: 'p1' },
     { name: 'concept', packId: 'p1', conceptId: 'c1' },

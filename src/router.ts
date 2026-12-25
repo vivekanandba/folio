@@ -1,8 +1,9 @@
 export type Route =
-  | { name: 'hub' }
+  // The two views of a floor (specs/048). Without a floor, the page picks one.
+  | { name: 'halls'; floorId?: string }
+  | { name: 'map'; floorId?: string }
   | { name: 'today' }
   | { name: 'review' }
-  | { name: 'floor' }
   | { name: 'report' }
   | { name: 'pack'; packId: string }
   | { name: 'concept'; packId: string; conceptId: string }
@@ -12,14 +13,16 @@ export type Route =
 export function parseHash(): Route {
   const raw = location.hash.replace(/^#\/?/, '')
   const parts = raw.split('/').filter(Boolean)
-  // Today is the front door (specs/016); the constellation floor has its own
-  // address, and the halls (browse view) live at #/halls.
+  // Today is the front door (specs/016). #/halls and #/floor are older than
+  // floors, and bookmarked: they stay, and may name a floor.
   if (parts.length === 0) return { name: 'today' }
-  if (parts[0] === 'halls') return { name: 'hub' }
+  if (parts[0] === 'halls' || parts[0] === 'floor') {
+    const name = parts[0] === 'halls' ? 'halls' : 'map'
+    return parts[1] ? { name, floorId: parts[1] } : { name }
+  }
   // #/today was the review's address before Today became the front door. It
   // stays: an installed PWA's shortcut and any bookmark still point at it.
   if (parts[0] === 'review' || parts[0] === 'today') return { name: 'review' }
-  if (parts[0] === 'floor') return { name: 'floor' }
   if (parts[0] === 'report') return { name: 'report' }
   if (parts[0] === 'pack' && parts[1]) {
     if (parts[2] === 'concept' && parts[3]) {
@@ -35,14 +38,14 @@ export function parseHash(): Route {
 
 export function href(route: Route): string {
   switch (route.name) {
-    case 'hub':
-      return '#/halls'
+    case 'halls':
+      return route.floorId ? `#/halls/${route.floorId}` : '#/halls'
+    case 'map':
+      return route.floorId ? `#/floor/${route.floorId}` : '#/floor'
     case 'today':
       return '#/'
     case 'review':
       return '#/review'
-    case 'floor':
-      return '#/floor'
     case 'report':
       return '#/report'
     case 'pack':

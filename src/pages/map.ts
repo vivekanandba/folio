@@ -1,25 +1,26 @@
 import { prefersReducedMotion } from '../a11y'
-import { loadCatalog, loadContentIndex, loadPackMeta } from '../content'
-import { arrivalLine, loadingLine } from '../curator'
+import { loadContentIndex } from '../content'
 import { el, prettyId } from '../dom'
 import { packHalls, wrapWords, type Footprint } from '../floor-layout'
 import { hallCategory, hallTone, type HallTone } from '../halls'
-import { getConceptState, loadProgress } from '../progress'
+import { getConceptState } from '../progress'
 import { href } from '../router'
-import { buildToday, isDue, masteryBand, today, type ConceptRef } from '../srs'
+import { isDue, masteryBand, today } from '../srs'
+import type { HallOnFloor } from './tiles'
 
 /**
- * The museum floor — navigation as space. Every concept across every pack is
- * a lamp on a pannable, zoomable canvas: dark = unvisited, warm = shaky,
- * blue = developing, bright teal = solid; a pulsing ring means it's due for
- * review. Halls (packs) are radial clusters; brass wires are the cross-links
- * written inside concept markdown. Click a lamp to walk into the exhibit.
+ * The map of a floor (specs/048) — navigation as space. Every concept of the
+ * floor's halls is a lamp on a pannable, zoomable canvas: dark = unvisited,
+ * warm = shaky, blue = developing, bright teal = solid; a pulsing ring means
+ * it's due for review. Halls (packs) are radial clusters; brass wires are the
+ * cross-links written inside concept markdown. Click a lamp to walk into the
+ * exhibit.
  *
  * A11y: the canvas is aria-hidden; a full list-of-links mirror lives beneath
  * it ("Every exhibit, as a list"), which is also the keyboard path.
  */
 
-interface FloorNode {
+interface Lamp {
   packId: string
   conceptId: string
   label: string
@@ -31,7 +32,7 @@ interface FloorNode {
   due: boolean
 }
 
-interface Hall {
+interface HallRing {
   packId: string
   title: string
   num: string
@@ -46,9 +47,8 @@ interface Hall {
 }
 
 /**
- * Which names the floor draws at a zoom (specs/016). Zoomed out — a whole
- * museum's fit-all is ~0.17 on a phone and ~0.3 on a desktop since the halls
- * were packed (specs/017) — names would be a few pixels high: a hall is its
+ * Which names the map draws at a zoom (specs/016). Zoomed out — a whole floor
+ * is ~0.25 on a phone and ~0.4 on a desktop — names would be a few pixels high: a hall is its
  * number, in its colour, and the chips under the canvas say which number is
  * which. Names come with zoom, and the halls are packed so that from this
  * scale up no name reaches another hall's.
@@ -102,13 +102,13 @@ function hallRgba(tone: HallTone, alpha: number, from: Element): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
-const BAND_FILL: Record<FloorNode['band'], string> = {
+const BAND_FILL: Record<Lamp['band'], string> = {
   unvisited: '#3a352f',
   shaky: '#e5b567',
   developing: '#8ab4f8',
   solid: '#4fd1c5',
 }
-const BAND_GLOW: Record<FloorNode['band'], number> = {
+const BAND_GLOW: Record<Lamp['band'], number> = {
   unvisited: 0,
   shaky: 10,
   developing: 14,
@@ -116,15 +116,11 @@ const BAND_GLOW: Record<FloorNode['band'], number> = {
 }
 
 
-export async function renderFloor(root: HTMLElement): Promise<void> {
-  // Where the learner asked to be, read before anything is awaited: a floor
-  // that finishes loading after they left must not paint over their page.
-  const wantedAt = location.hash
-  const left = (): boolean => location.hash !== wantedAt
-  root.replaceChildren(el('p', { class: 'muted' }, [loadingLine('floor')]))
-  const catalog = await loadCatalog()
-  const metas = await Promise.all(catalog.packs.map((ref) => loadPackMeta(ref.path)))
-
+/**
+ * The map of these halls: the elements, and what to run once they are on the
+ * page. `whole` is what the chip that shows everything is called.
+ */
+export async function hallMap(shown: HallOnFloor[], whole: string): Promise<{ parts: HTMLElement[]; start: () => void }> {
   const canvas = document.createElement('canvas')
   canvas.className = 'floor-canvas'
   canvas.setAttribute('aria-hidden', 'true')
@@ -152,9 +148,6 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
     ])
     clearTimeout(timer)
   }
-  // The learner may have left while the floor loaded or waited: painting now
-  // would put the floor over the page they went to (review of PR #87).
-  if (left()) return
 
   // ---- layout: concepts on a ring per hall, halls packed by footprint -----
   // Text width in WORLD units at the names threshold. That is the worst case:
@@ -172,15 +165,14 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
     }
     return (w * 1.1) / S
   }
-  const halls: Hall[] = []
-  const nodes: FloorNode[] = []
+  const halls: HallRing[] = []
+  const nodes: Lamp[] = []
   const t = today()
-  const local: { hall: number; dx: number; dy: number; node: FloorNode }[] = []
+  const local: { hall: number; dx: number; dy: number; node: Lamp }[] = []
 
-  metas.forEach((meta, i) => {
+  shown.forEach(({ meta, num }, i) => {
     const conceptR = 68 + meta.concepts.length * 9
     const r = conceptR + 34
-    const num = String(i + 1).padStart(2, '0')
     const pPx = plaquePx(S)
     const lPx = labelPx(S)
     const lines = wrapWords(`HALL ${num} — ${meta.title.toUpperCase()}`, 2 * r, (s) => worldWidth(s, plaqueFont(pPx), pPx))
@@ -206,7 +198,7 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
       foot.bottom = Math.max(foot.bottom, dy + LAMP_R_HOVER + (13 + (lines.length - 1) * LINE_GAP * lPx + 0.3 * lPx) / S)
       const st = getConceptState(meta.id, cid)
       const band = st?.learnedAt || (st?.reviewCount ?? 0) > 0 ? masteryBand(st!.mastery) : 'unvisited'
-      const node: FloorNode = {
+      const node: Lamp = {
         packId: meta.id,
         conceptId: cid,
         label,
@@ -234,7 +226,7 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   // Previously this fetched every concept's markdown to find cross-links:
   // 73 requests and ~500 KB on the home page, growing with every pack added,
   // to draw a few dozen lines. The index ships the same links in ~4 KB.
-  const edges: [FloorNode, FloorNode][] = []
+  const edges: [Lamp, Lamp][] = []
   const nodeIndex = new Map(nodes.map((n) => [`${n.packId}::${n.conceptId}`, n]))
   const index = await loadContentIndex()
   for (const [a, b] of index.edges) {
@@ -251,14 +243,14 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   let ox = 0
   let oy = 0
   let dpr = 1
-  let hovered: FloorNode | null = null
+  let hovered: Lamp | null = null
   let laidOut = false
 
 
   const wrap = el('div', { class: 'floor-wrap' })
   const tip = el('div', { class: 'floor-tip', hidden: 'true' })
 
-  /** The whole museum in view: the scale and offsets fitAll would set. */
+  /** The whole floor in view: the scale and offsets fitAll would set. */
   function fitView(): { scale: number; ox: number; oy: number } {
     const pad = 60
     const xs = [...halls.map((h) => h.x - h.foot.left), ...halls.map((h) => h.x + h.foot.right)]
@@ -273,17 +265,19 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
     return { scale: k, ox: w / 2 - ((minX + maxX) / 2) * k, oy: h / 2 - ((minY + maxY) / 2) * k }
   }
   function fitAll(): void {
+    showing(wholeChip)
     const v = fitView()
     scale = v.scale
     ox = v.ox
     oy = v.oy
   }
-  /** Zooming out stops at the whole museum: further out there is nothing more
+  /** Zooming out stops at the whole floor: further out there is nothing more
    *  to see. */
   const minScale = (): number => Math.min(0.3, fitView().scale)
 
-  /** Fly the view to one hall — the phone way to walk the museum. */
-  function focusHall(hall: Hall): void {
+  /** Fly the view to one hall — the phone way to walk the floor. */
+  function focusHall(hall: HallRing): void {
+    showing(hall)
     const w = canvas.width / dpr
     const h = canvas.height / dpr
     const pad = 44
@@ -313,11 +307,13 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
     canvas.style.height = `${h}px`
     if (!laidOut) {
       laidOut = true
-      // On a narrow screen, open INSIDE a hall (the one with due lamps if
-      // any) instead of an unreadable fit-all; wide screens see the museum.
+      // On a narrow screen, open INSIDE a hall instead of an unreadable
+      // fit-all: where the learner stopped, or the first with due lamps, or
+      // the first. Wide screens see the whole floor.
       if (w < 520 && halls.length) {
-        const due = nodes.find((n) => n.due)
-        focusHall(halls.find((h2) => h2.packId === due?.packId) ?? halls[0])
+        const at = shown.findIndex((h2) => h2.stopped)
+        const due = shown.findIndex((h2) => h2.due > 0)
+        focusHall(halls[Math.max(0, at >= 0 ? at : due)])
       } else {
         fitAll()
       }
@@ -463,8 +459,8 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
     }
   }
 
-  function nodeAt(wx: number, wy: number): FloorNode | null {
-    let best: FloorNode | null = null
+  function nodeAt(wx: number, wy: number): Lamp | null {
+    let best: Lamp | null = null
     // Hit radius in SCREEN pixels (finger-sized), converted to world units —
     // zoomed out, lamps would otherwise be impossible to tap.
     let bestD = 24 / scale
@@ -485,9 +481,10 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
 
   const applyZoom = (factor: number, cx: number, cy: number): void => {
     // Never let the floor push a zoom the other way: after a rotation the
-    // whole-museum scale can sit above where the learner already is.
+    // whole-floor scale can sit above where the learner already is.
     const next = Math.max(Math.min(minScale(), scale), Math.min(3.5, scale * factor))
     const applied = next / scale
+    if (applied !== 1) showing(null)
     scale = next
     // keep the point under the gesture fixed
     ox = cx - (cx - ox) * applied
@@ -527,6 +524,7 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
       const dx = e.clientX - lastX
       const dy = e.clientY - lastY
       if (Math.abs(dx) + Math.abs(dy) > 3) moved = true
+      if (moved) showing(null)
       ox += dx
       oy += dy
       lastX = e.clientX
@@ -557,7 +555,11 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
     if (!moved && pointers.size === 0) {
       const w = toWorld(e)
       const hit = nodeAt(w.x, w.y)
-      if (hit) location.hash = href({ name: 'concept', packId: hit.packId, conceptId: hit.conceptId }).slice(1)
+      // Zoomed out, a finger covers half a hall and no lamp has a name: the
+      // tap opens the hall. A mouse has seen the lamp's name in the tooltip.
+      const hall = halls.find((h2) => Math.hypot(h2.x - w.x, h2.y - w.y) <= h2.r)
+      if (hall && !labelPolicy(scale).conceptNames && (!hit || e.pointerType === 'touch')) focusHall(hall)
+      else if (hit) location.hash = href({ name: 'concept', packId: hit.packId, conceptId: hit.conceptId }).slice(1)
     }
   })
   canvas.addEventListener('pointercancel', (e) => {
@@ -588,24 +590,28 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
   }
 
   // ---- hall chips: fly to a hall (THE way to walk the floor on a phone) ---
-  const hallChips = el('div', { class: 'floor-chips', role: 'group', 'aria-label': 'Jump to a hall' }, [
-    ...halls.map((hall) => {
-      const chip = el('button', { class: `ghost floor-chip hall-${hall.tone}`, type: 'button', title: hall.title }, [
-        el('span', { class: 'floor-chip-num' }, [hall.num]),
-        el('span', { class: 'floor-chip-title' }, [hall.title]),
-      ])
-      chip.addEventListener('click', () => focusHall(hall))
-      return chip
-    }),
-    (() => {
-      const all = el('button', { class: 'ghost floor-chip', type: 'button' }, ['Whole museum'])
-      all.addEventListener('click', () => { fitAll(); draw(performance.now()) })
-      return all
-    })(),
-  ])
+  const wholeChip = el('button', { class: 'ghost floor-chip', type: 'button' }, [whole])
+  wholeChip.addEventListener('click', () => { fitAll(); draw(performance.now()) })
+  const chipOf = new Map(halls.map((hall) => {
+    const chip = el('button', { class: `ghost floor-chip hall-${hall.tone}`, type: 'button', title: hall.title }, [
+      el('span', { class: 'floor-chip-num' }, [hall.num]),
+      ' ',
+      el('span', { class: 'floor-chip-title' }, [hall.title]),
+    ])
+    chip.addEventListener('click', () => focusHall(hall))
+    return [hall, chip]
+  }))
+  const hallChips = el('div', { class: 'floor-chips', role: 'group', 'aria-label': 'Show on the map' }, [wholeChip, ...chipOf.values()])
+  /** Mark what the map shows; null once the learner has moved it by hand. */
+  function showing(what: HallRing | typeof wholeChip | null): void {
+    const on = what === null || what === wholeChip ? what : chipOf.get(what as HallRing)
+    for (const chip of [wholeChip, ...chipOf.values()]) chip.setAttribute('aria-pressed', chip === on ? 'true' : 'false')
+    // Along the row only: scrollIntoView would move the page as well.
+    if (on instanceof HTMLElement) hallChips.scrollLeft = on.offsetLeft - hallChips.offsetLeft - 48
+  }
 
   // ---- a11y/keyboard mirror ----------------------------------------------
-  const listSections = metas.map((meta, i) => {
+  const listSections = shown.map(({ meta, num }) => {
     const items = meta.concepts.map((cid) => {
       const n = nodeIndex.get(`${meta.id}::${cid}`)
       const status = n?.due ? ' — due for review' : n && n.band !== 'unvisited' ? ` — ${n.band}` : ' — unvisited'
@@ -615,7 +621,7 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
       ])
     })
     return el('div', {}, [
-      el('h3', {}, [`Hall ${String(i + 1).padStart(2, '0')} — ${meta.title}`]),
+      el('h3', {}, [`Hall ${num} — ${meta.title}`]),
       el('ul', { class: 'floor-list' }, items),
     ])
   })
@@ -631,49 +637,29 @@ export async function renderFloor(root: HTMLElement): Promise<void> {
     ]),
   ])
 
-  // --- the home strip: due count + ways deeper into the museum ------------
-  const store = loadProgress()
-  const allRefs: ConceptRef[] = metas.flatMap((m) => m.concepts.map((cid) => ({ packId: m.id, conceptId: cid })))
-  const queue = buildToday(store.concepts, allRefs)
-  const dueCount = queue.length
-  const homeStrip = el('div', { class: 'floor-strip' }, [
-    // With nothing due a review would be empty; Today says what to learn next.
-    dueCount > 0
-      ? el('a', { class: 'primary', href: href({ name: 'review' }) }, [`Review ${dueCount} due concept${dueCount === 1 ? '' : 's'}`])
-      : el('a', { class: 'primary', href: href({ name: 'today' }) }, ['Learn something new']),
-    el('a', { class: 'ghost floor-halls-link', href: href({ name: 'hub' }) }, ['Browse the halls →']),
-    el('a', { class: 'ghost floor-halls-link', href: href({ name: 'report' }) }, ['Curator’s report']),
-  ])
-
   wrap.append(canvas, tip)
-  root.replaceChildren(
-    el('header', { class: 'page-header floor-head' }, [
-      el('h1', {}, ['The Folio Museum']),
-      // The museum greets you. Pure copy from the clock it is handed, so the
-      // screenshot gate can pin the hour rather than recapture by the day.
-      el('p', { class: 'floor-greeting' }, [arrivalLine(new Date())]),
-      el('p', { class: 'muted floor-sub' }, [
-        'Every concept is a lamp — dark is unvisited, pulsing is due. Drag to walk, scroll to lean in, tap to enter.',
+  return {
+    parts: [
+      hallChips,
+      wrap,
+      el('div', { class: 'floor-controls' }, [
+        zoomBtn('+', 1.25),
+        zoomBtn('−', 0.8),
+        zoomBtn('Fit', 0),
+        legend,
       ]),
-    ]),
-    homeStrip,
-    hallChips,
-    wrap,
-    el('div', { class: 'floor-controls' }, [
-      zoomBtn('+', 1.25),
-      zoomBtn('−', 0.8),
-      zoomBtn('Fit', 0),
-      legend,
-    ]),
-    el('details', { class: 'deeper floor-mirror' }, [
-      el('summary', {}, ['Every exhibit, as a list']),
-      ...listSections,
-    ]),
-  )
-
-  new ResizeObserver(() => resize()).observe(wrap)
-  resize()
-  raf = requestAnimationFrame(loop)
+      el('p', { class: 'muted small' }, ['Every concept is a lamp. Drag to move, pinch or scroll to zoom, tap a lamp to open it.']),
+      el('details', { class: 'deeper floor-mirror' }, [
+        el('summary', {}, ['Every exhibit, as a list']),
+        ...listSections,
+      ]),
+    ],
+    start: () => {
+      new ResizeObserver(() => resize()).observe(wrap)
+      resize()
+      raf = requestAnimationFrame(loop)
+    },
+  }
 }
 
 function legendDot(color: string, label: string): HTMLElement {

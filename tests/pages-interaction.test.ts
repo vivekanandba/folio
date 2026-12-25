@@ -26,7 +26,7 @@ globalThis.fetch = (async (input: string | URL) => {
   }
 }) as typeof fetch
 
-const floor = await import('../src/pages/floor.ts')
+const { renderFloors } = await import('../src/pages/floors.ts')
 const review = await import('../src/pages/review.ts')
 const { initPalette } = await import('../src/palette.ts')
 
@@ -60,7 +60,7 @@ const pointer = (type: string, over: Record<string, unknown> = {}) => ({
 
 test('the floor canvas pans, and a drag does not navigate', async () => {
   const el = root()
-  await floor.renderFloor(el)
+  await renderFloors(el, { name: 'map', floorId: 'numbers' })
   const canvas = (el as unknown as El).querySelector('.floor-canvas')
   assert.ok(canvas, 'the floor renders its canvas')
 
@@ -76,7 +76,7 @@ test('the floor canvas pans, and a drag does not navigate', async () => {
 
 test('the floor handles a tap, a pinch and a cancelled pointer', async () => {
   const el = root()
-  await floor.renderFloor(el)
+  await renderFloors(el, { name: 'map', floorId: 'numbers' })
   const canvas = (el as unknown as El).querySelector('.floor-canvas')!
 
   // Tap: down and up at the same place, no movement in between.
@@ -104,7 +104,7 @@ test('the floor handles a tap, a pinch and a cancelled pointer', async () => {
 test('the floor renders differently once there is history', async () => {
   storage().clear()
   const empty = root()
-  await floor.renderFloor(empty)
+  await renderFloors(empty, { name: 'map', floorId: 'numbers' })
   const emptyText = (empty as unknown as El).textContent
 
   const progress = await import('../src/progress.ts')
@@ -118,7 +118,7 @@ test('the floor renders differently once there is history', async () => {
   progress.markConceptLearned('math-xii-2026', 'matrices')
 
   const seeded = root()
-  await floor.renderFloor(seeded)
+  await renderFloors(seeded, { name: 'map', floorId: 'numbers' })
   assert.ok((seeded as unknown as El).textContent.length > 0)
   assert.notEqual((seeded as unknown as El).textContent, emptyText, 'history must change the floor')
   storage().clear()
@@ -290,35 +290,7 @@ test('a genuinely empty queue shows the forgetting curve instead of a blank page
   storage().clear()
 })
 
-/* ----------------------------------------------- the halls, and the palette --- */
-
-test('the hall filter chips hide and show categories', async () => {
-  storage().clear()
-  const hub = await import('../src/pages/hub.ts')
-  const el = root()
-  await hub.renderHub(el)
-  const page = el as unknown as El
-
-  const chips = page.querySelectorAll('.cat-chip')
-  assert.ok(chips.length > 1, 'more than one category, so filtering is offered')
-  const sections = () => page.querySelectorAll('.cat-section')
-  assert.ok(sections().length > 1, 'and a section per category')
-
-  // Pick a named category, not "All" — the branch that actually hides things.
-  const named = chips.slice(1)[0]
-  named.click()
-  const hidden = sections().filter((s) => s.hidden === true)
-  assert.ok(hidden.length > 0, 'choosing a category hides the others')
-  assert.equal(named.getAttribute('aria-pressed'), 'true', 'and the chip says it is chosen')
-
-  chips[0].click() // All
-  assert.equal(
-    sections().filter((s) => s.hidden === true).length,
-    0,
-    'and "All" brings them back',
-  )
-  storage().clear()
-})
+/* ------------------------------------------------------ the palette --- */
 
 test('the palette answers Home, End and a click on its backdrop', async () => {
   const handle = initPalette()

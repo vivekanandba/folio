@@ -22,7 +22,9 @@ globalThis.fetch = (async (input: string | URL) => {
   }
 }) as typeof fetch
 
-const floor = await import('../src/pages/floor.ts')
+const floor = await import('../src/pages/map.ts')
+const { renderFloors } = await import('../src/pages/floors.ts')
+const { floorsOf } = await import('../src/floors.ts')
 const halls = await import('../src/halls.ts')
 const content = await import('../src/content.ts')
 
@@ -49,19 +51,21 @@ test('zoomed in: hall titles and concept names', () => {
 
 test('each hall chip wears its hall\'s colour and says its number and name', async () => {
   const el = document.createElement('div') as unknown as HTMLElement & Node
-  await floor.renderFloor(el)
+  await renderFloors(el, { name: 'map' })
   const chips = el.querySelectorAll('.floor-chip')
   const catalog = await content.loadCatalog()
-  // One chip per hall, then "Whole museum" (no hall, so no colour).
-  assert.equal(chips.length, catalog.packs.length + 1)
-  assert.equal(chips[chips.length - 1].textContent, 'Whole museum')
-  assert.doesNotMatch(chips[chips.length - 1].getAttribute('class') ?? '', /\bhall-/)
-  for (const [i, ref] of catalog.packs.entries()) {
-    const meta = await content.loadPackMeta(ref.path)
+  // "Whole floor" (no hall, so no colour), then a chip for each hall of floor 1.
+  const { halls: here } = floorsOf(catalog)[0]
+  assert.equal(chips.length, here.length + 1)
+  assert.equal(chips[0].textContent, 'Whole floor')
+  assert.doesNotMatch(chips[0].getAttribute('class') ?? '', /\bhall-/)
+  for (const [k, id] of here.entries()) {
+    const i = catalog.packs.findIndex((p) => p.id === id)
+    const meta = await content.loadPackMeta(catalog.packs[i].path)
     const tone = halls.hallTone(halls.hallCategory(meta))
-    assert.match(chips[i].getAttribute('class') ?? '', new RegExp(`\\bhall-${tone}\\b`), meta.id)
-    assert.ok(chips[i].textContent.includes(String(i + 1).padStart(2, '0')), `${meta.id}: number`)
-    assert.ok(chips[i].textContent.includes(meta.title), `${meta.id}: name`)
+    assert.match(chips[k + 1].getAttribute('class') ?? '', new RegExp(`\\bhall-${tone}\\b`), meta.id)
+    assert.ok(chips[k + 1].textContent.includes(String(i + 1).padStart(2, '0')), `${meta.id}: number`)
+    assert.ok(chips[k + 1].textContent.includes(meta.title), `${meta.id}: name`)
   }
 })
 
@@ -93,7 +97,7 @@ test('a floor still waiting for its fonts does not paint over the page the learn
   try {
     location.hash = '#/floor'
     const el = document.createElement('div') as unknown as HTMLElement & Node
-    const done = floor.renderFloor(el)
+    const done = renderFloors(el, { name: 'map' })
     await isParked
     location.hash = '#/review'
     const t0 = Date.now()
@@ -109,7 +113,7 @@ test('a floor still waiting for its fonts does not paint over the page the learn
 test('a floor whose catalog loads after the learner left does not paint either', async () => {
   location.hash = '#/floor'
   const el = document.createElement('div') as unknown as HTMLElement & Node
-  const done = floor.renderFloor(el)
+  const done = renderFloors(el, { name: 'map' })
   // Leave before the first await has returned: the hash is read on entry.
   location.hash = '#/review'
   await done

@@ -9,8 +9,7 @@ import { onRoute, takeOpened } from './router'
 import { paintTabs, tabBar } from './tabbar'
 import { applyTheme, choseThisSession, currentTheme, resolveTheme, THEME_KEY, themeToggle } from './theme'
 import { renderConcept } from './pages/concept'
-import { renderFloor } from './pages/floor'
-import { renderHub } from './pages/hub'
+import { renderFloors } from './pages/floors'
 import { renderReport } from './pages/report'
 import { renderPack } from './pages/pack'
 import { renderReview } from './pages/review'
@@ -132,31 +131,39 @@ function notFound(): void {
 // moved on must not set the title, move focus or announce itself over the
 // page they are on now (review of PR #87).
 let routeGen = 0
+let onFloors = false
 
 onRoute(async (route) => {
   const gen = ++routeGen
   const opened = takeOpened()
   paintTabs(tabs, route)
   shell.classList.toggle('in-session', route.name === 'session')
+  const toFloors = route.name === 'halls' || route.name === 'map'
+  shell.classList.toggle('on-floors', toFloors)
+  // From floor to floor the page stays until the next one is ready, and the
+  // control that was used keeps the focus (specs/048).
+  const between = onFloors && toFloors
+  onFloors = toFloors
+  const keep = between ? document.activeElement?.closest('[data-keep]')?.getAttribute('data-keep') : null
   const render = async (): Promise<void> => {
-    main.classList.remove('main-wide')
-    main.replaceChildren(
-      el('p', { class: 'muted', role: 'status' }, [loadingLine(route.name)]),
-    )
+    if (!between) {
+      main.classList.remove('main-wide')
+      main.replaceChildren(
+        el('p', { class: 'muted', role: 'status' }, [loadingLine(route.name)]),
+      )
+    }
     try {
       await settleOldWalkthroughs() // before any page says what is due
       switch (route.name) {
-        case 'hub':
-          await renderHub(main)
+        case 'halls':
+        case 'map':
+          await renderFloors(main, route)
           break
         case 'today':
           await renderToday(main)
           break
         case 'review':
           await renderReview(main)
-          break
-        case 'floor':
-          await renderFloor(main)
           break
         case 'report':
           await renderReport(main)
@@ -199,6 +206,7 @@ onRoute(async (route) => {
   }
 
   if (gen !== routeGen) return
+  paintTabs(tabs, route) // the floor now shown is where the Floors tab leads
 
   // Central focus + document.title management on every route change.
   const heading = main.querySelector('h1')
@@ -215,7 +223,9 @@ onRoute(async (route) => {
   // the gate while leaving every real navigation jumping, and made the
   // baselines encode a framing no user ever sees. The harness pin stays as
   // belt-and-braces; this is the cause.
-  main.focus({ preventScroll: true })
+  // At the top or the bottom there are no more stairs that way: the lift has it.
+  const kept = keep ? main.querySelector<HTMLElement>(`[data-keep="${keep}"]`) ?? main.querySelector<HTMLElement>('.lift-btn') : null
+  ;(kept ?? main).focus({ preventScroll: true })
   if (title) liveAnnounce(`${title} loaded`)
 })
 

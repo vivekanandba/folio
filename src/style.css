@@ -1738,79 +1738,6 @@ input[type='range'] {
    Phase 2 — retention engine: flashcards
    ============================================================ */
 
-/* --- Landing: category filter + grouped sections --- */
-.cat-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0.75rem 0 0.25rem;
-}
-
-.cat-chip {
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 0.4rem 0.9rem;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--muted);
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.cat-chip:hover {
-  border-color: var(--accent);
-  color: var(--ink);
-}
-
-.cat-chip.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
-
-.cat-chip:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.cat-section[hidden] {
-  display: none;
-}
-
-.cat-heading {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-family: var(--font);
-  font-size: 1rem;
-  margin: 1.6rem 0 0.85rem;
-  color: var(--ink);
-}
-
-.cat-section:first-child .cat-heading {
-  margin-top: 1rem;
-}
-
-.cat-heading::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-}
-
-.cat-count {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  min-width: 1.4rem;
-  padding: 0.05rem 0.4rem;
-  text-align: center;
-}
-
 /* Flashcards */
 .flashcard {
   display: flex;
@@ -2214,20 +2141,6 @@ input[type='range'] {
   animation: plaque-in 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
 }
 
-/* The curator's greeting on the floor. Brass, because it is the museum
-   speaking rather than the interface labelling itself. */
-.floor-greeting {
-  margin: 0 0 0.35rem;
-  font-family: var(--font);
-  font-size: 1.02rem;
-  /* No `font-style: italic`. The Source Serif 4 request at the top of this
-     file carries no `ital` axis, so asking for italic gets a browser-
-     synthesised slant of the upright face — a worse letterform than the
-     upright one, and it is what the floor baseline would then encode. */
-  letter-spacing: 0.01em;
-  color: var(--brass);
-}
-
 .theme-toggle {
   font: inherit;
   font-size: 1.05rem;
@@ -2332,6 +2245,7 @@ dialog.cmdk::backdrop { background: rgba(2, 6, 23, 0.5); backdrop-filter: blur(2
   background: var(--code-bg);
   color: var(--muted);
 }
+.cmdk-type.type-floor { color: var(--brass); }
 .cmdk-type.type-pack { color: var(--callout-tip); }
 .cmdk-type.type-concept { color: var(--callout-note); }
 .cmdk-type.type-session { color: var(--callout-warn); }
@@ -2900,19 +2814,6 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
 }
 .floor-zoom { min-width: 2.4rem; }
 
-/* One-viewport home: compact header + action strip */
-.floor-head { margin-bottom: 0.25rem; }
-.floor-head h1 { margin: 0.1rem 0 0.2rem; }
-.floor-sub { margin: 0; font-size: 0.9rem; }
-.floor-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0.75rem 0 0.25rem;
-}
-.floor-halls-link { text-decoration: none; }
-
 .floor-legend {
   display: flex;
   flex-wrap: wrap;
@@ -3099,16 +3000,126 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
 .halls-head { margin-bottom: 0.75rem; }
 .halls-head h1 { margin-bottom: 0.25rem; }
 .halls-head p:last-child { margin: 0; }
-/* The subject chips double as the key to the colours. */
-.cat-chip[class*="hall-"]::before {
-  content: "";
-  display: inline-block;
-  width: 0.55rem;
-  height: 0.55rem;
-  margin-right: 0.4rem;
-  border-radius: 50%;
-  background: var(--hall);
-  vertical-align: 0.05em;
+/* ============================================================
+   Floors (specs/048): the building, one floor, and the way between
+   ============================================================ */
+.floors {
+  display: grid;
+  grid-template-columns: 18.5rem minmax(0, 1fr);
+  gap: 0 2.25rem;
+  align-items: start;
+}
+.lift { position: sticky; top: 5.5rem; }
+.building {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  /* A roof, and a foot on the ground. */
+  border-radius: var(--radius-l) var(--radius-l) 4px 4px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.building li + li { border-top: 1px solid var(--line); }
+.storey {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.75rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--ink);
+  border-left: 3px solid transparent;
+}
+.storey:hover { background: var(--surface-2); text-decoration: none; }
+/* Inside: the building clips what is outside a row. */
+.storey:focus-visible { outline-offset: -3px; }
+.storey[aria-current="page"] { background: var(--accent-soft); border-left-color: var(--accent); }
+.storey-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.storey-name { font-family: var(--font); font-weight: 600; line-height: 1.2; }
+.storey-meta { font-size: 0.74rem; color: var(--muted); }
+.storey-meta b, .tile-note b { color: var(--ink); font-weight: 600; }
+.windows { display: flex; flex-wrap: wrap; gap: 3px; }
+.windows i { width: 9px; height: 9px; border-radius: 2px; border: 1.5px solid var(--hall, var(--muted)); }
+.windows i.lit { background: var(--hall, var(--muted)); }
+.building-key { display: flex; align-items: center; gap: 0.4rem; margin: 0.5rem 0.2rem 0; font-size: 0.74rem; }
+.building-key .windows + .windows, .building-key .windows:not(:first-child) { margin-left: 0.4rem; }
+
+.storey-page .halls-head h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); }
+.view-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.9rem; }
+.views {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.views a { padding: 0.35rem 1.05rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.views a:hover { color: var(--ink); text-decoration: none; }
+.views a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+.tile-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.45rem; margin: 0; font-size: 0.74rem; color: var(--muted); }
+.floor-chip[aria-pressed="true"] { background: var(--surface-2); border-color: var(--accent); color: var(--ink); }
+
+.floorbar, .lift-panel:not([open]) { display: none; }
+.lift-panel {
+  width: 100%;
+  max-width: none;
+  max-height: 92vh;
+  margin: auto 0 0;
+  padding: 0.9rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+.lift-panel::backdrop { background: rgba(0, 0, 0, 0.55); }
+.lift-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+.lift-head h2 { margin: 0; font-family: var(--font); font-size: 1.15rem; }
+
+@media (max-width: 760px) {
+  .floors { display: block; }
+  .lift { display: none; }
+  .halls-head h1 { margin: 0.1rem 0; }
+  /* The map needs the height more than the line about it. */
+  .view-map .floor-about { display: none; }
+  .view-row { margin-top: 0.6rem; }
+  /* Stairs and lift, above the tabs. */
+  .floorbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(3.25rem + env(safe-area-inset-bottom, 0px));
+    z-index: 19;
+    display: grid;
+    grid-template-columns: 3.5rem 1fr 3.5rem;
+    background: var(--surface-2);
+    border-top: 1px solid var(--line);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  .stair { display: grid; place-items: center; min-height: 3.4rem; font-size: 1.35rem; color: var(--line); }
+  a.stair { color: var(--ink); }
+  a.stair:hover { text-decoration: none; }
+  .lift-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font: inherit;
+    line-height: 1.25;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .lift-floor { font-family: var(--font); font-weight: 600; }
+  .lift-btn small { font-size: 0.74rem; color: var(--muted); }
+  /* The map should end above the bar. */
+  .on-floors .main { padding-top: 1.1rem; }
+  .app-shell.on-floors { padding-bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px)); }
+  html:has(.floorbar) { scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); }
 }
 
 .pack-hero-mark {
@@ -3175,7 +3186,7 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
     bottom: 0;
     z-index: 20;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 0;
     background: var(--surface);
     border-top: 1px solid var(--line);

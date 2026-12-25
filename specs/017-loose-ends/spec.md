@@ -69,8 +69,8 @@ specs/016 shipped with these known gaps (`specs/016-at-a-glance/tasks.md`):
   (with the gap), the first hall sits at the origin, the result is
   deterministic, and wrapping never yields a line wider than its limit unless
   that line is a single word.
-- **AC2** e2e at 360px and 1280px: opening each of the 15 halls, and the fit-all
-  view, draws no two intersecting texts (boxes from the canvas's own
+- **AC2** e2e at 360px and 1280px: opening each hall of each floor (specs/048), and
+  the whole-floor view, draws no two intersecting texts (boxes from the canvas's own
   `measureText`). Proven red against `main`'s layout.
 - **AC3** unit: the final stages of lab, blueprint, sequence, classify, audit
   and calculator (every kind whose final screen used to replace the title)
