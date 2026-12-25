@@ -19,7 +19,8 @@ made it worse: an answer just read on the screen counted as remembered.
    date, the interval, the ease and the lapses.
 3. So a weak result followed by a good one is due again tomorrow, and several
    weak ones are one lapse.
-4. The next day starts anew. Dates already set are not touched.
+4. What is due always counts, also when a flight east makes it due within a day
+   of the last recall. The next day starts anew. Dates already set are not touched.
 
 ## Not in scope
 
