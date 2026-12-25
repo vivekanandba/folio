@@ -17,10 +17,10 @@
   ],
   "question": "What actually happened?",
   "choices": [
-    "IT earnings collapsed, and every fund dumped the sector equally",
-    "A growth de-rating (28× → 17× while earnings rose) — the median fund cut ~40%, but the LARGEST funds held on more, so most of India's equity money stayed heavier in IT",
-    "Funds increased IT across the board to buy the dip",
-    "The fall was entirely a currency effect"
+    "Profits fell along with the price, and large funds cut the most",
+    "Profits rose but were priced lower, and large funds kept more IT",
+    "Profits rose but the rupee fell, and funds of all sizes kept their IT",
+    "Profits fell along with the price, and small funds kept more IT"
   ],
   "answerIndex": 1,
   "meterLabel": "Evidence assembled",

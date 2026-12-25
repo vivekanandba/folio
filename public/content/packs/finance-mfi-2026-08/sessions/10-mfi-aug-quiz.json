@@ -8,90 +8,98 @@
     {
       "prompt": "A SIF differs from a mutual fund in that it…",
       "choices": [
-        "Escapes SEBI oversight entirely",
-        "Can short, concentrate, move across assets and set redemption windows — at a ₹10 lakh minimum",
-        "Is only sold to institutions",
-        "Guarantees smoother returns"
+        "May run without SEBI oversight, from ₹10 lakh upwards",
+        "May bet on falling prices, from ₹10 lakh upwards",
+        "May be sold to institutions alone, from ₹1 crore upwards",
+        "May promise a smoother return, from ₹50 lakh upwards"
       ],
       "answerIndex": 1,
-      "explanation": "Same SEBI rules as mutual funds, PMS/AIF-style freedoms, at a fraction of their ₹50L/₹1cr entry. The guarantee is the pitch, not the record."
+      "explanation": "It can also concentrate, move across assets and set its own redemption windows, under the same SEBI oversight. PMS starts at ₹50 lakh, an AIF at ₹1 crore. The smoother ride is the pitch, not the record.",
+      "conceptIds": ["sif-funds"]
     },
     {
       "prompt": "The cover story's key finding about SIFs' first year:",
       "choices": [
-        "Shorting caused big losses across the category",
-        "The headline shorting freedom is barely being used — most funds hugged the index except in Mar–Apr 2026",
-        "Every SIF protected capital in the crash",
-        "SIFs beat all mutual funds"
+        "Shorting was used often, and most funds lost heavily by it",
+        "Shorting was used little, and most funds moved with the index",
+        "Shorting was used often, and most funds fell less than the index",
+        "Shorting was used little, as SEBI has yet to allow it"
       ],
       "answerIndex": 1,
-      "explanation": "Only one long-short fund delivered 'protect first, chase second' when the market broke; early performance is a verdict on usage, not on the strategy."
+      "explanation": "Returns split only in March–April 2026, when the market broke, and only one long-short fund delivered 'protect first, chase second'. Early performance is a verdict on usage, not on the strategy.",
+      "conceptIds": ["sif-funds"]
     },
     {
       "prompt": "A life-cycle fund's defining feature is…",
       "choices": [
-        "A guaranteed return at the target year",
-        "A glide path shifting equity toward debt as the named target year approaches, within SEBI bands",
-        "A permanent 5-year lock-in",
-        "Investing only in gold ETFs"
+        "It holds its equity share steady until the target year",
+        "It moves from equity to debt as the target year nears",
+        "It moves from debt to equity as the target year nears",
+        "It locks your money in until the target year is reached"
       ],
       "answerIndex": 1,
-      "explanation": "One target year in the name; the glide automates de-risking. Bands are ranges — two same-year funds can glide differently."
+      "explanation": "This is the glide path: de-risking runs by itself, inside SEBI's bands. Bands are ranges, so two funds with the same year in the name can glide differently.",
+      "conceptIds": ["lifecycle-funds"]
     },
     {
       "prompt": "Life-cycle funds vs NPS:",
       "choices": [
-        "They're identical products",
-        "NPS locks money to retirement with a tax break; a life-cycle fund is an open wrapper for any dated goal with exit loads instead of locks",
-        "NPS has no glide path",
-        "Life-cycle funds are tax-free"
+        "NPS moves from debt to equity; a life-cycle fund does the reverse",
+        "NPS is built for retirement; a life-cycle fund fits any dated goal",
+        "NPS fits any dated goal; a life-cycle fund is built for retirement",
+        "NPS is open at any time; a life-cycle fund locks until its year"
       ],
       "answerIndex": 1,
-      "explanation": "Different jobs, overlapping mechanics — the issue's conclusion is they can sit side by side in one plan."
+      "explanation": "NPS Tier I locks money for 15 years or to age 60, and rewards the wait with up to 60% tax-free. A life-cycle fund has graded exit loads instead of a lock. Both glide, and they can sit side by side in one plan.",
+      "conceptIds": ["lifecycle-funds"]
     },
     {
       "prompt": "Why does the same −30% equity crash hurt less near the target year?",
       "choices": [
-        "Markets can't fall near target years",
-        "The glide has cut the equity share, so the crash applies to a smaller slice of the corpus",
-        "Exit loads absorb the loss",
-        "Debt returns rise to compensate"
+        "Its exit loads build a reserve that absorbs the fall",
+        "Its equity share is small by then, so less is hit",
+        "Its debt share gains, which makes up for the fall",
+        "Its equity share is hedged, so the fall is halved"
       ],
       "answerIndex": 1,
-      "explanation": "Crash cost ≈ 30% × equity share. At 90% equity it erases years; at 25% it's a bad quarter. Sequence risk is why the glide exists."
+      "explanation": "Crash cost ≈ 30% × equity share: 27% of the corpus at 90% equity, 7.5% at 25%. The first erases years, the second is a bad quarter. Sequence risk is why the glide exists.",
+      "conceptIds": ["lifecycle-funds"]
     },
     {
       "prompt": "The dynamic-bond-fund audit found that median duration…",
       "choices": [
-        "Rose before yields fell — managers front-ran the rally",
-        "Rose only after yields had already started falling — the funds followed the move rather than timing it",
-        "Never changed through the cycle",
-        "Was illegal to change"
+        "Was lengthened before yields had begun to fall",
+        "Was lengthened after yields had begun to fall",
+        "Was shortened after yields had begun to fall",
+        "Was left unchanged while yields rose and fell"
       ],
       "answerIndex": 1,
-      "explanation": "Flexibility ≠ foresight: the typical fund caught part of the rally, but not the early part where timing gains live."
+      "explanation": "It passed eight years only late in the move. Flexibility is not foresight: the typical fund caught part of the rally, but not the early part where timing gains live.",
+      "conceptIds": ["bond-timing"]
     },
     {
       "prompt": "Gold doubles and your 8% insurance sleeve becomes 17%. The issue's advice:",
       "choices": [
-        "Let the winner run — it's clearly the best asset",
-        "Return to the allocation you set — trim the holding and/or cut the SIP feeding it",
-        "Double the gold SIP to average up",
-        "Sell everything else"
+        "Keep the gold and its SIP, to let the best performer run",
+        "Trim the gold or cut its SIP, to return to the set share",
+        "Raise the gold SIP, to add to what is working best now",
+        "Sell all of the gold, to lock in the gain while it lasts"
       ],
       "answerIndex": 1,
-      "explanation": "The drifted position is 'a bet nobody actually decided to make.' Sell-back is fast (taxed); the SIP cut is slow (tax-free); a written trigger makes either stick."
+      "explanation": "The drifted position is 'a bet that nobody actually decided to make.' Sell-back is fast (taxed); the SIP cut is slow (tax-free); a written trigger makes either stick.",
+      "conceptIds": ["market-discipline"]
     },
     {
       "prompt": "'Worst first half since 2020' is best read as…",
       "choices": [
-        "A signal to stop SIPs until clarity returns",
-        "A framing built to alarm — the window is selected, and the cited precedent was followed by a strong recovery",
-        "Proof that equity no longer works",
-        "A reason to check the portfolio daily"
+        "A forecast: such halves tend to be followed by more losses",
+        "A framing: the window was chosen to make the fall look large",
+        "A comparison: it shows that 2026 has been as bad as 2020",
+        "A signal: it marks a point at which pausing SIPs pays off"
       ],
       "answerIndex": 1,
-      "explanation": "Panic statistics choose their comparisons. The plan's answer is structural: continue the SIP, rebalance by rule, look less often."
+      "explanation": "Panic statistics choose their comparisons, and this one's own precedent was followed by one of the strongest recoveries on record. The plan's answer is structural: continue the SIP, rebalance by rule, look less often.",
+      "conceptIds": ["market-discipline"]
     }
   ]
 }

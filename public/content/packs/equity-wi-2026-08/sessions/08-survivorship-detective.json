@@ -17,10 +17,10 @@
   ],
   "question": "What's the honest reading of the winners table?",
   "choices": [
-    "Small caps reliably make fortunes — buy any basket and wait",
-    "Survivorship hides the failures, but bottoms genuinely mint outliers (~1 in 10; ~1 in 3 from 2020's panic prices) — the entry discount, not routine skill, did the heaviest lifting",
-    "Multibaggers are pure luck and the study means nothing",
-    "Only 2009 produced real winners"
+    "Failures are few, and most shares bought at a bottom win big",
+    "Failures are left out, and a panic price raised the odds",
+    "Failures are left out, and a panic price changed nothing",
+    "Failures are few, and skilled picking explains the winners"
   ],
   "answerIndex": 1,
   "meterLabel": "Evidence assembled",

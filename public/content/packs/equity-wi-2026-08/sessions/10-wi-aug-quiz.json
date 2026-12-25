@@ -8,90 +8,98 @@
     {
       "prompt": "Arora's Nvidia-vs-Coca-Cola paradox is that…",
       "choices": [
-        "Nvidia grows slower than Coke",
-        "Nvidia has the lower P/E and far faster growth — yet Coke outperformed this year, because kind, durability and priced-in matter more than rate",
-        "Coca-Cola is a technology company",
-        "P/E ratios are meaningless"
+        "Nvidia grows faster on a higher P/E, yet Coke did better",
+        "Nvidia grows faster on a lower P/E, yet Coke did better",
+        "Coke grows faster on a lower P/E, yet Nvidia did better",
+        "Coke grows faster on a higher P/E, yet Nvidia did better"
       ],
       "answerIndex": 1,
-      "explanation": "'This is not how markets work' — the multiple encodes a durability judgement. Hot, capital-attracting cycles get their growth re-priced; predictable compounding earns a premium."
+      "explanation": "That was this year. Kind, durability and what is priced in matter more than the rate. The multiple encodes a durability judgement: hot cycles get their growth re-priced, predictable compounding earns a premium.",
+      "conceptIds": ["growth-quality"]
     },
     {
       "prompt": "HCG's ~400× P/E mostly reflects…",
       "choices": [
-        "Fraudulent accounts",
-        "Depreciation from ~₹1,700 crore of expansion capex crushing EPS — EV/EBITDA reads the operations honestly, though the 12% ROCE is a real concern",
-        "A perfect business worth any price",
-        "A data error"
+        "A price driven up by demand for hospital shares",
+        "Depreciation on a decade of beds and machines",
+        "A fall in the number of patients at its hospitals",
+        "Wages and medicine bills that outgrow its income"
       ],
       "answerIndex": 1,
-      "explanation": "Match the multiple to the business: P/E breaks on capex-heavy expansion. But the lens-switch must not bury the honest weakness — capital that hasn't yet earned its keep."
+      "explanation": "About ₹1,700 crore of expansion capex crushes EPS, so P/E is the wrong lens and EV/EBITDA reads the operations honestly. But the switch must not bury the real weakness: a 12% ROCE, capital that hasn't yet earned its keep.",
+      "conceptIds": ["valuation-lenses"]
     },
     {
       "prompt": "Bank of Baroda at 0.9× book illustrates…",
       "choices": [
-        "That cheap banks are always broken",
-        "'Poor form has a long afterlife' — the discount persists on remembered sins even as RoA exceeds 1% and RoE reaches mid-teens",
-        "That book value doesn't apply to banks",
-        "An accounting artifact"
+        "A fair price: the returns are as poor as they ever were",
+        "A long memory: the returns are better, the discount stays",
+        "A wrong lens: book value says very little about a bank",
+        "A hidden loss: the book is swollen by loans gone bad"
       ],
       "answerIndex": 1,
-      "explanation": "Banks are read through book value + returns on it — and the afterlife of poor form is where that lens finds its bargains."
+      "explanation": "'Poor form has a long afterlife': the discount persists on remembered sins even as RoA exceeds 1% and RoE reaches the mid-teens. Banks are read through book value and the returns on it.",
+      "conceptIds": ["valuation-lenses"]
     },
     {
       "prompt": "Castrol India's flat decade despite 40%+ return on capital teaches…",
       "choices": [
-        "Quality guarantees returns",
-        "Quality without growth persists but doesn't compound — a matured market and the EV ceiling capped the future",
-        "Return on capital is irrelevant",
-        "Lubricants are a growth industry"
+        "Quality wins in the end, if you wait out a flat decade",
+        "Quality alone persists, but it takes growth to compound",
+        "Quality fades first, and growth stops as a consequence",
+        "Quality is only a brand, so return on capital says little"
       ],
       "answerIndex": 1,
-      "explanation": "The compromise audit: remove growth and even an exceptional business just persists. (HDFC Bank teaches the valuation leg: a near-perfect record can't rescue the entry price.)"
+      "explanation": "The lubricants market matured and EVs put a ceiling overhead, so an exceptional business just persisted. (HDFC Bank teaches the valuation leg: a near-perfect record can't rescue the entry price.)",
+      "conceptIds": ["monday-screens"]
     },
     {
       "prompt": "A dividend's special information value is that…",
       "choices": [
-        "It predicts the share price",
-        "Profits can be presented favorably, but sustained cash out the door cannot — dividends tell what income statements often don't",
-        "It's always a warning sign",
-        "It's tax-free"
+        "It is a promise, which says more about next year than profit",
+        "It is cash paid out, which is harder to dress up than profit",
+        "It is audited separately, which makes it surer than profit",
+        "It is a last resort, which shows trouble sooner than profit"
       ],
       "answerIndex": 1,
-      "explanation": "The dividend-honesty framework — with its twin question: is this payout strength, or a business that has stopped reinvesting?"
+      "explanation": "Profits can be presented favourably through revenue timing or depreciation choices; sustained cash out the door cannot. The twin question: is this payout strength, or a business that has stopped reinvesting?",
+      "conceptIds": ["monday-screens"]
     },
     {
       "prompt": "The four-bottoms study found that from ordinary correction bottoms (2009/2012/2013/2016)…",
       "choices": [
-        "Every stock became a multibagger",
-        "Roughly one listed company in ten cleared the outlier hurdle — while 2020's panic prices lifted it to about one in three",
-        "No companies cleared the bar",
-        "Only large caps won"
+        "About one listed company in three cleared the hurdle",
+        "About one listed company in ten cleared the hurdle",
+        "About one listed company in fifty cleared the hurdle",
+        "About one listed company in two cleared the hurdle"
       ],
       "answerIndex": 1,
-      "explanation": "A steady 1-in-10 crop from ordinary corrections; the 2020 anomaly came from the entry discount — the bounce alone packed years of return into quarters. And the winners table stays survivorship-biased throughout."
+      "explanation": "A steady crop from ordinary corrections. From 2020's panic prices it was close to one in three: the entry discount packed years of return into quarters. The winners table stays survivorship-biased throughout.",
+      "conceptIds": ["investor-wisdom"]
     },
     {
       "prompt": "The Desi Retirement Plan's central corrective is…",
       "choices": [
-        "A universal corpus number for every retiree",
-        "India teaches accumulation, not decumulation — retirement is a life stage where money must be split by job, with healthcare the wildcard",
-        "That SIPs are unnecessary",
-        "That equity is unsafe after 60"
+        "A shared target: one corpus figure that suits every retiree",
+        "A spending plan: separate pools of money for separate jobs",
+        "An earlier start: a SIP running from the very first salary",
+        "A safer mix: no equity held beyond the age of sixty"
       ],
       "answerIndex": 1,
-      "explanation": "'Will your money outlive you, or will you outlive your money?' One pool of money cannot do every job at once."
+      "explanation": "India teaches accumulating, not living off the corpus: 'will your money outlive you, or will you outlive your money?' One pool cannot do every job at once, and healthcare is the wildcard.",
+      "conceptIds": ["investor-wisdom"]
     },
     {
       "prompt": "₹9 per dollar (early 1980s) → ₹96 (today) implies…",
       "choices": [
-        "About 15% depreciation a year",
-        "About 5.5% a year — a quiet lifetime leak most rupee-only portfolios never price",
-        "The rupee appreciated",
-        "Nothing — exchange rates don't affect investors"
+        "The dollar gaining about 2.5% a year",
+        "The dollar gaining about 5.5% a year",
+        "The dollar gaining about 10.5% a year",
+        "The dollar gaining about 22% a year"
       ],
       "answerIndex": 1,
-      "explanation": "(96/9)^(1/44) − 1 ≈ 5.5%/yr. The hedge hiding in plain sight: hard-currency-linked earning power inside the portfolio."
+      "explanation": "(96/9)^(1/44) − 1 ≈ 5.5%. Dividing the whole rise of 967% by 44 years gives 22%, but forgets compounding. It is a quiet leak most rupee-only portfolios never price; the hedge hiding in plain sight is hard-currency-linked earning power.",
+      "conceptIds": ["investor-wisdom"]
     }
   ]
 }

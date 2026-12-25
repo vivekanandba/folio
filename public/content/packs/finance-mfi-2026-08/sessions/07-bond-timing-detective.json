@@ -17,10 +17,10 @@
   ],
   "question": "What does the duration record show?",
   "choices": [
-    "Managers called the cycle early and captured the full rally",
-    "Duration rose only after yields had begun falling — flexibility was used to follow the rally, not front-run it",
-    "Dynamic funds never changed duration at all",
-    "The rally never happened"
+    "It rose while yields were rising, so the funds were early",
+    "It rose once yields were falling, so the funds followed",
+    "It fell once yields were falling, so the funds lost out",
+    "It held while yields were falling, so the funds sat still"
   ],
   "answerIndex": 1,
   "meterLabel": "Evidence the timing was reactive",

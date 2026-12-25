@@ -17,10 +17,10 @@
   ],
   "question": "What's the honest reading of SIF year one?",
   "choices": [
-    "Long-short doesn't work — the category should be avoided",
-    "Most managers barely used the shorting freedom, so early returns aren't a verdict on it — judge by the months that test the short book",
-    "All SIFs protected well in the crash",
-    "SIFs are identical to index funds and always will be"
+    "Shorting was widely used and failed, so it may be a weak idea",
+    "Shorting was barely used, so the year says little about it",
+    "Shorting was widely used and worked, so it has passed its test",
+    "Shorting was barely used, so it has failed its first test"
   ],
   "answerIndex": 1,
   "meterLabel": "Evidence the freedoms sit unused",
