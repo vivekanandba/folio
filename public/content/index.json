@@ -1,477 +1,161 @@
-{
-  "version": 1,
-  "edges": [
-    [
-      "ai-agent-ready-web-2026::a-door-for-agents",
-      "ai-agent-skills-2026::what-is-a-skill"
-    ],
-    [
-      "ai-agent-ready-web-2026::a-door-for-agents",
-      "ai-browser-agents-2026::seeing-and-clicking"
-    ],
-    [
-      "ai-agent-ready-web-2026::a-door-for-agents",
-      "ai-mcp-2026::mcp-architecture"
-    ],
-    [
-      "ai-agent-ready-web-2026::four-gates",
-      "ai-browser-agents-2026::trust-on-the-web"
-    ],
-    [
-      "ai-agent-ready-web-2026::trust-and-payment",
-      "ai-gen-ui-2026::declarative-ui"
-    ],
-    [
-      "ai-agent-skills-2026::skill-or-tool",
-      "ai-agent-skills-2026::what-is-a-skill"
-    ],
-    [
-      "ai-agent-skills-2026::skill-or-tool",
-      "ai-mcp-2026::mcp-architecture"
-    ],
-    [
-      "ai-agent-skills-2026::skills-in-practice",
-      "ai-claude-code-2026::cc-features-mcp"
-    ],
-    [
-      "ai-agent-skills-2026::skills-in-practice",
-      "ai-sdd-2026::replanning-and-skills"
-    ],
-    [
-      "ai-agent-skills-2026::what-is-a-skill",
-      "ai-agent-skills-2026::writing-a-skill"
-    ],
-    [
-      "ai-agent-skills-2026::what-is-a-skill",
-      "ai-tabular-2026::agent-and-model"
-    ],
-    [
-      "ai-agent-skills-2026::writing-a-skill",
-      "ai-gen-ui-2026::controlled-ui"
-    ],
-    [
-      "ai-agentic-engg-2026::agent-foundations",
-      "ai-agentic-engg-2026::agentic-mcp"
-    ],
-    [
-      "ai-agentic-engg-2026::agent-foundations",
-      "ai-agentic-engg-2026::langgraph"
-    ],
-    [
-      "ai-agentic-engg-2026::agent-foundations",
-      "ai-agents-control-2026::how-much-agency"
-    ],
-    [
-      "ai-agentic-engg-2026::agent-foundations",
-      "ai-claude-code-2026::cc-testing-debugging"
-    ],
-    [
-      "ai-agentic-engg-2026::agent-foundations",
-      "ai-media-agents-2026::media-agents"
-    ],
-    [
-      "ai-agentic-engg-2026::agent-foundations",
-      "ai-tool-use-2026::the-agent-loop"
-    ],
-    [
-      "ai-agentic-engg-2026::agentic-mcp",
-      "ai-mcp-2026::mcp-architecture"
-    ],
-    [
-      "ai-agentic-engg-2026::crewai",
-      "ai-agentic-engg-2026::langgraph"
-    ],
-    [
-      "ai-agentic-engg-2026::crewai",
-      "ai-agentic-engg-2026::openai-agents-sdk"
-    ],
-    [
-      "ai-agentic-engg-2026::langgraph",
-      "ai-agentic-engg-2026::openai-agents-sdk"
-    ],
-    [
-      "ai-agents-control-2026::containing-code",
-      "ai-agents-control-2026::how-much-agency"
-    ],
-    [
-      "ai-agents-control-2026::containing-code",
-      "ai-agents-improve-2026::guarding-the-borders"
-    ],
-    [
-      "ai-agents-control-2026::seeing-what-happened",
-      "ai-llm-accuracy-2026::measuring-accuracy"
-    ],
-    [
-      "ai-agents-improve-2026::cheapest-layer",
-      "ai-llm-accuracy-2026::when-to-tune"
-    ],
-    [
-      "ai-agents-improve-2026::four-loops",
-      "ai-agents-improve-2026::learning-from-runs"
-    ],
-    [
-      "ai-agents-improve-2026::guarding-the-borders",
-      "ai-agents-improve-2026::the-harness"
-    ],
-    [
-      "ai-agents-improve-2026::learning-from-runs",
-      "ai-rag-2026::knowledge-graphs"
-    ],
-    [
-      "ai-build-with-agents-2026::say-what-you-mean",
-      "ai-sdd-2026::feature-cycle"
-    ],
-    [
-      "ai-claude-code-2026::cc-features-mcp",
-      "ai-mcp-2026::mcp-architecture"
-    ],
-    [
-      "ai-claude-code-2026::cc-parallel-automation",
-      "ai-sdd-2026::replanning-and-skills"
-    ],
-    [
-      "ai-claude-code-2026::cc-workflow",
-      "ai-fast-inf-2026::fast-coding-agents"
-    ],
-    [
-      "ai-claude-code-2026::cc-workflow",
-      "ai-sdd-2026::feature-cycle"
-    ],
-    [
-      "ai-cloud-to-local-2026::running-locally",
-      "ai-vllm-inf-2026::quantization"
-    ],
-    [
-      "ai-code-review-2026::context-beats-model",
-      "ai-rag-2026::rag-pipeline"
-    ],
-    [
-      "ai-code-review-2026::measuring-a-reviewer",
-      "ai-tabular-2026::reading-predictions"
-    ],
-    [
-      "ai-code-review-2026::the-review-flow",
-      "ai-teamwork-2026::the-moved-bottleneck"
-    ],
-    [
-      "ai-data-agents-2026::who-writes-the-query",
-      "ai-tool-use-2026::calling-functions"
-    ],
-    [
-      "ai-device-memory-2026::memory-as-vectors",
-      "ai-rag-2026::rag-pipeline"
-    ],
-    [
-      "ai-device-memory-2026::near-is-not-same",
-      "ai-tabular-2026::reading-predictions"
-    ],
-    [
-      "ai-fast-inf-2026::engineering-shifts",
-      "sysarch-data-2026::message-brokers"
-    ],
-    [
-      "ai-fast-inf-2026::fast-coding-agents",
-      "ai-sdd-2026::feature-cycle"
-    ],
-    [
-      "ai-fast-inf-2026::measuring-speed",
-      "ai-fast-inf-2026::memory-wall"
-    ],
-    [
-      "ai-fast-inf-2026::measuring-speed",
-      "ai-llmops-2026::going-out-carefully"
-    ],
-    [
-      "ai-fast-inf-2026::memory-wall",
-      "ai-vllm-inf-2026::quantization"
-    ],
-    [
-      "ai-federated-2026::counting-the-traffic",
-      "ai-federated-2026::federated-rounds"
-    ],
-    [
-      "ai-federated-2026::counting-the-traffic",
-      "ai-vllm-inf-2026::quantization"
-    ],
-    [
-      "ai-gen-ui-2026::controlled-ui",
-      "ai-gen-ui-2026::declarative-ui"
-    ],
-    [
-      "ai-gen-ui-2026::gen-ui-spectrum",
-      "ai-mcp-2026::mcp-architecture"
-    ],
-    [
-      "ai-gen-ui-2026::shared-canvas",
-      "ai-voice-2026::voice-in-an-app"
-    ],
-    [
-      "ai-llm-accuracy-2026::making-training-data",
-      "ai-llm-accuracy-2026::measuring-accuracy"
-    ],
-    [
-      "ai-llm-accuracy-2026::measuring-accuracy",
-      "ai-llm-accuracy-2026::nearly-right"
-    ],
-    [
-      "ai-llm-accuracy-2026::measuring-accuracy",
-      "ai-rag-2026::rag-triad"
-    ],
-    [
-      "ai-mcp-2026::mcp-architecture",
-      "ai-mcp-2026::mcp-deployment"
-    ],
-    [
-      "ai-mcp-2026::mcp-architecture",
-      "ai-mcp-2026::mcp-servers"
-    ],
-    [
-      "ai-mcp-2026::mcp-architecture",
-      "ai-rag-2026::rag-in-production"
-    ],
-    [
-      "ai-mcp-2026::mcp-architecture",
-      "ai-sdd-2026::sdd-anywhere"
-    ],
-    [
-      "ai-mcp-2026::mcp-architecture",
-      "ai-tabular-2026::agent-and-model"
-    ],
-    [
-      "ai-mcp-2026::mcp-architecture",
-      "ai-tool-use-2026::calling-functions"
-    ],
-    [
-      "ai-mcp-2026::mcp-clients",
-      "ai-mcp-2026::mcp-primitives"
-    ],
-    [
-      "ai-mcp-2026::mcp-deployment",
-      "sysarch-lss-2026::quality-attributes"
-    ],
-    [
-      "ai-mcp-2026::mcp-primitives",
-      "ai-voice-2026::voice-for-agents"
-    ],
-    [
-      "ai-media-agents-2026::agents-building-agents",
-      "ai-media-agents-2026::media-agents"
-    ],
-    [
-      "ai-media-agents-2026::agents-building-agents",
-      "ai-sdd-2026::replanning-and-skills"
-    ],
-    [
-      "ai-media-agents-2026::generative-media-map",
-      "ai-media-agents-2026::media-evaluation"
-    ],
-    [
-      "ai-media-agents-2026::generative-media-map",
-      "ai-media-agents-2026::media-prompting"
-    ],
-    [
-      "ai-media-agents-2026::media-agents",
-      "ai-media-agents-2026::media-evaluation"
-    ],
-    [
-      "ai-rag-2026::better-retrieval",
-      "ai-rag-2026::knowledge-graphs"
-    ],
-    [
-      "ai-rag-2026::better-retrieval",
-      "ai-rag-2026::rag-pipeline"
-    ],
-    [
-      "ai-rag-2026::better-retrieval",
-      "ai-rag-2026::rag-triad"
-    ],
-    [
-      "ai-rag-2026::graph-rag",
-      "ai-rag-2026::knowledge-graphs"
-    ],
-    [
-      "ai-rag-2026::graph-rag",
-      "ai-rag-2026::rag-triad"
-    ],
-    [
-      "ai-rag-2026::rag-in-production",
-      "ai-rag-2026::rag-triad"
-    ],
-    [
-      "ai-rag-2026::rag-pipeline",
-      "ai-rag-2026::rag-triad"
-    ],
-    [
-      "ai-rag-2026::rag-pipeline",
-      "sysarch-cases-2026::taxi-app"
-    ],
-    [
-      "ai-rag-2026::rag-triad",
-      "ai-voice-2026::voice-evals"
-    ],
-    [
-      "ai-sdd-2026::constitution-and-roadmap",
-      "ai-sdd-2026::feature-cycle"
-    ],
-    [
-      "ai-sdd-2026::constitution-and-roadmap",
-      "ai-sdd-2026::sdd-anywhere"
-    ],
-    [
-      "ai-sdd-2026::constitution-and-roadmap",
-      "ai-sdd-2026::vibe-coding-vs-sdd"
-    ],
-    [
-      "ai-sdd-2026::feature-cycle",
-      "ai-teamwork-2026::team-and-workflow"
-    ],
-    [
-      "ai-tabular-2026::agent-and-model",
-      "ai-tabular-2026::tables-as-context"
-    ],
-    [
-      "ai-tool-use-2026::calling-functions",
-      "ai-tool-use-2026::extracting-facts"
-    ],
-    [
-      "ai-tool-use-2026::extracting-facts",
-      "ai-tool-use-2026::tools-with-data"
-    ],
-    [
-      "equity-wi-2026-07::wealth-creators",
-      "equity-wi-2026-08::growth-quality"
-    ],
-    [
-      "equity-wi-2026-08::investor-wisdom",
-      "finance-mfi-2026-09::retirement-math"
-    ],
-    [
-      "equity-wi-2026-08::monday-screens",
-      "finance-mfi-2026-09::portfolio-checkups"
-    ],
-    [
-      "finance-mfi-2026-07::active-share",
-      "finance-mfi-2026-07::expense-ratio-ter"
-    ],
-    [
-      "finance-mfi-2026-07::debt-fund-categories",
-      "finance-mfi-2026-07::four-pillars-planning"
-    ],
-    [
-      "finance-mfi-2026-07::expense-ratio-ter",
-      "finance-mfi-2026-07::style-drift-flexi-tax"
-    ],
-    [
-      "finance-mfi-2026-07::flexi-cap-vs-multi-cap",
-      "finance-mfi-2026-07::style-drift-flexi-tax"
-    ],
-    [
-      "finance-mfi-2026-07::four-pillars-planning",
-      "finance-mfi-2026-08::market-discipline"
-    ],
-    [
-      "finance-mfi-2026-07::four-pillars-planning",
-      "finance-mfi-2026-09::investor-lessons"
-    ],
-    [
-      "finance-mfi-2026-07::style-drift-flexi-tax",
-      "finance-mfi-2026-08::sif-funds"
-    ],
-    [
-      "finance-mfi-2026-08::lifecycle-funds",
-      "finance-mfi-2026-09::retirement-math"
-    ],
-    [
-      "finance-mfi-2026-08::market-discipline",
-      "finance-mfi-2026-09::market-cycles-2026"
-    ],
-    [
-      "math-xii-2026::inverse-trigonometry",
-      "math-xii-2026::relations-functions"
-    ],
-    [
-      "sysarch-cases-2026::messenger",
-      "sysarch-cases-2026::photo-feed"
-    ],
-    [
-      "sysarch-cases-2026::photo-feed",
-      "sysarch-data-2026::edge-gateway-cdn"
-    ],
-    [
-      "sysarch-cases-2026::video-service",
-      "sysarch-data-2026::replication-and-cap"
-    ],
-    [
-      "sysarch-data-2026::architecture-patterns",
-      "sysarch-data-2026::message-brokers"
-    ],
-    [
-      "sysarch-data-2026::architecture-patterns",
-      "sysarch-data-2026::replication-and-cap"
-    ],
-    [
-      "sysarch-data-2026::choosing-a-store",
-      "sysarch-data-2026::replication-and-cap"
-    ],
-    [
-      "sysarch-data-2026::edge-gateway-cdn",
-      "sysarch-data-2026::load-balancing"
-    ],
-    [
-      "sysarch-data-2026::edge-gateway-cdn",
-      "sysarch-data-2026::message-brokers"
-    ],
-    [
-      "sysarch-data-2026::load-balancing",
-      "sysarch-lss-2026::quality-attributes"
-    ],
-    [
-      "sysarch-data-2026::load-balancing",
-      "sysarch-streams-2026::design-method"
-    ],
-    [
-      "sysarch-data-2026::message-brokers",
-      "sysarch-lss-2026::api-design"
-    ],
-    [
-      "sysarch-data-2026::message-brokers",
-      "sysarch-streams-2026::batch-and-lambda"
-    ],
-    [
-      "sysarch-data-2026::replication-and-cap",
-      "sysarch-streams-2026::design-method"
-    ],
-    [
-      "sysarch-lss-2026::api-design",
-      "sysarch-lss-2026::quality-attributes"
-    ],
-    [
-      "sysarch-lss-2026::api-design",
-      "sysarch-lss-2026::requirements-drivers"
-    ],
-    [
-      "sysarch-lss-2026::api-design",
-      "sysarch-lss-2026::what-is-architecture"
-    ],
-    [
-      "sysarch-lss-2026::quality-attributes",
-      "sysarch-lss-2026::what-is-architecture"
-    ],
-    [
-      "sysarch-streams-2026::batch-and-lambda",
-      "sysarch-streams-2026::late-events"
-    ],
-    [
-      "sysarch-streams-2026::batch-and-lambda",
-      "sysarch-streams-2026::stream-windows"
-    ],
-    [
-      "sysarch-streams-2026::design-method",
-      "sysarch-streams-2026::marketplace-design"
-    ],
-    [
-      "sysarch-streams-2026::late-events",
-      "sysarch-streams-2026::stream-windows"
-    ]
-  ]
-}
+{"version":1,
+"edges":[
+["ai-agent-ready-web-2026::a-door-for-agents","ai-agent-skills-2026::what-is-a-skill"],
+["ai-agent-ready-web-2026::a-door-for-agents","ai-browser-agents-2026::seeing-and-clicking"],
+["ai-agent-ready-web-2026::a-door-for-agents","ai-mcp-2026::mcp-architecture"],
+["ai-agent-ready-web-2026::four-gates","ai-browser-agents-2026::trust-on-the-web"],
+["ai-agent-ready-web-2026::trust-and-payment","ai-gen-ui-2026::declarative-ui"],
+["ai-agent-skills-2026::skill-or-tool","ai-agent-skills-2026::what-is-a-skill"],
+["ai-agent-skills-2026::skill-or-tool","ai-mcp-2026::mcp-architecture"],
+["ai-agent-skills-2026::skills-in-practice","ai-claude-code-2026::cc-features-mcp"],
+["ai-agent-skills-2026::skills-in-practice","ai-sdd-2026::replanning-and-skills"],
+["ai-agent-skills-2026::what-is-a-skill","ai-agent-skills-2026::writing-a-skill"],
+["ai-agent-skills-2026::what-is-a-skill","ai-tabular-2026::agent-and-model"],
+["ai-agent-skills-2026::writing-a-skill","ai-gen-ui-2026::controlled-ui"],
+["ai-agentic-engg-2026::agent-foundations","ai-agentic-engg-2026::agentic-mcp"],
+["ai-agentic-engg-2026::agent-foundations","ai-agentic-engg-2026::langgraph"],
+["ai-agentic-engg-2026::agent-foundations","ai-agents-control-2026::how-much-agency"],
+["ai-agentic-engg-2026::agent-foundations","ai-claude-code-2026::cc-testing-debugging"],
+["ai-agentic-engg-2026::agent-foundations","ai-media-agents-2026::media-agents"],
+["ai-agentic-engg-2026::agent-foundations","ai-tool-use-2026::the-agent-loop"],
+["ai-agentic-engg-2026::agentic-mcp","ai-mcp-2026::mcp-architecture"],
+["ai-agentic-engg-2026::crewai","ai-agentic-engg-2026::langgraph"],
+["ai-agentic-engg-2026::crewai","ai-agentic-engg-2026::openai-agents-sdk"],
+["ai-agentic-engg-2026::langgraph","ai-agentic-engg-2026::openai-agents-sdk"],
+["ai-agents-control-2026::containing-code","ai-agents-control-2026::how-much-agency"],
+["ai-agents-control-2026::containing-code","ai-agents-improve-2026::guarding-the-borders"],
+["ai-agents-control-2026::seeing-what-happened","ai-llm-accuracy-2026::measuring-accuracy"],
+["ai-agents-improve-2026::cheapest-layer","ai-llm-accuracy-2026::when-to-tune"],
+["ai-agents-improve-2026::four-loops","ai-agents-improve-2026::learning-from-runs"],
+["ai-agents-improve-2026::guarding-the-borders","ai-agents-improve-2026::the-harness"],
+["ai-agents-improve-2026::learning-from-runs","ai-rag-2026::knowledge-graphs"],
+["ai-build-with-agents-2026::say-what-you-mean","ai-sdd-2026::feature-cycle"],
+["ai-claude-code-2026::cc-features-mcp","ai-mcp-2026::mcp-architecture"],
+["ai-claude-code-2026::cc-parallel-automation","ai-sdd-2026::replanning-and-skills"],
+["ai-claude-code-2026::cc-workflow","ai-fast-inf-2026::fast-coding-agents"],
+["ai-claude-code-2026::cc-workflow","ai-sdd-2026::feature-cycle"],
+["ai-cloud-to-local-2026::running-locally","ai-vllm-inf-2026::quantization"],
+["ai-code-review-2026::context-beats-model","ai-rag-2026::rag-pipeline"],
+["ai-code-review-2026::measuring-a-reviewer","ai-tabular-2026::reading-predictions"],
+["ai-code-review-2026::the-review-flow","ai-teamwork-2026::the-moved-bottleneck"],
+["ai-data-agents-2026::who-writes-the-query","ai-tool-use-2026::calling-functions"],
+["ai-device-memory-2026::memory-as-vectors","ai-rag-2026::rag-pipeline"],
+["ai-device-memory-2026::near-is-not-same","ai-tabular-2026::reading-predictions"],
+["ai-fast-inf-2026::engineering-shifts","sysarch-data-2026::message-brokers"],
+["ai-fast-inf-2026::fast-coding-agents","ai-sdd-2026::feature-cycle"],
+["ai-fast-inf-2026::measuring-speed","ai-fast-inf-2026::memory-wall"],
+["ai-fast-inf-2026::measuring-speed","ai-llmops-2026::going-out-carefully"],
+["ai-fast-inf-2026::memory-wall","ai-vllm-inf-2026::quantization"],
+["ai-federated-2026::counting-the-traffic","ai-federated-2026::federated-rounds"],
+["ai-federated-2026::counting-the-traffic","ai-vllm-inf-2026::quantization"],
+["ai-gen-ui-2026::controlled-ui","ai-gen-ui-2026::declarative-ui"],
+["ai-gen-ui-2026::gen-ui-spectrum","ai-mcp-2026::mcp-architecture"],
+["ai-gen-ui-2026::shared-canvas","ai-voice-2026::voice-in-an-app"],
+["ai-llm-accuracy-2026::making-training-data","ai-llm-accuracy-2026::measuring-accuracy"],
+["ai-llm-accuracy-2026::measuring-accuracy","ai-llm-accuracy-2026::nearly-right"],
+["ai-llm-accuracy-2026::measuring-accuracy","ai-rag-2026::rag-triad"],
+["ai-mcp-2026::mcp-architecture","ai-mcp-2026::mcp-deployment"],
+["ai-mcp-2026::mcp-architecture","ai-mcp-2026::mcp-servers"],
+["ai-mcp-2026::mcp-architecture","ai-rag-2026::rag-in-production"],
+["ai-mcp-2026::mcp-architecture","ai-sdd-2026::sdd-anywhere"],
+["ai-mcp-2026::mcp-architecture","ai-tabular-2026::agent-and-model"],
+["ai-mcp-2026::mcp-architecture","ai-tool-use-2026::calling-functions"],
+["ai-mcp-2026::mcp-clients","ai-mcp-2026::mcp-primitives"],
+["ai-mcp-2026::mcp-deployment","sysarch-lss-2026::quality-attributes"],
+["ai-mcp-2026::mcp-primitives","ai-voice-2026::voice-for-agents"],
+["ai-media-agents-2026::agents-building-agents","ai-media-agents-2026::media-agents"],
+["ai-media-agents-2026::agents-building-agents","ai-sdd-2026::replanning-and-skills"],
+["ai-media-agents-2026::generative-media-map","ai-media-agents-2026::media-evaluation"],
+["ai-media-agents-2026::generative-media-map","ai-media-agents-2026::media-prompting"],
+["ai-media-agents-2026::media-agents","ai-media-agents-2026::media-evaluation"],
+["ai-rag-2026::better-retrieval","ai-rag-2026::knowledge-graphs"],
+["ai-rag-2026::better-retrieval","ai-rag-2026::rag-pipeline"],
+["ai-rag-2026::better-retrieval","ai-rag-2026::rag-triad"],
+["ai-rag-2026::graph-rag","ai-rag-2026::knowledge-graphs"],
+["ai-rag-2026::graph-rag","ai-rag-2026::rag-triad"],
+["ai-rag-2026::rag-in-production","ai-rag-2026::rag-triad"],
+["ai-rag-2026::rag-pipeline","ai-rag-2026::rag-triad"],
+["ai-rag-2026::rag-pipeline","sysarch-cases-2026::taxi-app"],
+["ai-rag-2026::rag-triad","ai-voice-2026::voice-evals"],
+["ai-sdd-2026::constitution-and-roadmap","ai-sdd-2026::feature-cycle"],
+["ai-sdd-2026::constitution-and-roadmap","ai-sdd-2026::sdd-anywhere"],
+["ai-sdd-2026::constitution-and-roadmap","ai-sdd-2026::vibe-coding-vs-sdd"],
+["ai-sdd-2026::feature-cycle","ai-teamwork-2026::team-and-workflow"],
+["ai-tabular-2026::agent-and-model","ai-tabular-2026::tables-as-context"],
+["ai-tool-use-2026::calling-functions","ai-tool-use-2026::extracting-facts"],
+["ai-tool-use-2026::extracting-facts","ai-tool-use-2026::tools-with-data"],
+["equity-wi-2026-07::wealth-creators","equity-wi-2026-08::growth-quality"],
+["equity-wi-2026-08::investor-wisdom","finance-mfi-2026-09::retirement-math"],
+["equity-wi-2026-08::monday-screens","finance-mfi-2026-09::portfolio-checkups"],
+["finance-mfi-2026-07::active-share","finance-mfi-2026-07::expense-ratio-ter"],
+["finance-mfi-2026-07::debt-fund-categories","finance-mfi-2026-07::four-pillars-planning"],
+["finance-mfi-2026-07::expense-ratio-ter","finance-mfi-2026-07::style-drift-flexi-tax"],
+["finance-mfi-2026-07::flexi-cap-vs-multi-cap","finance-mfi-2026-07::style-drift-flexi-tax"],
+["finance-mfi-2026-07::four-pillars-planning","finance-mfi-2026-08::market-discipline"],
+["finance-mfi-2026-07::four-pillars-planning","finance-mfi-2026-09::investor-lessons"],
+["finance-mfi-2026-07::style-drift-flexi-tax","finance-mfi-2026-08::sif-funds"],
+["finance-mfi-2026-08::lifecycle-funds","finance-mfi-2026-09::retirement-math"],
+["finance-mfi-2026-08::market-discipline","finance-mfi-2026-09::market-cycles-2026"],
+["math-xii-2026::inverse-trigonometry","math-xii-2026::relations-functions"],
+["sysarch-cases-2026::messenger","sysarch-cases-2026::photo-feed"],
+["sysarch-cases-2026::photo-feed","sysarch-data-2026::edge-gateway-cdn"],
+["sysarch-cases-2026::video-service","sysarch-data-2026::replication-and-cap"],
+["sysarch-data-2026::architecture-patterns","sysarch-data-2026::message-brokers"],
+["sysarch-data-2026::architecture-patterns","sysarch-data-2026::replication-and-cap"],
+["sysarch-data-2026::choosing-a-store","sysarch-data-2026::replication-and-cap"],
+["sysarch-data-2026::edge-gateway-cdn","sysarch-data-2026::load-balancing"],
+["sysarch-data-2026::edge-gateway-cdn","sysarch-data-2026::message-brokers"],
+["sysarch-data-2026::load-balancing","sysarch-lss-2026::quality-attributes"],
+["sysarch-data-2026::load-balancing","sysarch-streams-2026::design-method"],
+["sysarch-data-2026::message-brokers","sysarch-lss-2026::api-design"],
+["sysarch-data-2026::message-brokers","sysarch-streams-2026::batch-and-lambda"],
+["sysarch-data-2026::replication-and-cap","sysarch-streams-2026::design-method"],
+["sysarch-lss-2026::api-design","sysarch-lss-2026::quality-attributes"],
+["sysarch-lss-2026::api-design","sysarch-lss-2026::requirements-drivers"],
+["sysarch-lss-2026::api-design","sysarch-lss-2026::what-is-architecture"],
+["sysarch-lss-2026::quality-attributes","sysarch-lss-2026::what-is-architecture"],
+["sysarch-streams-2026::batch-and-lambda","sysarch-streams-2026::late-events"],
+["sysarch-streams-2026::batch-and-lambda","sysarch-streams-2026::stream-windows"],
+["sysarch-streams-2026::design-method","sysarch-streams-2026::marketplace-design"],
+["sysarch-streams-2026::late-events","sysarch-streams-2026::stream-windows"]
+],
+"halls":[
+{"id":"finance-mfi-2026-07","title":"Mutual Fund Insight — Jul 2026","subject":"finance","category":"Finance","concepts":["flexi-cap-vs-multi-cap","style-drift-flexi-tax","four-pillars-planning","active-share","invit-yields","crowded-corners","expense-ratio-ter","rolling-returns","sip-vs-lumpsum","debt-fund-categories"],"sessions":["01-label-detective.json","02-sebi-fork.json","03-act-or-leave-alone.json","04-four-pillar-audit.json","05-active-share-lab.json","06-yield-trap.json","07-planning-sequence.json","08-yield-estimate.json","09-overlap-hotspot.json","10-active-share-explainer.json","11-ter-explainer.json","12-sip-explainer.json","13-ter-quiz.json","14-real-return-estimate.json","15-debt-ladder-sequence.json","16-debt-risk-classify.json","17-fee-drag-lab.json","18-four-pillar-blueprint.json"]},
+{"id":"equity-wi-2026-07","title":"Wealth Insight — Jul 2026","subject":"equity","category":"Finance","concepts":["wealth-creators"],"sessions":["01-anatomy-explainer.json","02-spot-the-compounder.json","03-lifecycle-sequence.json","04-moat-or-hype-classify.json","05-compounding-estimate.json","06-runway-lab.json","07-compounder-blueprint.json"]},
+{"id":"sysarch-lss-2026","title":"Software Architecture — Large-Scale Systems","subject":"system-design","category":"Software","concepts":["what-is-architecture","requirements-drivers","quality-attributes","api-design"],"sessions":["01-what-is-architecture-explainer.json","02-architecture-or-detail-classify.json","03-requirements-explainer.json","04-driver-classify.json","05-discovery-sequence.json","06-quality-attributes-explainer.json","07-availability-estimate.json","08-bottleneck-detective.json","09-quality-attributes-quiz.json","10-api-design-explainer.json","11-rest-or-rpc-classify.json","12-api-quiz.json","13-latency-lab.json","14-availability-lab.json","15-fault-tolerant-blueprint.json","16-api-edge-blueprint.json"]},
+{"id":"ai-vllm-inf-2026","title":"LLM Inference — Fast & Efficient with vLLM","subject":"ai-inference","category":"AI","concepts":["inference-costs-slos","kv-cache-memory","quantization","llm-compressor-workflow","serving-vllm","benchmarking-evaluation"],"sessions":["01-inference-costs-explainer.json","02-kv-cache-explainer.json","03-forward-pass-sequence.json","04-kv-size-estimate.json","05-optimization-classify.json","06-quantization-explainer.json","07-quant-scheme-classify.json","08-quant-size-estimate.json","09-compression-sequence.json","10-serving-explainer.json","11-oom-detective.json","12-batching-lab.json","13-kv-budget-lab.json","14-slo-quiz.json","15-sweep-hotspot.json","16-deploy-decision.json","17-graded-quiz.json","18-serving-blueprint.json"]},
+{"id":"ai-sdd-2026","title":"Spec-Driven Development — Coding with Agents","subject":"ai-engineering","category":"AI","concepts":["vibe-coding-vs-sdd","constitution-and-roadmap","feature-cycle","replanning-and-skills","sdd-anywhere"],"sessions":["01-why-sdd-explainer.json","02-vibe-or-sdd-classify.json","03-constitution-explainer.json","04-which-doc-classify.json","05-sdd-blueprint.json","06-feature-cycle-explainer.json","07-doc-triple-classify.json","08-feature-phase-sequence.json","09-drift-detective.json","10-replanning-decision.json","11-replanning-explainer.json","12-sdd-anywhere-explainer.json","13-graded-quiz.json"]},
+{"id":"ai-media-agents-2026","title":"AI Agents for Image & Video Generation","subject":"ai-engineering","category":"AI","concepts":["generative-media-map","media-prompting","media-evaluation","media-agents","agents-building-agents"],"sessions":["01-media-map-explainer.json","02-paradigm-classify.json","03-prompting-explainer.json","04-prompt-dimension-classify.json","05-eval-explainer.json","06-eval-method-classify.json","07-eval-funnel-sequence.json","08-media-agent-blueprint.json","09-agent-loop-explainer.json","10-retry-detective.json","11-agents-building-agents-explainer.json","12-media-quiz.json"]},
+{"id":"ai-mcp-2026","title":"MCP — Build Rich-Context AI Apps","subject":"ai-engineering","category":"AI","concepts":["mcp-architecture","mcp-servers","mcp-clients","mcp-primitives","mcp-deployment"],"sessions":["01-architecture-explainer.json","02-role-classify.json","03-server-explainer.json","04-server-build-sequence.json","05-mcp-blueprint.json","06-client-explainer.json","07-config-detective.json","08-primitives-explainer.json","09-primitive-classify.json","10-transport-classify.json","11-deployment-explainer.json","12-deploy-sequence.json","13-mcp-quiz.json"]},
+{"id":"ai-agentic-engg-2026","title":"Agentic AI Engineering — Frameworks in Anger","subject":"ai-engineering","category":"AI","concepts":["agent-foundations","openai-agents-sdk","crewai","langgraph","autogen","agentic-mcp"],"sessions":["01-foundations-explainer.json","02-pattern-classify.json","03-agentic-loop-sequence.json","04-sdk-explainer.json","05-agentic-blueprint.json","06-crew-explainer.json","07-crew-build-sequence.json","08-langgraph-explainer.json","09-coordination-classify.json","10-autogen-explainer.json","11-framework-classify.json","12-autonomy-detective.json","13-agentic-mcp-explainer.json","14-autonomy-decision.json","15-agentic-quiz.json"]},
+{"id":"ai-claude-code-2026","title":"Claude Code — Agentic Coding in Practice","subject":"ai-engineering","category":"AI","concepts":["cc-workflow","cc-features-mcp","cc-testing-debugging","cc-parallel-automation","cc-beyond-code"],"sessions":["01-workflow-explainer.json","02-command-classify.json","03-onboarding-sequence.json","04-features-explainer.json","05-prompt-anatomy-classify.json","06-cc-blueprint.json","07-debugging-detective.json","08-testing-explainer.json","09-worktrees-explainer.json","10-worktree-sequence.json","11-automation-classify.json","12-beyond-code-explainer.json","13-cc-quiz.json"]},
+{"id":"finance-mfi-2026-08","title":"Mutual Fund Insight — Aug 2026","subject":"finance","category":"Finance","concepts":["sif-funds","lifecycle-funds","bond-timing","market-discipline"],"sessions":["01-sif-explainer.json","02-sif-ladder-classify.json","03-sif-detective.json","04-lifecycle-explainer.json","05-glidepath-lab.json","06-wrapper-classify.json","07-bond-timing-detective.json","08-gold-drift-decision.json","09-discipline-explainer.json","10-mfi-aug-quiz.json"]},
+{"id":"finance-mfi-2026-09","title":"Mutual Fund Insight — Sep 2026","subject":"finance","category":"Finance","concepts":["investor-lessons","portfolio-checkups","market-cycles-2026","retirement-math"],"sessions":["01-lessons-explainer.json","02-first-crash-decision.json","03-checkups-explainer.json","04-signal-noise-classify.json","05-weighting-explainer.json","06-cycles-explainer.json","07-it-detective.json","08-smallcap-estimate.json","09-corpus-estimate.json","10-mfi-sep-quiz.json"]},
+{"id":"equity-wi-2026-08","title":"Wealth Insight — Aug 2026","subject":"equity","category":"Finance","concepts":["growth-quality","valuation-lenses","monday-screens","investor-wisdom"],"sessions":["01-growth-kind-explainer.json","02-growth-kind-classify.json","03-valuation-lenses-explainer.json","04-hcg-detective.json","05-screens-explainer.json","06-compromise-classify.json","07-wisdom-explainer.json","08-survivorship-detective.json","09-rupee-estimate.json","10-wi-aug-quiz.json"]},
+{"id":"math-xii-2026","title":"Class XII Maths — the Engineering Lens","subject":"mathematics","category":"Mathematics","concepts":["relations-functions","inverse-trigonometry","matrices","determinants","continuity-differentiability"],"sessions":["01-relations-explainer.json","02-triad-classify.json","03-mapping-classify.json","04-invertibility-detective.json","05-inverse-trig-explainer.json","06-radar-detective.json","07-arctan-sum-estimate.json","08-matrices-explainer.json","09-structure-classify.json","10-strain-detective.json","11-determinants-explainer.json","12-adjoint-sequence.json","13-system-classify.json","14-triangle-estimate.json","15-continuity-explainer.json","16-discontinuity-classify.json","17-tower-estimate.json","18-parametric-detective.json","19-recoverable-chain-blueprint.json","20-math-xii-quiz.json"]},
+{"id":"math-xii-calculus-2026","title":"Calculus in Anger — Class XII, Chapters 6–9","subject":"mathematics","category":"Mathematics","concepts":["derivative-applications","integration-techniques","definite-integrals-areas","differential-equations"],"sessions":["01-derivative-apps-explainer.json","02-critical-point-classify.json","03-optimum-detective.json","04-box-estimate.json","05-integration-explainer.json","06-navigator-detective.json","07-substitution-sequence.json","08-definite-integrals-explainer.json","09-parity-classify.json","10-integral-estimate.json","11-areas-estimate.json","12-odes-explainer.json","13-ode-classify.json","14-family-detective.json","15-separable-sequence.json","16-calculus-quiz.json"]},
+{"id":"math-xii-space-2026","title":"Vectors, Space & Uncertainty — Class XII, Chapters 10–13","subject":"mathematics","category":"Mathematics","concepts":["vector-algebra","lines-in-space","linear-programming","probability-bayes","systems-integration"],"sessions":["01-vectors-explainer.json","02-dot-cross-classify.json","03-direction-cosine-estimate.json","04-lines-explainer.json","05-line-pair-classify.json","06-skew-distance-estimate.json","07-collision-detective.json","08-lp-explainer.json","09-lp-detective.json","10-lp-estimate.json","11-bayes-explainer.json","12-base-rate-detective.json","13-posterior-estimate.json","14-integration-explainer.json","15-mission-blueprint.json","16-space-quiz.json"]},
+{"id":"sysarch-data-2026","title":"Building Blocks, Data & Patterns","subject":"system-design","category":"Software","concepts":["load-balancing","message-brokers","edge-gateway-cdn","choosing-a-store","replication-and-cap","architecture-patterns"],"sessions":["01-front-door-explainer.json","02-broker-explainer.json","03-call-or-publish-classify.json","04-edge-explainer.json","05-cdn-estimate.json","06-which-block-classify.json","07-edge-blueprint.json","08-stores-explainer.json","09-which-store-classify.json","10-half-transfer-detective.json","11-copies-explainer.json","12-quorum-lab.json","13-failover-lab.json","14-cp-or-ap-classify.json","15-patterns-explainer.json","16-shared-database-detective.json","17-compensate-sequence.json","18-blocks-data-quiz.json"]},
+{"id":"sysarch-streams-2026","title":"Streams, Big Data & Design Practice","subject":"system-design","category":"Software","concepts":["stream-windows","late-events","batch-and-lambda","design-method","marketplace-design"],"sessions":["01-windows-explainer.json","02-which-window-classify.json","03-boundary-lab.json","04-silent-alarm-detective.json","05-late-explainer.json","06-which-clock-classify.json","07-late-trades-quiz.json","08-batch-lambda-explainer.json","09-batch-or-live-classify.json","10-lambda-blueprint.json","11-method-explainer.json","12-method-sequence.json","13-double-vote-detective.json","14-quality-tool-classify.json","15-market-explainer.json","16-checkout-decision.json","17-streams-design-quiz.json"]},
+{"id":"ai-rag-2026","title":"RAG — Retrieval You Can Trust","subject":"ai-engineering","category":"AI","concepts":["rag-pipeline","rag-triad","better-retrieval","knowledge-graphs","graph-rag","rag-in-production"],"sessions":["01-pipeline-explainer.json","02-stage-classify.json","03-chunk-estimate.json","04-triad-explainer.json","05-triad-classify.json","06-confident-apple-detective.json","07-retrieval-explainer.json","08-retrieval-lab.json","09-method-classify.json","10-improve-sequence.json","11-graph-explainer.json","12-graph-parts-classify.json","13-sec-blueprint.json","14-graph-rag-explainer.json","15-which-search-classify.json","16-production-explainer.json","17-skipped-tool-detective.json","18-rag-quiz.json"]},
+{"id":"ai-fast-inf-2026","title":"Fast Inference — When the Wait Disappears","subject":"ai-engineering","category":"AI","concepts":["measuring-speed","memory-wall","engineering-shifts","fast-coding-agents"],"sessions":["01-speed-explainer.json","02-agent-chain-estimate.json","03-which-clock-matters-classify.json","04-wall-explainer.json","05-haul-estimate.json","06-way-out-classify.json","07-bigger-gpu-detective.json","08-shifts-explainer.json","09-delete-or-keep-classify.json","10-triage-blueprint.json","11-coding-explainer.json","12-session-sequence.json","13-fast-slop-detective.json","14-fast-quiz.json"]},
+{"id":"ai-voice-2026","title":"Voice Agents — Talk, Listen, Act","subject":"ai-engineering","category":"AI","concepts":["voice-architectures","voice-in-an-app","voice-for-agents","voice-evals"],"sessions":["01-voice-explainer.json","02-architecture-classify.json","03-turn-lab.json","04-cascade-estimate.json","05-in-app-explainer.json","06-direction-classify.json","07-drifting-board-detective.json","08-agent-voice-explainer.json","09-concierge-blueprint.json","10-call-sequence.json","11-evals-explainer.json","12-which-layer-classify.json","13-silent-regression-detective.json","14-voice-quiz.json"]},
+{"id":"ai-agent-skills-2026","title":"Agent Skills — Teach It Once","subject":"ai-engineering","category":"AI","concepts":["what-is-a-skill","writing-a-skill","skill-or-tool","skills-in-practice"],"sessions":["01-skill-explainer.json","02-layer-classify.json","03-writing-explainer.json","04-freedom-classify.json","05-silent-skill-detective.json","06-four-parts-explainer.json","07-which-part-classify.json","08-insight-blueprint.json","09-practice-explainer.json","10-build-skill-sequence.json","11-skills-quiz.json"]},
+{"id":"ai-gen-ui-2026","title":"Generative UI — Agents You Can Click","subject":"ai-engineering","category":"AI","concepts":["gen-ui-spectrum","controlled-ui","declarative-ui","shared-canvas"],"sessions":["01-spectrum-explainer.json","02-spectrum-classify.json","03-controlled-explainer.json","04-render-sequence.json","05-looser-explainer.json","06-pretty-wrong-detective.json","07-canvas-explainer.json","08-tool-or-state-classify.json","09-canvas-blueprint.json","10-genui-quiz.json"]},
+{"id":"ai-tool-use-2026","title":"Tool Use — From Words to Calls","subject":"ai-engineering","category":"AI","concepts":["calling-functions","call-shapes","extracting-facts","tools-with-data","the-agent-loop"],"sessions":["01-calling-explainer.json","02-loop-sequence.json","03-shape-classify.json","04-nested-list-detective.json","05-extract-explainer.json","06-sql-safety-classify.json","07-data-explainer.json","08-chat-table-blueprint.json","09-loop-explainer.json","10-endless-agent-detective.json","11-tools-quiz.json"]},
+{"id":"ai-llm-accuracy-2026","title":"Accuracy — From 30% to Trustworthy","subject":"ai-engineering","category":"AI","concepts":["nearly-right","measuring-accuracy","when-to-tune","making-training-data"],"sessions":["01-nearly-explainer.json","02-loud-silent-classify.json","03-measure-explainer.json","04-noise-estimate.json","05-tune-explainer.json","06-ladder-classify.json","07-leaky-test-detective.json","08-data-sequence.json","09-accuracy-quiz.json"]},
+{"id":"ai-federated-2026","title":"Federated Learning — Send the Model, Not the Data","subject":"machine-learning","category":"AI","concepts":["why-federated","federated-rounds","what-still-leaks","counting-the-traffic"],"sessions":["01-why-explainer.json","02-need-federated-classify.json","03-round-sequence.json","04-rounds-explainer.json","05-fedavg-estimate.json","06-leaks-explainer.json","07-which-shield-classify.json","08-private-round-blueprint.json","09-traffic-estimate.json","10-fed-quiz.json"]},
+{"id":"ai-agent-ready-web-2026","title":"Agent-Ready Web — When the Visitor Is a Machine","subject":"web-engineering","category":"AI","concepts":["four-gates","found-and-read","a-door-for-agents","trust-and-payment"],"sessions":["01-gates-explainer.json","02-gate-classify.json","03-read-explainer.json","04-lock-or-sign-classify.json","05-door-explainer.json","06-budget-estimate.json","07-trust-explainer.json","08-permission-classify.json","09-checkout-blueprint.json","10-web-quiz.json"]},
+{"id":"ai-teamwork-2026","title":"Teams with AI — Faster Code, Same Release?","subject":"software-teams","category":"Software","concepts":["the-moved-bottleneck","team-and-workflow","who-decides"],"sessions":["01-bottleneck-explainer.json","02-queue-lab.json","03-symptom-classify.json","04-fit-explainer.json","05-team-classify.json","06-decide-explainer.json","07-delegate-classify.json","08-green-tests-detective.json","09-teamwork-quiz.json"]},
+{"id":"ai-agents-control-2026","title":"Agents Under Control — Pause, Rewind, Contain","subject":"ai-engineering","category":"AI","concepts":["how-much-agency","pause-and-rewind","containing-code","more-than-one-agent","seeing-what-happened"],"sessions":["01-agency-explainer.json","02-rung-classify.json","03-pause-explainer.json","04-approval-sequence.json","05-double-order-detective.json","06-contain-explainer.json","07-wall-classify.json","08-sandbox-blueprint.json","09-second-explainer.json","10-trace-explainer.json","11-agents-quiz.json"]},
+{"id":"ai-agents-improve-2026","title":"Agents That Improve — Harness, Loops, Learning","subject":"ai-engineering","category":"AI","concepts":["the-harness","guarding-the-borders","four-loops","learning-from-runs","cheapest-layer"],"sessions":["01-harness-explainer.json","02-model-or-harness-classify.json","03-guard-explainer.json","04-border-classify.json","05-loops-explainer.json","06-which-loop-classify.json","07-attempts-estimate.json","08-learn-explainer.json","09-memory-classify.json","10-learning-blueprint.json","11-layers-explainer.json","12-layer-classify.json","13-same-remark-detective.json","14-improve-quiz.json"]},
+{"id":"ai-device-memory-2026","title":"On-Device Memory — Remember Without the Cloud","subject":"ai-engineering","category":"AI","concepts":["memory-as-vectors","near-is-not-same","teach-and-forget"],"sessions":["01-vectors-explainer.json","02-memory-sequence.json","03-near-explainer.json","04-threshold-lab.json","05-strict-classify.json","06-forget-explainer.json","07-half-life-estimate.json","08-wrong-code-detective.json","09-device-quiz.json"]},
+{"id":"ai-tabular-2026","title":"Tabular Models — Predicting from Rows","subject":"machine-learning","category":"AI","concepts":["tables-as-context","reading-predictions","why-this-prediction","agent-and-model"],"sessions":["01-tables-explainer.json","02-cache-classify.json","03-reading-explainer.json","04-precision-estimate.json","05-metric-classify.json","06-why-explainer.json","07-leaky-column-detective.json","08-agent-explainer.json","09-lookup-classify.json","10-tabular-quiz.json"]},
+{"id":"ai-code-review-2026","title":"AI Code Review — A Second Pair of Eyes","subject":"software-quality","category":"Software","concepts":["what-review-is-for","context-beats-model","the-review-flow","measuring-a-reviewer"],"sessions":["01-review-explainer.json","02-four-goals-classify.json","03-context-explainer.json","04-needs-context-classify.json","05-flow-explainer.json","06-triage-classify.json","07-review-sequence.json","08-measure-explainer.json","09-f1-estimate.json","10-ignored-tool-detective.json","11-review-quiz.json"]},
+{"id":"ai-cloud-to-local-2026","title":"Cloud to Local — Choosing Your Coding Setup","subject":"ai-engineering","category":"AI","concepts":["three-choices","big-and-small","running-locally","shaping-work"],"sessions":["01-choices-explainer.json","02-dial-classify.json","03-small-explainer.json","04-split-estimate.json","05-who-does-classify.json","06-local-explainer.json","07-fits-estimate.json","08-shape-explainer.json","09-spec-gone-detective.json","10-stage-sequence.json","11-local-quiz.json"]},
+{"id":"sysarch-cases-2026","title":"Architecture Case Studies — Five Systems You Use Daily","subject":"system-design","category":"Software","concepts":["photo-feed","video-service","messenger","typeahead","taxi-app"],"sessions":["01-feed-explainer.json","02-timeline-lab.json","03-ahead-or-open-classify.json","04-video-explainer.json","05-upload-sequence.json","06-petabyte-estimate.json","07-messenger-explainer.json","08-messenger-blueprint.json","09-keep-or-lose-classify.json","10-typeahead-explainer.json","11-taxi-explainer.json","12-missing-driver-detective.json","13-cases-quiz.json"]},
+{"id":"ai-browser-agents-2026","title":"Browser Agents — Hands on the Web","subject":"ai-engineering","category":"AI","concepts":["seeing-and-clicking","errors-add-up","trying-before-choosing","trust-on-the-web"],"sessions":["01-clicking-explainer.json","02-read-or-act-classify.json","03-add-up-explainer.json","04-chain-estimate.json","05-wrong-day-detective.json","06-search-explainer.json","07-search-sequence.json","08-trust-explainer.json","09-approval-blueprint.json","10-browser-quiz.json"]},
+{"id":"ai-build-with-agents-2026","title":"Building with Agents — Small Steps, Real Apps","subject":"software-engineering","category":"AI","concepts":["say-what-you-mean","small-steps","look-for-yourself","context-and-tools","live-is-not-ready"],"sessions":["01-say-explainer.json","02-clear-request-classify.json","03-back-explainer.json","04-one-feature-sequence.json","05-green-tests-detective.json","06-look-explainer.json","07-evidence-classify.json","08-context-tools-explainer.json","09-search-tool-classify.json","10-live-explainer.json","11-before-launch-classify.json","12-build-quiz.json"]},
+{"id":"ai-data-agents-2026","title":"Data Agents — Asking a Database in Words","subject":"ai-engineering","category":"AI","concepts":["who-writes-the-query","right-query-wrong-answer","keeping-data-safe"],"sessions":["01-ask-explainer.json","02-who-writes-classify.json","03-zero-explainer.json","04-which-check-classify.json","05-average-estimate.json","06-locks-explainer.json","07-ask-or-lock-classify.json","08-data-agent-blueprint.json","09-data-quiz.json"]},
+{"id":"ai-llmops-2026","title":"LLMOps — Keeping a Model in Production","subject":"ai-engineering","category":"AI","concepts":["the-production-line","data-with-a-birth-certificate","same-prompt-both-sides","going-out-carefully"],"sessions":["01-line-explainer.json","02-ops-or-app-classify.json","03-pipeline-sequence.json","04-certificate-explainer.json","05-split-rows-estimate.json","06-skew-explainer.json","07-quiet-drop-detective.json","08-rollout-explainer.json","09-watch-classify.json","10-llmops-quiz.json"]}
+]}

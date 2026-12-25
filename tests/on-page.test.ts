@@ -78,9 +78,10 @@ await wait(20)
 
 /** A page for each route main.ts knows; where there is one, a file only it asks for. */
 const PAGES: Record<string, [string, RegExp?][]> = {
+  // First: every page after it finds the index loaded.
+  map: [['#/floor/agents', /content\/index\.json/]],
   today: [['#/', /finance-mfi-2026-07\/sessions/]],
   halls: [['#/halls/agents']],
-  map: [['#/floor/agents', /content\/index\.json/]],
   review: [['#/review']],
   report: [['#/report']],
   pack: [['#/pack/ai-tabular-2026', /ai-tabular-2026\/sessions/]],

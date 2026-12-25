@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Precompute the constellation's wires, every concept's title, and the text search reads.
+// Precompute the halls and the wires between their concepts, every concept's
+// title, and what search reads.
 //
 // The museum floor draws a line between two concepts when one links to the
 // other. To find those links it was fetching EVERY concept's full markdown —
@@ -9,12 +10,18 @@
 // Those links cannot change between deploys, so they are computed here instead
 // and shipped as one small file.
 //
+// So are the halls (specs/048): Today, the floors, the review and the report
+// each asked for one file per hall, 38 of them and growing, to show its name and
+// count what is in it.
+//
 // The titles are the notes' own H1s. A page that lists concepts used to show
 // their file names in title case, because the real titles were inside 172
 // markdown files it had no reason to fetch. They go into src/ and not into
 // public/content/: the pages need them at once, not after another request.
 //
-// The notes' words go into a file of their own, search.json, because the floor
+// What only search lists, the sessions and the halls' words, is in
+// search-index.json: it was 478 session files. The notes' words go into a file of
+// their own, search.json, because the floor
 // loads index.json on the first visit and most visits never search. It is
 // fetched when search is opened (src/search.ts).
 //
@@ -31,6 +38,7 @@ import { join } from 'node:path'
 const ROOT = new URL('../..', import.meta.url).pathname
 const CONTENT = join(ROOT, 'public/content')
 const OUT = join(CONTENT, 'index.json')
+const SEARCH_INDEX_OUT = join(CONTENT, 'search-index.json')
 const SEARCH_OUT = join(CONTENT, 'search.json')
 const TITLES_OUT = join(ROOT, 'src/concept-titles.ts')
 
@@ -70,7 +78,43 @@ export function buildIndex() {
     // --check could never tell staleness from the clock moving.
     version: 1,
     edges: [...edges].sort().map((k) => k.split('|')),
+    halls: packs.map(({ meta }) => ({
+      id: meta.id, title: meta.title, subject: meta.subject, category: meta.category,
+      concepts: meta.concepts, sessions: meta.sessions,
+    })),
   }
+}
+
+/** One entry to a line, so a changed hall is one line of diff, and no more bytes than that. */
+const rows = (list) => `[\n${list.map((x) => JSON.stringify(x)).join(',\n')}\n]`
+
+/** index.json, as text. */
+export function indexText() {
+  const { version, edges, halls } = buildIndex()
+  return `{"version":${version},\n"edges":${rows(edges)},\n"halls":${rows(halls)}}\n`
+}
+
+/** What search lists of each hall besides its title and concepts. */
+export function buildSearchIndex() {
+  const catalog = JSON.parse(readFileSync(join(CONTENT, 'catalog.json'), 'utf8'))
+  return {
+    version: 1,
+    halls: Object.fromEntries(catalog.packs.map((ref) => {
+      const meta = JSON.parse(readFileSync(join(CONTENT, ref.path, 'folio.json'), 'utf8'))
+      const sessions = meta.sessions.map((file) => {
+        const { id, title, kind, conceptIds } = JSON.parse(readFileSync(join(CONTENT, ref.path, 'sessions', file), 'utf8'))
+        return { id, title, kind, conceptIds }
+      })
+      return [meta.id, { summary: meta.summary, tags: meta.tags, sessions }]
+    })),
+  }
+}
+
+/** search-index.json, as text. */
+export function searchIndexText() {
+  const { version, halls } = buildSearchIndex()
+  const lines = Object.entries(halls).map(([id, h]) => `${JSON.stringify(id)}:${JSON.stringify(h)}`)
+  return `{"version":${version},"halls":{\n${lines.join(',\n')}\n}}\n`
 }
 
 /** `pack::concept` → the note's H1. A note without one is left out: the app falls back to its id. */
@@ -163,8 +207,9 @@ export function titlesModule() {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const index = buildIndex()
-  const text = `${JSON.stringify(index, null, 2)}\n`
+  const { edges, halls } = buildIndex()
+  const text = indexText()
+  const said = `${halls.length} halls, ${edges.length} edges`
 
   if (process.argv.includes('--check')) {
     const current = existsSync(OUT) ? readFileSync(OUT, 'utf8') : ''
@@ -176,15 +221,20 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       console.error('content-index: src/concept-titles.ts is stale — run `npm run content:index`')
       process.exit(1)
     }
+    if ((existsSync(SEARCH_INDEX_OUT) ? readFileSync(SEARCH_INDEX_OUT, 'utf8') : '') !== searchIndexText()) {
+      console.error('content-index: public/content/search-index.json is stale — run `npm run content:index`')
+      process.exit(1)
+    }
     if ((existsSync(SEARCH_OUT) ? readFileSync(SEARCH_OUT, 'utf8') : '') !== searchNotesText()) {
       console.error('content-index: public/content/search.json is stale — run `npm run content:index`')
       process.exit(1)
     }
-    console.log(`content-index: up to date (${index.edges.length} edges)`)
+    console.log(`content-index: up to date (${said})`)
   } else {
     writeFileSync(OUT, text)
     writeFileSync(TITLES_OUT, titlesModule())
+    writeFileSync(SEARCH_INDEX_OUT, searchIndexText())
     writeFileSync(SEARCH_OUT, searchNotesText())
-    console.log(`content-index: wrote ${index.edges.length} edges → public/content/index.json`)
+    console.log(`content-index: wrote ${said} → public/content/index.json`)
   }
 }

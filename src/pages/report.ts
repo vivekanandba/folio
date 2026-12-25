@@ -1,13 +1,13 @@
-import { loadCatalog, loadPackMeta, sessionIdOf } from '../content'
+import { loadFloors, loadHallMetas, sessionIdOf } from '../content'
 import { loadingLine } from '../curator'
 import { el } from '../dom'
-import { byFloor, floorLabel, floorsOf, type Floor } from '../floors'
+import { byFloor, floorLabel, type Floor } from '../floors'
 import { hallCategory, hallTone } from '../halls'
 import { earnedMilestones, exportProgress, importProgress, loadProgress, packCompletion } from '../progress'
 import { href } from '../router'
 import { addDays, dayOf, masteryBand, recallText, retentionRate, streakOf, today } from '../srs'
 import { conceptTitle } from '../titles'
-import type { Attempt, FolioPackMeta } from '../types'
+import type { Attempt, HallMeta } from '../types'
 
 /**
  * The Curator's Report — your museum, measured. Everything here is computed
@@ -144,8 +144,8 @@ function curveSection(attempts: Attempt[]): HTMLElement {
 }
 
 /** Every hall's bar, in its colour, floor by floor: sessions played, and concepts solid. */
-function hallSection(floors: Floor[], metas: FolioPackMeta[], concepts: ReturnType<typeof loadProgress>['concepts']): HTMLElement {
-  const hallBar = (m: FolioPackMeta): HTMLElement => {
+function hallSection(floors: Floor[], metas: HallMeta[], concepts: ReturnType<typeof loadProgress>['concepts']): HTMLElement {
+  const hallBar = (m: HallMeta): HTMLElement => {
     // One copy of the key-derivation rule in this file: hall PROGRESS and
     // hall PLAQUES must agree about what a session id is (CON-COV-003).
     const ids = m.sessions.map(sessionIdOf)
@@ -173,10 +173,9 @@ function hallSection(floors: Floor[], metas: FolioPackMeta[], concepts: ReturnTy
 
 export async function renderReport(root: HTMLElement): Promise<void> {
   root.replaceChildren(el('p', { class: 'muted' }, [loadingLine('report')]))
-  const catalog = await loadCatalog()
-  const metas: FolioPackMeta[] = await Promise.all(catalog.packs.map((r) => loadPackMeta(r.path)))
+  const metas = (await loadHallMetas()).map(({ meta }) => meta)
   const store = loadProgress()
-  const floors = floorsOf(catalog)
+  const floors = await loadFloors()
 
   const crumb = el('nav', { class: 'crumb', 'aria-label': 'Breadcrumb' }, [
     el('a', { href: href({ name: 'today' }) }, ['Folio']),

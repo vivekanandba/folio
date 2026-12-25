@@ -5,10 +5,10 @@
 //
 // Days are the learner's own calendar days, as everywhere (srs.ts, dayOf).
 
-import { loadCatalog, loadPackMeta, sessionIdOf } from '../content'
+import { loadFloors, loadHallMetas, sessionIdOf } from '../content'
 import { arrivalLine, loadingLine } from '../curator'
 import { el } from '../dom'
-import { byFloor, floorLabel, floorOfHall, floorRoute, floorsOf } from '../floors'
+import { byFloor, floorLabel, floorOfHall, floorRoute } from '../floors'
 import { hallCategory, hallEmblem, hallTone } from '../halls'
 import { lastHall, learnOffer } from '../learn'
 import { loadProgress } from '../progress'
@@ -61,8 +61,8 @@ const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n =
 
 export async function renderToday(root: HTMLElement): Promise<void> {
   root.replaceChildren(el('p', { class: 'muted' }, [loadingLine('today')]))
-  const catalog = await loadCatalog()
-  const metas = await Promise.all(catalog.packs.map((ref) => loadPackMeta(ref.path)))
+  const all = await loadHallMetas()
+  const metas = all.map(({ meta }) => meta)
   const store = loadProgress()
   const t = today()
 
@@ -88,7 +88,7 @@ export async function renderToday(root: HTMLElement): Promise<void> {
   const reviewedToday = states.filter((st) => dayOf(st.lastReviewedAt) === t).length
 
   // --- what is due, and from where -------------------------------------------
-  const floors = floorsOf(catalog)
+  const floors = await loadFloors()
   const split = byFloor(floors, due, (st) => st.packId)
 
   const heading =
@@ -99,7 +99,7 @@ export async function renderToday(root: HTMLElement): Promise<void> {
         : 'You are all caught up'
   // Learning goes on in the last hall worked in, by name, with every other hall
   // one tap away. A finished hall has nothing new, so the choice comes first.
-  const { hall, step } = await learnOffer(metas.map((m, i) => ({ path: catalog.packs[i].path, meta: m })))
+  const { hall, step } = await learnOffer(all)
   const sub =
     due.length > 0
       ? 'A short recall pass keeps them from fading.'

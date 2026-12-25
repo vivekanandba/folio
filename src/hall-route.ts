@@ -4,7 +4,7 @@ import { buildRoute, type HallRoute } from './route'
 import type { Route } from './router'
 import { isLearned } from './srs'
 import { conceptTitle } from './titles'
-import type { FolioPackMeta, Session } from './types'
+import type { HallMeta, Session } from './types'
 
 export interface LearnStep {
   route: Route
@@ -31,7 +31,7 @@ export interface HallProgress {
  * `justFinished` counts as played, and what it taught as learned, even if the
  * browser refused to store it; otherwise a session would lead back to itself.
  */
-export function hallProgress(meta: FolioPackMeta, sessions: Session[], justFinished?: string): HallProgress {
+export function hallProgress(meta: HallMeta, sessions: Session[], justFinished?: string): HallProgress {
   const packId = meta.id
   const route = buildRoute(meta.concepts, sessions, (id) => id === justFinished || !!getSessionResult(packId, id))
   const stop = sessions.find((s) => s.id === route.next)
@@ -49,7 +49,7 @@ export function hallProgress(meta: FolioPackMeta, sessions: Session[], justFinis
 /** The same, reading the hall's sessions first. */
 export async function loadHallRoute(
   packPath: string,
-  meta: FolioPackMeta,
+  meta: HallMeta,
   justFinished?: string,
 ): Promise<HallProgress & { sessions: Session[] }> {
   const sessions = await Promise.all(meta.sessions.map((file) => loadSession(packPath, file)))

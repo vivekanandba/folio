@@ -33,13 +33,25 @@ export interface Catalog {
   floors?: FloorRef[]
 }
 
+/** What the pages that show many halls need of each: a part of its folio.json. */
+export type HallMeta = Pick<FolioPackMeta, 'id' | 'title' | 'subject' | 'category' | 'concepts' | 'sessions'>
+
 /**
- * Precomputed cross-links between concepts, built by tools/content-index.
- * Each edge is a pair of `packId::conceptId` keys, undirected and sorted.
+ * What is the same until the next deploy, built by tools/content-index: the
+ * halls, and the cross-links between concepts. Each edge is a pair of
+ * `packId::conceptId` keys, undirected and sorted.
  */
 export interface ContentIndex {
   version: number
   edges: [string, string][]
+  /** Absent in a copy kept from before it had them. */
+  halls?: HallMeta[]
+}
+
+/** What search lists besides the halls themselves, by hall. */
+export interface SearchIndex {
+  version: number
+  halls: Record<string, { summary: string; tags: string[]; sessions: { id: string; title: string; kind: string; conceptIds: string[] }[] }>
 }
 
 /** The words of every concept note, for search: `pack::concept` → plain text. */

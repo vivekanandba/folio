@@ -1,6 +1,6 @@
-import { loadCatalog, loadPackMeta, loadSearchNotes, loadSession } from './content'
+import { loadFloors, loadHallMetas, loadSearchIndex, loadSearchNotes } from './content'
 import { prettyId } from './dom'
-import { floorLabel, floorOfHall, floorRoute, floorsOf } from './floors'
+import { floorLabel, floorOfHall, floorRoute } from './floors'
 import { href, type Route } from './router'
 import { kindLabel } from './sessions'
 import { conceptTitle } from './titles'
@@ -43,11 +43,7 @@ export function buildIndex(): Promise<SearchDoc[]> {
 
 async function build(): Promise<SearchDoc[]> {
   const docs: SearchDoc[] = []
-  const catalog = await loadCatalog()
-  const floors = floorsOf(catalog)
-  const packs = await Promise.all(
-    catalog.packs.map(async (ref) => ({ ref, meta: await loadPackMeta(ref.path) })),
-  )
+  const [floors, metas, { halls }] = await Promise.all([loadFloors(), loadHallMetas(), loadSearchIndex()])
 
   for (const floor of floors) {
     const r = floorRoute(floor)
@@ -61,14 +57,16 @@ async function build(): Promise<SearchDoc[]> {
     })
   }
 
-  for (const { ref, meta } of packs) {
+  for (const { meta } of metas) {
+    // A hall newer than a kept copy of the index is found by its title.
+    const { summary, tags, sessions } = halls[meta.id] ?? { summary: '', tags: [], sessions: [] }
     const packRoute: Route = { name: 'pack', packId: meta.id }
     const floor = floorOfHall(floors, meta.id)
     docs.push({
       type: 'pack',
       title: meta.title,
       subtitle: floor ? floorLabel(floor) : meta.subject,
-      haystack: `${meta.title} ${meta.subject} ${meta.summary} ${meta.tags.join(' ')}`.toLowerCase(),
+      haystack: `${meta.title} ${meta.subject} ${summary} ${tags.join(' ')}`.toLowerCase(),
       route: packRoute,
       href: href(packRoute),
     })
@@ -88,11 +86,7 @@ async function build(): Promise<SearchDoc[]> {
       })
     }
 
-    const sessions = await Promise.all(
-      meta.sessions.map((f) => loadSession(ref.path, f).catch(() => null)),
-    )
     for (const s of sessions) {
-      if (!s) continue
       const r: Route = { name: 'session', packId: meta.id, sessionId: s.id }
       docs.push({
         type: 'session',

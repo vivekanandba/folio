@@ -1,6 +1,6 @@
 import { floorsOf, type Floor } from './floors'
 import type { Hall } from './milestones'
-import type { Catalog, ContentIndex, FolioPackMeta, SearchNotes, Session } from './types'
+import type { Catalog, ContentIndex, FolioPackMeta, HallMeta, SearchIndex, SearchNotes, Session } from './types'
 
 const base = import.meta.env.BASE_URL
 
@@ -36,17 +36,20 @@ export function sessionIdOf(file: string): string {
   return file.replace(/\.json$/, '').replace(/^\d+-/, '')
 }
 
-/**
- * Every hall and what it contains — what the milestone rules need to judge
- * "this hall is complete" and "every hall visited". Cheap after the first
- * call: the catalog and each pack's folio.json are memoised above and cached
- * by the service worker, so a learner finishing a session pays for this once
- * per visit, not once per exhibit.
- */
-export async function loadHalls(): Promise<Hall[]> {
+/** The halls in the catalog's order, each with the path of its files. */
+export async function loadHallMetas(): Promise<{ path: string; meta: HallMeta }[]> {
   const catalog = await loadCatalog()
-  const metas = await Promise.all(catalog.packs.map((ref) => loadPackMeta(ref.path)))
-  return metas.map((meta) => ({
+  // The index knows them all, in one file. A service worker can hand this code
+  // the copy it kept from before that, or from before the newest hall: such a
+  // hall is read from its own file, as every hall once was.
+  const index = await loadContentIndex().catch(() => null)
+  const known = new Map<string, HallMeta>((index?.halls ?? []).map((h): [string, HallMeta] => [h.id, h]))
+  return Promise.all(catalog.packs.map(async ({ id, path }) => ({ path, meta: known.get(id) ?? await loadPackMeta(path) })))
+}
+
+/** Every hall and what it contains, as the milestone rules judge "this hall is complete" and "every hall visited". */
+export async function loadHalls(): Promise<Hall[]> {
+  return (await loadHallMetas()).map(({ meta }) => ({
     packId: meta.id,
     title: meta.title,
     sessionIds: meta.sessions.map(sessionIdOf),
@@ -64,11 +67,9 @@ export async function loadFloors(): Promise<Floor[]> {
 }
 
 /**
- * The constellation's wires, precomputed.
- *
- * Deriving these at runtime meant fetching every concept's full markdown —
- * 73 files and ~500 KB on the home page — to draw 41 line segments. The links
- * cannot change between deploys, so they ship as one small file instead.
+ * The halls and the wires between their concepts, precomputed. Read at runtime
+ * they took a request for every hall, and for every concept's markdown. Neither
+ * can change between deploys, so they ship as one file.
  */
 export function loadContentIndex(): Promise<ContentIndex> {
   return cachedFetch(
@@ -76,6 +77,11 @@ export function loadContentIndex(): Promise<ContentIndex> {
     asJson<ContentIndex>,
     'Failed to load the content index',
   )
+}
+
+/** The names of every session, and the words of every hall, for search. */
+export function loadSearchIndex(): Promise<SearchIndex> {
+  return cachedFetch(contentUrl('content/search-index.json'), asJson<SearchIndex>, 'Failed to load the search index')
 }
 
 /** The text of the notes, in one file. Search asks for it; no page does. */
