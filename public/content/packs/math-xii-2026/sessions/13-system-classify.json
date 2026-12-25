@@ -3,7 +3,7 @@
   "kind": "classify",
   "title": "Unique, infinite, or none",
   "conceptIds": ["determinants"],
-  "intro": "For AX = B, the determinant opens the question and (adj A)·B closes it. Sort each situation by its consistency verdict.",
+  "intro": "For AX = B, the determinant opens the question and (adj A)·B helps to close it. Sort each situation by its consistency verdict.",
   "buckets": [
     { "id": "unique", "label": "Unique solution", "hint": "det A ≠ 0 — lines intersect at a point", "tone": "warm" },
     { "id": "infinite", "label": "Infinitely many", "hint": "det A = 0 and (adj A)·B = 0 (2×2) — same line twice", "tone": "cool" },

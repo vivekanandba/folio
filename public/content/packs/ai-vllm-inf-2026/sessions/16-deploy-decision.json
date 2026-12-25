@@ -8,7 +8,7 @@
     "quantization",
     "benchmarking-evaluation"
   ],
-  "intro": "Llama 3 70B, 4×80 GB, 100 concurrent users promised for launch. The naive prototype serves six. You own the deployment.",
+  "intro": "Llama 3 70B, 4×80 GB, 100 concurrent users promised for launch. The naive prototype serves seventeen. You own the deployment.",
   "meter": {
     "label": "SLO compliance",
     "min": 0,
@@ -19,7 +19,7 @@
   "nodes": [
     {
       "id": "start",
-      "text": "Six users fit; a hundred are coming. Memory is 'full' and the GPU is idle 95% of the time. First move?",
+      "text": "Seventeen users fit; a hundred are coming. Memory is 'full' and the GPU is idle 95% of the time. First move?",
       "choices": [
         {
           "label": "Double the hardware — four more GPUs",
@@ -39,7 +39,7 @@
     },
     {
       "id": "gpus",
-      "text": "Twice the hardware, six became eleven users. Finance is asking questions. The bottleneck was never capacity.",
+      "text": "Twice the hardware, and seventeen users became 48, not the hundred you promised. Finance is asking questions. The bottleneck was never capacity.",
       "choices": [
         {
           "label": "Adopt vLLM now",

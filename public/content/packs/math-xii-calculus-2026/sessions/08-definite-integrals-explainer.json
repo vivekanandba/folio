@@ -22,7 +22,7 @@
         "prompt": "Tap each.",
         "points": [
           { "label": "Second FTC", "value": 4, "note": "F(b) − F(a). Exact and instant — when an antiderivative exists in closed form, which is the part real problems rarely grant." },
-          { "label": "Trapezoid", "value": 2, "note": "Slices; error ~1/N². What numerical libraries do. Converges to the exact value as N grows." },
+          { "label": "Trapezoid", "value": 2, "note": "Slices; error ~1/N². The simplest version of what numerical libraries do. Converges to the exact value as N grows." },
           { "label": "Parity", "value": 3, "note": "Odd ⇒ 0 with no computation at all. Even ⇒ half the work. Free, and only available if you look before you integrate." }
         ]
       }

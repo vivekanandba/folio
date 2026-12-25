@@ -21,7 +21,7 @@
     },
     {
       "label": "Allocator",
-      "value": "Each request pre-reserves one contiguous slab at max length 32K (~10 GB).",
+      "value": "Each request pre-reserves one contiguous slab at max length 32K (~10.2 GB).",
       "signal": 3
     },
     {
@@ -43,5 +43,5 @@
     "The pool is too small, so buy four more GPUs for the cache"
   ],
   "answerIndex": 1,
-  "debrief": "The math says ~70 users' worth of 8K contexts fit in 180 GB — yet seventeen fill it. Every clue points at the **allocator**: max-length slabs (over-reservation), 25% real occupancy (internal fragmentation), unusable gaps (external fragmentation). This is the exact 20–40% utilization finding that motivated **PagedAttention**: fixed-size blocks allocated as tokens land, one shared pool, no slabs. Quantizing or buying GPUs treats the symptom and keeps the waste.\n\n```viz\n{\"type\": \"sim\", \"model\": \"kvcache\", \"title\": \"Fix it yourself\", \"caption\": \"Set 'usable pool' to 25% to see this deployment, then drag it to 100% — same hardware, room for ~4× the users.\"}\n```"
+  "debrief": "The math says ~70 users' worth of 8K contexts fit in 180 GB — yet seventeen fill it. Every clue points at the **allocator**: max-length slabs (over-reservation), 25% real occupancy (internal fragmentation), unusable gaps (external fragmentation). This is the exact 20–40% utilization finding that motivated **PagedAttention**: fixed-size blocks allocated as tokens land, one shared pool, no slabs. Quantizing or buying GPUs treats the symptom and keeps the waste.\n\n```viz\n{\"type\": \"sim\", \"model\": \"kvcache\", \"params\": {\"users\": 40, \"contextK\": 64, \"usablePct\": 25}, \"title\": \"Fix it yourself\", \"caption\": \"40 users with 64K contexts. A 25% pool serves about 10 of them; drag 'usable pool' to 100% and all 40 are served.\"}\n```"
 }
