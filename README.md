@@ -25,7 +25,7 @@ any headless Chromium — layout/behaviour parity, no bundler.
 
 Packs live under `public/content/`:
 
-- `catalog.json` — registered packs
+- `catalog.json` — registered packs, and the floor each one stands on
 - `packs/<id>/folio.json` — metadata
 - `packs/<id>/concepts/*.md` — paraphrased notes
 - `packs/<id>/sessions/*.json` — interactive sessions (`kind`: quiz | classify | detective | calculator | audit | decision | sequence | estimate | hotspot | explainer | lab | blueprint)
