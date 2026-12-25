@@ -8,7 +8,7 @@ import type {
   SessionResult,
 } from './types'
 import { describe, detect, type Milestone, type MilestoneCtx } from './milestones'
-import { bridgedDayOf, dayOf, freshState, awaitsFirstRecall, isLearned, learn, normalize, recallRounds, recalledToday, schedule, toGrade, today } from './srs'
+import { bridgedDayOf, dayOf, freshState, awaitsFirstRecall, isDue, isLearned, learn, normalize, recallRounds, recalledToday, schedule, toGrade, today } from './srs'
 
 const KEY_V2 = 'folio-progress-v2'
 const KEY_V1 = 'folio-progress-v1'
@@ -110,7 +110,8 @@ function pushAttempt(store: ProgressStoreV2, attempt: Attempt): void {
  * with a whole hall played in one sitting, to next year.
  *
  * Of a learned concept, the first result of a day is the recall. What follows
- * on the same day moves its mastery only (specs/047).
+ * on the same day moves its mastery only (specs/047). A concept that is due
+ * always counts: a flight east can bring the due date within the same day.
  */
 function applyTo(st: ConceptSrsState, normalized: number, source: ReviewSource, kind?: SessionKind): ConceptSrsState {
   const next = schedule(st, normalized, kind)
@@ -118,7 +119,7 @@ function applyTo(st: ConceptSrsState, normalized: number, source: ReviewSource, 
   if (kind === 'explainer') next.learnedAt = st.learnedAt ?? next.lastReviewedAt
   const asksRecall = !isLearned(st)
     ? source === 'flashcard' || kind === 'explainer'
-    : !recalledToday(st) && (source === 'flashcard' || (kind !== 'explainer' && !awaitsFirstRecall(st)))
+    : (isDue(st) || !recalledToday(st)) && (source === 'flashcard' || (kind !== 'explainer' && !awaitsFirstRecall(st)))
   if (asksRecall) return next
   const { ease, intervalDays, reps, lapses, due, lastReviewedAt } = st
   return { ...next, ease, intervalDays, reps, lapses, due, lastReviewedAt }

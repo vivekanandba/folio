@@ -20,20 +20,19 @@
       "answerIndex": 1,
       "explanation": "No training. The new pictures are filed as extra points, and the model stays as it is.",
       "conceptIds": [
-        "teach-and-forget",
-        "memory-as-vectors"
+        "teach-and-forget"
       ]
     },
     {
       "prompt": "How are spoken notes searched?",
       "choices": [
         "By their sound, compared with your voice",
-        "By their text, written down beforehand",
-        "By their date and place, kept as details",
+        "By their text, transcribed when stored",
+        "By keywords, which you add to each one",
         "By their title, added while recording"
       ],
       "answerIndex": 1,
-      "explanation": "The recording is transcribed and the text is stored, so spoken and typed notes are searched the same way.",
+      "explanation": "Only the text goes into the memory, so spoken and typed notes are searched the same way.",
       "conceptIds": [
         "memory-as-vectors"
       ]
@@ -43,7 +42,7 @@
       "choices": [
         "Its file name contains the two words",
         "Pictures and words share one map",
-        "Pictures are first turned into text",
+        "The model was retrained on the photo",
         "Its colours were stored as details"
       ],
       "answerIndex": 1,

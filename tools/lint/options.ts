@@ -6,8 +6,8 @@
 
 import type { LintIssue, PackInput } from './referential.ts'
 
-/** Off while the packs are rewritten. `true` makes every miss an error. */
-export const FAIR_OPTIONS_BLOCK: boolean = false
+/** Every miss is an error, since all packs met the targets (2026-12-25). `false` only reports. */
+export const FAIR_OPTIONS_BLOCK: boolean = true
 
 /** The correct option may be the longest, or the shortest, in this share of questions. */
 export const MAX_SHARE = 0.35

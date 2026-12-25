@@ -39,6 +39,8 @@ Author ONE "${kind}" session as structured data via the provided tool. Requireme
 - id: kebab-case, unique within the pack.
 - conceptIds: only slugs from the pack's concept list.
 - For quiz: each question's conceptIds name the concept or concepts it really tests, taken from the quiz's own conceptIds.
+- For quiz and detective: all options alike in length, detail, grammar and tone. Each wrong one is a mistake a learner could
+  really make, and clearly wrong by the source. The correct one is not the longest, and its reasons belong in the explanation or debrief.
 - Make it genuinely test understanding, not trivia. Include a clear debrief/explanation.
 - For any answerIndex fields, the index must be within the choices array bounds.
 - For decision: exactly one of choices/ending per node; every choice.next must target a real node id; include at least one ending; startId must exist.

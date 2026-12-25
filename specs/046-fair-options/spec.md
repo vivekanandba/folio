@@ -1,6 +1,6 @@
 # Spec 046 — Options that do not give the answer away
 
-**Status:** agreed; pilot approved by the owner on 2026-12-25; two packs of 38 rewritten
+**Status:** done on 2026-12-25: all 38 packs meet the targets, and the check fails the build
 **Constitution check:** Art. III (the check and its tests come with the first
 content). Art. VI (options are data; nothing in the app changes). Art. VIII (a
 right answer should show what was learned, not what an answer looks like).
@@ -52,10 +52,10 @@ listed in the pull request, not silently changed.
       and bad sets *(gate: tests/fair-options.test.ts)*
 - [x] The two pilot packs meet the targets, each on its own and each kind on its
       own *(gate: tests/fair-options.test.ts)*
-- [ ] The correct option is the single longest in at most 35% of questions
-      *(gate: npm run lint:content; reported, not yet enforced)*
-- [ ] It is the single shortest in at most 35% *(same gate)*
-- [ ] On average it is 0.8 to 1.25 times as long as the wrong ones *(same gate)*
-- [ ] Every quiz question has `conceptIds` *(same gate)*
-- [ ] A miss fails the build *(gate: npm run lint:content, once
-      `FAIR_OPTIONS_BLOCK` is true)*
+- [x] The correct option is the single longest in at most 35% of questions
+      *(gate: npm run lint:content)*
+- [x] It is the single shortest in at most 35% *(same gate)*
+- [x] On average it is 0.8 to 1.25 times as long as the wrong ones *(same gate)*
+- [x] Every quiz question has `conceptIds` *(same gate)*
+- [x] A miss fails the build *(gate: npm run lint:content;
+      tests/fair-options.test.ts, on a planted bad pack)*
