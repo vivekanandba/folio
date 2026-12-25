@@ -1,8 +1,9 @@
 import { liveAnnounce } from '../a11y'
-import { loadHalls, loadPackMeta, loadSession } from '../content'
+import { loadFloors, loadHalls, loadPackMeta, loadSession } from '../content'
 import { loadingLine } from '../curator'
 import { el } from '../dom'
 import { cue, resetRun } from '../feedback'
+import { floorCrumb } from '../floors'
 import { acquisitionCard, ceremony, extendAcquisitionCard } from '../fx'
 import { awardMilestones, getSessionResult, saveSessionResult } from '../progress'
 import { loadHallRoute } from '../hall-route'
@@ -32,6 +33,7 @@ export async function renderSession(
     ) ?? `${sessionId}.json`
 
   const session = await loadSession(packPath, file)
+  const floor = floorCrumb(await loadFloors(), packId)
 
   // Each exhibit starts the ladder again — a run belongs to a session.
   resetRun()
@@ -42,7 +44,7 @@ export async function renderSession(
   root.classList.add('main-wide')
   root.replaceChildren(
     el('nav', { class: 'crumb session-crumb' }, [
-      el('a', { href: href({ name: 'hub' }) }, ['Folio']),
+      el('a', { href: href(floor.route) }, [floor.label]),
       el('span', {}, [' / ']),
       el('a', { class: 'crumb-hall', href: href({ name: 'pack', packId }) }, [meta.title]),
       el('span', {}, [' / ']),

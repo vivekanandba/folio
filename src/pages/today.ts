@@ -1,4 +1,4 @@
-// The front door (specs/016): what is due and from which halls, where the
+// The front door (specs/016): what is due and on which floors (specs/048), where the
 // learner stopped, and the days of this week they came. One button starts the
 // review. Every number is read from the progress store — there is no "minutes
 // left", because nothing records how long a card takes.
@@ -8,7 +8,8 @@
 import { loadCatalog, loadPackMeta, sessionIdOf } from '../content'
 import { arrivalLine, loadingLine } from '../curator'
 import { el } from '../dom'
-import { hallCategory, hallEmblem, hallTone, HALL_TONES, type HallTone } from '../halls'
+import { byFloor, floorLabel, floorOfHall, floorRoute, floorsOf } from '../floors'
+import { hallCategory, hallEmblem, hallTone } from '../halls'
 import { lastHall, learnOffer } from '../learn'
 import { loadProgress } from '../progress'
 import { href } from '../router'
@@ -65,11 +66,8 @@ export async function renderToday(root: HTMLElement): Promise<void> {
   const store = loadProgress()
   const t = today()
 
-  const toneOf = new Map<string, { tone: HallTone; category: string }>()
   const allConcepts: ConceptRef[] = []
   for (const meta of metas) {
-    const category = hallCategory(meta)
-    toneOf.set(meta.id, { tone: hallTone(category), category })
     for (const conceptId of meta.concepts) allConcepts.push({ packId: meta.id, conceptId })
   }
 
@@ -90,17 +88,8 @@ export async function renderToday(root: HTMLElement): Promise<void> {
   const reviewedToday = states.filter((st) => dayOf(st.lastReviewedAt) === t).length
 
   // --- what is due, and from where -------------------------------------------
-  const byCategory = new Map<string, { tone: HallTone; n: number }>()
-  for (const st of due) {
-    const h = toneOf.get(st.packId)!
-    const row = byCategory.get(h.category) ?? { tone: h.tone, n: 0 }
-    row.n += 1
-    byCategory.set(h.category, row)
-  }
-  // A stable order a learner can learn: the tones' own order, then by name.
-  const split = [...byCategory.entries()].sort(
-    ([a, x], [b, y]) => HALL_TONES.indexOf(x.tone) - HALL_TONES.indexOf(y.tone) || a.localeCompare(b),
-  )
+  const floors = floorsOf(catalog)
+  const split = byFloor(floors, due, (st) => st.packId)
 
   const heading =
     due.length > 0
@@ -117,16 +106,29 @@ export async function renderToday(root: HTMLElement): Promise<void> {
       : step
         ? step.route.name === 'pack' ? 'Pick up where the hall goes on.' : `Up next: ${step.title}`
         : `${hall.title} is finished.`
+  // Its own floor first: the halls beside it are the likeliest next ones.
+  const anotherHall = floorRoute(floorOfHall(floors, hall.id))
   const quiet = due.length > 0
   const learn = step
     ? el('a', { class: quiet ? 'today-learn' : 'primary today-start', href: href(step.route) }, [`Learn something new in ${hall.title}`])
-    : el('a', { class: quiet ? 'today-learn' : 'primary today-start', href: href({ name: 'hub' }) }, [unlearned > 0 ? 'Choose another hall' : 'Browse the halls'])
+    : el('a', { class: quiet ? 'today-learn' : 'primary today-start', href: href(anotherHall) }, [unlearned > 0 ? 'Choose another hall' : 'Browse the halls'])
   const other = step
-    ? el('a', { class: 'today-other', href: href({ name: 'hub' }) }, ['Choose another hall'])
+    ? el('a', { class: 'today-other', href: href(anotherHall) }, ['Choose another hall'])
     : el('a', { class: 'today-other', href: href({ name: 'pack', packId: hall.id }) }, [`Revisit ${hall.title}`])
-  const ways = quiet
-    ? [el('a', { class: 'primary today-start', href: href({ name: 'review' }) }, ['Start the review']), learn, other]
-    : [learn, other]
+  const start = el('a', { class: 'primary today-start', href: href({ name: 'review' }) }, ['Start the review'])
+
+  // The button comes before the floors: with all of them due their list is
+  // longer than a phone's first screen, and the review is what the page is for.
+  const floorList = el('ul', { class: 'today-split' }, split.map(({ floor, name, items }) =>
+    el('li', {}, [
+      // The spaces are for a screen reader: the layout has its own.
+      el('a', { href: href(floorRoute(floor)) }, [
+        ...(floor ? [el('span', { class: 'floor-no' }, [el('span', { class: 'sr-only' }, ['Floor ']), String(floor.no)]), ' '] : []),
+        el('span', { class: 'today-floor' }, [name]),
+        ' ',
+        el('span', { class: 'due-pill' }, [`${items.length} due`]),
+      ]),
+    ])))
 
   const dueCard = el('section', { class: 'today-card today-due', 'aria-labelledby': 'today-due-h' }, [
     el('h2', { class: 'sr-only', id: 'today-due-h' }, ['Due today']),
@@ -135,15 +137,14 @@ export async function renderToday(root: HTMLElement): Promise<void> {
       ...(reviewedToday + due.length > 0
         ? [ring(reviewedToday, reviewedToday + due.length, `${reviewedToday} of ${reviewedToday + due.length} reviewed today`)]
         : []),
-      split.length
-        ? el('ul', { class: 'today-split' }, split.map(([category, { tone, n }]) =>
-            el('li', { class: `hall-${tone}` }, [`${n} from ${category}`])))
-        : el('p', { class: 'muted today-sub' }, [sub]),
+      quiet ? start : el('p', { class: 'muted today-sub' }, [sub]),
     ]),
     ...(inReview < due.length && inReview > 0
       ? [el('p', { class: 'muted small today-cap' }, [`${inReview} of them in today’s review`])]
       : []),
-    ...ways,
+    learn,
+    other,
+    ...(quiet ? [floorList] : []),
   ])
 
   // --- where you stopped ----------------------------------------------------
@@ -153,13 +154,15 @@ export async function renderToday(root: HTMLElement): Promise<void> {
   if (meta) {
     const ids = meta.sessions.map(sessionIdOf)
     const done = ids.filter((id) => store.sessions[`${meta.id}::${id}`]).length
-    const { tone } = toneOf.get(meta.id)!
+    const tone = hallTone(hallCategory(meta))
+    const floor = floorOfHall(floors, meta.id)
     resumeCard = el('section', { class: `today-card today-resume hall-${tone}`, 'aria-labelledby': 'today-resume-h' }, [
       el('h2', { class: 'eyebrow', id: 'today-resume-h' }, ['Where you stopped']),
       el('div', { class: 'today-resume-row' }, [
         hallEmblem(tone),
         el('div', {}, [
           el('h3', {}, [meta.title]),
+          ...(floor ? [el('p', { class: 'small' }, [el('a', { href: href(floorRoute(floor)) }, [floorLabel(floor)])])] : []),
           el('p', { class: 'muted small' }, [`${done} of ${ids.length} done`]),
         ]),
       ]),

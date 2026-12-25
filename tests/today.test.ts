@@ -104,7 +104,7 @@ test('a ring at zero draws no arc, not a dot', async () => {
   assert.doesNotMatch(ring.innerHTML, /ring-value/, 'a zero-length round-capped stroke renders as a dot')
 })
 
-test('the due count and its split by subject are what the review queue holds', async () => {
+test('the due count and its split by floor are what the review queue holds, the top floor first', async () => {
   seed({
     concepts: Object.fromEntries([
       dueConcept('math-xii-2026', 'matrices'),
@@ -116,14 +116,14 @@ test('the due count and its split by subject are what the review queue holds', a
   await todayPage.renderToday(el)
   assert.match(el.querySelector('h1')!.textContent, /^3 concepts are due$/)
   // The stub matches compound selectors only, so find the list, then its items.
-  const split = el.querySelector('.today-split')!.querySelectorAll('li').map((li) => ({
-    text: li.textContent, cls: li.getAttribute('class') ?? '',
-  }))
-  assert.deepEqual(split.map((s) => s.text), ['1 from Finance', '2 from Mathematics'])
-  assert.match(split[0].cls, /\bhall-finance\b/, 'each line wears its hall colour')
-  assert.match(split[1].cls, /\bhall-math\b/)
+  const rows = el.querySelector('.today-split')!.querySelectorAll('a')
+  assert.deepEqual(rows.map((a) => a.textContent), ['Floor 2 Numbers and chance 2 due', 'Floor 1 Money 1 due'])
+  assert.ok(rows.every((a) => a.getAttribute('href') === '#/halls'))
   const ring = el.querySelector('.today-ring')
   assert.equal(ring?.getAttribute('aria-label'), '0 of 3 reviewed today')
+  // Eight floors are longer than a phone's first screen (npm run e2e measures it).
+  const text = el.querySelector('.today-due')!.textContent
+  assert.ok(text.indexOf('Start the review') < text.indexOf('Numbers and chance'), 'the review comes before the floors')
 })
 
 test('the ring counts concepts reviewed today, in the same unit as the concepts still due', async () => {
@@ -159,7 +159,7 @@ test('every due concept is counted, even past what one review holds', async () =
   await todayPage.renderToday(el)
   assert.match(el.querySelector('h1')!.textContent, /^30 concepts are due$/)
   const split = el.querySelector('.today-split')!.querySelectorAll('li')
-  const sum = split.reduce((n, li) => n + Number(li.textContent.split(' ')[0]), 0)
+  const sum = split.reduce((n, li) => n + Number(/(\d+) due$/.exec(li.textContent)![1]), 0)
   assert.equal(sum, 30, 'the split adds up to the heading, not to the queue')
   const cap = el.querySelector('.today-cap')
   assert.ok(cap, 'more is due than one review takes, so the page says so')
@@ -211,11 +211,12 @@ test('where you stopped: the hall last opened, and its next unplayed session', a
   assert.ok(resume, 'a hall was opened, so there is somewhere to resume')
   assert.match(resume.getAttribute('class') ?? '', /\bhall-math\b/)
   assert.match(resume.textContent, /Class XII Maths/)
-  const link = resume.querySelector('a')!
+  const link = resume.querySelector('.today-next')!
   const next = link.getAttribute('href')!
   // Seeded without a recall date, so the concept is unread and its exercise waits for it.
   assert.equal(next, '#/pack/math-xii-2026/concept/relations-functions')
   assert.match(resume.textContent, /1 of 20 done/)
+  assert.match(resume.textContent, /Floor 2 · Numbers and chance/, 'and the floor it stands on')
   assert.match(link.textContent, /^Next: \S/, 'the next session is named, not just linked')
 })
 
@@ -264,7 +265,7 @@ test('a concept state whose own packId disagrees with its key does not break the
   const el = root()
   await todayPage.renderToday(el)
   assert.match(el.querySelector('h1')!.textContent, /^1 concept is due$/)
-  assert.deepEqual(el.querySelector('.today-split')!.querySelectorAll('li').map((li) => li.textContent), ['1 from Mathematics'])
+  assert.deepEqual(el.querySelector('.today-split')!.querySelectorAll('li').map((li) => li.textContent), ['Floor 2 Numbers and chance 1 due'])
 })
 
 test('a last hall that no longer exists is not offered', async () => {
@@ -286,7 +287,7 @@ test('a hall played to the end resumes at the hall page, not a session', async (
   const el = root()
   await todayPage.renderToday(el)
   const resume = el.querySelector('.today-resume')!
-  assert.equal(resume.querySelector('a')!.getAttribute('href'), '#/pack/equity-wi-2026-07')
+  assert.equal(resume.querySelector('.today-next')!.getAttribute('href'), '#/pack/equity-wi-2026-07')
   assert.match(resume.textContent, new RegExp(`${meta.sessions.length} of ${meta.sessions.length} done`))
 })
 

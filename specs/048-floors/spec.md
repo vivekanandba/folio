@@ -97,10 +97,10 @@ list of every exhibit covers this floor. "Whole museum" becomes "Whole floor".
 
 | Place | Change |
 |---|---|
-| Today, what is due | by floor instead of by subject: "3 due · Building agents", each a link |
+| Today, what is due | by floor instead of by subject: "3 due · Building agents", each a link, below "Start the review", which stays on the first screen |
 | Today, where you stopped | the hall, then its floor |
 | "Choose another hall" | opens the floor of the last hall |
-| Hall, concept and session pages | the first crumb is the floor: "Floor 6 · Building agents / Tool Use" |
+| Hall, concept and session pages | the first crumb is the floor: "Floor 6 · Building agents / Tool Use"; on a phone the page's own name is left out, as it is the heading below, and a session page keeps only the way back to its hall |
 | Search | a hall's second line says its floor; floors can be found by name |
 | Report | hall bars grouped by floor |
 
@@ -177,7 +177,7 @@ Answered on 2026-12-25: the proposal, for all four.
 - [ ] Old and new addresses, and which floor each opens *(gate: tests/progress-router.test.ts, tests/floors.test.ts)*
 - [ ] Due counts per floor add up to Today's count *(gate: tests/floors.test.ts, tests/today.test.ts)*
 - [ ] The map draws only its floor; the listed stairs are exactly the index's links that leave it *(gate: tests/floor.test.ts)*
-- [ ] Tabs, crumbs, search and report name the right floor *(gate: tests/tabbar.test.ts, tests/pages.test.ts, tests/search.test.ts)*
+- [ ] Tabs, crumbs, search and report name the right floor, and with a cached catalog without floors every page still opens *(gate: tests/tabbar.test.ts, tests/floors-in-words.test.ts)*
 - [ ] Any floor's Halls view is at most 2 phone screens; no sideways scroll at 360, 390 and 1280px *(gate: npm run e2e)*
 - [ ] On every floor, no drawn text meets another, zoomed out and with each hall open *(gate: npm run e2e, the specs/017 check run per floor)*
 - [ ] Panel focus, Escape, focus kept on a change of floor, no slide under reduced motion *(gate: npm run e2e)*

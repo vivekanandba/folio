@@ -1,6 +1,7 @@
 import { loadCatalog, loadConcept, loadPackMeta, loadSession } from '../content'
 import { loadingLine } from '../curator'
 import { el, prettyId } from '../dom'
+import { floorCrumb, floorsOf } from '../floors'
 import { hallProgress } from '../hall-route'
 import { getConceptState, getSessionResult, markConceptLearned } from '../progress'
 import { href } from '../router'
@@ -34,6 +35,7 @@ export async function renderConcept(
     loadPackMeta(packPath),
     loadConcept(packPath, conceptId),
   ])
+  const floor = floorCrumb(floorsOf(catalog), packId)
   const title = titleFromMarkdown(md, prettyId(conceptId))
   const hall = String(catalog.packs.findIndex((p) => p.id === packId) + 1).padStart(2, '0')
   const exhibitNum = `${hall}.${meta.concepts.indexOf(conceptId) + 1}`
@@ -111,11 +113,10 @@ export async function renderConcept(
 
   const children: (Node | string)[] = [
     el('nav', { class: 'crumb' }, [
-      el('a', { href: href({ name: 'hub' }) }, ['Folio']),
+      el('a', { href: href(floor.route) }, [floor.label]),
       el('span', {}, [' / ']),
       el('a', { href: href({ name: 'pack', packId }) }, [meta.title]),
-      el('span', {}, [' / ']),
-      el('span', {}, [title]),
+      el('span', { class: 'crumb-here' }, [` / ${title}`]),
     ]),
     el('p', {}, [
       el('span', { class: 'plaque' }, [

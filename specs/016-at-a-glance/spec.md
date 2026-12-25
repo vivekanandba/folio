@@ -51,7 +51,7 @@ every item its own face, and put navigation under the thumb. That is the gap.
    screen scrolls inside its own box instead of pushing the page sideways. The
    page links to the previous and next concept in the hall.
 4. **The front door knows tonight.** Folio opens on Today: how many concepts
-   are due and from which halls, where the learner stopped, and the nights of
+   are due and from which floors (specs/048), where the learner stopped, and the nights of
    this week on which they reviewed. One button starts the review. The
    constellation floor moves to its own tab, unchanged.
 5. **The halls fit on a screen.** Halls are compact tiles, two to a row on a
@@ -110,7 +110,7 @@ PR 1 — foundations
 PR 2 — Today and Halls
 - [ ] `#/` renders Today; `#/floor` renders the constellation
       *(gate: tests/progress-router.test.ts)*
-- [ ] Today's due count and per-hall split equal what the review queue contains;
+- [ ] Today's due count and its split (by floor since specs/048) equal what the review queue contains;
       the week strip lights exactly the days with reviews in `daily`; "where you
       stopped" appears only when `lastPackId` names a real hall
       *(gate: tests/today.test.ts)*
