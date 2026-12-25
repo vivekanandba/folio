@@ -13,101 +13,128 @@
     {
       "prompt": "What travels in federated learning?",
       "choices": [
-        "The training data",
-        "The model and its updates",
-        "Both",
-        "Nothing"
+        "The training data, in encrypted form",
+        "The model, out and back with changes",
+        "The records, without the names in them",
+        "The predictions, once a round is over"
       ],
       "answerIndex": 1,
-      "explanation": "The data stays where it is. The model goes out and comes back changed."
+      "explanation": "The data stays where it is. The model goes out, learns a little there and comes back changed.",
+      "conceptIds": [
+        "why-federated"
+      ]
     },
     {
       "prompt": "A model has never seen a 7. What does it do with one?",
       "choices": [
-        "It answers \"unknown\"",
-        "It names another digit, with confidence",
-        "It gets it right by chance half the time",
-        "It stops"
+        "It answers that the digit is unknown to it",
+        "It names another digit and sounds quite sure",
+        "It names another digit and says it is unsure",
+        "It gets it right, but less often than others"
       ],
       "answerIndex": 1,
-      "explanation": "It can only give answers that occurred in training."
+      "explanation": "It can only give answers that occurred in training. A gap in the data doesn't leave a gap in the answer.",
+      "conceptIds": [
+        "why-federated"
+      ]
     },
     {
       "prompt": "What does the server do in FedAvg?",
       "choices": [
-        "It trains on the collected data",
-        "It averages the returned models, weighted by number of examples",
-        "It picks the best client's model",
-        "It checks the records"
+        "It averages the data, then trains one model on it",
+        "It averages the models, by number of examples",
+        "It averages the scores, then keeps the best model",
+        "It averages the answers that the models give"
       ],
       "answerIndex": 1,
-      "explanation": "It has no training data. It combines."
+      "explanation": "It has no training data. It combines what comes back, and clients with more examples count for more.",
+      "conceptIds": [
+        "federated-rounds"
+      ]
     },
     {
       "prompt": "Why do clients train only briefly in each round?",
       "choices": [
-        "To save electricity",
-        "Otherwise their models drift apart, and the average suits nobody",
-        "The server is impatient",
-        "It is a legal requirement"
+        "Otherwise the data would have to leave its home",
+        "Otherwise the models would drift too far apart",
+        "Otherwise the updates would grow too large to send",
+        "Otherwise the server would have to wait for the data"
       ],
       "answerIndex": 1,
-      "explanation": "A little, then compare notes."
+      "explanation": "Each model would suit its own data, and the average would suit nobody. A little, then compare notes.",
+      "conceptIds": [
+        "federated-rounds"
+      ]
     },
     {
       "prompt": "The overall score is 94%. What do you check next?",
       "choices": [
-        "Nothing",
+        "The score for each round",
         "The score for each client",
-        "The size of the model",
-        "The number of rounds"
+        "The traffic for each round",
+        "The noise for each update"
       ],
       "answerIndex": 1,
-      "explanation": "A small group with unusual data can be badly served without the average showing it."
+      "explanation": "A small group with unusual data can be badly served without the average showing it.",
+      "conceptIds": [
+        "federated-rounds"
+      ]
     },
     {
       "prompt": "\"Only updates are sent, so it is private.\" What is wrong with that?",
       "choices": [
-        "Nothing",
-        "Updates can reveal information about the data they were made from",
-        "Updates are too large",
-        "Updates are encrypted anyway"
+        "Updates can be private only if they are small",
+        "Updates can give away what was in the raw data",
+        "Updates can reach the other clients before the server",
+        "Updates can be sent only with a name attached"
       ],
       "answerIndex": 1,
-      "explanation": "From membership to reconstructed images."
+      "explanation": "They were made from the data. Someone may work out who was in it, and researchers have even rebuilt faces.",
+      "conceptIds": [
+        "what-still-leaks"
+      ]
     },
     {
       "prompt": "Which protection still works against someone who has the finished model?",
       "choices": [
         "Secure aggregation",
         "Differential privacy",
-        "Data staying local",
-        "A firewall"
+        "Weighted averaging",
+        "Local training data"
       ],
       "answerIndex": 1,
-      "explanation": "The other two protect the journey. Noise protects what was learnt."
+      "explanation": "Its noise protects what was learnt. Secure aggregation and data that stays local only protect the journey.",
+      "conceptIds": [
+        "what-still-leaks"
+      ]
     },
     {
       "prompt": "If every client adds its own noise, what do you gain and what do you pay?",
       "choices": [
-        "Speed, for accuracy",
-        "You need trust nobody, and the model is less accurate",
-        "Accuracy, for traffic",
-        "Nothing"
+        "Less traffic, paid for with more local training",
+        "Less need for trust, paid for with accuracy",
+        "Less noise in total, paid for with more rounds",
+        "Less drift among clients, paid for with speed"
       ],
       "answerIndex": 1,
-      "explanation": "More noise is needed in total when each hides itself alone."
+      "explanation": "You need trust nobody, not even the server. But more noise is needed in total when each hides itself alone.",
+      "conceptIds": [
+        "what-still-leaks"
+      ]
     },
     {
       "prompt": "You take twice as many clients per round and need half as many rounds. What happens to the traffic?",
       "choices": [
-        "It doubles",
-        "It halves",
-        "It stays the same",
-        "It quadruples"
+        "It is doubled",
+        "It is halved",
+        "It is unchanged",
+        "It is quadrupled"
       ],
       "answerIndex": 2,
-      "explanation": "Size × 2 × clients × rounds: the two changes cancel out."
+      "explanation": "Size × 2 × clients × rounds: the two changes cancel out.",
+      "conceptIds": [
+        "counting-the-traffic"
+      ]
     }
   ]
 }

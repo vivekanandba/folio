@@ -36,10 +36,10 @@
   ],
   "question": "What limits the single user?",
   "choices": [
-    "The network",
-    "The arithmetic; they need a still faster processor",
-    "Moving the weights from memory, which is no faster than before",
-    "The model writes answers that are too long"
+    "The network between user and server, which is as slow as before",
+    "The arithmetic on the new card, which is still too slow",
+    "The weights' trip from memory, which is as slow as before",
+    "The length of the answers, which is the same as before"
   ],
   "answerIndex": 2,
   "debrief": "A processor that was idle 85% of the time gains almost nothing from being faster: it is now idle 92% of it. For one user, nearly all the time goes on carrying 70 GB in for each token, and that road is as wide as before.\n\nWith 32 users the carrying is shared, arithmetic makes up more of the time, and there the new card earns something. For single users: smaller weights, faster memory, or several chips that share the weights."

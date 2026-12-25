@@ -36,10 +36,10 @@
   ],
   "question": "What happened?",
   "choices": [
-    "The model has worn out",
-    "Since the tidying-up the template differs from the one in training",
-    "The customers have become stricter",
-    "The servers are overloaded"
+    "The model has aged: its answers have drifted since March",
+    "The template has changed: it no longer matches the training data",
+    "The customers have changed: they expect more than before",
+    "The servers have changed: they are slower than they were"
   ],
   "answerIndex": 1,
   "debrief": "Model unchanged, evaluation unchanged, ratings lower: so the cause lies **between** the user and the model. The tidying-up shortened the beginning, and the model gets a form it has never practised.\n\nThe evaluation couldn't see it, because it builds its own prompts with the old template. One file for all prompts was a good idea; training and evaluation had just been left out of it. Two things to repair: bring back the template, and have the evaluation go the same way as real requests."
