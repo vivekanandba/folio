@@ -17,10 +17,10 @@
   ],
   "question": "What does the 400× actually mean?",
   "choices": [
-    "The market has gone mad — no business is worth 400× earnings",
-    "P/E is the wrong lens here: heavy capex depresses EPS via depreciation while EBITDA is ordinary — but the 12% ROCE is a real concern the EV/EBITDA lens must not excuse",
-    "It's a bargain — high P/E always means high quality",
-    "The auditors have overstated earnings"
+    "The shares are far too dear, as the operations earn next to nothing",
+    "Depreciation hides the profit, though returns on capital are weak",
+    "Depreciation hides the profit, and returns on capital are strong",
+    "The accounts overstate the profit, so the true multiple is higher"
   ],
   "answerIndex": 1,
   "meterLabel": "Evidence assembled",

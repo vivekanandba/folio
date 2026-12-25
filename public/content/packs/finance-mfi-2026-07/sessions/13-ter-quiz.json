@@ -10,46 +10,58 @@
     {
       "prompt": "The Total Expense Ratio is charged…",
       "choices": [
-        "Only on your profits",
-        "Once, when you buy",
-        "On your entire balance, every year",
-        "Only if the fund beats its benchmark"
+        "On your gains, at the end of each year",
+        "On your purchase, once, on the day you buy",
+        "On your whole balance, year after year",
+        "On your withdrawals, when you sell the units"
       ],
       "answerIndex": 2,
-      "explanation": "TER is skimmed daily from NAV on the whole balance, every year — regardless of whether the fund wins or loses."
+      "explanation": "TER is skimmed daily from NAV, regardless of whether the fund wins or loses.",
+      "conceptIds": [
+        "expense-ratio-ter"
+      ]
     },
     {
       "prompt": "A Direct plan vs the Regular plan of the same fund holds…",
       "choices": [
-        "A safer portfolio",
-        "The same portfolio, minus distributor commission",
-        "More cash",
-        "A different benchmark"
+        "The same portfolio, with more of it in cash",
+        "The same portfolio, with no commission to pay",
+        "The same portfolio, with a different benchmark",
+        "The same portfolio, with a manager of its own"
       ],
       "answerIndex": 1,
-      "explanation": "Direct and Regular are the identical portfolio; Direct just strips the distributor trail, so its TER is lower and NAV grows faster."
+      "explanation": "Direct just strips the distributor's trail, so its TER is lower and its NAV grows faster.",
+      "conceptIds": [
+        "expense-ratio-ter"
+      ]
     },
     {
       "prompt": "Why does a 1% higher TER cost far more than 1% of your money over 20 years?",
       "choices": [
-        "Because fees are taxed",
-        "Because it lowers your growth rate, so the shortfall compounds",
-        "Because it is charged twice",
-        "It doesn't — 1% is always 1%"
+        "The fee itself is raised a little every year",
+        "The fee lowers the rate at which your money compounds",
+        "The fee is taken twice, on buying and on selling",
+        "The fee is taxed again each time it is charged"
       ],
       "answerIndex": 1,
-      "explanation": "A fee reduces the compounding rate, so the gap grows geometrically year on year — the 'lost to fees' curve bends upward.\n\n```viz\n{\"type\": \"what-if\", \"compute\": \"feeImpact\", \"title\": \"Feel the fee drag\", \"inputs\": [{\"key\": \"principal\", \"label\": \"Invested\", \"min\": 100000, \"max\": 2000000, \"step\": 50000, \"value\": 1000000, \"unit\": \"₹\"}, {\"key\": \"grossReturn\", \"label\": \"Gross return\", \"min\": 6, \"max\": 16, \"step\": 0.5, \"value\": 12, \"unit\": \"%\", \"decimals\": 1}, {\"key\": \"expenseRatio\", \"label\": \"Expense ratio\", \"min\": 0.1, \"max\": 2.5, \"step\": 0.1, \"value\": 1, \"unit\": \"%\", \"decimals\": 1}, {\"key\": \"years\", \"label\": \"Years\", \"min\": 1, \"max\": 30, \"step\": 1, \"value\": 20}], \"output\": {\"label\": \"Lost to fees\", \"unit\": \"₹\", \"decimals\": 0}, \"caption\": \"Drag the expense ratio — the loss doesn't tick up linearly, it bends.\"}\n```"
+      "explanation": "Each year you compound (gross − TER) instead of gross, so the gap grows geometrically — the 'lost to fees' curve bends upward.\n\n```viz\n{\"type\": \"what-if\", \"compute\": \"feeImpact\", \"title\": \"Feel the fee drag\", \"inputs\": [{\"key\": \"principal\", \"label\": \"Invested\", \"min\": 100000, \"max\": 2000000, \"step\": 50000, \"value\": 1000000, \"unit\": \"₹\"}, {\"key\": \"grossReturn\", \"label\": \"Gross return\", \"min\": 6, \"max\": 16, \"step\": 0.5, \"value\": 12, \"unit\": \"%\", \"decimals\": 1}, {\"key\": \"expenseRatio\", \"label\": \"Expense ratio\", \"min\": 0.1, \"max\": 2.5, \"step\": 0.1, \"value\": 1, \"unit\": \"%\", \"decimals\": 1}, {\"key\": \"years\", \"label\": \"Years\", \"min\": 1, \"max\": 30, \"step\": 1, \"value\": 20}], \"output\": {\"label\": \"Lost to fees\", \"unit\": \"₹\", \"decimals\": 0}, \"caption\": \"Drag the expense ratio — the loss doesn't tick up linearly, it bends.\"}\n```",
+      "conceptIds": [
+        "expense-ratio-ter"
+      ]
     },
     {
       "prompt": "Best way to compare two funds' expense ratios?",
       "choices": [
-        "Always pick the lowest TER anywhere",
-        "Compare within the same category and job",
-        "Ignore TER; only returns matter",
-        "Compare a Direct plan to a Regular plan"
+        "Take the lower one, whatever the funds invest in",
+        "Set each beside funds that do the same job",
+        "Set one fund's Direct plan beside the other's Regular",
+        "Leave them aside if the returns have been good"
       ],
       "answerIndex": 1,
-      "explanation": "An index fund and an active mid-cap do different jobs — compare TER within a category, and weigh it as one input, not the whole verdict."
+      "explanation": "An index fund and an active mid-cap do different jobs, so TER is compared within a category. Even there it is one input, not the whole verdict.",
+      "conceptIds": [
+        "expense-ratio-ter"
+      ]
     }
   ]
 }

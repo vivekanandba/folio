@@ -8,90 +8,98 @@
     {
       "prompt": "The four checks that actually matter, per the issue:",
       "choices": [
-        "Daily P&L, weekly rankings, NFO calendar, star ratings",
-        "Monthly contribution, allocation drift, genuine diversification underneath, and capital-gains tax building",
-        "Fund manager changes, expense ratios, exit loads, benchmarks",
-        "Whatever your app's home screen shows"
+        "Yearly return, rank in category, star rating and size of each fund",
+        "Contribution, allocation drift, true overlap and tax building up",
+        "Fund manager, expense ratio, exit load and benchmark of each fund",
+        "Market level, interest rates, inflation and the rupee's value"
       ],
       "answerIndex": 1,
-      "explanation": "And they run on a yearly clock. The daily number is 'anxiety with a green-and-red interface' — feedback that arrives too fast produces action that is mostly noise."
+      "explanation": "How much you put in, whether the mix has moved, whether the funds really differ and what tax is coming: once a year. Feedback that arrives too fast produces action that is mostly noise.",
+      "conceptIds": ["portfolio-checkups"]
     },
     {
       "prompt": "The two-saver comparison shows that…",
       "choices": [
-        "Fund selection is everything",
-        "How much you save matters far more than which fund you pick — contributions do the heavy lifting until the base can compound",
-        "Brilliant picking beats steady saving from day one",
-        "Returns don't matter at all"
+        "The choice of fund counts most, from the first year on",
+        "The amount saved counts most, until the base is large",
+        "The two count the same, until the base is large",
+        "The choice of fund counts most, until the base is large"
       ],
       "answerIndex": 1,
-      "explanation": "The diligent saver beats the brilliant picker for years; the return advantage only matters once the base is large."
+      "explanation": "The diligent saver with an ordinary fund beats the brilliant picker with a thin SIP for years. Contributions do the heavy lifting; the return advantage only matters once there is enough to compound.",
+      "conceptIds": ["portfolio-checkups"]
     },
     {
       "prompt": "Nifty 50 vs Nifty 50 Equal Weight over the past year:",
       "choices": [
-        "Identical returns — same stocks, same result",
-        "N50 −2.3% vs Equal Weight +8.2% — same 50 stocks, different weights",
-        "Equal Weight lost more because of small stocks",
-        "They hold different stocks"
+        "Both lost, and Equal Weight lost more",
+        "Nifty 50 lost, and Equal Weight gained",
+        "Nifty 50 gained, and Equal Weight lost",
+        "Both gained, and Equal Weight gained more"
       ],
       "answerIndex": 1,
-      "explanation": "Top 10 stocks are over half the Nifty 50; every group of ten is ~20% of the Equal Weight index. Weights, not names, set outcomes — and the arithmetic reverses when heavyweights lead."
+      "explanation": "−2.3% against +8.2%, from the same 50 stocks in different weights: the top 10 are over half the Nifty 50, while every group of ten is about a fifth of Equal Weight. The arithmetic reverses when heavyweights lead.",
+      "conceptIds": ["portfolio-checkups"]
     },
     {
       "prompt": "The small-cap category's three-year return after the slump:",
       "choices": [
-        "15% a year — small caps always win eventually",
-        "5.5% a year — less than a liquid fund over the same period",
-        "Exactly zero",
-        "−13.2% a year"
+        "8.5% a year, just above a liquid fund",
+        "5.5% a year, still below a liquid fund",
+        "−7.8% a year, far below a liquid fund",
+        "−13.2% a year, far below a liquid fund"
       ],
       "answerIndex": 1,
-      "explanation": "−13.2% is the YTD figure. The three-year 5.5%/yr below liquid-fund returns is the number the rally hid: volatility that went unpaid."
+      "explanation": "−13.2% is this year so far and −7.8% is over one year. The three-year figure is the number the rally hid: volatility that went unpaid.",
+      "conceptIds": ["market-cycles-2026"]
     },
     {
       "prompt": "The IT fall (Nifty IT −41.5%) was primarily…",
       "choices": [
-        "An earnings collapse",
-        "A re-rating: ~28× earnings to under 17× while earnings rose — pricing the AI threat to billable-hours growth",
-        "A currency artifact only",
-        "Caused by SEBI rules"
+        "Lower profits: earnings fell by about as much as the price",
+        "A lower multiple: investors paid less for every rupee of its profit",
+        "A weaker rupee: revenue earned in dollars was worth less at home",
+        "A tighter rulebook: funds had to cut their largest sector bets"
       ],
       "answerIndex": 1,
-      "explanation": "Constant-currency growth at the big five ran low single digits — not what 28× was built on. And the AUM-weighted line above the median shows the largest funds held on more than the typical fund."
+      "explanation": "The index went from ~28× earnings to under 17× while earnings rose: the AI threat to billable-hours growth was being priced. Constant-currency growth at the big five ran in low single digits, not what 28× was built on.",
+      "conceptIds": ["market-cycles-2026"]
     },
     {
       "prompt": "Chollet's bubble framing, as the issue uses it:",
       "choices": [
-        "Bubbles only happen with fake technology",
-        "A bubble is a property of the people buying — possible even when the tech works and demand is real",
-        "AI cannot be a bubble",
-        "Bubbles are impossible in index funds"
+        "A bubble lies in the technology: it does not do what it promised",
+        "A bubble lies in the buyers: the technology may work well",
+        "A bubble lies in the demand: too few people want the product",
+        "A bubble lies in the supply: too many firms make the product"
       ],
       "answerIndex": 1,
-      "explanation": "Prices, not products, make bubbles. The frame applies to every hot theme in the magazine's pages."
+      "explanation": "Demand can be real as well. Prices, not products, make bubbles, and the frame applies to every hot theme in the magazine's pages.",
+      "conceptIds": ["market-cycles-2026"]
     },
     {
       "prompt": "September's retirement correction says to…",
       "choices": [
-        "Add up everything you own and multiply by 25",
-        "First subtract the promised-away money (loans past retirement, weddings, parents' care) — the multiple applies only to what's actually yours",
-        "Ignore unwritten family obligations",
-        "Plan for exactly 35 years in all cases"
+        "Add up everything you own, then apply the multiple to it",
+        "Set aside money already promised, then apply the multiple",
+        "Count signed loans alone, since family wishes are not claims",
+        "Plan for 35 years, since that is how long most people need"
       ],
       "answerIndex": 1,
-      "explanation": "Commit a fifth of the corpus and 350× monthly expenses becomes ~438× on the rest — the correction rises faster than the committed share. Unwritten promises get collected as reliably as a bank's."
+      "explanation": "Loans past retirement, a wedding, a parent's care: unwritten promises get collected as reliably as a bank's. Commit a fifth of the corpus and a target of 350× monthly expenses becomes ~438×.",
+      "conceptIds": ["retirement-math"]
     },
     {
       "prompt": "Why does an early hospital bill hurt a retirement plan disproportionately?",
       "choices": [
-        "Hospitals charge retirees more",
-        "Early withdrawals lose the most compounding years — the corpus stays smaller for longest, and the income gap is widest just after the bill",
-        "It doesn't — timing is irrelevant",
-        "Because insurance never pays"
+        "Early withdrawals tend to be larger than later ones",
+        "Early withdrawals give up the largest number of compounding years",
+        "Early withdrawals are taxed at a higher rate than later ones",
+        "Early withdrawals have to be paid back before the plan ends"
       ],
       "answerIndex": 1,
-      "explanation": "The shock correction: the gap closes only near the end of the plan. Protecting the early years is worth the most."
+      "explanation": "The corpus stays smaller for longest, so the income gap is widest just after the bill and closes only near the end of the plan. Protecting the early years is worth the most.",
+      "conceptIds": ["retirement-math"]
     }
   ]
 }
