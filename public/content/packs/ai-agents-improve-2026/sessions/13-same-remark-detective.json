@@ -37,10 +37,10 @@
   ],
   "question": "What do you change?",
   "choices": [
-    "Remove the grader",
-    "Add \"name the source for each figure\" to the agent's instructions",
-    "Allow only one attempt",
-    "Use a cheaper grader"
+    "The grader: replace it with a cheaper model",
+    "The instructions: ask for the source of each figure",
+    "The limit: allow a single attempt for each of the reports",
+    "The agent: move it to a stronger, dearer model"
   ],
   "answerIndex": 1,
   "debrief": "The agent can do it: after one sentence of feedback it gets it right. It just hears that sentence only **after** the first attempt, ninety times out of a hundred.\n\nWritten into the instructions it costs a few words per run, and most first attempts will pass. Keep the grader; it is there for the rest. Verification repairs results. When it repairs the same thing every time, it is telling you what to learn."

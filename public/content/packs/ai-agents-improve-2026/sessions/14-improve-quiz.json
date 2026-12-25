@@ -14,68 +14,87 @@
     {
       "prompt": "What does the harness do that the model doesn't?",
       "choices": [
-        "It has the ideas",
-        "It runs the tools, keeps the record and stops the loop",
-        "It words the answer",
-        "It chooses the next step"
+        "It chooses which tool should come next",
+        "It runs the tools and keeps the record",
+        "It judges which file goes in which folder",
+        "It words the answer that the user reads"
       ],
       "answerIndex": 1,
-      "explanation": "The model decides. Everything that has to happen reliably is done by the code around it."
+      "explanation": "The model decides, and the code around it acts. The harness also stops the loop, because a model that is lost doesn't notice.",
+      "conceptIds": [
+        "the-harness"
+      ]
     },
     {
       "prompt": "What is the simplest way to make sure an agent never deletes a file?",
       "choices": [
-        "Ask it not to",
-        "Don't give it a tool for deleting",
-        "Use a better model",
-        "Check afterwards"
+        "Tell it in the instructions that deleting is forbidden",
+        "Leave a tool for deleting out of the set you give it",
+        "Have a second agent look at each call that it makes",
+        "Give it a tool for deleting that asks for a reason first"
       ],
       "answerIndex": 1,
-      "explanation": "What it can't call, it can't do."
+      "explanation": "What it can't call, it can't do. An instruction is a request, a second agent can be wrong, and a model that is wrong will still give a reason.",
+      "conceptIds": [
+        "the-harness"
+      ]
     },
     {
       "prompt": "A key is hidden in ordinary meeting notes. Which check finds it?",
       "choices": [
-        "The one that looks at the file name",
-        "The one that looks at the content after reading",
-        "Neither",
-        "The one before the user's question"
+        "The one that reads the file name before opening",
+        "The one that reads the content after opening",
+        "The one that reads the question before the run",
+        "The one that counts the rounds after each call"
       ],
       "answerIndex": 1,
-      "explanation": "The name is harmless. Only the content gives it away."
+      "explanation": "The name is harmless; only the content gives the key away. A check on what the tool brings back can blank it out and leave the rest of the notes useful.",
+      "conceptIds": [
+        "guarding-the-borders"
+      ]
     },
     {
       "prompt": "What makes a grader's feedback useful?",
       "choices": [
-        "It is polite",
-        "It says exactly what is missing",
-        "It is long",
-        "It gives a mark out of ten"
+        "It gives a mark, so that attempts can be compared",
+        "It names what is missing, so that it can be added",
+        "It stays friendly, so that the agent keeps trying",
+        "It is brief, so that the next prompt stays short"
       ],
       "answerIndex": 1,
-      "explanation": "The next attempt needs something it can act on."
+      "explanation": "The next attempt needs something it can act on. \"Not good enough\" helps nobody, and neither does a bare mark.",
+      "conceptIds": [
+        "four-loops"
+      ]
     },
     {
       "prompt": "The grader sends back nearly every first attempt with the same remark. What is that a case for?",
       "choices": [
-        "More attempts",
-        "The learning loop: put the remark into the instructions",
-        "A different grader",
-        "Fewer criteria"
+        "The verification loop: allow a larger number of attempts",
+        "The learning loop: add one line to the instructions",
+        "The event loop: start the runs at a different moment",
+        "The agent's own loop: give it one more tool to work with"
       ],
       "answerIndex": 1,
-      "explanation": "One change instead of a repair every time."
+      "explanation": "Verification repairs this one result, at your cost, and tomorrow the same mistake is back. One change to the instructions spares you the repair every time.",
+      "conceptIds": [
+        "four-loops",
+        "learning-from-runs"
+      ]
     },
     {
       "prompt": "Why must a person approve what an agent has \"learnt\"?",
       "choices": [
-        "Out of politeness",
-        "It will apply to every matching task from then on, mistakes included",
-        "Models can't write",
-        "Because of the cost"
+        "Its wording is rough, so someone has to polish the text",
+        "It applies to later tasks too, so a mistake would spread",
+        "It costs a lot to store, so someone has to release it",
+        "It ends up in the weights, so it can't be changed later"
       ],
       "answerIndex": 1,
-      "explanation": "And because foreign text in the traces may have planted something."
+      "explanation": "An approved mistake is repeated on every matching task until someone notices. And a page the agent read may have planted an \"instruction\" in the traces.",
+      "conceptIds": [
+        "learning-from-runs"
+      ]
     },
     {
       "prompt": "\"Tests here run with make test\" is what kind of memory?",
@@ -83,43 +102,55 @@
         "Working",
         "Episodic",
         "Procedural",
-        "None"
+        "Semantic"
       ],
       "answerIndex": 2,
-      "explanation": "It says how something is done."
+      "explanation": "It says how something is done here. A semantic memory holds a plain fact, such as \"this project uses Postgres\"; an episodic one says what happened on Monday.",
+      "conceptIds": [
+        "learning-from-runs"
+      ]
     },
     {
       "prompt": "Two files are always changed together but share no word. What finds the second one?",
       "choices": [
-        "Word search",
-        "A graph with an edge for \"changed together\"",
-        "A longer prompt",
-        "A larger model"
+        "A word search that covers comments and file names too",
+        "A graph with edges for imports, calls and joint edits",
+        "A longer prompt that lists the names of all files",
+        "A larger model that reads more of the code at once"
       ],
       "answerIndex": 1,
-      "explanation": "The connection is in the history, not in the text."
+      "explanation": "The link is in the history, not in the text, so neither a finer search nor more reading shows it. In a graph, \"always changed together\" can be an edge of its own.",
+      "conceptIds": [
+        "learning-from-runs"
+      ]
     },
     {
       "prompt": "Right documents, right instructions, still the wrong tone. Which layer is left?",
       "choices": [
-        "Instructions",
-        "Retrieval",
-        "The model's weights",
-        "None"
+        "The instructions, with a few more rules",
+        "The retrieval, with a better search",
+        "The weights, with a small adapter",
+        "The loop, with a larger number of rounds"
       ],
       "answerIndex": 2,
-      "explanation": "The most expensive one, and for manner a legitimate one."
+      "explanation": "Instructions and retrieval are ruled out, and more rounds repeat the same tone. What remains is the most expensive layer. For manner it is a legitimate one; for facts it isn't.",
+      "conceptIds": [
+        "cheapest-layer"
+      ]
     },
     {
       "prompt": "Why are weights a poor place for facts?",
       "choices": [
-        "They are too small",
-        "Facts there can't be looked up, corrected or deleted",
-        "It is forbidden",
-        "Facts are too long"
+        "Facts there take up room, so each answer gets slower",
+        "Facts there can't be looked up or corrected one by one",
+        "Facts there can be read by anybody who uses the model",
+        "Facts there fade a little with every answer it gives"
       ],
       "answerIndex": 1,
-      "explanation": "What changes belongs where you can change it."
+      "explanation": "Nor can they be deleted. What changes belongs where you can change it. Use weights for manner: tone, format, when to decline.",
+      "conceptIds": [
+        "cheapest-layer"
+      ]
     }
   ]
 }

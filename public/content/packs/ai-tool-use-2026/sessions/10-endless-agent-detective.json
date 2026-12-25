@@ -36,10 +36,10 @@
   ],
   "question": "What was missing?",
   "choices": [
-    "A better search tool",
-    "The record of earlier steps, and a limit on the number of rounds",
-    "A more capable model",
-    "A longer question"
+    "A better search tool, and a second source to try",
+    "A record of earlier steps, and a limit on the rounds",
+    "A more capable model, and a longer pause between calls",
+    "A clearer question, and an example of a phone number"
   ],
   "answerIndex": 1,
   "debrief": "Each round, the model saw only the question, as if for the first time. So it did what was sensible for a first step, 2,300 times. Without a **record** it cannot know that this has been tried.\n\nThe record would probably have led to a different attempt. The **limit** is needed even so: for the day when it tries 2,300 *different* things. One makes the agent better, the other makes the damage finite."

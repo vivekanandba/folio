@@ -17,10 +17,10 @@
   ],
   "question": "What actually failed?",
   "choices": [
-    "The model degraded over the weekend",
-    "Unbounded autonomy: no termination cap or budget, and no external evaluator to end the loop",
-    "The input guardrail was too strict",
-    "Search tools are inherently unsafe for agents"
+    "The model: a change in it made the answers worse",
+    "The stopping rule: it had no limit and no outside judge",
+    "The guardrail: it let an off-topic request into the run",
+    "The tools: they returned errors, so each call was repeated"
   ],
   "answerIndex": 1,
   "meterLabel": "Evidence of unbounded autonomy",

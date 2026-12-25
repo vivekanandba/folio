@@ -8,101 +8,110 @@
     {
       "prompt": "The week-1 pattern for accuracy-critical work is…",
       "choices": [
-        "One strong model, carefully prompted",
-        "Parallel generation from several models, with an evaluator/picker choosing the best",
-        "Always using the largest local model",
-        "Retrying the same prompt until it looks right"
+        "Take one strong model and run it at a low temperature",
+        "Ask several models in parallel and let a judge pick",
+        "Split the task between models and join their parts",
+        "Ask one model again and again until the text looks right"
       ],
       "answerIndex": 1,
-      "explanation": "Send the task to multiple models, judge the candidates — the lab's own commercial note: universal where accuracy is critical."
+      "explanation": "One answer is a lottery ticket. Several candidates for the same task, chosen by an evaluator, are something you can trust, and accuracy-critical work pays for the extra tokens.",
+      "conceptIds": ["agent-foundations"]
     },
     {
       "prompt": "In the Agents SDK, a handoff differs from a tool because…",
       "choices": [
-        "Handoffs are faster",
-        "Control transfers: the receiving agent takes over the conversation, instead of returning a result to the caller",
-        "Tools can only be Python functions",
-        "Handoffs don't appear in traces"
+        "The caller waits for a result and then carries on",
+        "The receiving agent takes over the whole conversation",
+        "The two agents then work on the task in parallel",
+        "The receiving agent starts without the conversation"
       ],
       "answerIndex": 1,
-      "explanation": "Tool = consultation (caller stays in charge); handoff = delegation of the whole conversation to a specialist."
+      "explanation": "A tool is consultation: the caller gets a result back and stays in charge. A handoff is delegation of the whole conversation to a specialist.",
+      "conceptIds": ["openai-agents-sdk"]
     },
     {
       "prompt": "An @input_guardrail is valuable because it…",
       "choices": [
-        "Makes the agent's answers longer",
-        "Judges the request and can trip BEFORE the expensive pipeline runs",
-        "Replaces the need for traces",
-        "Caches previous runs"
+        "Checks the answer and can block it before the user sees it",
+        "Checks the request and can block a run before it costs much",
+        "Checks the request and rewrites it in clearer words",
+        "Checks the answer and sends it back for a second try"
       ],
       "answerIndex": 1,
-      "explanation": "A guardrail agent returns GuardrailFunctionOutput on the input — blocking bad runs before money is spent, not after."
+      "explanation": "A guardrail agent judges the input and returns GuardrailFunctionOutput. If it trips, the bad request is blocked before money is spent, not after.",
+      "conceptIds": ["openai-agents-sdk"]
     },
     {
       "prompt": "In CrewAI, an agent is defined by…",
       "choices": [
-        "A graph node and reducer",
-        "role, goal, backstory (and model) in agents.yaml",
-        "A message handler registered with a runtime",
-        "A handoff_description"
+        "A node, an edge and a reducer in a graph",
+        "A role, a goal and a backstory in YAML",
+        "A name, a handler and a runtime in Core",
+        "A task, an output and a process in YAML"
       ],
       "answerIndex": 1,
-      "explanation": "Crews are org charts: people in agents.yaml, work in tasks.yaml, process in crew.py. Backstories are prompt engineering with a personnel file."
+      "explanation": "People go in agents.yaml, each with a model as well; work goes in tasks.yaml; crew.py wires them under a process. Backstories are prompt engineering with a personnel file.",
+      "conceptIds": ["crewai"]
     },
     {
       "prompt": "In LangGraph, a reducer is…",
       "choices": [
-        "A smaller language model",
-        "The function (named via Annotated) that merges a node's update into the State",
-        "A tool that compresses context",
-        "The final node in every graph"
+        "The node that shortens the State before it reaches the LLM",
+        "The function that merges a node's update into the State",
+        "The edge that picks which node receives the State next",
+        "The step that deletes the old State once a run is over"
       ],
       "answerIndex": 1,
-      "explanation": "State fields declare how updates combine — add_messages for the common case. Reducers make concurrent updates principled."
+      "explanation": "You name it with Annotated on a State field, so each field declares how updates combine; add_messages is the common case. That keeps concurrent updates from overwriting each other.",
+      "conceptIds": ["langgraph"]
     },
     {
       "prompt": "LangGraph's checkpointing (the labs' memory.db) buys you…",
       "choices": [
-        "Faster model inference",
-        "Resume, replay and persistence per step — the graph remembers where it was",
-        "Automatic prompt optimization",
-        "Free hosting"
+        "Answers cached by question, so a repeat costs nothing",
+        "State saved at each step, so a run can be resumed later",
+        "Facts shared between users, so the agent learns from all",
+        "Prompts kept by version, so a bad change can be undone"
       ],
       "answerIndex": 1,
-      "explanation": "A SQLite checkpointer persists state at each step — crash recovery and time-travel debugging for long-running flows."
+      "explanation": "The labs' SQLite checkpointer persists the state step by step. The graph remembers where it was, so you can recover from a crash, replay a run, or go back to an earlier point.",
+      "conceptIds": ["langgraph"]
     },
     {
       "prompt": "AutoGen Core's fundamental principle is…",
       "choices": [
-        "Agents must all use the same model",
-        "Decoupling an agent's logic from how messages are delivered — a Runtime owns delivery and lifecycle",
-        "Replacing Python with JavaScript",
-        "Running only in distributed mode"
+        "An agent's role is separate from the task it is given",
+        "An agent's logic is separate from message delivery",
+        "An agent's state is separate from the graph's edges",
+        "An agent's model is separate from its instructions"
       ],
       "answerIndex": 1,
-      "explanation": "Core is a framework-agnostic interaction layer: agents do their work; the runtime owns transport — in-process today, distributed tomorrow."
+      "explanation": "The runtime owns delivery and lifecycle; agents do only their own work. So the same agents can run in one process today and across machines tomorrow.",
+      "conceptIds": ["autogen"]
     },
     {
       "prompt": "Equipping an SDK agent with MCP tools takes three moves:",
       "choices": [
-        "Fork the server, edit its code, redeploy",
+        "Start the server by hand, copy its schemas, paste them in",
         "Create a client, have it spawn the server, collect the tools",
-        "Write JSON schemas for each tool by hand",
-        "Fine-tune the model on the tool docs"
+        "Fork the server, add your own functions, deploy it again",
+        "Write the functions, decorate them, register a server"
       ],
       "answerIndex": 1,
-      "explanation": "Client → spawn → collect, then hand the tools to an Agent like any others. Capability assembly at config speed."
+      "explanation": "Client, spawn, collect; then you hand the tools to an Agent like any others. No tool code goes into the agent itself.",
+      "conceptIds": ["agentic-mcp"]
     },
     {
       "prompt": "In the Autonomous Traders capstone, a trader's investment strategy lives…",
       "choices": [
-        "Hardcoded in the trader's prompt",
-        "As an MCP resource the agent reads — versioned instructions, separate from tools",
-        "Inside the buy/sell tool code",
-        "In the model's weights"
+        "In the trader's system prompt, as fixed text",
+        "In an MCP resource, which the trader reads",
+        "In the buy and sell tools, as built-in rules",
+        "In the memory server, as facts it has stored"
       ],
       "answerIndex": 1,
-      "explanation": "State and instructions are resources; actions are tools. One accounts server serves four traders, and swapping a brain never touches the money logic."
+      "explanation": "Account state and instructions are resources; actions are tools. One accounts server serves four traders, and changing a trader never touches the code that moves the money.",
+      "conceptIds": ["agentic-mcp"]
     }
   ]
 }

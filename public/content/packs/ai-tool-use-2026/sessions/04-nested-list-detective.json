@@ -36,10 +36,10 @@
   ],
   "question": "What needs to change?",
   "choices": [
-    "The model: use a stronger one",
-    "The form: a list of people, each with their own addresses",
-    "The letters: ask for one address only",
-    "The prompt: ask it to be careful"
+    "The model: take a stronger one that reads better",
+    "The form: give each person their own list of addresses",
+    "The letters: ask the senders for one address only",
+    "The prompt: ask it to match the names more carefully"
   ],
   "answerIndex": 1,
   "debrief": "Nothing was misread: all names and addresses are correct. What got lost is **what belongs to what**, and it was lost because the form has no place for it. Two separate lists only fit together if there is exactly one address for each name.\n\nMake the form look like the facts: a list of records, each with a name and a list of addresses. No model, however strong, can put into a form what the form cannot hold."

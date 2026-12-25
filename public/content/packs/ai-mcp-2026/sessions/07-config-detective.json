@@ -17,10 +17,10 @@
   ],
   "question": "Why can't the chatbot see the weather tools?",
   "choices": [
-    "The weather server has a bug in its tool schemas",
-    "The server was never added to server_config.json — no entry, no session, no tools",
-    "stdio transport can't handle more than three servers",
-    "The LLM doesn't support weather-related tool calls"
+    "The server: a bug in its tool schemas hides them",
+    "The config: it has no entry that names the server",
+    "The transport: stdio allows three servers at most",
+    "The model: it passes over tools about the weather"
   ],
   "answerIndex": 1,
   "meterLabel": "Evidence it's a registration problem",
