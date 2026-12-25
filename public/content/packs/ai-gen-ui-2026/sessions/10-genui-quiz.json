@@ -13,46 +13,58 @@
     {
       "prompt": "What changes as you go from controlled to open-ended?",
       "choices": [
-        "The programming language",
-        "The agent decides more, and the result is less predictable",
-        "It gets faster",
-        "It gets cheaper"
+        "The agent decides more and results vary less",
+        "The agent decides more and results vary more",
+        "The agent decides less and results vary less",
+        "The agent decides less and results vary more"
       ],
       "answerIndex": 1,
-      "explanation": "The pen passes from you to the agent, and with it the certainty."
+      "explanation": "The pen passes from you to the agent, and with it the certainty. Speed and reliability go down as well.",
+      "conceptIds": [
+        "gen-ui-spectrum"
+      ]
     },
     {
       "prompt": "In controlled UI, what does the agent see of your chart?",
       "choices": [
-        "Its source code",
-        "A tool with a name, a description and parameters",
-        "A picture of it",
-        "Nothing at all"
+        "Its source code, to know how it is drawn",
+        "Its name, a description and the data it needs",
+        "Its picture, to judge how it will look",
+        "Its position on the page and its colours"
       ],
       "answerIndex": 1,
-      "explanation": "It calls a tool. Drawing is the browser's business."
+      "explanation": "To the agent it is one more tool in the list. It calls it; drawing is the browser's business.",
+      "conceptIds": [
+        "controlled-ui"
+      ]
     },
     {
       "prompt": "What can still go wrong with a controlled component?",
       "choices": [
-        "The agent invents a new component",
-        "It fills the right component with wrong data",
-        "The design changes at random",
-        "It cannot be clicked"
+        "The agent draws a component of its own",
+        "The agent calls it with false numbers",
+        "The browser sends the agent a wrong picture",
+        "The agent sees the code and copies its faults"
       ],
       "answerIndex": 1,
-      "explanation": "It chooses from your set. The values are still its own, unless the component fetches them."
+      "explanation": "It chooses from your set, and the look is yours. The values are still its own, unless the component fetches them.",
+      "conceptIds": [
+        "controlled-ui"
+      ]
     },
     {
       "prompt": "Why can a declarative layout be drawn on web, phone and chat alike?",
       "choices": [
-        "It is written in HTML",
-        "What travels is a description, and each platform draws it in its own way",
-        "The agent creates three versions",
-        "It is only text"
+        "The agent writes one version for each of them",
+        "The layout travels as data, and each draws it",
+        "The layout travels as HTML, which all can show",
+        "The server sends a picture, which fits any screen"
       ],
       "answerIndex": 1,
-      "explanation": "Data, not code. Each front end has its own renderer."
+      "explanation": "A description, not code. Each front end has its own renderer and gives it its own look.",
+      "conceptIds": [
+        "declarative-ui"
+      ]
     },
     {
       "prompt": "A page is used by 80% of customers every day. Which approach?",
@@ -60,54 +72,69 @@
         "Open-ended",
         "Declarative",
         "Controlled",
-        "No interface"
+        "Text only"
       ],
       "answerIndex": 2,
-      "explanation": "For the busiest screens, the effort of building them pays."
+      "explanation": "For the busiest screens, the effort of building them pays.",
+      "conceptIds": [
+        "gen-ui-spectrum"
+      ]
     },
     {
       "prompt": "Why must generated interface code run in an isolated frame?",
       "choices": [
-        "It is slow",
-        "It could otherwise do anything that your page can",
-        "Browsers demand it",
-        "To give it other colours"
+        "It would otherwise work in one browser only",
+        "It would otherwise have your page's rights",
+        "It would otherwise load slower than a chart",
+        "It would otherwise be open for visitors to copy"
       ],
       "answerIndex": 1,
-      "explanation": "Nobody has read that code. Without a fence it has your user's session."
+      "explanation": "Nobody has read that code. Without a fence it can reach the login, the data and the rest of the page.",
+      "conceptIds": [
+        "declarative-ui"
+      ]
     },
     {
       "prompt": "Why does an agent not fit the usual request and reply?",
       "choices": [
-        "Agents need more memory",
-        "It runs long, streams, asks in between and changes state on the way",
-        "Servers block agents",
-        "It does fit"
+        "It needs more memory than a server can hold",
+        "It streams and asks things while it works",
+        "It sends more data than one reply can carry",
+        "It speaks a protocol that servers can't read"
       ],
       "answerIndex": 1,
-      "explanation": "So it needs a stream of events in both directions."
+      "explanation": "It runs for minutes and changes state on the way. So it needs a stream of events in both directions.",
+      "conceptIds": [
+        "gen-ui-spectrum"
+      ]
     },
     {
       "prompt": "You and the agent edit the same task at the same moment. What is a sensible rule?",
       "choices": [
-        "The agent wins; it is quicker",
-        "The person's edit wins, and the agent's can be undone",
-        "Both are discarded",
-        "The longer text wins"
+        "The agent's edit wins, as it knows the whole list",
+        "The person's edit wins, as they need to trust the list",
+        "Neither edit wins, as both of them could be wrong",
+        "The bigger edit wins, as more work went into it"
       ],
       "answerIndex": 1,
-      "explanation": "People must be able to trust that their change stays."
+      "explanation": "People must be able to trust that their change stays. What the agent changes must be small, and can be undone.",
+      "conceptIds": [
+        "shared-canvas"
+      ]
     },
     {
       "prompt": "Where does \"never delete without asking\" belong?",
       "choices": [
-        "In the prompt",
-        "In the interface and on the server, as a confirmation and a check",
-        "In the user manual",
-        "In the description of the tool"
+        "In the system prompt, as the first rule",
+        "In the app and on the server, as a check",
+        "In the test suite, as a case to try out",
+        "In the tool's description, as a condition"
       ],
       "answerIndex": 1,
-      "explanation": "A prompt is a request. A check applies always."
+      "explanation": "A prompt is a request, not a lock. A confirmation in the interface, with a check on the server, applies always.",
+      "conceptIds": [
+        "shared-canvas"
+      ]
     }
   ]
 }

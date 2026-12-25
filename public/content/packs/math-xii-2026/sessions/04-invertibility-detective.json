@@ -16,10 +16,10 @@
   ],
   "question": "What actually failed?",
   "choices": [
-    "The deflection sensor saturates and under-reports above 10°",
-    "Nothing is broken — past 5° of stick the ram is against its stop, so every larger angle produces exactly 10°; the map is no longer injective and the original input is unrecoverable in principle",
-    "The reconstruction solver has a numerical instability that needs a better root-finder",
-    "The 200 Hz log rate aliases the high-rate stick inputs"
+    "The sensor: it reads 10° for every deflection above that",
+    "The mapping: past 5° of stick, every angle gives the same 10°",
+    "The solver: its root-finding becomes unstable past 5° of stick",
+    "The log: at 200 Hz it misses the quick movements of the stick"
   ],
   "answerIndex": 1,
   "debrief": "This is the one failure no amount of engineering downstream can fix, because nothing is broken. The composite g(f(θ)) = clip(2θ, ±10) is a perfectly good function; it simply stops being **injective** at θ = 5°. Past the stop, the preimage of 10° is not a value but a set — every angle from 5° upward maps there. The information about which one occurred was never encoded in δ, so no solver, no root-finder and no second language can recover it. Rewriting the solver twice was the tell: identical results from independent implementations means the input, not the code. Notice how the plausible answers fail: a saturating *sensor* would be a calibration defect (and the bench test rules it out), and aliasing would corrupt the linear band too. The horizontal-line test names it exactly — the line δ = 10° meets the curve infinitely often. The design fix is upstream and structural: keep the recorded path strictly monotonic, or log stick angle directly so the invertible quantity is the one you store."

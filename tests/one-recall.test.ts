@@ -76,6 +76,17 @@ test('cards after an exercise that day: the date stays, the next cards have thei
   })
 })
 
+test('what is due counts, though the clock was set forward since', () => {
+  // Learned at half past seven in the evening in London, due the next day; then a flight to Delhi.
+  start({ due: '2027-01-11', intervalDays: 1, reps: 1, lastReviewedAt: '2027-01-10T19:30:00.000Z', learnedAt: '2027-01-10T19:30:00.000Z' })
+  at('2027-01-11T06:00:00.000Z', () => {
+    progress.recordConceptReview('p', 'c', 1)
+    assert.equal(state().due, '2027-01-17')
+    progress.recordConceptReview('p', 'c', 1)
+    assert.equal(state().due, '2027-01-17', 'and only once')
+  }, 'Asia/Kolkata')
+})
+
 test('the day is the learner\'s own', () => {
   start()
   // Half past eleven in the evening in India, and half an hour after midnight.

@@ -60,7 +60,7 @@
         "That the column likely means what you think"
       ],
       "answerIndex": 1,
-      "explanation": "It catches wrong filters and totals. But both methods looked at the same data, gaps included.",
+      "explanation": "A second method catches wrong filters and totals. But both looked at the same data, gaps included.",
       "conceptIds": [
         "right-query-wrong-answer"
       ]

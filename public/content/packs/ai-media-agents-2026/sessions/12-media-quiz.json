@@ -11,7 +11,7 @@
         "Predicting the output one token after another",
         "Refining the whole output from noise, pass by pass",
         "Blending the training images nearest to the prompt",
-        "Drawing a rough sketch and enlarging it in steps"
+        "Drawing the picture line by line from the top"
       ],
       "answerIndex": 1,
       "explanation": "Diffusion = iterative denoising of the whole output in latent space (condition → denoise → decode) — the sculptor mental model. Sequential next-token prediction is the autoregressive paradigm.",
@@ -83,7 +83,7 @@
         "Regenerate the image and the video",
         "Regenerate the video, keep the image",
         "Regenerate the image, keep the video",
-        "Regenerate the audio, keep the video"
+        "Regenerate the plan, keep the image"
       ],
       "answerIndex": 1,
       "explanation": "Targeted retries: audio failure → the frame was fine, and the sound is part of the Veo clip, so regenerate only that. Visual failure → regenerate both. Classifying the failure is what keeps retries cheap.",

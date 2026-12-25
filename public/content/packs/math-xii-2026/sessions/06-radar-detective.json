@@ -17,10 +17,10 @@
   ],
   "question": "What actually failed?",
   "choices": [
-    "Floating-point precision loss in the division y/x",
-    "The arctangent library is inaccurate outside the first quadrant",
-    "Forming the ratio y/x discarded both signs before tan⁻¹ ran — and tan⁻¹'s principal branch (-π/2, π/2) cannot represent a third-quadrant bearing at all, so the answer is 180° wrong with no error raised",
-    "The two tracks genuinely merged and the radar is correct"
+    "The division y/x loses precision, so two ratios come out equal",
+    "The arctangent is inaccurate for angles beyond the first quadrant",
+    "The division y/x drops the signs, so opposite directions look equal",
+    "The tracker has merged the drones, so one position is shown twice"
   ],
   "answerIndex": 2,
   "debrief": "The damage is done one step before the function everyone suspects. (10, 10) and (-10, -10) have the same ratio, so tan⁻¹ receives a single number and answers it perfectly — it is asked the wrong question, not answered badly. And even if the signs survived, the principal branch **(-π/2, π/2)** has no room for a 225° bearing: half the plane is unrepresentable by construction. The two innocent-looking clues are the ones that explain how this reached the field — a bit-accurate library (accurate on a range that excludes the answer) and a test suite entirely inside the first quadrant, where the bug cannot appear. The fix is `atan2(y, x)`: it takes x and y separately, inspects both signs, and returns the full (-π, π]. That is not a numerical refinement — it restores the injectivity the division threw away. Rule of thumb worth carrying: whenever a ratio is formed *before* an inverse trig call, look for a lost sign."

@@ -17,10 +17,10 @@
   ],
   "question": "What actually failed?",
   "choices": [
-    "The strain gauges have debonded and are under-reporting",
-    "The dashboard measures the raw gradient tensor, whose skew part is rigid-body rotation, not deformation — decomposing A = P + Q shows the strain half is near zero and nothing is being damaged",
-    "The material strain limit was transcribed wrongly and is too low",
-    "Optical marker calibration has drifted during high-g manoeuvres"
+    "The gauges have come loose and report less strain than there is",
+    "The dashboard uses the whole tensor and counts rotation as strain",
+    "The strain limit was copied wrongly and is too low for this wing",
+    "The markers have drifted and report movement that never happened"
   ],
   "answerIndex": 1,
   "debrief": "The decomposition answers this in one line: `A = ½(A + Aᵀ) + ½(A - Aᵀ)`, and the split is **unique**. The symmetric half P is deformation — stretch, compression, shear, the thing that fatigues metal. The skew half Q is rigid-body rotation, which moves every marker and damages nothing. Here P ≈ 0 and Q carries the magnitude, so the wing turned; it did not stretch. The marker clue explains why: tracking in the **ground frame** means a banking aircraft produces a large gradient purely from the frame rotating underneath it. One detail makes this a clean diagnosis rather than a guess: the alert tracks **bank rate rather than load** — strain follows aerodynamic load, so a signal that ignores load and follows rotation was never strain. Q's zero diagonal, by contrast, proves nothing by itself: skew-symmetry forces it (aᵢᵢ = -aᵢᵢ); the evidence is that P is near zero. Two independent gauge sets agreeing is the corroboration; suspecting them was always the weaker hypothesis. Fix the dashboard to report P, and the alert becomes meaningful instead of merely loud."

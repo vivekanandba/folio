@@ -17,10 +17,10 @@
   ],
   "question": "What actually failed?",
   "choices": [
-    "k was identified from cooling data and does not transfer to warming",
-    "The model is only a general solution — a one-parameter family — and nothing supplies the initial condition that would select a single member",
-    "The equation needs to be second order to capture warm-up",
-    "Sensor noise in the original fit propagated into the prediction"
+    "The value of k holds for cooling, but not for warming up",
+    "The starting temperature is missing, so C is left open",
+    "The equation is first order, but warming up needs a second",
+    "The noise in the measured curve ended up in the prediction"
   ],
   "answerIndex": 1,
   "debrief": "Nothing is wrong with the physics, the fit, or k. The model is a **general solution** — `T = T_ambient + C·e^(-kt)` — and a first-order equation's general solution carries exactly one arbitrary constant. That constant is a whole family of related behaviours, identical in shape, differing only in where they start.\n\nThe cooling run matched because the recorded data *implicitly* supplied the condition: the fit had a starting temperature to anchor to. The prediction has none, so C is unconstrained and every run is as valid as any other. The symptom in the first clue — same shape, different heights — is the visual signature of exactly this, and it has the same cause as the navigator's drift earlier in this pack. Both are a missing constant of integration wearing different clothes.\n\nThe fix is a measurement, not a better model: supply T(0). One number collapses the family to the single curve the enclosure will actually follow.\n\nThe broader habit is in the last clue. **Order tells you how many conditions you owe.** A first-order equation needs one; a second-order needs two, typically position and velocity. If you have fewer conditions than the order, you do not have a prediction — you have a family, and saying so is more useful than picking a member at random."

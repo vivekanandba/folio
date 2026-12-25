@@ -13,46 +13,58 @@
     {
       "prompt": "An open model runs at an outside provider. Who sees your code?",
       "choices": [
-        "Nobody",
-        "The provider",
-        "Only you",
-        "The maker of the model"
+        "Nobody, as the model is open",
+        "The provider, as it runs there",
+        "Anyone, as the model is open",
+        "Its maker, as they trained it"
       ],
       "answerIndex": 1,
-      "explanation": "What counts is the place, not whether the model is open."
+      "explanation": "What counts is the place, not whether the model is open. Whoever runs the computer can read along.",
+      "conceptIds": [
+        "three-choices"
+      ]
     },
     {
       "prompt": "You change agent and model at the same time, and it gets better. What do you know?",
       "choices": [
-        "The model is better",
-        "Not which of the two it was",
-        "The agent is better",
-        "Both are better"
+        "The model did it, as quality comes from it",
+        "Either could have done it, or both did",
+        "The agent did it, as it runs the commands",
+        "Both did it, as each was an improvement"
       ],
       "answerIndex": 1,
-      "explanation": "One dial at a time."
+      "explanation": "One dial at a time, with the same task. Only then do you see what each is worth to you.",
+      "conceptIds": [
+        "three-choices"
+      ]
     },
     {
       "prompt": "What matters most when a small model carries out a task?",
       "choices": [
-        "That it is fast",
-        "An exact hand-over: files, details, example, test",
-        "That it is new",
-        "A long conversation"
+        "A full history with the plan, goals and ideas",
+        "A clear note with files, details and a test",
+        "A clear note with the goal, and a free hand",
+        "A clear role with a name, a tone and a goal"
       ],
       "answerIndex": 1,
-      "explanation": "What isn't said, it guesses."
+      "explanation": "What isn't said, it guesses. The smaller the model, the more exact the hand-over, best with a pattern to follow.",
+      "conceptIds": [
+        "big-and-small"
+      ]
     },
     {
       "prompt": "Dividing up saves 50 cents per task, but fails half of the time, and then costs another dollar. Result?",
       "choices": [
-        "Cheaper",
-        "It doesn't pay",
-        "The same speed",
-        "Free"
+        "It saves 25 cents on average",
+        "It saves nothing on average",
+        "It loses 50 cents on average",
+        "It saves 50 cents on average"
       ],
       "answerIndex": 1,
-      "explanation": "50 cents saved, 50 cents lost on average."
+      "explanation": "You save 50 cents every time and pay a dollar extra half of the time: 50 cents saved, 50 cents lost. So dividing doesn't pay here.",
+      "conceptIds": [
+        "big-and-small"
+      ]
     },
     {
       "prompt": "8 billion parameters at 4 bits: how much memory for the weights?",
@@ -63,51 +75,66 @@
         "2 GB"
       ],
       "answerIndex": 1,
-      "explanation": "8 × 4 ÷ 8 = 4."
+      "explanation": "8 × 4 ÷ 8 = 4. The conversation and your ordinary work come on top.",
+      "conceptIds": [
+        "running-locally"
+      ]
     },
     {
       "prompt": "Why keep the context short on your own machine?",
       "choices": [
-        "It is more polite",
-        "It takes memory and time",
-        "Models don't like long texts",
-        "It isn't necessary"
+        "A long one stays in the model for later tasks",
+        "A long one takes memory and slows it down",
+        "A long one is passed on to the provider",
+        "A long one makes the weights less exact"
       ],
       "answerIndex": 1,
-      "explanation": "It needs room beside the weights."
+      "explanation": "It needs room beside the weights. Small tasks and fresh starts help: 40,000 tokens instead of 200,000.",
+      "conceptIds": [
+        "running-locally"
+      ]
     },
     {
       "prompt": "Local helpers, but the planner is in the cloud. Does the code stay in the house?",
       "choices": [
-        "Yes",
-        "No, whatever the planner reads leaves it",
-        "Only at night",
-        "Only the tests"
+        "Yes, as the planner only writes a plan",
+        "No, as the planner reads code for its plan",
+        "Yes, as the files are changed locally",
+        "No, as the helpers load their model from it"
       ],
       "answerIndex": 1,
-      "explanation": "Half and half isn't half private."
+      "explanation": "Whatever it reads for the plan leaves the building, and so does the plan. Half and half isn't half private.",
+      "conceptIds": [
+        "running-locally"
+      ]
     },
     {
       "prompt": "The small model mustn't change the specification. How do you make sure?",
       "choices": [
-        "Ask it",
-        "Take away its permission to write there",
-        "Tell it off",
-        "Check it once a month"
+        "Put the ban at the top of every prompt",
+        "Take away its right to write in that folder",
+        "Limit it to twelve steps in each stage",
+        "Switch off its search through the project"
       ],
       "answerIndex": 1,
-      "explanation": "A request is not a rule."
+      "explanation": "A request is not a rule. A missing permission holds whether the model listens or not, if the shell is closed as well.",
+      "conceptIds": [
+        "shaping-work"
+      ]
     },
     {
       "prompt": "A stage has failed twice. What is most promising?",
       "choices": [
-        "A third attempt",
-        "Divide it into smaller pieces",
-        "Drop the test",
-        "Extend the context"
+        "Give it a third try with the same note",
+        "Cut the stage into smaller pieces",
+        "Give it more steps and permissions",
+        "Do the next stage first, then come back"
       ],
       "answerIndex": 1,
-      "explanation": "The piece was too big."
+      "explanation": "The piece was too big, and trying again doesn't make it smaller.",
+      "conceptIds": [
+        "shaping-work"
+      ]
     }
   ]
 }
