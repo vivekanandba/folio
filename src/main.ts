@@ -5,7 +5,7 @@ import { settleOldWalkthroughs } from './learn'
 import { el } from './dom'
 import { adoptStoredPreference, cue, feedbackEnabled, FEEDBACK_KEY, setFeedbackEnabled } from './feedback'
 import { initPalette } from './palette'
-import { onRoute, takeOpened } from './router'
+import { onRoute, takeOpened, type Route } from './router'
 import { paintTabs, tabBar } from './tabbar'
 import { applyTheme, choseThisSession, currentTheme, resolveTheme, THEME_KEY, themeToggle } from './theme'
 import { renderConcept } from './pages/concept'
@@ -131,133 +131,102 @@ function notFound(root: HTMLElement): void {
   )
 }
 
-// A page that finishes after the learner has
-// moved on must not set the title, move focus or announce itself over the
-// page they are on now (review of PR #87).
 /** The element that shows floors, while it is on the page. */
 let floorsRoot: HTMLElement | null = null
 /** Aborted when the learner goes on to the next page. */
 let current = new AbortController()
 
-interface Fade {
-  ready: Promise<void>
-  finished: Promise<void>
-  skipTransition: () => void
+/** Fill `root` with the page. It may be long done with, or off the page, when this ends. */
+async function draw(root: HTMLElement, route: Route, signal: AbortSignal): Promise<void> {
+  try {
+    await settleOldWalkthroughs() // before any page says what is due
+    if (signal.aborted) return // the page is not wanted any more
+    switch (route.name) {
+      case 'halls':
+      case 'map':
+        await renderFloors(root, route, signal)
+        break
+      case 'today':
+        await renderToday(root)
+        break
+      case 'review':
+        await renderReview(root)
+        break
+      case 'report':
+        await renderReport(root)
+        break
+      case 'pack':
+        await renderPack(root, route.packId)
+        break
+      case 'concept':
+        await renderConcept(root, route.packId, route.conceptId)
+        break
+      case 'session':
+        await renderSession(root, route.packId, route.sessionId)
+        break
+      case 'notfound':
+        notFound(root)
+        break
+    }
+  } catch (err) {
+    if (signal.aborted) return
+    root.replaceChildren(
+      el('div', { class: 'error' }, [
+        el('h1', {}, ['Something broke']),
+        el('p', {}, [err instanceof Error ? err.message : String(err)]),
+        el('a', { href: '#/' }, ['Back home']),
+      ]),
+    )
+  }
 }
-let fading: Fade | null = null
 
-// While one page fades into the next the browser takes no presses: they fall on
-// <html>. The tabs, the stairs and the lift are the same on both pages, so a
-// press on them ends the fade and counts. Any other is left alone: it may be
-// the second of a double tap, on a link that has gone.
-// The press counts by when it began: the fade may be over when the finger lifts.
-let pressedIn: Fade | null = null
-document.addEventListener('pointerdown', () => { pressedIn = fading })
-document.addEventListener('click', (e) => {
-  const fade = pressedIn
-  if (!fade || e.target !== document.documentElement) return
-  // By place, because during the fade the browser finds nothing there but <html>.
-  const onBar = [...document.querySelectorAll('.tabbar, .floorbar')].some((bar) => {
-    const r = bar.getBoundingClientRect()
-    return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom
-  })
-  if (!onBar) return
-  fade.skipTransition()
-  void fade.finished.catch(() => {}).then(() => {
-    document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('.tabbar a, .floorbar a, .floorbar button')?.click()
-  })
-})
+/** A page that takes longer than this shows that it is loading. */
+const PATIENCE = 400
 
+// The page before stays, and works, until the next one is ready: a link tapped
+// meanwhile is simply the next navigation, and the last one wins. Every page is
+// drawn in an element of its own, so one the learner did not wait for finishes
+// out of sight and never sets the title, moves the focus or speaks. The new page
+// fades in by its stylesheet (.main). This was a view transition: it laid a
+// picture over the whole page, and the browser took no press until it was gone.
 onRoute(async (route) => {
   current.abort()
   current = new AbortController()
   const { signal } = current
   const opened = takeOpened()
-  paintTabs(tabs, route)
-  shell.classList.toggle('in-session', route.name === 'session')
   const toFloors = route.name === 'halls' || route.name === 'map'
-  shell.classList.toggle('on-floors', toFloors)
-  // From floor to floor the page stays until the next one is ready, and the
-  // control that was used keeps the focus (specs/048).
+  // From floor to floor the element stays too, and the control that was used
+  // keeps the focus (specs/048).
   const between = toFloors && main === floorsRoot
   const keep = between ? document.activeElement?.closest('[data-keep]')?.getAttribute('data-keep') : null
-  const render = async (): Promise<void> => {
-    if (signal.aborted) return
-    // Every page is drawn in an element of its own. One that is still loading
-    // when the learner goes on then finishes out of sight, whatever it waits
-    // for. Between two floors the element stays, so there the page has to look
-    // at the signal.
-    if (!between) {
-      const next = freshMain()
-      next.append(el('p', { class: 'muted', role: 'status' }, [loadingLine(route.name)]))
-      main.replaceWith(next)
-      main = next
-      floorsRoot = toFloors ? next : null
-    }
-    const root = main
-    try {
-      await settleOldWalkthroughs() // before any page says what is due
-      if (signal.aborted) return // the page is not wanted any more
-      switch (route.name) {
-        case 'halls':
-        case 'map':
-          await renderFloors(root, route, signal)
-          break
-        case 'today':
-          await renderToday(root)
-          break
-        case 'review':
-          await renderReview(root)
-          break
-        case 'report':
-          await renderReport(root)
-          break
-        case 'pack':
-          await renderPack(root, route.packId)
-          break
-        case 'concept':
-          await renderConcept(root, route.packId, route.conceptId)
-          break
-        case 'session':
-          await renderSession(root, route.packId, route.sessionId)
-          break
-        case 'notfound':
-          notFound(root)
-          break
-      }
-    } catch (err) {
-      if (signal.aborted) return
-      root.replaceChildren(
-        el('div', { class: 'error' }, [
-          el('h1', {}, ['Something broke']),
-          el('p', {}, [err instanceof Error ? err.message : String(err)]),
-          el('a', { href: '#/' }, ['Back home']),
-        ]),
-      )
-    }
+  const show = (): void => {
+    paintTabs(tabs, route)
+    shell.classList.toggle('in-session', route.name === 'session')
+    shell.classList.toggle('on-floors', toFloors)
     // A page opened by a link starts at its top. Without this, the link at the
     // foot of a finished session opened the next one with its heading out of
     // sight. Back and Forward keep the place the browser gives them.
-    if (opened && !signal.aborted) window.scrollTo(0, 0)
+    if (opened) window.scrollTo(0, 0)
   }
-
-  // Cross-fade page changes via the View Transitions API where available
-  // (progressive enhancement; skipped under reduced motion). Not from floor to
-  // floor: the picture it lays over the page swallowed the next tap on the
-  // stairs, and floors have a slide of their own.
-  const doc = document as Document & { startViewTransition?: (cb: () => Promise<void>) => Fade }
-  if (!between && doc.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const fade = doc.startViewTransition(() => render())
-    fading = fade
-    fade.ready.catch(() => {}) // skipped, because the learner went on already
-    await fade.finished.catch(() => {})
-    if (fading === fade) fading = null
+  if (between) {
+    await draw(main, route, signal)
+    if (signal.aborted) return
+    show()
   } else {
-    await render()
+    const next = freshMain()
+    next.append(el('p', { class: 'muted', role: 'status' }, [loadingLine(route.name)]))
+    const ready = draw(next, route, signal)
+    // The first page has nothing before it to keep.
+    if (main.childNodes.length) await Promise.race([ready, new Promise((go) => { setTimeout(go, PATIENCE) })])
+    if (signal.aborted) return
+    main.replaceWith(next)
+    main = next
+    floorsRoot = toFloors ? next : null
+    show()
+    await ready
+    if (signal.aborted) return
+    paintTabs(tabs, route) // the floor now shown is where the Floors tab leads
   }
-
-  if (signal.aborted) return
-  paintTabs(tabs, route) // the floor now shown is where the Floors tab leads
 
   // Central focus + document.title management on every route change.
   const heading = main.querySelector('h1')

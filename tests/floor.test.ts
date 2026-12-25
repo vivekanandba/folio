@@ -130,6 +130,8 @@ async function mapAt(width: number, floorId: string): Promise<Node> {
   Object.defineProperty(proto, 'clientWidth', { value: width, configurable: true })
   try {
     const el = document.createElement('div') as unknown as HTMLElement & Node
+    // A map is laid out when it is on the page.
+    document.body.append(el as never)
     await renderFloors(el, { name: 'map', floorId })
     return el
   } finally {

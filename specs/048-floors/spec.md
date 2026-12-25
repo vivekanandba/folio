@@ -129,10 +129,13 @@ Nothing is stored: the last hall is already known, and the visit is in memory.
   walked with the keyboard. The floor's name is announced.
 - Going up, the page slides in from above; going down, from below. With reduced
   motion it just changes.
-- Every tap on the stairs counts: there is no cross-fade between floors, the bar
-  stays in place, and a tap before the next floor is drawn goes on from that one, in the view
-  asked for last. A press on the tabs or the bar while a page fades in ends the
-  fade and counts.
+- Every tap on the stairs counts: the bar stays in place, and a tap before the next
+  floor is drawn goes on from that one, in the view asked for last.
+- The page before stays, and works, until the next one is ready; after 0.4 s the next
+  one is shown, saying that it loads. The last link tapped wins. A new page fades in
+  by its stylesheet, and for 0.3 s its content takes no press, which may be the second
+  of a double tap; the tabs, the stairs and the lift do. There is no view
+  transition: while one runs the browser takes no press at all.
 - A page that is ready only after the learner went on never shows, and lets go of
   what it listened to.
 - On a screen lower than the building (a phone on its side) the building scrolls by
@@ -193,6 +196,7 @@ Answered on 2026-12-25: the proposal, for all four.
 - [x] Any floor's Halls view is at most 2 phone screens; no sideways scroll at 360 and 390px; the bars never cover what a floor ends with *(gate: npm run e2e)*
 - [x] On every floor, no drawn text meets another, zoomed out and with each hall open *(gate: npm run e2e, the specs/017 check run per floor)*
 - [x] Panel focus, Escape, focus kept on a change of floor, no slide under reduced motion *(gate: npm run e2e)*
+- [x] A slow hall, then Floors, then Report ends on Report, one history entry each; Floors alone does not wait for the hall; a double tap opens one page *(gate: npm run e2e, tests/main-routing.test.ts)*
 - [x] A page never paints over the one the learner went on to *(gate: tests/main-routing.test.ts, through main.ts)*
 - [x] Five quick taps climb five floors; a map leaves no listener behind; a turned, a low and a 320px screen *(gate: npm run e2e)*
 - [x] Contrast in both themes, with the panel open *(gate: npm run e2e)*

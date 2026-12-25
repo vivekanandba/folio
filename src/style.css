@@ -2510,10 +2510,15 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.35); }
 input[type='range']::-moz-range-thumb { transition: transform 0.12s ease; }
 input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
 
-/* Page cross-fade (View Transitions API) */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.18s;
+/* A page comes in with a short fade (every page has a .main of its own). For that
+   moment its content takes no press, which may be the second of a double tap, meant
+   for the link that led here. The stairs and the lift do: they were there before. */
+.main { animation: arrive 0.3s ease-out; }
+.floorbar { pointer-events: auto; }
+@keyframes arrive {
+  0% { opacity: 0; pointer-events: none; }
+  60% { opacity: 1; }
+  100% { opacity: 1; pointer-events: none; }
 }
 
 /* ============================================================

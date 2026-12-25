@@ -16,6 +16,9 @@ let watching = false
 
 /** Call `run` when `node` comes onto the page: now, if it is there. Its signal ends when the node leaves. */
 export function onPage(node: Element, run: Run): void {
+  look() // it may have left a moment ago
+  const on = here.get(node)
+  if (on) return run(on.signal) // it is running: the two end together
   const known = runs.get(node)
   if (known) known.push(run)
   else runs.set(node, [run])

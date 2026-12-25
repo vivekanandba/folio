@@ -171,6 +171,29 @@ test('onPage: started when it comes, told when it goes, and not before', async (
   assert.equal(told.at(-1), 'there already', 'no change to wait for')
 })
 
+test('onPage: a second start for a node that runs already ends with the first', async () => {
+  const signals: AbortSignal[] = []
+  const node = document.createElement('div')
+  app.append(node)
+  onPage(node as never, (signal) => signals.push(signal))
+  onPage(node as never, (signal) => signals.push(signal))
+  assert.equal(signals.length, 2, 'both run')
+  node.remove()
+  await wait(1)
+  assert.deepEqual(signals.map((s) => s.aborted), [true, true], 'and neither is forgotten')
+  // Put back in the same moment as it is asked for again: a new start, not the ended one.
+  app.append(node)
+  onPage(node as never, (signal) => signals.push(signal))
+  node.remove()
+  app.append(node)
+  assert.equal(signals.length, 3)
+  assert.equal(signals[2].aborted, false)
+  node.remove()
+  onPage(node as never, (signal) => signals.push(signal))
+  assert.equal(signals[2].aborted, true, 'gone, and noticed at the next call')
+  assert.equal(signals.length, 3, 'waiting until it comes back')
+})
+
 test('a loop, an observer or a page-wide listener is started through onPage', () => {
   // The shell lives as long as the tab, and these run a frame or a few and end by themselves.
   const FREE: Record<string, string> = {

@@ -33,6 +33,8 @@ const PREVIEW = mkdtempSync(join(tmpdir(), 'folio-preview-'))
 // synchronously, which rmSync is.
 process.on('exit', () => rmSync(PREVIEW, { recursive: true, force: true }))
 const BASELINES = join(ROOT, 'tests/baselines')
+/** Files the server answers late, for a check of what the learner can do meanwhile. */
+let slowly = null
 const FLOOR_IDS = JSON.parse(readFileSync(join(ROOT, 'public/content/catalog.json'), 'utf8')).floors.map((f) => f.id)
 const UPDATE = process.argv.includes('--update')
 
@@ -74,7 +76,7 @@ const MIME = {
 const served = new Map()
 
 function serve(dir, port) {
-  const server = createServer((req, res) => {
+  const server = createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
     const t0 = Date.now()
     const rec = served.get(path) ?? { arrived: 0, finished: 0, aborted: 0 }
@@ -86,6 +88,7 @@ function serve(dir, port) {
       rec.aborted++
       console.error(`serve: response for ${path} ABORTED after ${Date.now() - t0}ms`)
     })
+    if (slowly?.files.test(path)) await new Promise((go) => { setTimeout(go, slowly.ms) })
     let file = join(dir, path === '/' ? 'index.html' : path)
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html')
     if (!existsSync(file)) { res.writeHead(404); res.end('nope'); return }
@@ -1634,47 +1637,8 @@ try {
       assert(crumb === 'Floor 3 · Systems #/halls/systems', `the hall says it is on "${crumb}"`)
       const tab = await page.evaluate(`document.querySelector('.tab-floors').getAttribute('href')`)
       assert(tab === '#/halls/systems', `the Floors tab leads to ${tab}, not to the floor last looked at`)
-      // Until the hall has its title it is still fading in, and what follows
-      // would run under that fade.
-      await page.waitFor(`document.title.startsWith(document.querySelector('main h1').textContent)`, { label: 'walk: the hall, settled' })
       await page.evaluate('history.back()')
       await on('Systems', '#/halls/systems')
-      // A press on the bars while a page fades in counts, and one elsewhere does not.
-      await page.evaluate(`(() => { const s = document.createElement('style'); s.id = 'slow-fade'; s.textContent = '::view-transition-old(root), ::view-transition-new(root) { animation-duration: 3s !important }'; document.head.append(s) })()`)
-      const pressAt = async (sel, hold = false) => {
-        const at = JSON.parse(await page.evaluate(`(() => { const r = document.querySelector('${sel}').getBoundingClientRect(); return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2 }) })()`))
-        await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at, button: 'left', clickCount: 1 })
-        if (hold) await page.waitFor(`!${FADES}`, { label: 'walk: the fade ends under the finger' })
-        await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at, button: 'left', clickCount: 1 })
-      }
-      const FADES = `document.getAnimations().some((a) => (a.effect.pseudoElement ?? '').startsWith('::view-transition'))`
-      await press('.pack-card')
-      await page.waitFor(`${FADES} && !!document.querySelector('.hall-route')`, { label: 'walk: a hall fading in' })
-      await pressAt('.route-next')
-      await page.evaluate('new Promise((r) => setTimeout(r, 200))')
-      const stayed = await page.evaluate(`location.hash.split('/').length === 3 && ${FADES}`)
-      assert(stayed, 'a press on the page fading in was passed on to it')
-      await pressAt('.tab-floors')
-      await on('Systems', '#/halls/systems')
-      await page.waitFor(`!${FADES}`, { label: 'walk: the fade is over' })
-      await press('.pack-card')
-      await page.waitFor(`document.title.startsWith(document.querySelector('main h1').textContent) && !!document.querySelector('.hall-route')`, { label: 'walk: the hall once more' })
-      await page.evaluate('history.back()')
-      await page.waitFor(`${FADES} && !!document.querySelector('.floorbar')`, { label: 'walk: a floor fading in' })
-      await pressAt('[data-keep="up"]')
-      await on('Inside the model', '#/halls/models')
-      await page.waitFor(`!${FADES}`, { label: 'walk: the fade was ended' })
-      await press('.pack-card')
-      await page.waitFor(`document.title.startsWith(document.querySelector('main h1').textContent) && !!document.querySelector('.hall-route')`, { label: 'walk: a hall of the next floor' })
-      await page.evaluate('history.back()')
-      await page.waitFor(`${FADES} && !!document.querySelector('.floorbar')`, { label: 'walk: that floor fading in' })
-      await pressAt('[data-keep="up"]', true)
-      await on('What the model knows', '#/halls/knowledge')
-      await press('[data-keep="down"]')
-      await on('Inside the model', '#/halls/models')
-      await press('[data-keep="down"]')
-      await on('Systems', '#/halls/systems')
-      await page.evaluate(`document.getElementById('slow-fade').remove()`)
 
       // The old addresses open the learner's own floor, and Back to one shows the same again.
       await page.evaluate(`location.hash = '#/floor'`)
@@ -1840,8 +1804,82 @@ try {
       await on('Money', '#/floor/money')
       await says('a floor chosen in the building', 'floor-money')
       await page.evaluate('localStorage.clear()')
-      return 'Today, lift, stairs, both views, a hall, Back; focus, Escape and reduced motion; quick taps, one during a fade, a turned screen, a low one; clear of the bars at 360px'
+      return 'Today, lift, stairs, both views, a hall, Back; focus, Escape and reduced motion; quick taps, a turned screen, a low one; clear of the bars at 360px'
     } finally {
+      await page.close()
+    }
+  })
+
+  await check('a page that loads slowly takes no tap away (specs/048)', async () => {
+    const page = await browser.newPage()
+    try {
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
+      // Neither cache may answer for the slow server.
+      await page.send('Network.enable')
+      await page.send('Network.setBypassServiceWorker', { bypass: true })
+      await page.send('Network.setCacheDisabled', { cacheDisabled: true })
+      const centre = async (sel) => JSON.parse(await page.evaluate(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2 }) })()`))
+      const tap = async (at) => { for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 }) }
+      const press = async (sel) => tap(await centre(sel))
+      const wait = (ms) => new Promise((go) => setTimeout(go, ms))
+      const now = async () => JSON.parse(await page.evaluate(`JSON.stringify({ hash: location.hash, h1: document.querySelector('main h1')?.textContent, title: document.title, entries: history.length })`))
+      const start = async (n, id = 'systems', name = 'Systems') => {
+        slowly = null
+        await page.goto(`${origin}/index.html?slow=${n}#/halls/${id}`)
+        await page.waitFor(`location.search === '?slow=${n}' && document.title.startsWith('${name}')`, { label: `slow ${n}: a floor` })
+        await wait(400) // it has faded in
+        return (await now()).entries
+      }
+      const HALL = '.pack-card[href="#/pack/sysarch-data-2026"]'
+      const ends = []
+      for (const [n, ms] of [300, 800, 1500, 3000].entries()) {
+        const from = await start(n)
+        slowly = { files: /sysarch-data-2026\/sessions/, ms }
+        await press(HALL)
+        await wait(100)
+        await press('.tab-floors')
+        await wait(100)
+        await press('.tab-report')
+        await wait(ms + 700)
+        const end = await now()
+        assert(end.hash === '#/report' && end.h1 === 'Your museum, measured' && end.title.startsWith('Your museum') && end.entries === from + 3,
+          `hall (${ms} ms), Floors, Report ended at ${JSON.stringify(end)}, from ${from} entries`)
+        ends.push(end.entries - from)
+      }
+      // Floors alone, early and when the hall already says that it loads.
+      const alone = []
+      for (const [n, after] of [100, 900].entries()) {
+        await start(`alone${n}`)
+        slowly = { files: /sysarch-data-2026\/sessions/, ms: 4000 }
+        await press(HALL)
+        await wait(after)
+        const loading = await page.evaluate(`document.querySelector('main').textContent`)
+        assert((after > 400) === /^Unlocking the hall/.test(loading), `${after} ms after the tap the page says "${loading.slice(0, 60)}"`)
+        const t0 = Date.now()
+        await press('.tab-floors')
+        await page.waitFor(`location.hash === '#/halls/systems' && document.title.startsWith('Systems') && document.querySelectorAll('.pack-card').length > 0`, { label: 'slow: Floors, while the hall loads' })
+        alone.push(Date.now() - t0)
+        assert(alone.at(-1) < 2000, `Floors took ${alone.at(-1)} ms: it waited for the hall`)
+      }
+      // A double tap on a link opens that link, once. Under this hall's tile the
+      // hall itself has its "Next" link.
+      const TWICE = '#/pack/ai-browser-agents-2026'
+      for (const gap of [40, 90, 150, 200]) {
+        const from = await start(`double${gap}`, 'world', 'Out in the world')
+        const at = await centre(`.pack-card[href="${TWICE}"]`)
+        await tap(at)
+        await wait(gap)
+        await tap(at) // the same place, whatever is there by now
+        await wait(800)
+        const end = await now()
+        const under = await page.evaluate(`document.elementFromPoint(${at.x}, ${at.y}).closest('a')?.className`)
+        assert(end.hash === TWICE && end.entries === from + 1, `a double tap ${gap} ms apart ended at ${JSON.stringify(end)}, from ${from} entries`)
+        assert(under === 'route-next', `under the second tap is "${under}", not a link: this proves nothing`)
+      }
+      await uncaughtErrors(page, 'while pages loaded slowly')
+      return `hall, Floors, Report: Report, ${ends.join('/')} entries; Floors alone in ${alone.join(' and ')} ms while the hall took 4000; double taps open one page`
+    } finally {
+      slowly = null
       await page.close()
     }
   })

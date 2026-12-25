@@ -118,10 +118,10 @@ const BAND_GLOW: Record<Lamp['band'], number> = {
 
 
 /**
- * The map of these halls: the elements, and what lays it out once they are on
+ * The map of these halls: its elements. It is laid out when they come onto
  * the page. `whole` is what the chip that shows everything is called.
  */
-export async function hallMap(shown: HallOnFloor[], whole: string): Promise<{ parts: HTMLElement[]; start: () => void }> {
+export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTMLElement[]> {
   const canvas = document.createElement('canvas')
   canvas.className = 'floor-canvas'
   canvas.setAttribute('aria-hidden', 'true')
@@ -436,6 +436,7 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<{ pa
   // gentle pulse loop only when due lamps exist and motion is allowed
   const hasDue = nodes.some((n) => n.due)
   onPage(wrap, (signal) => {
+    resize()
     let raf = 0
     const loop = (now: number): void => {
       raf = 0
@@ -641,24 +642,21 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<{ pa
   ])
 
   wrap.append(canvas, tip)
-  return {
-    parts: [
-      hallChips,
-      wrap,
-      el('div', { class: 'floor-controls' }, [
-        zoomBtn('+', 1.25),
-        zoomBtn('−', 0.8),
-        zoomBtn('Fit', 0),
-        legend,
-      ]),
-      el('p', { class: 'muted small' }, ['Every concept is a lamp. Drag to move, pinch or scroll to zoom, tap a lamp to open it.']),
-      el('details', { class: 'deeper floor-mirror' }, [
-        el('summary', {}, ['Every exhibit, as a list']),
-        ...listSections,
-      ]),
-    ],
-    start: resize,
-  }
+  return [
+    hallChips,
+    wrap,
+    el('div', { class: 'floor-controls' }, [
+      zoomBtn('+', 1.25),
+      zoomBtn('−', 0.8),
+      zoomBtn('Fit', 0),
+      legend,
+    ]),
+    el('p', { class: 'muted small' }, ['Every concept is a lamp. Drag to move, pinch or scroll to zoom, tap a lamp to open it.']),
+    el('details', { class: 'deeper floor-mirror' }, [
+      el('summary', {}, ['Every exhibit, as a list']),
+      ...listSections,
+    ]),
+  ]
 }
 
 function legendDot(color: string, label: string): HTMLElement {

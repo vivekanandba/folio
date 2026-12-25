@@ -4,6 +4,7 @@ import { el } from '../dom'
 import { floorBeside, floorRoute, floorsOf, lookAt, openFloor, type Floor, type FloorView } from '../floors'
 import { hallCategory, hallTone } from '../halls'
 import { lastHall } from '../learn'
+import { onPage } from '../on-page'
 import { getConceptState, loadProgress } from '../progress'
 import { href, navigate, parseHash, type Route } from '../router'
 import { isDue, isLearned, today } from '../srs'
@@ -221,7 +222,7 @@ export async function renderFloors(
       el('span', { class: 'muted small' }, [`${plural(halls.length, 'hall')}${due ? ` · ${due} due` : ''}`]),
     ]),
     el('h2', { class: 'sr-only' }, [view === 'halls' ? 'Halls' : 'Map']),
-    ...(map ? map.parts : [hallTiles(halls)]),
+    ...(map ?? [hallTiles(halls)]),
   ])
 
   const plan = (f: Floor): HTMLElement[] => building(floors, f, view, on, begun)
@@ -244,17 +245,17 @@ export async function renderFloors(
   } else {
     root.replaceChildren(page)
   }
-  map?.start()
-  // Where the building is taller than the screen, it is scrolled to this floor.
-  const lift = floor && standing.get(root)?.lift
-  const row = lift && lift.querySelector<HTMLElement>('[aria-current]')
-  if (lift && row) lift.scrollTop = row.offsetTop + row.offsetHeight + 8 - lift.clientHeight
-
   // Up slides in from above, down from below.
-  if (floor && shown && floor !== shown && floor.no !== shown.no && !prefersReducedMotion()) {
-    const from = floor.no > shown.no ? -18 : 18
-    page.animate?.([{ opacity: 0, transform: `translateY(${from}px)` }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' })
-  }
+  const from = floor && shown ? Math.sign(shown.no - floor.no) * 18 : 0
+  onPage(page, () => {
+    // Where the building is taller than the screen, it is scrolled to this floor.
+    const lift = floor && standing.get(root)?.lift
+    const row = lift && lift.querySelector<HTMLElement>('[aria-current]')
+    if (lift && row) lift.scrollTop = row.offsetTop + row.offsetHeight + 8 - lift.clientHeight
+    if (from && !prefersReducedMotion()) {
+      page.animate?.([{ opacity: 0, transform: `translateY(${from}px)` }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' })
+    }
+  })
   shown = floor
   lookAt(floor)
 }
