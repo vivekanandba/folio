@@ -1674,6 +1674,10 @@ try {
       await on('Money', '#/floor/money')
       const up = JSON.parse(await page.evaluate(`(() => { const r = document.querySelector('[data-keep="up"]').getBoundingClientRect(); return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2 }) })()`))
       // Held for a moment and close together; then faster than a floor is drawn.
+      await page.evaluate(`(() => { window.__taps = []; for (const type of ['mousedown', 'mouseup', 'click', 'hashchange']) addEventListener(type, (e) => __taps.push(type + (e.target.className ? ' on ' + e.target.className : '') + ' at ' + location.hash), true) })()`)
+      const climbed = async (name, hash) => {
+        try { await on(name, hash) } catch (err) { throw new Error(`${err.message.slice(0, 120)}; the taps were ${await page.evaluate('__taps.join(", ")')}`) }
+      }
       const taps = async (at, hold, gap) => {
         for (let i = 0; i < 5; i++) {
           await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at, button: 'left', clickCount: 1 })
@@ -1685,9 +1689,10 @@ try {
       // On a slow phone: a busy CI runner lost the fifth tap before this was fixed.
       await page.send('Emulation.setCPUThrottlingRate', { rate: 6 })
       await taps(up, 60, 60)
-      await on('Building agents', '#/floor/agents')
+      await climbed('Building agents', '#/floor/agents')
+      await page.evaluate('__taps.length = 0')
       await taps({ x: 390 - up.x, y: up.y }, 0, 0)
-      await on('Money', '#/floor/money')
+      await climbed('Money', '#/floor/money')
       // The view and a floor together, in either order; and the lift, called on
       // the way to a floor, stays open and shows that floor.
       const tapTwo = (one, two) => page.evaluate(`(() => { for (const s of ${JSON.stringify([one, two])}) document.querySelector('.view-row ' + s + ', .floorbar ' + s).click() })()`)
