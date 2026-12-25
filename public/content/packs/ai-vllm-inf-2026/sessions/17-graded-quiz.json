@@ -59,7 +59,7 @@
         "Attention math gets slow when a context is very long",
         "Cache memory is reserved in advance and stays unused",
         "Weights are too large to fit on a single graphics card",
-        "Prompts that users share are computed for each of them"
+        "Short requests wait until the longest one has ended"
       ],
       "answerIndex": 1,
       "explanation": "Fixed-size blocks tracked by a block table replace contiguous max-length slabs — recovering the 60–80% of cache that naive allocation wasted.",
@@ -73,7 +73,7 @@
         "W8A16 keeps the accuracy; W8A8 loses it, calibrated or not",
         "W8A16 speeds up data movement; W8A8 speeds up the math too",
         "W8A16 speeds up the math; W8A8 speeds up data movement too",
-        "W8A16 needs calibration data; W8A8 can do without any"
+        "W8A16 makes the weights smaller; W8A8 makes them smaller still"
       ],
       "answerIndex": 1,
       "explanation": "With calibrated methods BOTH preserve accuracy. They differ in **which bottleneck they speed up**: weight-only halves the bytes moved; adding activations unlocks low-precision tensor cores for the math itself.",

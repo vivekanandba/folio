@@ -58,7 +58,7 @@
         "Speed for one user; the total output falls",
         "Total output; each single user waits longer",
         "Quality of the text; each token costs more",
-        "Time to first token; the text flows slower"
+        "Time to first token; the total output falls"
       ],
       "answerIndex": 1,
       "explanation": "One trip with the weights serves many users, and each step takes longer the more there are.",

@@ -58,7 +58,7 @@
         "Otherwise the data would have to leave its home",
         "Otherwise the models would drift too far apart",
         "Otherwise the updates would grow too large to send",
-        "Otherwise the larger clients would count for more"
+        "Otherwise the server would have to wait for the data"
       ],
       "answerIndex": 1,
       "explanation": "Each model would suit its own data, and the average would suit nobody. A little, then compare notes.",
