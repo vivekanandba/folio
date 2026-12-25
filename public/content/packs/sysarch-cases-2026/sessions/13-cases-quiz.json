@@ -14,112 +14,142 @@
     {
       "prompt": "Why is a timeline prepared in advance?",
       "choices": [
-        "It saves space",
-        "It is read much more often than something is posted",
-        "It is more accurate",
-        "Because of the pictures"
+        "It takes up less space than the posts would",
+        "It is read far more often than anyone posts",
+        "It is never out of date once it is ready",
+        "It makes posting quicker for famous authors"
       ],
       "answerIndex": 1,
-      "explanation": "The work goes on the side where it occurs less often."
+      "explanation": "The work belongs on the side where it occurs less often. The ready list is an extra copy: it takes space, can be out of date, and makes posting slower for famous authors.",
+      "conceptIds": [
+        "photo-feed"
+      ]
     },
     {
       "prompt": "What do you do about an author with 50 million followers?",
       "choices": [
-        "Write 50 million entries, faster",
+        "Write the 50 million entries at night, when it is quiet",
         "Fetch their posts when a follower opens the timeline",
-        "Limit their followers",
-        "Delay their post"
+        "Keep their posts out of timelines, on a page of their own",
+        "Send their posts to a tenth of the followers at a time"
       ],
       "answerIndex": 1,
-      "explanation": "One entry instead of 50 million."
+      "explanation": "Posting then costs one entry instead of 50 million. Everyone else's posts are still written ahead: that mixture is the hybrid.",
+      "conceptIds": [
+        "photo-feed"
+      ]
     },
     {
       "prompt": "Who decides on the picture quality while streaming?",
       "choices": [
-        "The server",
-        "The player, piece by piece",
-        "The creator",
-        "The search"
+        "The server, by how many people are watching",
+        "The player, by how fast the last piece came",
+        "The uploader, by how good the original file is",
+        "The manifest, by how long the whole film is"
       ],
       "answerIndex": 1,
-      "explanation": "It measures how quickly the last piece arrived."
+      "explanation": "It chooses afresh for every piece, so the picture gets blurry in the tunnel instead of stopping. The manifest only lists what there is.",
+      "conceptIds": [
+        "video-service"
+      ]
     },
     {
       "prompt": "What is a signed upload address good for?",
       "choices": [
-        "It never expires",
-        "The large file goes straight to storage and not through your servers",
-        "It encrypts the film",
-        "It makes the film smaller"
+        "Letting a creator upload any number of files later",
+        "Letting a large file go straight to storage",
+        "Letting your servers encrypt the film on its way",
+        "Letting viewers check that the film is genuine"
       ],
       "answerIndex": 1,
-      "explanation": "Limited in time and to this one file."
+      "explanation": "The film doesn't pass through your web servers. They only hand out the address, which is valid for a short time and for this one file.",
+      "conceptIds": [
+        "video-service"
+      ]
     },
     {
       "prompt": "Why does a messenger keep a line open?",
       "choices": [
-        "To save electricity",
-        "So that the server can speak first",
-        "For encryption",
-        "To count users"
+        "So that the phone can prove that it is online",
+        "So that the server can send without being asked",
+        "So that only the two of them can read the text",
+        "So that the order of the messages is preserved"
       ],
       "answerIndex": 1,
-      "explanation": "Otherwise the phone would have to keep asking."
+      "explanation": "The server has to be able to speak first. Otherwise the phone would have to keep asking, and nearly every answer would be: nothing new.",
+      "conceptIds": [
+        "messenger"
+      ]
     },
     {
       "prompt": "A message reaches the messenger's server. In what order does it go on?",
       "choices": [
-        "Deliver, then store",
-        "Store, then deliver",
-        "Only deliver",
-        "Only store"
+        "Deliver it, then store it",
+        "Store it, then deliver it",
+        "Do both at the same time",
+        "Store it only if delivery fails"
       ],
       "answerIndex": 1,
-      "explanation": "If something crashes in between, the message is still there."
+      "explanation": "If something crashes in between, the message is still there.",
+      "conceptIds": [
+        "messenger"
+      ]
     },
     {
       "prompt": "Suggestions come within milliseconds, because…",
       "choices": [
-        "the database is large",
-        "the lists are worked out in advance",
-        "only a few people search",
-        "the phone guesses"
+        "the words are stored in the order of the alphabet",
+        "the lists are worked out before anyone asks",
+        "the search runs on many servers side by side",
+        "the counts are updated with every key press"
       ],
       "answerIndex": 1,
-      "explanation": "Asking is only a lookup."
+      "explanation": "For each beginning of a word there is a ready list, so asking is only a lookup. The counting goes on in the background.",
+      "conceptIds": [
+        "typeahead"
+      ]
     },
     {
       "prompt": "Why is a sample enough for the ten most frequent searches?",
       "choices": [
-        "Accuracy is forbidden",
-        "The leaders are far enough ahead that small errors don't change the order",
-        "Samples are always exact",
-        "Because there are only ten"
+        "The rare words are left out, so that the frequent ones are exact",
+        "The leaders are far ahead, so that a small error changes nothing",
+        "The ten words hardly change, so that an old sample still fits",
+        "The lists are renewed often, so that errors cancel each other out"
       ],
       "answerIndex": 1,
-      "explanation": "For rare terms it would be different."
+      "explanation": "80 million or 81 million, the word keeps its place. For rare beginnings, with only a few searches each, a sample can mix up the order.",
+      "conceptIds": [
+        "typeahead"
+      ]
     },
     {
       "prompt": "You search only in the customer's own cell. Which drivers do you miss although they are near?",
       "choices": [
-        "Those with a passenger",
-        "Those just beyond the edge of the cell",
-        "Those standing still",
-        "None"
+        "Those a few metres away, but driving off",
+        "Those on the same corner, but in another cell",
+        "Those on the same street, but standing still",
+        "Those nearby, but surrounded by other drivers"
       ],
       "answerIndex": 1,
-      "explanation": "So always look in the neighbours too."
+      "explanation": "The edge of a cell can run between you and a driver ten metres away. So always look in the neighbouring cells too.",
+      "conceptIds": [
+        "taxi-app"
+      ]
     },
     {
       "prompt": "A Bloom filter says \"definitely not\". May you rely on that?",
       "choices": [
-        "Yes",
-        "No, it is only a guess",
-        "Only with many bits",
-        "Only at night"
+        "Yes, it never overlooks anything that was entered",
+        "No, it overlooks an entry every now and then",
+        "Only if the filter has plenty of bits per entry",
+        "No, both of its answers are no more than guesses"
       ],
       "answerIndex": 0,
-      "explanation": "Its \"no\" is always right. Its \"perhaps\" isn't."
+      "explanation": "Its \"definitely not\" is always right. Only its \"perhaps\" can be wrong, and more bits make that rarer.",
+      "conceptIds": [
+        "taxi-app"
+      ]
     }
   ]
 }

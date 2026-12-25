@@ -49,12 +49,12 @@
   ],
   "question": "What's really causing the p99 spike?",
   "choices": [
-    "The algorithm is too slow — optimise the handler's code",
-    "Waiting time dominates: the system is past its capacity knee and needs to scale out",
-    "The average proves performance is fine; the p99 alert is a false alarm",
-    "The database is the bottleneck — add an index"
+    "Slow code: the handler needs a better algorithm",
+    "Waiting time: requests queue up past the knee",
+    "Rare outliers: the average shows all is well",
+    "Slow queries: the database is missing an index"
   ],
   "answerIndex": 1,
-  "debrief": "Response time = processing + waiting. Processing is only ~6 ms and CPU is idle-ish, so the code isn't the problem — waiting time is ~88% of the latency. Traffic crossed the capacity knee, so requests pile up in the queue. The fix is capacity/concurrency — scale out horizontally with more replicas — not micro-optimising a handler that's already fast. And the low average is exactly why you SLA on p99: it hid the tail entirely.\n\n```viz\n{\"type\": \"sim\", \"model\": \"queue\", \"title\": \"Drive the queue past its knee\", \"caption\": \"Push arrivals up and watch waiting dwarf processing — then add servers and watch p99 collapse.\"}\n```",
+  "debrief": "Response time = processing + waiting. Processing is only ~6 ms and CPU is idle-ish, so the code isn't the problem — waiting time is ~88% of the latency. Traffic crossed the capacity knee, so requests pile up in the queue. No clue points to the database either. The fix is capacity/concurrency — scale out horizontally with more replicas — not micro-optimising a handler that's already fast. And the low average is exactly why you SLA on p99: it hid the tail entirely.\n\n```viz\n{\"type\": \"sim\", \"model\": \"queue\", \"title\": \"Drive the queue past its knee\", \"caption\": \"Push arrivals up and watch waiting dwarf processing — then add servers and watch p99 collapse.\"}\n```",
   "meterLabel": "Evidence for a capacity problem"
 }

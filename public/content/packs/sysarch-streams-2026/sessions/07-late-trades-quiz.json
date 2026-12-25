@@ -10,49 +10,72 @@
     {
       "prompt": "Grace period of 10 s. A trade that happened at 0:57 arrives at 1:08. Is it counted?",
       "choices": [
-        "Yes",
-        "No"
+        "Yes, because the window is held open until 1:10",
+        "No, because the window closed for good at 1:00",
+        "Yes, because a trade from before 1:00 always counts",
+        "No, because ten seconds after 0:57 is only 1:07"
       ],
       "answerIndex": 0,
-      "explanation": "The door is held until 1:10. 1:08 is in time."
+      "explanation": "The ten seconds are added to the window's end, on the clock on the wall. 1:08 is in time.",
+      "conceptIds": [
+        "late-events"
+      ]
     },
     {
       "prompt": "Grace period of 10 s. A trade that happened at 0:57 arrives at 1:11. Is it counted?",
       "choices": [
-        "Yes",
-        "No"
+        "Yes, because a trade from before 1:00 always counts",
+        "No, because the window closed for good at 1:10",
+        "Yes, because one second over the limit is allowed",
+        "No, because the window closed for good at 1:00"
       ],
       "answerIndex": 1,
-      "explanation": "One second too late. How early it happened makes no difference: a grace period looks only at arrival."
+      "explanation": "One second too late. How early it happened makes no difference once it belongs to the window: a grace period looks only at arrival.",
+      "conceptIds": [
+        "late-events"
+      ]
     },
     {
       "prompt": "Watermark of 10 s. The newest trade seen so far happened at 1:01. A trade that happened at 0:57 arrives at 1:11. Is it counted?",
       "choices": [
-        "Yes",
-        "No"
+        "Yes, because the watermark has only reached 0:51",
+        "No, because the window closed for good at 1:10",
+        "Yes, because the watermark holds it open until 1:11",
+        "No, because a trade from after 1:00 has been seen"
       ],
       "answerIndex": 0,
-      "explanation": "1:01 − 10 s = 0:51, still before 1:00, so the window is open. When it arrives does not come into it."
+      "explanation": "1:01 − 10 s = 0:51, still before 1:00, so the window is open. When the trade arrives does not come into it.",
+      "conceptIds": [
+        "late-events"
+      ]
     },
     {
       "prompt": "Watermark of 10 s. The newest trade seen so far happened at 1:20. A trade that happened at 0:57 arrives. Is it counted?",
       "choices": [
-        "Yes",
-        "No"
+        "Yes, because a trade from before 1:00 always counts",
+        "No, because the watermark has already reached 1:10",
+        "Yes, because the watermark holds it open until 1:30",
+        "No, because any trade from after 1:00 closes the window"
       ],
       "answerIndex": 1,
-      "explanation": "1:20 − 10 s = 1:10, which is past 1:00. The window has closed."
+      "explanation": "1:20 − 10 s = 1:10, which is past 1:00, so the window has closed. A trade from 1:05 would not have closed it yet.",
+      "conceptIds": [
+        "late-events"
+      ]
     },
     {
       "prompt": "The stream goes completely quiet at 1:05 (event time). With a watermark of 10 s, when does the 1:00 window close?",
       "choices": [
-        "At 1:10",
-        "At 1:15",
-        "Not until a new enough event arrives",
-        "It closed at 1:00"
+        "Once the clock shows 1:10, ten seconds after the window's end",
+        "Once the clock shows 1:15, ten seconds after the last event",
+        "Once an event from 1:10 or later has come in",
+        "Once the event from 1:05 has come in, since that is after 1:00"
       ],
       "answerIndex": 2,
-      "explanation": "The trusted time is stuck at 0:55. A plain watermark moves only when newer events arrive, which is why real engines let you add a timeout for quiet streams."
+      "explanation": "The trusted time is stuck at 1:05 − 10 s = 0:55, and only newer events move it. That is why real engines let you add a timeout for quiet streams.",
+      "conceptIds": [
+        "late-events"
+      ]
     }
   ]
 }
