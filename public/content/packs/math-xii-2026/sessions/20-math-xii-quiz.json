@@ -10,110 +10,120 @@
       "choices": [
         "Reflexivity",
         "Symmetry",
-        "Transitivity — and so the relation does not partition the board",
-        "None; it is still an equivalence relation"
+        "Transitivity",
+        "Surjectivity"
       ],
       "answerIndex": 2,
-      "explanation": "Transitivity is the leg that fails in practice, because it asserts something about pairs nobody measured. Without it there is no partition, and the net list built from the data is wrong."
+      "explanation": "Pin 1 reaches pin 9 through pin 4, and the data has no link between the two. Transitivity is the claim about pairs nobody measured. Without it there is no partition, and the net list is wrong.",
+      "conceptIds": ["relations-functions"]
     },
     {
       "prompt": "A hydraulic ram clips at ±10°, so every stick angle past 5° gives exactly 10° of deflection. Why can't the original angle be reconstructed?",
       "choices": [
-        "The sensor resolution is too low",
-        "Injectivity is lost — the preimage of 10° is a set, not a value, so the information was never in the recording",
-        "The solver needs a better root-finding algorithm",
-        "The log rate is too slow"
+        "The linkage doubles the angle, so half of the detail is lost",
+        "Many angles share one deflection, so the record can't say which",
+        "One angle gives many deflections, so the record contradicts itself",
+        "The ram moves late, so each deflection belongs to an earlier angle"
       ],
       "answerIndex": 1,
-      "explanation": "Nothing is broken; the composite simply stops being one-to-one. No downstream cleverness recovers information that was never encoded — which is why the fix has to be upstream and structural."
+      "explanation": "The map is no longer injective: the preimage of 10° is a set, not a value. No later step recovers information that was never recorded, so the fix has to be upstream.",
+      "conceptIds": ["relations-functions"]
     },
     {
       "prompt": "Why does cos⁻¹ use the branch [0, π] rather than [-π/2, π/2]?",
       "choices": [
-        "Convention inherited from tables",
-        "Because cosine rises then falls on [-π/2, π/2] — it isn't injective there, so no inverse can be defined",
-        "Because cosine is undefined on [-π/2, π/2]",
-        "To make it agree with sin⁻¹"
+        "Cosine is undefined on part of [-π/2, π/2]",
+        "Cosine takes values twice on [-π/2, π/2]",
+        "Cosine is negative on part of [-π/2, π/2]",
+        "Cosine falls all the way on [-π/2, π/2]"
       ],
       "answerIndex": 1,
-      "explanation": "Every principal branch is chosen for one reason: strictly monotonic ⇒ injective ⇒ invertible. [0, π] is cosine's nearest monotonic (decreasing) window covering all of [-1, 1]."
+      "explanation": "It rises to 1 and falls again, so it is not injective there and has no inverse. [0, π] is the nearest window on which cosine is monotonic and covers all of [-1, 1].",
+      "conceptIds": ["inverse-trigonometry"]
     },
     {
       "prompt": "Targets at (10, 10) and (-10, -10) both display a bearing of 45°. What went wrong?",
       "choices": [
-        "Floating-point error in the division",
-        "The arctangent library is inaccurate in the third quadrant",
-        "Forming y/x discarded both signs before tan⁻¹ ran, and the principal branch (-π/2, π/2) cannot represent a third-quadrant bearing anyway",
-        "The targets genuinely merged"
+        "The division y/x rounded two different values to the same one",
+        "The arctangent is inaccurate for angles in the third quadrant",
+        "The division y/x lost the signs before tan⁻¹ was applied",
+        "The arctangent never returns an angle below zero degrees"
       ],
       "answerIndex": 2,
-      "explanation": "The information dies one step before the function everyone suspects. atan2(y, x) takes the two arguments separately, inspects both signs, and recovers the full (-π, π]."
+      "explanation": "Both ratios are 1, so tan⁻¹ gets the same number twice, and its range (-π/2, π/2) has no third-quadrant angle anyway. atan2(y, x) takes both values, inspects their signs and covers the full (-π, π].",
+      "conceptIds": ["inverse-trigonometry"]
     },
     {
       "prompt": "tan⁻¹(1) + tan⁻¹(2) equals about 108.4°, but the sum formula returns about -71.6°. Why?",
       "choices": [
-        "The formula is simply wrong",
-        "Here xy = 2 > 1, outside the identity's valid regime; the formula's output is trapped in (-90°, 90°) so the regime correction of +180° applies",
-        "Degrees and radians were mixed up",
-        "tan⁻¹(2) is undefined"
+        "The formula holds only for x + y < 1, and here the sum is 3",
+        "The formula holds only for xy < 1, and here the product is 2",
+        "The formula holds only for x = y, and here they differ by 1",
+        "The formula holds only below 45°, and here one angle is 63.4°"
       ],
       "answerIndex": 1,
-      "explanation": "The identity holds only for xy < 1. Beyond it you add π (both positive) or subtract π (both negative); at xy = 1 the denominator vanishes — the RF resonance condition."
+      "explanation": "With xy > 1 and both positive, the sum leaves (-90°, 90°), where the formula's result always lies. Add 180°: -71.6° + 180° = 108.4°. If both are negative, subtract it.",
+      "conceptIds": ["inverse-trigonometry"]
     },
     {
       "prompt": "Why is 'are all the off-diagonal entries zero?' an inadequate structural check?",
       "choices": [
-        "It is too slow to compute",
-        "It cannot distinguish diagonal from scalar from identity — and those three make different physical claims",
-        "It fails for non-square matrices",
-        "It gives false positives on rotation matrices"
+        "It says no to a scalar matrix, though that is diagonal too",
+        "It says yes to diagonal, scalar and identity matrices alike",
+        "It says yes to symmetric matrices, whether diagonal or not",
+        "It says no to a diagonal matrix whose entries are unequal"
       ],
       "answerIndex": 1,
-      "explanation": "Identity ⊂ Scalar ⊂ Diagonal ⊂ Square. Diagonal means independent per-axis scaling; scalar means uniform gain kI; identity means untouched. Report the most specific class."
+      "explanation": "The three make different claims: each axis scaled on its own, all axes scaled by the same k, nothing changed at all. Identity ⊂ Scalar ⊂ Diagonal ⊂ Square, so report the most specific class.",
+      "conceptIds": ["matrices"]
     },
     {
       "prompt": "A monitoring rig reports a large displacement-gradient tensor, but its symmetric part is near zero and the skew part carries the magnitude. What is happening?",
       "choices": [
-        "The structure is close to failure",
-        "The strain gauges have debonded",
-        "The section is rotating, not deforming — the skew half of A = P + Q is rigid-body rotation and does no damage",
-        "The tensor was computed incorrectly"
+        "The section is stretching; the skew part is its strain",
+        "The section is shearing; the skew part is its distortion",
+        "The section is rotating; the skew part is its turning",
+        "The section is moving along; the skew part is its shift"
       ],
       "answerIndex": 2,
-      "explanation": "The decomposition A = ½(A + Aᵀ) + ½(A - Aᵀ) is unique, and it separates strain (symmetric) from rotation (skew). Only the symmetric half can damage anything."
+      "explanation": "A = ½(A + Aᵀ) + ½(A - Aᵀ) separates strain (symmetric) from rigid-body rotation (skew), and the split is unique. Only the symmetric part can do damage, and here it is near zero.",
+      "conceptIds": ["matrices"]
     },
     {
       "prompt": "For AX = B with det A = 0, what distinguishes 'no solution' from 'infinitely many'?",
       "choices": [
-        "The size of the matrix",
-        "Whether (adj A)·B is non-zero (inconsistent — parallel lines) or zero (dependent — infinitely many)",
-        "Whether B is the zero vector",
-        "Nothing; det A = 0 always means no solution"
+        "The vector B on its own: non-zero means no solution",
+        "The product (adj A)·B: non-zero means no solution",
+        "The product Aᵀ·B: non-zero means no solution",
+        "The product A·(adj A): non-zero means no solution"
       ],
       "answerIndex": 1,
-      "explanation": "x + y = 3 with 2x + 2y = 7 versus the same pair ending in 6: identical coefficient matrices, opposite verdicts. The two demand opposite responses — add a constraint, or fix the contradicted input."
+      "explanation": "x + y = 3 with 2x + 2y = 7 has no solution; with 6 instead of 7 it has infinitely many. There (adj A)·B is zero and the equations are dependent. In larger systems zero can also mean none, so look further.",
+      "conceptIds": ["determinants"]
     },
     {
       "prompt": "|x| at x = 0 is the standard counter-example to which claim?",
       "choices": [
-        "That continuous functions are bounded",
-        "That continuity implies differentiability — |x| is continuous there, yet LHD = -1 ≠ RHD = +1",
-        "That differentiable functions are continuous",
-        "That limits always exist"
+        "Every differentiable function is continuous",
+        "Every continuous function is differentiable",
+        "Every function with a limit is continuous",
+        "Every differentiable function has a limit"
       ],
       "answerIndex": 1,
-      "explanation": "Differentiable ⇒ continuous holds; the converse fails. The corner is the obstruction, which is why ReLU needs a subgradient at the origin and why trajectories must be C² splines."
+      "explanation": "|x| has no gap at 0, but its slope is -1 on the left and +1 on the right: a corner. The other direction, differentiable ⇒ continuous, does hold. ReLU has the same corner and needs a subgradient there.",
+      "conceptIds": ["continuity-differentiability"]
     },
     {
       "prompt": "For a parametric curve, why is d²y/dx² ≠ (d²y/dt²)/(d²x/dt²)?",
       "choices": [
-        "It is equal; both forms work",
-        "Because dy/dx is a function of t, so differentiating it with respect to x must chain again — dividing by dx/dt, not by d²x/dt²",
-        "Because second derivatives don't exist for parametric curves",
-        "Only when dx/dt = 0"
+        "The fraction is upside down, so its two parts must be swapped",
+        "The slope dy/dx depends on t, so the chain rule applies again",
+        "The fraction is the slope squared, so its root must be taken",
+        "The slope dy/dx is itself a ratio, so it has no derivative"
       ],
       "answerIndex": 1,
-      "explanation": "The tempting form drops the dt/dx factor. On x = a cos t, y = a sin t the truth is -(1/a)csc³t while the naive form collapses to tan t — at t = π/4 with a = 1, that is -2.83 against +1.00: wrong in sign as well as magnitude."
+      "explanation": "d²y/dx² = [d/dt(dy/dx)] / (dx/dt). On x = a cos t, y = a sin t that is -(1/a)csc³t, while the tempting form gives tan t. At t = π/4 with a = 1: -2.83 against +1.00, so even the sign is wrong.",
+      "conceptIds": ["continuity-differentiability"]
     }
   ]
 }

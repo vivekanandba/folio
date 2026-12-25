@@ -17,10 +17,10 @@
   ],
   "question": "What actually failed?",
   "choices": [
-    "The second-derivative test misclassified the stationary points",
-    "The objective function is wrong and needs re-deriving from the physics",
-    "Nothing is miscalculated — the search only ever evaluates stationary points, and on a closed interval the absolute maximum can sit at an endpoint where f′ is nowhere near zero",
-    "A numerical tolerance caused the optimiser to miss a third root"
+    "The test with f″ took a local minimum for a local maximum",
+    "The objective function does not describe the unit that was built",
+    "The search tried the stationary points and left out the endpoints",
+    "The search missed a third root of f′ because of its tolerance"
   ],
   "answerIndex": 2,
   "debrief": "Every number in the report is correct. The local maximum really is 20 at x = -1, the local minimum really is -12 at x = 3, and the second-derivative test classified both properly. The search is simply looking in the wrong place: **f′ = 0 cannot find an extreme that lives at a boundary.**\n\nAt x = 6 the objective is 69 and still climbing — f′(6) = 27. The curve does not turn over inside the permitted range; it runs into the wall of the enclosure while rising. The procedure for absolute extrema on [a, b] has three steps, and the third is the one that was skipped: find the interior critical points, classify them, **and evaluate f(a) and f(b)**.\n\nThe exonerating clue is the one marked lowest: the arithmetic was recomputed twice and agrees. When independent recomputation keeps giving the same answer, the defect is in the question being asked, not in the computing. And the reason this survived months of clean runs is in the first clue — unconstrained problems have no boundaries to miss. Constrained ones live at them, which is why the maximum legal payload and the tightest permitted tolerance are so often the answer."

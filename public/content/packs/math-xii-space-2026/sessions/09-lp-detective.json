@@ -17,10 +17,10 @@
   ],
   "question": "What actually failed?",
   "choices": [
-    "The constraints are too tight and the feasible region collapsed to the origin",
-    "The objective was handed to a minimiser unchanged, so the solver answered the opposite question — correctly — and returned the worst corner as if it were the best",
-    "The solver hit an iteration limit and returned its starting point",
-    "The objective coefficients are in the wrong units"
+    "The constraints are so tight that only (0, 0) is feasible",
+    "The objective was passed as it is, so its minimum was found",
+    "The solver ran out of iterations and returned its first point",
+    "The coefficients are in the wrong units, so Z comes out as 0"
   ],
   "answerIndex": 1,
   "debrief": "The solver did exactly what it was asked. `linprog` minimises, the objective was passed unchanged, and the minimum of `30x + 50y` over a feasible region anchored at the origin is **zero at (0, 0)**. Status: optimal — and it is optimal, for the question actually asked.\n\nThe corner table is what makes this unmistakable. Four vertices giving 0, 600, 1000 and 1080: the solver returned the **worst** one. A maximiser cannot return the minimum of its own corner table, so the direction of the optimisation is the only thing left.\n\nThe fix is the two-step inversion: pass `−c`, solve, then **negate the returned optimal value** to recover max Z = 1080 at (16, 12). Doing the first step and forgetting the second gives the right allocation with a sign error — annoying but visible. Doing neither gives this: a confident, internally consistent, completely inverted answer.\n\nWhat makes it dangerous is in the last clue. Nothing failed. No exception, no warning, fast, and self-consistent. The only defence is an **independent check on the answer's direction** — the corner table takes seconds on a two-variable problem and catches it immediately. A result that passes every internal consistency check can still be the answer to a question nobody asked."
