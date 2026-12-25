@@ -39,7 +39,7 @@
     "Tell the agent to check each figure twice",
     "Let the component fetch the figure itself",
     "Let the browser check the shape of the data",
-    "Give the agent a data source that is fresher"
+    "Give the agent a fresher source for its data"
   ],
   "answerIndex": 1,
   "debrief": "The agent **copied** a number and slipped. It chose the right chart and the source was right; the mistake happened in between, where a language model was used as a copying machine. That it goes well the next time makes it worse, not better.\n\nHave it pass \"growth, Q3\" and let the component fetch the value. The agent then decides *what* to show and never touches *how much*. A request to be careful lowers the odds and leaves the hole."

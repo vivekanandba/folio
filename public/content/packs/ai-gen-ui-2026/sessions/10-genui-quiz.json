@@ -13,10 +13,10 @@
     {
       "prompt": "What changes as you go from controlled to open-ended?",
       "choices": [
-        "The agent gets faster and the screens simpler",
+        "The agent decides more and results vary less",
         "The agent decides more and results vary more",
         "The agent decides less and results vary less",
-        "The agent gets cheaper and the looks stay fixed"
+        "The agent decides less and results vary more"
       ],
       "answerIndex": 1,
       "explanation": "The pen passes from you to the agent, and with it the certainty. Speed and reliability go down as well.",
@@ -83,9 +83,9 @@
     {
       "prompt": "Why must generated interface code run in an isolated frame?",
       "choices": [
-        "It would otherwise take on your page's style",
+        "It would otherwise work in one browser only",
         "It would otherwise have your page's rights",
-        "It would otherwise block every other script",
+        "It would otherwise load slower than a chart",
         "It would otherwise be open for visitors to copy"
       ],
       "answerIndex": 1,
@@ -112,9 +112,9 @@
       "prompt": "You and the agent edit the same task at the same moment. What is a sensible rule?",
       "choices": [
         "The agent's edit wins, as it knows the whole list",
-        "The person's edit wins, as they rely on it staying",
+        "The person's edit wins, as they need to trust the list",
         "Neither edit wins, as both of them could be wrong",
-        "The later edit wins, as it is the more recent one"
+        "The bigger edit wins, as more work went into it"
       ],
       "answerIndex": 1,
       "explanation": "People must be able to trust that their change stays. What the agent changes must be small, and can be undone.",

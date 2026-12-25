@@ -57,8 +57,8 @@
       "choices": [
         "A longer prompt that covers every step",
         "Fewer steps, with checks between them",
-        "More attempts at each click that fails",
-        "Fewer questions, with guesses in between"
+        "The same click again, until the page reacts",
+        "A higher limit on the number of rounds"
       ],
       "answerIndex": 1,
       "explanation": "The chances multiply, so shorten the chain or repair it. A check costs one step, an unnoticed error ten.",

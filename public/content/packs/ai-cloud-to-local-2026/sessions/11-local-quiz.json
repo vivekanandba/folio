@@ -13,13 +13,13 @@
     {
       "prompt": "An open model runs at an outside provider. Who sees your code?",
       "choices": [
-        "Nobody but the sender",
-        "The company that hosts it",
-        "The people who download it",
-        "The company that trained it"
+        "Nobody, as the model is open",
+        "The provider, as it runs there",
+        "Anyone, as the model is open",
+        "Its maker, as they trained it"
       ],
       "answerIndex": 1,
-      "explanation": "What counts is the place, not whether the model is open. Here that is the provider's computer, and the provider can read along.",
+      "explanation": "What counts is the place, not whether the model is open. Whoever runs the computer can read along.",
       "conceptIds": [
         "three-choices"
       ]
@@ -30,7 +30,7 @@
         "The model did it, as quality comes from it",
         "Either could have done it, or both did",
         "The agent did it, as it runs the commands",
-        "Either can go back, with the same result"
+        "Both did it, as each was an improvement"
       ],
       "answerIndex": 1,
       "explanation": "One dial at a time, with the same task. Only then do you see what each is worth to you.",
@@ -41,9 +41,9 @@
     {
       "prompt": "What matters most when a small model carries out a task?",
       "choices": [
-        "A long chat with the history, goals and ideas",
+        "A full history with the plan, goals and ideas",
         "A clear note with files, details and a test",
-        "A free hand with files, tools and permissions",
+        "A clear note with the goal, and a free hand",
         "A clear role with a name, a tone and a goal"
       ],
       "answerIndex": 1,
@@ -100,7 +100,7 @@
         "Yes, as the planner only writes a plan",
         "No, as the planner reads code for its plan",
         "Yes, as the files are changed locally",
-        "No, as local models run on cloud servers"
+        "No, as the helpers load their model from it"
       ],
       "answerIndex": 1,
       "explanation": "Whatever it reads for the plan leaves the building, and so does the plan. Half and half isn't half private.",

@@ -31,7 +31,7 @@
         "That the whole drawing counts, in every detail",
         "That the position counts and the colour doesn't",
         "That a second, neater drawing will follow",
-        "That the colour counts and the position doesn't"
+        "That the colours are the ones to use in the app"
       ],
       "answerIndex": 1,
       "explanation": "A sketch says too much as well. Without that sentence, the red ends up in the app.",
@@ -56,10 +56,10 @@
     {
       "prompt": "What belongs in a report of a fault?",
       "choices": [
-        "What you tried, how long it took and how urgent it is",
+        "That it's broken, how urgent it is and who is waiting",
         "How it should be, how it is and the error message",
-        "What the app does, who uses it and what it runs on",
-        "Who found it, when it began and which files are open"
+        "What the app is for, who uses it and who pays for it",
+        "Who found it, who wrote the code and who should fix it"
       ],
       "answerIndex": 1,
       "explanation": "Then it doesn't have to guess. Paste the actual message, not your summary of it.",
@@ -73,7 +73,7 @@
         "A lot, as it would hedge if it were unsure",
         "Nothing, as it sounds the same when wrong",
         "Something, as it sounds surer once tested",
-        "Nothing, as models can't read error messages"
+        "Nothing, as only a second model can judge it"
       ],
       "answerIndex": 1,
       "explanation": "Right place, wrong detail, confident tone: that pattern keeps coming back. Run it and look for yourself.",
@@ -98,7 +98,7 @@
     {
       "prompt": "You want every place that uses `sendInvoice`. Which search?",
       "choices": [
-        "By meaning, for the function's purpose",
+        "By meaning, for everything about invoices",
         "By text, for the function's name",
         "On the web, for the function's manual",
         "By date, for the function's last change"
@@ -142,7 +142,7 @@
       "choices": [
         "Your server shows pages that are out of date",
         "Your server reaches into your internal network",
-        "Your server hands the visitor its source code",
+        "The page's owner learns the visitor's IP address",
         "Your server is blocked by the visitor's browser"
       ],
       "answerIndex": 1,

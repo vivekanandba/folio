@@ -65,8 +65,8 @@
       "prompt": "The developer's role in SDD is best described as…",
       "choices": [
         "You write the blueprint and the agent builds from it",
-        "You write the tickets and the agent picks one",
-        "You test the code and the agent writes the specs",
+        "You state a wish and correct the result by chat",
+        "You write the spec and the agent checks your code",
         "You write the code and the agent documents it"
       ],
       "answerIndex": 0,
@@ -134,7 +134,7 @@
     {
       "prompt": "Why is an agent-agnostic workflow valuable?",
       "choices": [
-        "Several agents can share the work on one feature",
+        "You never have to compare one agent with another",
         "A better agent can take over your specs and skills",
         "Any agent then needs less context for the specs",
         "Each agent then produces much the same code"
