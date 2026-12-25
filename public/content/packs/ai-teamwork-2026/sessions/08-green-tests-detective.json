@@ -37,11 +37,11 @@
   ],
   "question": "What went wrong?",
   "choices": [
-    "Too few tests",
-    "Nobody had said what \"correct\" means before the tests were written",
-    "The AI model was too old",
-    "The coverage should have been 100%"
+    "The tests were too few for so many kinds of discount",
+    "The meaning of \"correct\" was not settled before the tests",
+    "The tests left out 2% of the code, and the fault was there",
+    "The model was too weak, and it got the percentages wrong"
   ],
   "answerIndex": 1,
-  "debrief": "The tests check that the code does **what the code does**. They were derived from it, including its mistake. A thousand of them prove it no better than one.\n\nWhat correct means comes from outside: from the contract, from somebody who knows the rules. That person writes the examples (\"10% and 5% together give 10%\") **before** anything is generated. The AI can then make a thousand variations of them."
+  "debrief": "The tests check that the code does **what the code does**. They were derived from it, including its mistake. A thousand of them prove it no better than one, and 100% coverage would prove no more than 98%.\n\nWhat correct means comes from outside: from the contract, from somebody who knows the rules. That person writes the examples (\"10% and 5% together give 10%\") **before** anything is generated. The AI can then make a thousand variations of them."
 }

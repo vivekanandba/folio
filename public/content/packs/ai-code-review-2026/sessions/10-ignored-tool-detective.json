@@ -37,10 +37,10 @@
   ],
   "question": "What is the first repair?",
   "choices": [
-    "A better model",
-    "Report less, and sort: what blocks goes to the top and separately",
-    "Remind people to read everything",
-    "A second reviewer in addition"
+    "Switch to a better model, so that it finds more real faults",
+    "Report less, so that what blocks stands alone at the top",
+    "Remind the team, so that every remark is read to the end",
+    "Add a second reviewer, so that nothing depends on one tool"
   ],
   "answerIndex": 1,
   "debrief": "The machine found the fault. It was lost **on the way to the person**. Anyone who has seen 37 trifles for eight weeks doesn't read number 31, and no reminder changes that.\n\nLeave formatting to a formatter. Fix trifles automatically or keep them quiet. Whatever blocks goes to the top, in its own place, and must be answered individually. A second tool would only have added 38 more."

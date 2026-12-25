@@ -12,101 +12,128 @@
     {
       "prompt": "A team opens twice as many changes and releases the same number of features. What do you look for?",
       "choices": [
-        "A faster model",
+        "The step where the most code is written",
         "The step where finished work is waiting",
-        "More developers",
-        "Better laptops"
+        "The step that has gained most from AI",
+        "The step where the most people work"
       ],
       "answerIndex": 1,
-      "explanation": "Something after the writing has become the slowest step."
+      "explanation": "Something after the writing has become the slowest: review, testing or a decision. More code only makes that queue longer.",
+      "conceptIds": [
+        "the-moved-bottleneck"
+      ]
     },
     {
       "prompt": "Where does a limit on work in progress help most?",
       "choices": [
-        "On the \"to do\" list",
-        "At the slowest step",
-        "On \"done\"",
-        "Everywhere equally"
+        "At the step where the most people work",
+        "At the slowest step, which holds work up",
+        "At the last step, which lets work out",
+        "At the fastest step, which makes the most work"
       ],
       "answerIndex": 1,
-      "explanation": "It moves effort to where things are stuck."
+      "explanation": "When that queue is full, nobody can add to it, so people help to empty it. Today that is often \"in review\", not \"in progress\".",
+      "conceptIds": [
+        "the-moved-bottleneck"
+      ]
     },
     {
       "prompt": "Why can a team finish more when its coders write less?",
       "choices": [
-        "They are more rested",
-        "They help at the bottleneck instead of adding to the pile",
-        "Less code is always better",
-        "It can't"
+        "They make bigger changes, and those need fewer reviews",
+        "They help with reviews, and the pile stops growing",
+        "They skip the small reviews, and have time for big ones",
+        "They let the AI write, and its changes need less checking"
       ],
       "answerIndex": 1,
-      "explanation": "Five finished and two reviewed beats ten opened and none read."
+      "explanation": "Five finished and two reviewed beats ten opened and none read. The effort goes where work is stuck.",
+      "conceptIds": [
+        "the-moved-bottleneck"
+      ]
     },
     {
       "prompt": "What does \"generalist\" mean here?",
       "choices": [
-        "Someone who knows a little of everything",
-        "Someone with depth in one field who works credibly in others with AI",
-        "A manager",
-        "A beginner"
+        "Someone who knows a little about every field",
+        "Someone deep in one field, with AI's help in others",
+        "Someone who leaves the work in every field to AI",
+        "Someone who leads specialists from several fields"
       ],
       "answerIndex": 1,
-      "explanation": "Without depth of your own you don't notice when the AI is wrong."
+      "explanation": "The depth is what lets you notice when the AI is talking nonsense next door.",
+      "conceptIds": [
+        "team-and-workflow"
+      ]
     },
     {
       "prompt": "The rules are fixed and every error is expensive. What should steer the work?",
       "choices": [
-        "A conversation with the AI",
-        "Tests written beforehand",
-        "A sketch",
-        "A deadline"
+        "A conversation, kept for later reading",
+        "Tests, written before there is any code",
+        "An example, taken from an earlier project",
+        "Tests, written once the code is finished"
       ],
       "answerIndex": 1,
-      "explanation": "Clear, checkable rules can be written as tests."
+      "explanation": "Clear rules, such as those of a tax form, can be written down as tests: right or wrong. Tests made from finished code can repeat its mistakes.",
+      "conceptIds": [
+        "team-and-workflow"
+      ]
     },
     {
       "prompt": "Two builders with AI agents each work on half of a closely connected feature. What is the danger?",
       "choices": [
-        "They finish too early",
-        "Two sensible halves that don't fit together",
-        "Too few tests",
-        "None"
+        "One half is ready early and has to wait for the other",
+        "Each half makes sense, but the two don't fit together",
+        "Both agents write the same half, and the other is missing",
+        "Each half works, but neither builder can explain it"
       ],
       "answerIndex": 1,
-      "explanation": "Parallel work needs separate parts, or an agreement beforehand."
+      "explanation": "Working in parallel pays only if the parts are really separate, or if the builders agree beforehand on what lies between them.",
+      "conceptIds": [
+        "team-and-workflow"
+      ]
     },
     {
       "prompt": "What decides whether the AI may decide by itself?",
       "choices": [
-        "How good the model is",
+        "How good the model is, and how often it was right before",
         "How bad a mistake would be, and whether it can be undone",
-        "How much it costs",
-        "Who is in the room"
+        "How much time it saves, and what a person would cost",
+        "How sure the AI sounds, and whether it gives reasons"
       ],
       "answerIndex": 1,
-      "explanation": "Harmless and reversible: let it. Serious and final: a person."
+      "explanation": "Harmless and reversible: let it. Serious and final: a person decides. In between, the AI proposes and a person agrees.",
+      "conceptIds": [
+        "who-decides"
+      ]
     },
     {
       "prompt": "Two people are responsible for a release. What often happens in an emergency?",
       "choices": [
-        "It is fixed twice as fast",
-        "Each waits for the other",
-        "They vote",
-        "Nothing breaks"
+        "Both agree on a repair at once",
+        "Each waits for the other to act",
+        "Each does one half of the work",
+        "Each asks the manager for leave"
       ],
       "answerIndex": 1,
-      "explanation": "One name for each stage."
+      "explanation": "So write one name next to each stage, a person and not a team, and let that person act without asking.",
+      "conceptIds": [
+        "who-decides"
+      ]
     },
     {
       "prompt": "The AI writes tests from its own code, and all pass. What does that prove?",
       "choices": [
-        "The feature is correct",
-        "The code does what it does",
-        "The tests are complete",
-        "The review can be skipped"
+        "The code does what the users say",
+        "The code does what its own lines say",
+        "The code does what the ticket says",
+        "The code does what the contract says"
       ],
       "answerIndex": 1,
-      "explanation": "What \"correct\" means has to come from outside the code."
+      "explanation": "Such tests repeat the code's own mistakes. What \"correct\" means has to come from outside, from people who know the rules.",
+      "conceptIds": [
+        "team-and-workflow"
+      ]
     }
   ]
 }

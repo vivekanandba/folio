@@ -2,38 +2,80 @@
   "id": "api-quiz",
   "kind": "quiz",
   "title": "API design — check what stuck",
-  "conceptIds": ["api-design"],
+  "conceptIds": [
+    "api-design"
+  ],
   "intro": "Five checks on REST, idempotency, and evolvable contracts.",
   "questions": [
     {
       "prompt": "Which pair of HTTP verbs is idempotent?",
-      "choices": ["POST and PATCH", "PUT and DELETE", "POST and GET", "PATCH and POST"],
+      "choices": [
+        "POST and PUT",
+        "PUT and DELETE",
+        "GET and POST",
+        "DELETE and PATCH"
+      ],
       "answerIndex": 1,
-      "explanation": "PUT (replace) and DELETE (remove) are idempotent — repeating them lands the same state. GET is also idempotent (and safe), but POST creates a new resource each time, so it is not."
+      "explanation": "Replacing or removing something twice leaves the same state as doing it once. GET is idempotent too, but POST creates something new each time, and PATCH gives no such promise.",
+      "conceptIds": [
+        "api-design"
+      ]
     },
     {
       "prompt": "Why does idempotency matter over an unreliable network?",
-      "choices": ["It makes responses smaller", "It lets a client safely retry after a dropped response without double-effects", "It encrypts the payload", "It removes the need for versioning"],
+      "choices": [
+        "A call can be made shorter, so less of it gets lost",
+        "A call can safely be made again if the reply is lost",
+        "A call is sure to arrive, so its reply can be ignored",
+        "A call arrives in its turn, even if another is delayed"
+      ],
       "answerIndex": 1,
-      "explanation": "If the response is lost, the client retries. An idempotent call can be replayed safely; for a non-idempotent POST like a payment, you pass an idempotency key so the server dedupes. This is the API-level link to time-redundancy retries."
+      "explanation": "Repeating it has no second effect, and the client can't know whether the first call got through. For a payment by POST, which is not idempotent, an idempotency key lets the server recognise the repeat.",
+      "conceptIds": [
+        "api-design"
+      ]
     },
     {
       "prompt": "The core difference between RPC and REST is…",
-      "choices": ["RPC is always faster and better", "RPC exposes actions to call; REST exposes resources via a uniform interface", "REST cannot use JSON", "RPC only works inside a browser"],
+      "choices": [
+        "RPC sends readable JSON; REST sends compact binary data",
+        "RPC calls actions on a server; REST works on resources",
+        "RPC suits public APIs; REST suits calls between services",
+        "RPC keeps clients independent; REST ties them to the server"
+      ],
       "answerIndex": 1,
-      "explanation": "RPC is action-centric (call a remote function); REST is resource-centric (manipulate resources through uniform HTTP verbs). Each fits different contexts — REST for public/evolvable APIs, gRPC for fast internal calls."
+      "explanation": "RPC is a list of verbs, such as `sendPayment`. REST has nouns, such as `/users/42`, and the uniform HTTP verbs. REST fits public APIs that evolve; gRPC fits fast internal calls.",
+      "conceptIds": [
+        "api-design"
+      ]
     },
     {
       "prompt": "Why version an API (e.g. /v2/...)?",
-      "choices": ["To make it run faster", "So the contract can evolve without breaking existing clients", "Because REST requires it", "To reduce the number of endpoints"],
+      "choices": [
+        "So that every client moves to the new contract on the same day",
+        "So that the contract can change while old clients still work",
+        "So that clients can see from the address how recent the data is",
+        "So that the server can send each client to its nearest region"
+      ],
       "answerIndex": 1,
-      "explanation": "Clients depend on today's response shape. Versioning lets you introduce breaking changes on a new version while existing clients keep working against the old one — you can add freely, but you can't silently change."
+      "explanation": "Clients depend on today's shape. A breaking change goes into the new version, and existing clients keep using the old one until they are ready to move.",
+      "conceptIds": [
+        "api-design"
+      ]
     },
     {
       "prompt": "Where do a REST API's endpoints ultimately come from?",
-      "choices": ["Whatever the database tables are", "The messages that cross the system boundary in the use-case sequence diagrams", "The programming language chosen", "A fixed list defined by the HTTP spec"],
+      "choices": [
+        "The tables in the database, with an endpoint for each one",
+        "The messages crossing the boundary in the sequence diagrams",
+        "The calls between inner components in the sequence diagrams",
+        "The screens in the app's design, with an endpoint for each one"
+      ],
       "answerIndex": 1,
-      "explanation": "Endpoints are derived, not guessed: every message crossing the system boundary in a sequence diagram becomes an endpoint. Grouping those messages by the resource they act on yields the resource model. API design is a translation of the requirements you already captured."
+      "explanation": "Endpoints are derived, not guessed. Whatever an actor sends to the system becomes one. Group those messages by the resource they act on, and you have the resource model.",
+      "conceptIds": [
+        "api-design"
+      ]
     }
   ]
 }

@@ -36,11 +36,11 @@
   ],
   "question": "What is the right repair?",
   "choices": [
-    "Disable the button more thoroughly in the browser",
-    "Limit each member to one click per minute",
-    "Store each vote as its own record, one per member and post, and count those",
-    "Recalculate the counter every night"
+    "Keep the button grey after a reload, so nobody clicks twice",
+    "Limit members to one click a minute, so bursts are refused",
+    "Store one record per member and post, so repeats are refused",
+    "Recount the total every night, so extra votes are taken out"
   ],
   "answerIndex": 2,
-  "debrief": "A number has no memory. Once a vote has been added to it, nothing can tell **who** voted or **when**, so it cannot refuse a repeat and cannot answer \"in the last 24 hours\".\n\nStore the votes themselves: member, post, up or down, time, with a rule that each member has at most one per post. The count can then be worked out, and still kept beside the post as a copy to make reading fast. Fixing the button changes nothing: people can send requests without your page."
+  "debrief": "A number has no memory. Once a vote has been added to it, nothing can tell **who** voted or **when**, so it cannot refuse a repeat and cannot answer \"in the last 24 hours\".\n\nStore the votes themselves: member, post, up or down, time, with a rule that each member has at most one per post. The count can then be worked out, and still kept beside the post as a copy to make reading fast. Fixing the button changes nothing: people can send requests without your page. One click a minute still allows sixty votes an hour, and a nightly recount has nothing to count but the number itself."
 }

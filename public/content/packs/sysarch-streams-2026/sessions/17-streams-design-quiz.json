@@ -19,95 +19,122 @@
         "Sliding"
       ],
       "answerIndex": 0,
-      "explanation": "Tumbling windows sit end to end. In the other two, windows overlap, so one event is counted in several."
+      "explanation": "Tumbling windows sit end to end. In the other two, windows overlap, so one event is counted in several.",
+      "conceptIds": [
+        "stream-windows"
+      ]
     },
     {
       "prompt": "Windows are 60 seconds long and a new one starts every 90 seconds. What happens?",
       "choices": [
-        "Results come more often",
-        "Some events are never counted",
-        "Every event is counted twice",
-        "It is a tumbling window"
+        "Every event is counted in two windows",
+        "Some events are counted in no window",
+        "Every event is counted in one window",
+        "Some events are counted in two windows"
       ],
       "answerIndex": 1,
-      "explanation": "After each window there is a 30-second gap that no window covers."
+      "explanation": "The hop is longer than the window, so after each window comes a gap of 30 seconds that nothing covers.",
+      "conceptIds": [
+        "stream-windows"
+      ]
     },
     {
       "prompt": "Your session windows close after 1 minute of quiet, and people often read an article for 5. What will the figures show?",
       "choices": [
-        "Too few, very long visits",
-        "Too many, very short visits",
-        "The right number of visits",
-        "No visits at all"
+        "Too few visits, each of them too long",
+        "Too many visits, each of them too short",
+        "Too few visits, each of them too short",
+        "Too many visits, each of them too long"
       ],
       "answerIndex": 1,
-      "explanation": "Each long read ends the session, and the next click starts a new one. One visit is reported as several."
+      "explanation": "Each long read ends the session, and the next click starts a new one. One visit is reported as several.",
+      "conceptIds": [
+        "stream-windows"
+      ]
     },
     {
       "prompt": "What does a grace period look at when it decides whether an event is too late?",
       "choices": [
         "When the event happened",
         "When the event arrived",
-        "The newest event seen so far",
-        "How big the window is"
+        "When the newest event happened",
+        "When the window's first event arrived"
       ],
       "answerIndex": 1,
-      "explanation": "It holds the door for a fixed time after the window ends. The watermark is the one that watches the newest event time."
+      "explanation": "It holds the door for a fixed time after the window ends. The watermark is the one that watches the newest event time.",
+      "conceptIds": [
+        "late-events"
+      ]
     },
     {
       "prompt": "A bug has made last month's totals wrong. Why is that less of a disaster in a batch system?",
       "choices": [
-        "Batch code has fewer bugs",
-        "The raw data was kept, so you can fix the code and run it again",
-        "Batch results are never shown to users",
-        "The speed layer corrects them"
+        "The speed layer keeps its own totals, so you can copy those over",
+        "The raw data is kept, so last month can be worked out once more",
+        "The results come out late, so nobody has relied on them yet",
+        "Each run starts from the last totals, so the next one corrects them"
       ],
       "answerIndex": 1,
-      "explanation": "Results can be thrown away and rebuilt as long as the original events are still there."
+      "explanation": "Fix the code and run it again: results can be thrown away and rebuilt as long as the original events are kept. In a real-time system that is much harder.",
+      "conceptIds": [
+        "batch-and-lambda"
+      ]
     },
     {
       "prompt": "In a lambda architecture, what is the speed layer for?",
       "choices": [
-        "Making the batch job run faster",
+        "Making the batch run finish sooner",
         "Covering events since the last batch run",
-        "Storing the raw data",
+        "Keeping the raw data for the batch run",
         "Correcting errors in the batch views"
       ],
       "answerIndex": 1,
-      "explanation": "It fills the gap between the last batch run and now. The batch layer corrects *it*, not the other way round."
+      "explanation": "It fills the gap up to now, quickly and approximately. The raw data stays in the batch layer, and that corrects the speed layer, not the other way round.",
+      "conceptIds": [
+        "batch-and-lambda"
+      ]
     },
     {
       "prompt": "Why is login a POST and not a GET?",
       "choices": [
-        "POST is faster",
-        "A GET would put the credentials in the address, where they get logged",
-        "GET cannot reach a database",
-        "Browsers do not cache POST pages, so they load sooner"
+        "A POST encrypts the password, and a GET sends it as plain text",
+        "A GET puts the password in the address, where logs keep it",
+        "A GET can only read pages, and has no way to send a password",
+        "A POST needs an account, and a GET is open to every visitor"
       ],
       "answerIndex": 1,
-      "explanation": "Addresses end up in histories and logs. A POST carries the credentials in the body, and HTTPS protects them on the way."
+      "explanation": "Addresses end up in histories and logs. A POST carries the password in the body. What protects it on the way is HTTPS, not the method.",
+      "conceptIds": [
+        "design-method"
+      ]
     },
     {
       "prompt": "Comments are sharded by comment number. Showing one post's comments is slow. What is the better shard key?",
       "choices": [
-        "A random number",
+        "The comment's date, then the post",
         "The post, then the comment",
-        "The time of day",
-        "The commenter"
+        "The commenter, then the date",
+        "The comment, then the post"
       ],
       "answerIndex": 1,
-      "explanation": "Then all of one post's comments live together, and the page asks one shard instead of every shard."
+      "explanation": "Then all of one post's comments live together, and the page asks one shard instead of every shard. The key should match the question you ask most.",
+      "conceptIds": [
+        "design-method"
+      ]
     },
     {
       "prompt": "A shop runs its stock service CP and its product pages AP. Is that a contradiction?",
       "choices": [
-        "Yes, a system must choose one",
-        "No, the choice is made for each kind of data",
-        "Yes, unless they use the same database",
-        "No, because CAP does not apply to shops"
+        "Yes, since CAP asks for one choice per system",
+        "No, since CAP asks for a choice per kind of data",
+        "Yes, since the pages show what is in the stock",
+        "No, since CAP matters only for the payments"
       ],
       "answerIndex": 1,
-      "explanation": "Selling the last item twice does harm; showing a slightly old description does not. Each kind of data gets the promise it needs."
+      "explanation": "Selling the last item twice does harm; showing a slightly old description does not. Each kind of data gets the promise it needs.",
+      "conceptIds": [
+        "marketplace-design"
+      ]
     }
   ]
 }

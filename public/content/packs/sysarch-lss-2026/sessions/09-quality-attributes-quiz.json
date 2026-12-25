@@ -10,57 +10,72 @@
     {
       "prompt": "'p99 latency = 200 ms' means…",
       "choices": [
-        "The average request takes 200 ms",
+        "99% of requests take longer than 200 ms",
         "99% of requests finish within 200 ms",
-        "The system is up 99% of the time",
-        "The slowest request ever was 200 ms"
+        "99% of users see an average of 200 ms",
+        "99% of the day the average is 200 ms"
       ],
       "answerIndex": 1,
-      "explanation": "A percentile is about the distribution of response times: p99 = 200 ms means 99% of requests complete within 200 ms. It's a promise about the tail, which the average hides."
+      "explanation": "It is a promise about the tail: at most 1 request in 100 takes longer. The average hides those few, and the very slowest can still be far worse.",
+      "conceptIds": [
+        "quality-attributes"
+      ]
     },
     {
       "prompt": "Response time is best understood as…",
       "choices": [
-        "Only CPU processing time",
+        "Processing time − idle time",
         "Processing time + waiting time",
-        "Throughput divided by users",
-        "The same thing as availability"
+        "Processing time × request count",
+        "Processing time ÷ server count"
       ],
       "answerIndex": 1,
-      "explanation": "Response time = processing + waiting. A fast handler can still be slow if requests queue — often the wait dominates, and you fix it with capacity, not faster code."
+      "explanation": "A fast handler can still be slow to answer if requests queue in front of it. Often the wait dominates, and you fix that with capacity, not with faster code.",
+      "conceptIds": [
+        "quality-attributes"
+      ]
     },
     {
       "prompt": "The main advantage of horizontal scaling over vertical scaling is…",
       "choices": [
-        "It's always simpler to build",
-        "It removes the need for a load balancer",
-        "It's effectively unbounded and doubles as redundancy",
-        "It keeps all state on one machine"
+        "It is simpler to build, and the data stays in one place",
+        "It needs no coordination, and state can stay on each server",
+        "It has no ceiling in practice, and it gives redundancy too",
+        "It makes each single request faster, and costs less to run"
       ],
       "answerIndex": 2,
-      "explanation": "Vertical scaling is capped by the biggest single machine and is a single point of failure. Horizontal scaling adds machines behind a load balancer — effectively unbounded and fault-tolerant — at the cost of statelessness and coordination."
+      "explanation": "A single machine has a largest size and is a single point of failure. More machines behind a load balancer have neither problem; the price is statelessness, distributed data and coordination.",
+      "conceptIds": [
+        "quality-attributes"
+      ]
     },
     {
       "prompt": "Availability is defined as…",
       "choices": [
         "MTBF / (MTBF + MTTR)",
-        "MTTR / MTBF",
-        "Requests per second",
-        "1 − error rate"
+        "MTTR / (MTBF + MTTR)",
+        "(MTBF + MTTR) / MTBF",
+        "(MTBF + MTTR) / MTTR"
       ],
       "answerIndex": 0,
-      "explanation": "Availability = MTBF / (MTBF + MTTR). You raise it by failing less often (higher MTBF) or recovering faster (lower MTTR).\n\n```viz\n{\"type\": \"what-if\", \"compute\": \"downtime\", \"title\": \"Nines → downtime\", \"inputs\": [{\"key\": \"availability\", \"label\": \"Availability\", \"min\": 99.0, \"max\": 99.999, \"step\": 0.001, \"value\": 99.9, \"unit\": \"%\", \"decimals\": 3}], \"output\": {\"label\": \"Downtime allowed\", \"unit\": \"min/yr\", \"decimals\": 1}, \"caption\": \"Each extra nine cuts downtime ~10× — feel how steep the ladder is.\"}\n```"
+      "explanation": "The time between failures, as a share of the total time including repair. You raise it by failing less often (higher MTBF) or recovering faster (lower MTTR).\n\n```viz\n{\"type\": \"what-if\", \"compute\": \"downtime\", \"title\": \"Nines → downtime\", \"inputs\": [{\"key\": \"availability\", \"label\": \"Availability\", \"min\": 99.0, \"max\": 99.999, \"step\": 0.001, \"value\": 99.9, \"unit\": \"%\", \"decimals\": 3}], \"output\": {\"label\": \"Downtime allowed\", \"unit\": \"min/yr\", \"decimals\": 1}, \"caption\": \"Each extra nine cuts downtime ~10× — feel how steep the ladder is.\"}\n```",
+      "conceptIds": [
+        "quality-attributes"
+      ]
     },
     {
       "prompt": "In an active-passive redundancy setup…",
       "choices": [
-        "All replicas serve traffic simultaneously",
-        "A standby takes over on failover; it's idle until then",
-        "There is no redundancy at all",
-        "Requests are retried on the same node"
+        "every node serves, and a failure only costs some capacity",
+        "one node serves, and an idle standby takes over if it fails",
+        "one node serves, and a second one takes half the load at peaks",
+        "two nodes serve in turn, so that each can rest part of the day"
       ],
       "answerIndex": 1,
-      "explanation": "Active-passive keeps a standby that takes over when the primary fails — simpler than active-active, but the standby sits idle and failover isn't instant. Active-active has all replicas serving, so a failure just removes capacity."
+      "explanation": "Simpler than active-active, where all replicas serve and a failure just removes capacity. The price: the standby sits idle, and failover isn't instant.",
+      "conceptIds": [
+        "quality-attributes"
+      ]
     }
   ]
 }

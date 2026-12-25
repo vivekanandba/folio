@@ -36,11 +36,11 @@
   ],
   "question": "Why was the alarm silent?",
   "choices": [
-    "The threshold was too high for this service",
-    "The errors arrived late and were dropped",
-    "The burst straddled the hour, so each window saw only part of it",
-    "The alert was sent but not delivered"
+    "The rule was written wrongly, so no window could break it",
+    "The errors arrived late, after their window had closed",
+    "The burst crossed the hour, so each window saw only a part",
+    "The alert was sent, but it got lost on the way to the phone"
   ],
   "answerIndex": 2,
-  "debrief": "Eleven errors in fourteen minutes is over the limit by any sensible reading, but the hour ended in the middle. **5 + 6 = 11, and neither 5 nor 6 is more than 10.**\n\nLowering the threshold would hide the symptom and add false alarms on quiet days. The rule means \"in any hour\", and tumbling windows answer \"in each clock hour\". Use a one-hour window that starts anew every few minutes."
+  "debrief": "Eleven errors in fourteen minutes is over the limit by any sensible reading, but the hour ended in the middle. **5 + 6 = 11, and neither 5 nor 6 is more than 10.**\n\nNothing arrived late, and the test alert got through. Lowering the threshold would hide the symptom and add false alarms on quiet days. The rule means \"in any hour\", and tumbling windows answer \"in each clock hour\". Use a one-hour window that starts anew every few minutes."
 }
