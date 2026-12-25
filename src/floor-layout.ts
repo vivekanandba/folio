@@ -85,3 +85,37 @@ export function wrapWords(text: string, max: number, width: (s: string) => numbe
   if (line) lines.push(line)
   return lines
 }
+
+/** A dot, or a circle to stay in, from the middle of a hall. */
+export interface Dot { x: number; y: number; r: number }
+
+/**
+ * A name that stands in a hall between its lamps, or null when there is no room:
+ * at most `most` lines, each `lead` high, centred `below` under the hall's
+ * centre, inside a circle of `radius` and clear of every dot. The widest lines
+ * are tried first, so a name takes as few as it can.
+ */
+export function nameBetween(
+  text: string,
+  radius: number,
+  dots: Dot[],
+  lead: number,
+  below: number,
+  width: (s: string) => number,
+  most = 3,
+): string[] | null {
+  for (let max = 2 * radius; max > lead; max -= lead / 2) {
+    const lines = wrapWords(text, max, width)
+    if (lines.length > most) return null
+    const top = below - (lines.length * lead) / 2
+    const free = lines.every((line, i) => {
+      const half = width(line) / 2
+      const y0 = top + i * lead
+      const y1 = y0 + lead
+      return Math.hypot(half, Math.max(Math.abs(y0), Math.abs(y1))) <= radius &&
+        dots.every((d) => Math.hypot(Math.max(Math.abs(d.x) - half, 0), Math.max(y0 - d.y, d.y - y1, 0)) >= d.r)
+    })
+    if (free) return lines
+  }
+  return null
+}

@@ -15,6 +15,16 @@ function sessionIdFromFile(file: string): string {
   return file.replace(/\.json$/, '').replace(/^\d+-/, '')
 }
 
+/**
+ * The titles by their first halves, for a phone tile or a hall on the map. A
+ * half must still say which hall it is: the three "Mutual Fund Insight" halls
+ * keep their months.
+ */
+export function shortTitles(titles: string[]): string[] {
+  const leads = titles.map((title) => splitTitle(title)[0])
+  return titles.map((title, i) => (leads.filter((lead) => lead === leads[i]).length > 1 ? title : leads[i]))
+}
+
 /** A hall as a floor shows it: its content, and what the learner has to do with it. */
 export interface HallOnFloor {
   meta: FolioPackMeta
@@ -27,14 +37,10 @@ export interface HallOnFloor {
 
 /**
  * The halls of a floor as compact tiles (specs/016), in reading order.
- *
- * A phone tile has room for a title's first half. That half must still say
- * which hall it is: the three "Mutual Fund Insight" halls keep their months.
  */
 export function hallTiles(halls: HallOnFloor[]): HTMLElement {
-  const leads = halls.map((h) => splitTitle(h.meta.title)[0])
-  const shared = new Set(leads.filter((lead, i) => leads.indexOf(lead) !== i))
-  return el('div', { class: 'pack-grid hall-grid' }, halls.map((h) => hallTile(h, shared)))
+  const shorts = shortTitles(halls.map((h) => h.meta.title))
+  return el('div', { class: 'pack-grid hall-grid' }, halls.map((h, i) => hallTile(h, shorts[i])))
 }
 
 /** Zero-padded museum numbering: 0 → "01". */
@@ -42,13 +48,12 @@ export function museumNum(index: number): string {
   return String(index + 1).padStart(2, '0')
 }
 
-/** One hall tile. `shared` holds the title halves that more than one hall begins with. */
-function hallTile({ meta, num, due, stopped }: HallOnFloor, shared: Set<string>): HTMLElement {
+/** One hall tile. `short` is what a phone has room for. */
+function hallTile({ meta, num, due, stopped }: HallOnFloor, short: string): HTMLElement {
   const sessionIds = meta.sessions.map(sessionIdFromFile)
   const { done, total } = packCompletion(meta.id, sessionIds)
   const pct = total ? Math.round((done / total) * 100) : 0
   const tone = hallTone(hallCategory(meta))
-  const [lead, rest] = splitTitle(meta.title)
   const card = el('a', {
     class: `pack-card hall-tile hall-${tone}`,
     href: href({ name: 'pack', packId: meta.id }),
@@ -58,7 +63,7 @@ function hallTile({ meta, num, due, stopped }: HallOnFloor, shared: Set<string>)
       hallEmblem(tone),
     ]),
     el('div', { class: 'pack-card-body' }, [
-      el('h3', {}, rest && !shared.has(lead) ? [lead, el('span', { class: 'title-rest' }, [rest])] : [meta.title]),
+      el('h3', {}, short === meta.title ? [short] : [short, el('span', { class: 'title-rest' }, [meta.title.slice(short.length)])]),
       el('div', { class: 'pack-progress' }, [
         el('div', {
           class: 'pack-progress-track',

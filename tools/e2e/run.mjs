@@ -35,7 +35,8 @@ process.on('exit', () => rmSync(PREVIEW, { recursive: true, force: true }))
 const BASELINES = join(ROOT, 'tests/baselines')
 /** Files the server answers late, for a check of what the learner can do meanwhile. */
 let slowly = null
-const FLOOR_IDS = JSON.parse(readFileSync(join(ROOT, 'public/content/catalog.json'), 'utf8')).floors.map((f) => f.id)
+const FLOORS = JSON.parse(readFileSync(join(ROOT, 'public/content/catalog.json'), 'utf8')).floors
+const FLOOR_IDS = FLOORS.map((f) => f.id)
 const UPDATE = process.argv.includes('--update')
 
 /**
@@ -1425,8 +1426,17 @@ try {
           const d = this.getTransform().a
           const left = this.textAlign === 'center' ? x - m.width / 2 : (this.textAlign === 'right' || this.textAlign === 'end') ? x - m.width : x
           window.__drawn.push(String(t))
-          window.__boxes.push({ t: String(t), x0: left, x1: left + m.width, y0: y - m.actualBoundingBoxAscent, y1: y + m.actualBoundingBoxDescent, cw: this.canvas.width / d, ch: this.canvas.height / d })
+          // A stair's mark is a box around its text (STEP in src/pages/map.ts).
+          const box = /^[↑↓]\\d+$/.test(t) ? { x0: x - 11, x1: x + 11, y0: y - 10.5, y1: y + 3.5 } : { x0: left, x1: left + m.width, y0: y - m.actualBoundingBoxAscent, y1: y + m.actualBoundingBoxDescent }
+          window.__boxes.push({ t: String(t), ...box, cw: this.canvas.width / d, ch: this.canvas.height / d })
           return orig.call(this, t, x, y, ...rest)
+        }
+        // The lamps too: a name may lie over a wire, but not over a lamp.
+        window.__lamps = []
+        const arc = CanvasRenderingContext2D.prototype.arc
+        CanvasRenderingContext2D.prototype.arc = function (x, y, r, ...rest) {
+          if (r < 30) window.__lamps.push({ x, y, r })
+          return arc.call(this, x, y, r, ...rest)
         }
       })()` })
       await page.goto(`${origin}/index.html?floor360=1#/floor/money`)
@@ -1451,7 +1461,7 @@ try {
       // intersect (on main before specs/017, 38 pairs did at 360px), and the
       // opened hall's every concept name is drawn whole on the canvas — the
       // names it owns are read off the list mirror, hall by hall.
-      const everyHall = async (where) => {
+      const everyHall = async (where, stopped = false) => {
         const out = JSON.parse(await step(`every hall at ${where}`, () => page.evaluate(`(() => {
           const overlaps = (vis) => {
             const hits = []
@@ -1474,12 +1484,15 @@ try {
           const bad = []
           for (const v of views) {
             window.__boxes = []
+            window.__lamps = []
             v.c.click()
             const vis = window.__boxes.filter(onCanvas)
             drawn += vis.length
             if (!vis.length) bad.push(v.label + ' drew nothing')
             const hits = overlaps(vis)
             if (hits.length) bad.push(v.label + ': ' + hits.slice(0, 3).join(' | '))
+            const lit = vis.filter((b) => window.__lamps.some((l) => Math.hypot(Math.max(b.x0 - l.x, l.x - b.x1, 0), Math.max(b.y0 - l.y, l.y - b.y1, 0)) < l.r - 0.5))
+            if (lit.length) bad.push(v.label + ': over a lamp: ' + [...new Set(lit.map((b) => b.t))].slice(0, 4).join(' | '))
             // A long name is drawn as consecutive lines. Each name must EQUAL
             // a run of consecutive texts drawn whole on the canvas — not merely
             // appear inside the joined text, where "Cache" would be found in
@@ -1487,8 +1500,22 @@ try {
             const whole = window.__boxes.filter((b) => b.x0 >= 0 && b.x1 <= b.cw && b.y0 >= 0 && b.y1 <= b.ch).map((b) => b.t)
             const runs = new Set()
             for (let a = 0; a < whole.length; a++) for (let k = 1; k <= 4 && a + k <= whole.length; k++) runs.add(whole.slice(a, a + k).join(' '))
-            const missing = v.names.filter((n) => !runs.has(n))
+            // The map gives the first half of a title, the list all of it.
+            const missing = v.names.filter((n) => !runs.has(n) && ![' — ', ': '].some((cut) => n.includes(cut) && runs.has(n.split(cut)[0])))
             if (missing.length) bad.push(v.label + ' does not show its own ' + missing.slice(0, 3).join(', '))
+            if (!v.names.length && ${stopped ? 'true' : 'false'} && !vis.some((b) => b.t === 'you stopped here')) bad.push(v.label + ' does not say where the learner stopped')
+          }
+          // And closer still: a name grows with its lamp, and never into it.
+          if (chips[1]) {
+            chips[1].click()
+            for (let z = 0; z < 6; z++) {
+              window.__boxes = []
+              window.__lamps = []
+              document.querySelector('.floor-controls button[aria-label="Zoom in"]').click()
+              const k = Number(document.querySelector('.floor-canvas').dataset.scale)
+              const lit = window.__boxes.filter(onCanvas).filter((b) => window.__lamps.some((l) => Math.hypot(Math.max(b.x0 - l.x, l.x - b.x1, 0), Math.max(b.y0 - l.y, l.y - b.y1, 0)) < l.r - 0.5))
+              if (lit.length) bad.push('at zoom ' + k + ', over a lamp: ' + lit[0].t)
+            }
           }
           return JSON.stringify({ drawn, views: views.length, owned: owned.length, shared: shared.size, bad })
         })()`)))
@@ -1498,8 +1525,16 @@ try {
       }
       const whole = JSON.parse(await step('fit-all', () => after(`[...document.querySelectorAll('.floor-chip')].find((c) => c.textContent === 'Whole floor').click()`)))
       assert(whole.length > 0, 'fit-all drew nothing at all')
-      const notPlaques = whole.filter((t) => !/^(HALL )?\d\d$/.test(t))
-      assert(!notPlaques.length, `fit-all drew names: ${notPlaques.slice(0, 4).join(', ')}`)
+      // Zoomed out: every hall by its number, and by its short name where that
+      // fits (two lines or more are drawn one by one), but no concept.
+      const conceptNames = async (texts) => {
+        const lamps = JSON.parse(await page.evaluate(`JSON.stringify([...document.querySelectorAll('.floor-mirror .floor-list a')].map((a) => a.textContent.split(/ — |: /)[0]))`))
+        return texts.filter((t) => lamps.includes(t))
+      }
+      assert(['01', '02', '10', '11', '12'].every((n) => whole.includes(n)), `fit-all did not number the halls: ${whole.slice(0, 6).join(', ')}`)
+      assert(whole.length > 5, 'fit-all named no hall')
+      const named = await conceptNames(whole)
+      assert(!named.length, `fit-all drew concept names: ${named.slice(0, 4).join(', ')}`)
       // Hall 01 is the biggest hall: the hardest to open readable.
       const near = JSON.parse(await step('open hall 01', () => after(`document.querySelectorAll('.floor-chip')[1].click()`)))
       assert(near.some((t) => /^HALL 01 — /.test(t)), `opening Hall 01 did not draw its title: ${near.slice(0, 3).join(', ')}`)
@@ -1525,6 +1560,15 @@ try {
           texts += out.drawn
           halls += out.owned
         }
+        // And with "you stopped here", in each hall in turn: it takes room of its own.
+        for (const f of FLOORS) for (const [i, hall] of f.halls.entries()) {
+          if (width > 400 && i) continue // a wide screen has the room: one hall a floor
+          await page.evaluate(`localStorage.setItem('folio-progress-v2', JSON.stringify({ version: 2, sessions: {}, concepts: {}, attempts: [], daily: {}, lastPackId: '${hall}' }))`)
+          await page.goto(`${origin}/index.html?stop${width}=${hall}#/floor/${f.id}`)
+          await page.waitFor(`location.search === '?stop${width}=${hall}' && document.querySelectorAll('.floor-chip').length > 1`, { label: `stopped in ${hall} at ${width}px` })
+          texts += (await everyHall(`${width}px, stopped in ${hall}`, true)).drawn
+        }
+        await page.evaluate('localStorage.clear()')
         return `${halls} halls, ${texts} texts`
       }
       const crowded = await everyFloor(360)
@@ -1537,8 +1581,8 @@ try {
       await page.goto(`${origin}/index.html?floor1280=1#/floor/money`)
       await page.waitFor('!!document.querySelector(".floor-canvas") && document.querySelectorAll(".floor-chip").length > 1', { label: 'floor at 1280px' })
       const wide = JSON.parse(await step('desktop fit-all', () => after(`[...document.querySelectorAll('.floor-chip')].find((c) => c.textContent === 'Whole floor').click()`)))
-      const wideNames = wide.filter((t) => !/^(HALL )?\d\d$/.test(t))
-      assert(wide.length > 0 && !wideNames.length, `desktop fit-all drew names: ${wideNames.slice(0, 4).join(', ')}`)
+      const wideNames = await conceptNames(wide)
+      assert(wide.length > 0 && !wideNames.length, `desktop fit-all drew concept names: ${wideNames.slice(0, 4).join(', ')}`)
       const scaleNow = async () => Number(await page.evaluate(`document.querySelector('.floor-canvas').dataset.scale`))
       let between = null
       for (let i = 0; i < 12 && between === null; i++) {
@@ -1551,10 +1595,27 @@ try {
         }
       }
       assert(between, `could not reach a scale between 0.4 and 0.75 with the zoom buttons (at ${await scaleNow()})`)
-      const midNames = between.drawn.filter((t) => !/^HALL \d\d$/.test(t))
+      const midNames = await conceptNames(between.drawn)
       assert(between.drawn.length > 0 && !midNames.length, `at scale ${between.k} the floor drew names: ${midNames.slice(0, 4).join(', ')}`)
       const wideCrowded = await everyFloor(1280)
-      return `fit-all (360 and 1280): plaques only; Hall 01 opens with names at 360px; ${chips.length} chips in colour; ` +
+      // A stair's mark is where a tap goes to that floor, and so is its link in the list.
+      await page.goto(`${origin}/index.html?stairs=1#/floor/agents`)
+      await page.waitFor(`location.search === '?stairs=1' && document.querySelectorAll('.floor-chip').length > 1`, { label: 'the stairs' })
+      await page.evaluate('new Promise((r) => setTimeout(r, 400))')
+      const mark = JSON.parse(await page.evaluate(`(() => {
+        window.__boxes = []
+        document.querySelectorAll('.floor-chip')[1].click()
+        const c = document.querySelector('.floor-canvas')
+        c.scrollIntoView({ block: 'center' })
+        const at = c.getBoundingClientRect()
+        const b = window.__boxes.find((x) => /^[↑↓]\\d+$/.test(x.t) && x.x0 > 0 && x.x1 < x.cw && x.y0 > 0)
+        return JSON.stringify(b ? { t: b.t, x: at.left + (b.x0 + b.x1) / 2, y: at.top + (b.y0 + b.y1) / 2 } : null)
+      })()`))
+      assert(mark, 'the first hall of Building agents shows no stair')
+      for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: mark.x, y: mark.y, button: 'left', clickCount: 1 })
+      const target = FLOOR_IDS[Number(mark.t.slice(1)) - 1]
+      await page.waitFor(`location.hash === '#/floor/${target}' && document.querySelectorAll('.floor-stairs a').length > 0`, { label: `the stair ${mark.t}, to ${target}` })
+      return `fit-all (360 and 1280): halls only; Hall 01 opens with names at 360px; ${chips.length} chips in colour; the stair ${mark.t} leads to ${target}; ` +
         `no names at ${between.k}; every hall of every floor opened at 360 and 1280: no text over another, every name of the opened hall on the canvas (${crowded}; ${wideCrowded})`
     } finally {
       await page.close()
@@ -1864,11 +1925,15 @@ try {
       // A double tap on a link opens that link, once. Under this hall's tile the
       // hall itself has its "Next" link.
       const TWICE = '#/pack/ai-browser-agents-2026'
-      for (const gap of [40, 90, 150, 200]) {
-        const from = await start(`double${gap}`, 'world', 'Out in the world')
+      for (const gap of [40, 90, 150, 200, 'still 60', 'still 150']) {
+        const still = String(gap).startsWith('still')
+        await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: still ? 'reduce' : 'no-preference' }] })
+        const from = await start(`double${String(gap).replace(' ', '')}`, 'world', 'Out in the world')
         const at = await centre(`.pack-card[href="${TWICE}"]`)
         await tap(at)
-        await wait(gap)
+        await wait(Number(String(gap).replace('still ', '')))
+        const faint = await page.evaluate(`getComputedStyle(document.querySelector('main')).opacity`)
+        assert(!still || faint === '1', `a page fades in (${faint}) although the device asks for less motion`)
         await tap(at) // the same place, whatever is there by now
         await wait(800)
         const end = await now()

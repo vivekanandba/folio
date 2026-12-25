@@ -198,7 +198,7 @@ export async function renderFloors(
   const halls = floor ? on(floor) : [...all.values()]
   const due = dueIn(halls)
 
-  const map = view === 'map' ? await hallMap(halls, floor ? 'Whole floor' : 'Whole museum') : undefined
+  const map = view === 'map' ? await hallMap(halls, floor ? 'Whole floor' : 'Whole museum', floors, floor) : undefined
   // Everything is loaded, and nothing is on the page yet. A floor that is ready
   // after the learner left must not paint over their page (review of PR #87).
   if (signal.aborted) return
