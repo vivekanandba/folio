@@ -152,5 +152,101 @@
       "id": "ai-llmops-2026",
       "path": "packs/ai-llmops-2026"
     }
+  ],
+  "floors": [
+    {
+      "id": "money",
+      "name": "Money",
+      "about": "Funds, shares and markets.",
+      "halls": [
+        "finance-mfi-2026-07",
+        "finance-mfi-2026-08",
+        "finance-mfi-2026-09",
+        "equity-wi-2026-07",
+        "equity-wi-2026-08"
+      ]
+    },
+    {
+      "id": "numbers",
+      "name": "Numbers and chance",
+      "about": "The mathematics the other floors lean on.",
+      "halls": [
+        "math-xii-2026",
+        "math-xii-calculus-2026",
+        "math-xii-space-2026"
+      ]
+    },
+    {
+      "id": "systems",
+      "name": "Systems",
+      "about": "How large software is put together and kept standing.",
+      "halls": [
+        "sysarch-lss-2026",
+        "sysarch-data-2026",
+        "sysarch-streams-2026",
+        "sysarch-cases-2026"
+      ]
+    },
+    {
+      "id": "models",
+      "name": "Inside the model",
+      "about": "How a model learns, and what it takes to run one.",
+      "halls": [
+        "ai-llm-accuracy-2026",
+        "ai-federated-2026",
+        "ai-tabular-2026",
+        "ai-vllm-inf-2026",
+        "ai-fast-inf-2026",
+        "ai-llmops-2026"
+      ]
+    },
+    {
+      "id": "knowledge",
+      "name": "What the model knows",
+      "about": "Giving a model the right words and the right facts.",
+      "halls": [
+        "ai-rag-2026",
+        "ai-data-agents-2026",
+        "ai-device-memory-2026"
+      ]
+    },
+    {
+      "id": "agents",
+      "name": "Building agents",
+      "about": "Tools, loops, skills, and keeping them in hand.",
+      "halls": [
+        "ai-tool-use-2026",
+        "ai-agentic-engg-2026",
+        "ai-mcp-2026",
+        "ai-agent-skills-2026",
+        "ai-agents-control-2026",
+        "ai-agents-improve-2026"
+      ]
+    },
+    {
+      "id": "world",
+      "name": "Out in the world",
+      "about": "AI that sees, speaks, and uses the web.",
+      "halls": [
+        "ai-media-agents-2026",
+        "ai-voice-2026",
+        "ai-gen-ui-2026",
+        "ai-agent-ready-web-2026",
+        "ai-browser-agents-2026"
+      ]
+    },
+    {
+      "id": "craft",
+      "name": "Making software",
+      "about": "Working with coding agents, and with people.",
+      "halls": [
+        "ai-build-with-agents-2026",
+        "ai-claude-code-2026",
+        "ai-sdd-2026",
+        "ai-cloud-to-local-2026",
+        "ai-code-review-2026",
+        "ai-teamwork-2026"
+      ]
+    }
   ]
 }

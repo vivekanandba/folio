@@ -134,6 +134,55 @@ export function lintCatalog(catalog: Json, packPaths: string[]): LintIssue[] {
       issues.push({ level: 'error', file, message: `packs[${i}].path "${p.path}" has no folio.json` })
     }
   })
+  issues.push(...lintFloors(catalog.floors, [...ids]))
+  return issues
+}
+
+/** Two halls abreast, six rows: a floor is one phone screen (specs/048). */
+export const FLOOR_MAX = 12
+const FLOOR_NAME_MAX = 24
+
+/** Every hall stands on exactly one floor, and no floor is too full. */
+function lintFloors(floors: Json, packIds: string[]): LintIssue[] {
+  const issues: LintIssue[] = []
+  const report = (level: LintIssue['level'], message: string): void => {
+    issues.push({ level, file: 'content/catalog.json', message })
+  }
+  if (!Array.isArray(floors)) {
+    report('error', 'catalog.floors must be an array')
+    return issues
+  }
+  const ids = new Set<string>()
+  const names = new Set<string>()
+  const placed = new Map<string, string>()
+  floors.forEach((f: Json, i: number) => {
+    const at = `floors[${i}]`
+    if (typeof f?.id !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(f.id)) {
+      report('error', `${at}.id "${f?.id}" must be lower-case words joined by hyphens: it is part of an address`)
+    } else if (ids.has(f.id)) report('error', `duplicate floor id "${f.id}"`)
+    ids.add(f?.id)
+    for (const key of ['name', 'about']) {
+      if (typeof f?.[key] !== 'string' || !f[key].trim()) report('error', `${at}.${key} missing`)
+    }
+    if (typeof f?.name === 'string') {
+      if (f.name.length > FLOOR_NAME_MAX) report('error', `floor name "${f.name}" is longer than ${FLOOR_NAME_MAX} characters`)
+      const same = f.name.trim().toLowerCase()
+      if (names.has(same)) report('error', `duplicate floor name "${f.name}"`)
+      names.add(same)
+    }
+    const halls: Json[] = Array.isArray(f?.halls) ? f.halls : []
+    if (halls.length === 0) report('error', `floor "${f?.id}" has no halls`)
+    else if (halls.length < 3) report('warn', `floor "${f?.id}" has only ${halls.length} hall(s)`)
+    if (halls.length > FLOOR_MAX) {
+      report('error', `floor "${f?.id}" has ${halls.length} halls, more than ${FLOOR_MAX}: split it (specs/048)`)
+    }
+    for (const hall of halls) {
+      if (!packIds.includes(hall)) report('error', `floor "${f?.id}" lists unknown hall "${hall}"`)
+      if (placed.has(hall)) report('error', `hall "${hall}" is listed twice: on floor "${placed.get(hall)}" and on floor "${f?.id}"`)
+      placed.set(hall, f?.id)
+    }
+  })
+  for (const id of packIds) if (!placed.has(id)) report('error', `hall "${id}" is on no floor`)
   return issues
 }
 
@@ -141,6 +190,11 @@ export function lintPack(pack: PackInput): LintIssue[] {
   const issues: LintIssue[] = []
   const metaFile = `${pack.packId}/folio.json`
   const meta = pack.meta ?? {}
+
+  // Floors name a hall by its catalog id, pages and progress by this one.
+  if (meta.id !== pack.packId) {
+    issues.push({ level: 'error', file: metaFile, message: `id "${meta.id}" is not the id in the catalog, "${pack.packId}"` })
+  }
 
   const declaredConcepts: string[] = Array.isArray(meta.concepts) ? meta.concepts : []
   const declaredSessions: string[] = Array.isArray(meta.sessions) ? meta.sessions : []

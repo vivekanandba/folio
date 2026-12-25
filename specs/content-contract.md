@@ -6,7 +6,13 @@
 ## Structure
 
 - `catalog.json` lists packs (unique ids, paths resolving to `folio.json`).
-- Each pack: `folio.json` (id, title, subject, optional `category` for the
+- `catalog.json` also lists the `floors`, bottom first: `id` (part of an address,
+  so it never changes), `name` (at most 24 characters), `about`, and `halls`, the
+  pack ids in reading order. Every pack is on exactly one floor. A floor holds 1
+  to 12 halls; fewer than 3 is a warning, a 13th means the floor is split
+  (specs/048). Code must accept a catalog without floors, because an old copy may
+  be cached. *(linter; tests/floors.test.ts)*
+- Each pack: `folio.json` (id, the same as in the catalog, title, subject, optional `category` for the
   landing grouping, source line, concepts[], sessions[]) + `concepts/*.md`
   + `sessions/*.json`. Every declared file must exist; files on disk should
   be declared (warn). *(linter)*

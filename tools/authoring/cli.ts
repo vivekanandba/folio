@@ -1,14 +1,15 @@
 // AI authoring pipeline. Turns a source document into a schema-valid Folio pack.
-//   node --experimental-strip-types tools/authoring/cli.ts --source article.md --pack-id my-pack
+//   node --experimental-strip-types tools/authoring/cli.ts --source article.md --pack-id my-pack --floor agents
 // Requires @anthropic-ai/sdk and Anthropic credentials (env or `ant auth login`).
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { lintPack, type LintIssue } from '../lint/referential.ts'
 import { emitStructured, emitText, MODELS } from './anthropic.ts'
 import { ingest } from './ingest.ts'
 import { CONCEPT_SYSTEM, PLAN_SYSTEM, sessionSystem } from './prompts.ts'
+import { keptPlace, registerPack } from './register.ts'
 import { PLAN_SCHEMA, SESSION_SCHEMAS } from './schema.ts'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -16,6 +17,7 @@ import { PLAN_SCHEMA, SESSION_SCHEMAS } from './schema.ts'
 interface Args {
   source: string
   packId: string
+  floor?: string
   subject?: string
   type?: string
   kinds?: string[]
@@ -29,13 +31,14 @@ function parseArgs(argv: string[]): Args {
     const val = argv[i + 1]
     if (flag === '--source') (a.source = val), i++
     else if (flag === '--pack-id') (a.packId = val), i++
+    else if (flag === '--floor') (a.floor = val), i++
     else if (flag === '--subject') (a.subject = val), i++
     else if (flag === '--type') (a.type = val), i++
     else if (flag === '--kinds') (a.kinds = val.split(',')), i++
     else if (flag === '--dry-run') a.dryRun = true
   }
   if (!a.source || !a.packId) {
-    console.error('Usage: --source <file|url|-> --pack-id <id> [--subject s] [--type magazine] [--kinds quiz,detective] [--dry-run]')
+    console.error('Usage: --source <file|url|-> --pack-id <id> --floor <floor id> [--subject s] [--type magazine] [--kinds quiz,detective] [--dry-run]')
     process.exit(1)
   }
   return a as Args
@@ -46,6 +49,13 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2))
   const packPath = `packs/${args.packId}`
+
+  // Before anything is generated: a hall without a floor could not be kept.
+  const catalogPath = join(root, 'public', 'content', 'catalog.json')
+  const readCatalog = (): any => JSON.parse(readFileSync(catalogPath, 'utf8'))
+  registerPack(readCatalog(), { id: args.packId, path: packPath }, args.floor)
+  const kept = keptPlace(readCatalog(), args.packId, args.floor)
+  if (kept) console.log(`• ${kept}`)
 
   console.log('• Ingesting source…')
   const source = await ingest(args.source)
@@ -140,13 +150,9 @@ async function main(): Promise<void> {
   for (const c of concepts) writeFileSync(join(base, 'concepts', `${c.slug}.md`), c.md.trim() + '\n')
   for (const s of sessions) writeFileSync(join(base, 'sessions', s.file), JSON.stringify(s.data, null, 2) + '\n')
 
-  // Register in catalog.
-  const catalogPath = join(root, 'public', 'content', 'catalog.json')
-  const catalog = existsSync(catalogPath) ? JSON.parse(readFileSync(catalogPath, 'utf8')) : { packs: [] }
-  if (!catalog.packs.some((p: any) => p.id === args.packId)) {
-    catalog.packs.push({ id: args.packId, path: packPath })
-    writeFileSync(catalogPath, JSON.stringify(catalog, null, 2) + '\n')
-  }
+  // Register in the catalog, on its floor.
+  const registered = registerPack(readCatalog(), { id: args.packId, path: packPath }, args.floor)
+  writeFileSync(catalogPath, JSON.stringify(registered, null, 2) + '\n')
 
   console.log(`\n✓ Wrote pack "${args.packId}" (${concepts.length} concepts, ${sessions.length} sessions). Run \`npm run lint:content\` to double-check.`)
 }

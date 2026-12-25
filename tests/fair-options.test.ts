@@ -101,7 +101,7 @@ test('a planted bad set shows in the lint output, and fails the build', async ()
     const pack = join(dir, 'packs/planted')
     mkdirSync(join(pack, 'sessions'), { recursive: true })
     mkdirSync(join(pack, 'concepts'), { recursive: true })
-    writeFileSync(join(dir, 'catalog.json'), JSON.stringify({ packs: [{ id: 'planted', path: 'packs/planted' }] }))
+    writeFileSync(join(dir, 'catalog.json'), JSON.stringify({ packs: [{ id: 'planted', path: 'packs/planted' }], floors: [{ id: 'f', name: 'F', about: 'A.', halls: ['planted'] }] }))
     writeFileSync(join(pack, 'folio.json'), JSON.stringify({
       id: 'planted', title: 'Planted', subject: 's', source: 's', concepts: ['c'], sessions: ['s.json'],
     }))

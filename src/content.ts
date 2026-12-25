@@ -1,3 +1,4 @@
+import { floorsOf, type Floor } from './floors'
 import type { Hall } from './milestones'
 import type { Catalog, ContentIndex, FolioPackMeta, SearchNotes, Session } from './types'
 
@@ -55,6 +56,11 @@ const asText = (r: Response) => r.text()
 
 export function loadCatalog(): Promise<Catalog> {
   return cachedFetch(contentUrl('content/catalog.json'), asJson<Catalog>, 'Failed to load catalog')
+}
+
+/** The floors, bottom first. They are in the catalog, so this asks for nothing more. */
+export async function loadFloors(): Promise<Floor[]> {
+  return floorsOf(await loadCatalog())
 }
 
 /**

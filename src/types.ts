@@ -17,8 +17,20 @@ export interface CatalogPackRef {
   path: string
 }
 
+/** A floor of the museum (specs/048). The catalog lists them bottom first. */
+export interface FloorRef {
+  /** Part of the floor's address, so it never changes. */
+  id: string
+  name: string
+  about: string
+  /** Pack ids, in reading order. */
+  halls: string[]
+}
+
 export interface Catalog {
   packs: CatalogPackRef[]
+  /** Every new hall names its floor. Absent only in a copy kept from before floors. */
+  floors?: FloorRef[]
 }
 
 /**
