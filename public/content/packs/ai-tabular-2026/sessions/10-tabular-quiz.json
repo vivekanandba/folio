@@ -13,24 +13,30 @@
     {
       "prompt": "What does a tabular foundation model do with your labelled rows?",
       "choices": [
-        "It trains its weights on them",
+        "It adjusts its weights to them in a short training",
         "It reads them as examples in a single pass",
-        "It stores them for ever",
-        "It ignores them"
+        "It removes the faulty ones and trains on the rest",
+        "It uses them to check predictions it has made"
       ],
       "answerIndex": 1,
-      "explanation": "The weights stay as they are. The table is context."
+      "explanation": "The weights stay as they are. The table is context.",
+      "conceptIds": [
+        "tables-as-context"
+      ]
     },
     {
       "prompt": "When is caching the table worthwhile?",
       "choices": [
-        "Always",
-        "When many predictions follow over time on the same table",
-        "When everything is predicted once",
-        "When the table changes constantly"
+        "When one table is used for a single large batch",
+        "When one table serves predictions again and again",
+        "When a table gets new rows before each prediction",
+        "When a table is too large for the model to read"
       ],
       "answerIndex": 1,
-      "explanation": "It pays through reuse."
+      "explanation": "It pays through reuse: the first pass takes longer, all later ones are much quicker.",
+      "conceptIds": [
+        "tables-as-context"
+      ]
     },
     {
       "prompt": "3% of parts are faulty. A model says \"all fine\" and is 97% correct. What is its recall?",
@@ -41,73 +47,94 @@
         "50%"
       ],
       "answerIndex": 2,
-      "explanation": "It finds none of the faulty parts."
+      "explanation": "Recall is hits ÷ all faulty parts, and it finds none of them.",
+      "conceptIds": [
+        "reading-predictions"
+      ]
     },
     {
       "prompt": "Precision is…",
       "choices": [
-        "the share of the flagged that were rightly flagged",
-        "the share of the ill that were found",
-        "the number of decimal places",
-        "the speed"
+        "the share of the flagged cases that were really ill",
+        "the share of the ill cases that were flagged",
+        "the share of all the cases that were judged rightly",
+        "the share of the healthy cases that were left alone"
       ],
       "answerIndex": 0,
-      "explanation": "The other one is recall."
+      "explanation": "Hits ÷ all flagged. Hits ÷ all ill is the other one, recall.",
+      "conceptIds": [
+        "reading-predictions"
+      ]
     },
     {
       "prompt": "A price forecast has a very wide range. What does that tell you?",
       "choices": [
-        "The model is broken",
-        "It is unsure about this case",
-        "The house is expensive",
-        "Nothing"
+        "The price is about to change a great deal",
+        "The model is unsure about this particular case",
+        "The model has a fault and must be repaired",
+        "The price will be near the top of the range"
       ],
       "answerIndex": 1,
-      "explanation": "And that is worth more than a precise-looking wrong number."
+      "explanation": "And that is worth more than a precise-looking wrong number.",
+      "conceptIds": [
+        "reading-predictions"
+      ]
     },
     {
       "prompt": "A column contributes strongly to the prediction. What do you know?",
       "choices": [
-        "It causes the outcome",
-        "The model relies on it",
-        "It must be removed",
-        "It is correct"
+        "The outcome depends on this column in real life",
+        "The model depends on this column for its result",
+        "The test depends on this column being complete",
+        "The score depends on this column being removed"
       ],
       "answerIndex": 1,
-      "explanation": "It explains the model, not the world."
+      "explanation": "It explains the model, not the world.",
+      "conceptIds": [
+        "why-this-prediction"
+      ]
     },
     {
       "prompt": "The customer number is the most important column. What do you suspect?",
       "choices": [
-        "A brilliant discovery",
-        "A leak in the data",
-        "Too few columns",
-        "Nothing"
+        "That the number is the cause of the outcome",
+        "That the number gives the outcome away",
+        "That the number was read as a piece of text",
+        "That the number of columns is too small"
       ],
       "answerIndex": 1,
-      "explanation": "Perhaps numbers were given out in the order of the outcome."
+      "explanation": "A leak. Perhaps the numbers were given out in the order of the outcome.",
+      "conceptIds": [
+        "why-this-prediction"
+      ]
     },
     {
       "prompt": "An assistant without tools says \"about 70%\". What is that number?",
       "choices": [
-        "A calculated probability",
-        "A plausible-sounding phrase",
-        "The average",
-        "A lower limit"
+        "The share of such customers who left before",
+        "A phrase that sounds right and has no basis",
+        "The lower end of a range it has worked out",
+        "A probability it has worked out roughly"
       ],
       "answerIndex": 1,
-      "explanation": "It has learnt nothing from your rows."
+      "explanation": "It has calculated nothing from your rows. It needs a tool that does.",
+      "conceptIds": [
+        "agent-and-model"
+      ]
     },
     {
       "prompt": "Why keep the test rows out of the agent's reach?",
       "choices": [
-        "To save space",
-        "It could learn from them, and then the test would prove nothing",
-        "They are secret",
-        "They are too old"
+        "It could skip them, and the score would come too late",
+        "It could learn from them, and the score would mean nothing",
+        "It could show them, and the score would become public",
+        "It could predict them, and the score would count twice"
       ],
       "answerIndex": 1,
-      "explanation": "The exam only counts if the answers weren't on the table."
+      "explanation": "The exam only counts if the answers weren't on the table.",
+      "conceptIds": [
+        "agent-and-model"
+      ]
     }
   ]
 }

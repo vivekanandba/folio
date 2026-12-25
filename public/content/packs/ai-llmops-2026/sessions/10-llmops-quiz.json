@@ -13,101 +13,128 @@
     {
       "prompt": "What does orchestration mean?",
       "choices": [
-        "Several models answer together",
-        "Something knows which step comes when",
-        "Nobody has to work",
-        "The model is tuned"
+        "Several models share the work on one answer",
+        "Something keeps track of which step comes when",
+        "Nobody has to carry out the steps by hand",
+        "Every step runs in a container of its own"
       ],
       "answerIndex": 1,
-      "explanation": "Automation takes over the steps, orchestration their order."
+      "explanation": "Automation takes over the steps, orchestration their order, and what to do if one of them fails.",
+      "conceptIds": [
+        "the-production-line"
+      ]
     },
     {
       "prompt": "Why do steps pass on where the data is, and not the data?",
       "choices": [
-        "It is more secret",
-        "Otherwise it would have to fit into each step's memory",
-        "It is prettier",
-        "Data can't be passed on"
+        "Otherwise each step could change the data by mistake",
+        "Otherwise each step would have to hold it in memory",
+        "Otherwise each step would get to see personal data",
+        "Otherwise each step would need the same container"
       ],
       "answerIndex": 1,
-      "explanation": "A place is a line of text."
+      "explanation": "A place is a line of text, however much data lies there.",
+      "conceptIds": [
+        "the-production-line"
+      ]
     },
     {
       "prompt": "Where do you filter a billion rows?",
       "choices": [
-        "On your laptop",
-        "In the warehouse, where they are",
-        "In the model",
-        "In the front end"
+        "On your computer, after the download",
+        "In the warehouse, before the download",
+        "In training, while the model reads them",
+        "In the training file, once it is stored"
       ],
       "answerIndex": 1,
-      "explanation": "Only what you need goes on its way."
+      "explanation": "The table is far larger than your memory. Only what you need goes on its way.",
+      "conceptIds": [
+        "data-with-a-birth-certificate"
+      ]
     },
     {
       "prompt": "Which name sorts chronologically?",
       "choices": [
         "22-12-2026",
-        "20261222",
+        "2026-12-22",
         "12-22-2026",
-        "Dec-22"
+        "Dec-22-2026"
       ],
       "answerIndex": 1,
-      "explanation": "Largest unit first."
+      "explanation": "Largest unit first: year, month, day.",
+      "conceptIds": [
+        "data-with-a-birth-certificate"
+      ]
     },
     {
       "prompt": "Why put the instruction into a new column?",
       "choices": [
-        "It is faster",
-        "The original stays unchanged",
-        "Databases require it",
-        "To save space"
+        "The database then answers a little faster",
+        "The original question then stays as it was",
+        "The model then reads them one by one",
+        "The instruction then stays out of training"
       ],
       "answerIndex": 1,
-      "explanation": "Tomorrow you may want a different instruction."
+      "explanation": "Tomorrow you may want a different instruction.",
+      "conceptIds": [
+        "data-with-a-birth-certificate"
+      ]
     },
     {
       "prompt": "A model was trained with an instruction and now gets only the question. What happens?",
       "choices": [
-        "An error message",
-        "It answers, probably less well",
-        "It refuses",
-        "Nothing changes"
+        "It reports an error, or perhaps gives an empty answer",
+        "It answers, but probably less well than in the tests",
+        "It answers as well as ever, or perhaps a little better",
+        "It probably asks for the instruction before it answers"
       ],
       "answerIndex": 1,
-      "explanation": "That is the treacherous thing about skew."
+      "explanation": "That is the treacherous thing about skew: quality falls, and no error message says so.",
+      "conceptIds": [
+        "same-prompt-both-sides"
+      ]
     },
     {
       "prompt": "Why doesn't the evaluation notice a wrong template in production?",
       "choices": [
-        "It is too short",
-        "It builds its prompts itself, with the right template",
-        "It only runs at night",
-        "It measures speed"
+        "It reads the real prompts, but scores only the answers",
+        "It writes its own prompts, but only in the trained form",
+        "It reads the real prompts, but only in the quiet hours",
+        "It compares the two templates, but only once a quarter"
       ],
       "answerIndex": 1,
-      "explanation": "So test the whole path."
+      "explanation": "It never sees what production sends. So test the whole path, exactly as a user's question takes it.",
+      "conceptIds": [
+        "same-prompt-both-sides"
+      ]
     },
     {
       "prompt": "After a day at 5%, complaints have doubled, with plenty of users. What do you do?",
       "choices": [
-        "Go to 25% to see more",
-        "Go back, then look for the cause",
-        "Wait a week",
-        "Switch off the ratings"
+        "Go up to 25%, so that the numbers become reliable",
+        "Go back to the old model, then look for the cause",
+        "Stay at 5% for a week, to see whether it settles",
+        "Go back to the training data, and tune the model again"
       ],
       "answerIndex": 1,
-      "explanation": "The way back first."
+      "explanation": "The way back first. With plenty of users, twice the complaints is a result and not chance.",
+      "conceptIds": [
+        "going-out-carefully"
+      ]
     },
     {
       "prompt": "A harmless programming question gets 0.6 for \"finance\". What does that mean?",
       "choices": [
-        "It is dangerous",
-        "It seems to have to do with finance; that is no harm",
-        "The model is broken",
-        "It must be blocked"
+        "The filter sees a risk to someone's finances in it",
+        "The filter sees finance as a subject in it",
+        "The filter sees a customer from finance in it",
+        "The filter sees forbidden advice on finance in it"
       ],
       "answerIndex": 1,
-      "explanation": "Look at what the score measures."
+      "explanation": "The score measures the subject, not the danger. Look at what a figure measures before you block.",
+      "conceptIds": [
+        "going-out-carefully"
+      ]
     }
   ]
 }

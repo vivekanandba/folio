@@ -37,10 +37,10 @@
   ],
   "question": "What is wrong?",
   "choices": [
-    "Too few rows",
-    "A column gives away the outcome, and it isn't known at the time of the prediction",
-    "The model is out of date",
-    "The test rows were used for training"
+    "The rows: there are too few of them to learn from",
+    "A column: it is filled in only after a customer cancels",
+    "The model: it is older than the current customers",
+    "The test: its rows were used for training as well"
   ],
   "answerIndex": 1,
   "debrief": "The model has learnt: final invoice present, so cancelled. That is right, and worthless, because the invoice comes **after** the event. The test couldn't notice, since the column was filled in there as well.\n\nThe explanation gives it away in seconds. Whenever a column is suspiciously strong, ask: *would we have known this on the day we have to decide?*"

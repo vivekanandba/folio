@@ -37,10 +37,10 @@
   ],
   "question": "What does the 95% mean?",
   "choices": [
-    "The model is excellent and the users are asking badly",
-    "It learnt the test questions, or close copies of them, by heart",
-    "The test set is too difficult",
-    "Tuning never works"
+    "The model is as good as hoped, but the users ask badly",
+    "The model has practised on close copies of the test",
+    "The test has few questions, so the score is mere chance",
+    "The test is an easy one, so any model does well on it"
   ],
   "answerIndex": 1,
   "debrief": "The 40 originals were used twice: as the seed for training and as the source of the test. The model has practised on variations of exactly the questions it is examined on.\n\nSet test questions aside **before** you generate anything, ideally from real users, and never let them or their variations into training. The new figure will be lower, and you will be able to believe it."

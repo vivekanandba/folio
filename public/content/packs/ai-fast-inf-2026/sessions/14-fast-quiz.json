@@ -13,101 +13,128 @@
     {
       "prompt": "What separates time to first token from total time?",
       "choices": [
-        "The first measures quality, the second speed",
-        "The first is when the answer begins, the second when it is complete",
-        "They are the same if you stream",
-        "The first includes the network, the second does not"
+        "The first is the network's part, the second the model's",
+        "The first is when text appears, the second when it ends",
+        "The first is for short answers, the second for long ones",
+        "The first is the gap between tokens, the second their sum"
       ],
       "answerIndex": 1,
-      "explanation": "One tells you when something appears, the other when all of it is there."
+      "explanation": "One tells you when something appears, the other when all of it is there.",
+      "conceptIds": [
+        "measuring-speed"
+      ]
     },
     {
       "prompt": "How do you measure time to first token?",
       "choices": [
-        "Divide the total time by the number of tokens",
-        "Stream the answer and note when the first token arrives",
-        "Ask the model",
-        "Turn streaming off"
+        "Take the total time and divide it by the tokens",
+        "Stream the answer and time the wait until it begins",
+        "Stream the answer and time the gaps as it flows",
+        "Turn streaming off and time the wait for the answer"
       ],
       "answerIndex": 1,
-      "explanation": "Without streaming, everything arrives at once and there is no first token to time."
+      "explanation": "Without streaming, everything arrives at once and there is no first token to time.",
+      "conceptIds": [
+        "measuring-speed"
+      ]
     },
     {
       "prompt": "Why is generating text called memory-bound?",
       "choices": [
-        "Models forget earlier text",
-        "The weights must be fetched from memory for every token, and that takes longer than the maths",
-        "Computers run out of memory",
-        "The answers are stored in memory"
+        "The longer the text gets, the more of it the model forgets",
+        "Fetching the weights takes longer than computing with them",
+        "The weights fill the memory and leave no room for the text",
+        "Each finished token has to be written back to the memory"
       ],
       "answerIndex": 1,
-      "explanation": "The processor waits for the weights. A wider road helps; a faster calculator hardly does."
+      "explanation": "For every token the weights must come in from memory, and the processor waits for them. A wider road helps; a faster calculator hardly does.",
+      "conceptIds": [
+        "memory-wall"
+      ]
     },
     {
       "prompt": "What does batching improve, and what does it cost?",
       "choices": [
-        "Speed for one user; it costs memory bandwidth",
-        "Total output; each user waits longer",
-        "Quality; it costs time",
-        "Nothing; it is free"
+        "Speed for one user; the total output falls",
+        "Total output; each single user waits longer",
+        "Quality of the text; each token costs more",
+        "Time to first token; the text flows slower"
       ],
       "answerIndex": 1,
-      "explanation": "One trip with the weights serves many users, and each step takes longer the more there are."
+      "explanation": "One trip with the weights serves many users, and each step takes longer the more there are.",
+      "conceptIds": [
+        "memory-wall"
+      ]
     },
     {
       "prompt": "How does a wafer-scale chip cope with faulty spots?",
       "choices": [
-        "It has none",
-        "They are cut out",
-        "Its connections are led around them",
-        "The model is trained to tolerate them"
+        "It is cut up, and the faulty pieces are thrown away",
+        "It is tested, and a wafer with faults is thrown away",
+        "It is left whole, and its wiring goes around the faults",
+        "It is left whole, and the model learns to live with them"
       ],
       "answerIndex": 2,
-      "explanation": "That is what makes it possible to leave the wafer whole."
+      "explanation": "Leading the connections around the faults is what makes it possible to leave the wafer whole.",
+      "conceptIds": [
+        "memory-wall"
+      ]
     },
     {
       "prompt": "A call becomes 15 times faster at writing tokens, yet the whole call only 8 times faster. Why?",
       "choices": [
-        "The benchmark is wrong",
-        "The time before the first token did not change",
-        "The answers got longer",
-        "The network got slower"
+        "A faster flow makes the model write longer answers",
+        "A faster flow leaves the wait before it unchanged",
+        "A faster flow has to pause more often on its way",
+        "A faster flow takes up more room on the network"
       ],
       "answerIndex": 1,
-      "explanation": "Total = start + flow. Speed up the flow and the start becomes the larger share."
+      "explanation": "Total = start + flow. The time before the first token did not change, so once the flow is quick, the start becomes the larger share.",
+      "conceptIds": [
+        "measuring-speed"
+      ]
     },
     {
       "prompt": "Your model now answers in 300 ms. What must you still keep?",
       "choices": [
-        "The spinner",
-        "Polling",
+        "A spinner during the call",
+        "A polling loop for the result",
         "A time limit on the call",
-        "The nightly batch job"
+        "A nightly job for the answers"
       ],
       "answerIndex": 2,
-      "explanation": "Fast calls fail too. A time limit and a fallback are about failure, not about waiting."
+      "explanation": "Fast calls fail too. A time limit and a fallback are about failure, not about waiting.",
+      "conceptIds": [
+        "engineering-shifts"
+      ]
     },
     {
       "prompt": "Why put a quick classification in front of an expensive flow?",
       "choices": [
-        "To train the model",
-        "So that only the items that deserve it get the long treatment",
-        "Because models like short prompts",
-        "To avoid storing data"
+        "To sort the inputs, so that similar ones run together",
+        "To send only some of the inputs through all the steps",
+        "To collect inputs for training a cheaper model later",
+        "To make each of the steps shorter for every input"
       ],
       "answerIndex": 1,
-      "explanation": "Most inputs need little. One cheap step decides."
+      "explanation": "Most inputs need little. One cheap step picks the lightest path that will do.",
+      "conceptIds": [
+        "engineering-shifts"
+      ]
     },
     {
       "prompt": "A fast agent has filled 85% of its context. What now?",
       "choices": [
-        "Continue; it is nearly done",
-        "Write the state to files and start a new session",
-        "Ask it to try harder",
-        "Switch off the tests"
+        "Open a new session and paste the whole conversation in",
+        "Save the state in files and go on in a new session",
+        "Stay here, but run the tests after every small step",
+        "Stay here and repeat the instructions from the start"
       ],
       "answerIndex": 1,
-      "explanation": "Quality slips as the context fills. With the state in files, a fresh session loses nothing."
+      "explanation": "Quality slips as the context fills. With the state in files, a fresh session loses nothing.",
+      "conceptIds": [
+        "fast-coding-agents"
+      ]
     }
   ]
 }

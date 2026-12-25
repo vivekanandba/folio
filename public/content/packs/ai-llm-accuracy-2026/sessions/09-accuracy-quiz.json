@@ -13,101 +13,128 @@
     {
       "prompt": "Why is a plausible wrong year worse than an absurd answer?",
       "choices": [
-        "It is longer",
-        "Nobody notices it",
-        "It costs more",
-        "It isn't worse"
+        "It is more likely to be in the test set",
+        "It is more likely to end up in use",
+        "It is more likely to stop the query",
+        "It is more likely to cost extra tokens"
       ],
       "answerIndex": 1,
-      "explanation": "Absurd answers get caught. Plausible ones get used."
+      "explanation": "Nobody notices it. Absurd answers get caught; a plausible one goes into the presentation.",
+      "conceptIds": [
+        "nearly-right"
+      ]
     },
     {
       "prompt": "55% of queries run, 30% are correct. What does the difference tell you?",
       "choices": [
-        "Nothing",
-        "A quarter of all answers look fine and are wrong",
-        "The test is broken",
-        "The database is slow"
+        "25 in 100 stop with an error message",
+        "25 in 100 look fine and are wrong",
+        "45 in 100 look fine and are wrong",
+        "70 in 100 stop with an error message"
       ],
       "answerIndex": 1,
-      "explanation": "55 − 30 = 25: valid and wrong. Those are the dangerous ones."
+      "explanation": "55 − 30 = 25: valid and wrong. Those are the dangerous ones. The other 45 don't run, and everybody sees it.",
+      "conceptIds": [
+        "nearly-right"
+      ]
     },
     {
       "prompt": "What should go in the prompt besides the names of the columns?",
       "choices": [
-        "The size of the table",
-        "Examples of how the values look",
-        "The history of the company",
-        "Nothing"
+        "How many rows the table holds",
+        "What some of the values look like",
+        "Who entered the values and when",
+        "How often each column is queried"
       ],
       "answerIndex": 1,
-      "explanation": "\"$9,945,830\" as text and \"--\" for missing: nobody can guess that."
+      "explanation": "\"$9,945,830\" as text and \"--\" for missing: nobody can guess that.",
+      "conceptIds": [
+        "nearly-right"
+      ]
     },
     {
       "prompt": "Which examples belong in a first test set?",
       "choices": [
-        "The hardest you can find",
-        "The easiest that still fail",
-        "Only ones that work",
-        "Random ones from the internet"
+        "The hardest ones you can think of",
+        "The easiest ones that still fail",
+        "The newest ones that now succeed",
+        "The best ones used for training"
       ],
       "answerIndex": 1,
-      "explanation": "They show the next possible step."
+      "explanation": "They show the next step the system can manage. Impossible ones, and ones that already work, say nothing about progress.",
+      "conceptIds": [
+        "measuring-accuracy"
+      ]
     },
     {
       "prompt": "When do you use a model as judge?",
       "choices": [
-        "Always first",
-        "When exact comparison can't decide, and with its reasons before the verdict",
-        "Never",
-        "Only for numbers"
+        "For every answer, before the exact checks are run",
+        "For the answers that exact checks leave undecided",
+        "For answers with numbers, which are hard to compare",
+        "For queries, to find out whether they would run"
       ],
       "answerIndex": 1,
-      "explanation": "Certain and free checks come first. The judge handles \"same meaning, different form\"."
+      "explanation": "Certain and free checks come first. The judge handles \"same meaning, different form\", and gives its reasons before the verdict.",
+      "conceptIds": [
+        "measuring-accuracy"
+      ]
     },
     {
       "prompt": "Prices change every week. How does the model get them?",
       "choices": [
-        "Fine-tuning every week",
-        "Retrieval, or a lookup in the database",
-        "A longer prompt with last year's prices",
-        "It should estimate them"
+        "By fine-tuning, repeated every week",
+        "By retrieval, at the time of asking",
+        "By memory tuning, on the exact prices",
+        "By a prompt, with last year's prices"
       ],
       "answerIndex": 1,
-      "explanation": "What changes belongs outside the weights."
+      "explanation": "What changes belongs outside the weights, in a document or database you can update.",
+      "conceptIds": [
+        "when-to-tune"
+      ]
     },
     {
       "prompt": "What does LoRA train?",
       "choices": [
-        "All the weights, slowly",
-        "A small add-on beside the frozen weights",
-        "Only the last layer",
-        "The prompt"
+        "All the weights, in many small steps",
+        "An add-on beside the frozen weights",
+        "The last layer, with the others frozen",
+        "A smaller copy of the whole model"
       ],
       "answerIndex": 1,
-      "explanation": "Two thin matrices for each large one. They can be merged in afterwards."
+      "explanation": "Two thin matrices for each large one. They can be merged in afterwards.",
+      "conceptIds": [
+        "when-to-tune"
+      ]
     },
     {
       "prompt": "After tuning, the model sorts everything from high to low. The likely cause?",
       "choices": [
-        "A faulty database",
-        "Nearly all training examples were of the form \"the highest…\"",
-        "Too few parameters",
-        "The judge"
+        "The database returns its rows in descending order",
+        "The training examples mostly asked for top values",
+        "The judge preferred the answers with large numbers",
+        "The add-on was too small to learn both directions"
       ],
       "answerIndex": 1,
-      "explanation": "It learnt the imbalance. A few examples the other way round repair it."
+      "explanation": "It learnt the imbalance: too many examples of \"the highest…\". A few of \"the lowest…\" repair it.",
+      "conceptIds": [
+        "making-training-data"
+      ]
     },
     {
       "prompt": "A better base model comes out. What can you take with you?",
       "choices": [
-        "The tuned weights",
+        "The merged weights and the add-on",
         "The training data and the test set",
-        "Nothing",
-        "The learning rate"
+        "The add-on and the training data",
+        "The test scores and the run settings"
       ],
       "answerIndex": 1,
-      "explanation": "Weights fit one model. Good data and a good test fit the next as well."
+      "explanation": "Weights fit one model. Good data and a good test fit the next as well.",
+      "conceptIds": [
+        "when-to-tune"
+      ]
     }
   ]
 }
