@@ -8,101 +8,128 @@
     {
       "prompt": "/init does what?",
       "choices": [
-        "Initializes a new git repository",
-        "Scans the codebase and writes CLAUDE.md — auto-loaded project memory covering commands, architecture, and style",
-        "Clears the conversation history",
-        "Installs the VS Code extension"
+        "Sets up a git repository and a .gitignore",
+        "Scans the codebase and writes CLAUDE.md",
+        "Wipes the conversation and rereads CLAUDE.md",
+        "Installs the extension for your code editor"
       ],
       "answerIndex": 1,
-      "explanation": "CLAUDE.md is the project's standing memory, included in context every launch — and it's a draft: the course immediately corrects it with # (uv usage, DB schemas)."
+      "explanation": "CLAUDE.md is the project's standing memory: commands, architecture and style, included in context every launch. It's a draft: the course immediately corrects it with # (uv usage, DB schemas).",
+      "conceptIds": [
+        "cc-workflow"
+      ]
     },
     {
       "prompt": "You notice Claude repeating the same mistake (using pip in a uv project). The right move is…",
       "choices": [
-        "/clear and hope",
-        "# to add a memory the moment the error repeats",
-        "Restart the terminal",
-        "Switch models"
+        "/clear, so that it forgets the habit",
+        "#, to add the rule to the project's memory",
+        "/compact, to sum up what it has learned",
+        "ESC ESC, to rewind to before the mistake"
       ],
       "answerIndex": 1,
-      "explanation": "# appends a permanent memory to CLAUDE.md in one keystroke. Clearing the conversation doesn't fix a knowledge gap — teaching does."
+      "explanation": "# appends a permanent memory in one keystroke, the moment the error repeats. Clearing, summarizing or rewinding the conversation doesn't fix a knowledge gap — teaching does.",
+      "conceptIds": [
+        "cc-workflow"
+      ]
     },
     {
       "prompt": "/clear vs /compact:",
       "choices": [
-        "They're synonyms",
-        "/clear wipes history (between unrelated tasks); /compact summarizes it in place (mid-task, bloated context)",
-        "/compact deletes files; /clear doesn't",
-        "/clear only works in plan mode"
+        "/clear wipes the screen; /compact wipes the memory",
+        "/clear wipes the history; /compact summarizes it",
+        "/clear undoes the last step; /compact undoes them all",
+        "/clear drops attached files; /compact drops old messages"
       ],
       "answerIndex": 1,
-      "explanation": "Context is a budget: wipe it between tasks, compress it within one. ESC interrupts mid-flight; double-ESC rewinds."
+      "explanation": "Context is a budget: wipe it between unrelated tasks, compress it when the task goes on but the history is bloating. ESC interrupts mid-flight; double-ESC rewinds.",
+      "conceptIds": [
+        "cc-workflow"
+      ]
     },
     {
       "prompt": "The strongest feature prompts in the course contain…",
       "choices": [
-        "As few words as possible",
-        "@-anchored files, current AND desired behavior, and explicit constraints",
-        "Only the desired behavior — context wastes tokens",
-        "A request to 'make it better' plus a deadline"
+        "The goal, the reason behind it and the deadline",
+        "The files, current and desired behavior, constraints",
+        "The goal, the code to write and where to paste it",
+        "The role, the tone and the length of the answer"
       ],
       "answerIndex": 1,
-      "explanation": "The clickable-citations prompt names the files, states where links already live, defines the target behavior, and constrains the result (invisible embeds, matching styles)."
+      "explanation": "The clickable-citations prompt anchors the files with @, states where links already live, defines the target behavior, and constrains the result (invisible embeds, matching styles).",
+      "conceptIds": [
+        "cc-features-mcp"
+      ]
     },
     {
       "prompt": "The Playwright MCP server is attached so that…",
       "choices": [
-        "Claude can write Playwright tests only",
-        "Claude can visit the running app, take screenshots, and verify visual work itself",
-        "The app deploys automatically",
-        "Permissions are no longer needed"
+        "Claude can write browser tests in the right syntax",
+        "Claude can open the running app and check its look",
+        "Claude can reload the app whenever a file is saved",
+        "Claude can read the design file the app is built from"
       ],
       "answerIndex": 1,
-      "explanation": "Visual follow-ups become verifiable: 'visit 127.0.0.1:8000, view the button, make it match.' /permissions can allow the screenshot tool by its full name."
+      "explanation": "It visits the page and takes its own screenshots, so visual follow-ups become verifiable: 'visit 127.0.0.1:8000, view the button, make it match.' /permissions can allow the screenshot tool by its full name.",
+      "conceptIds": [
+        "cc-features-mcp"
+      ]
     },
     {
       "prompt": "Lesson 4's debugging prompt asks for tests at three layers because…",
       "choices": [
-        "More tests always means better code",
-        "Layered tests make the failure localize itself before any fix is proposed",
-        "Single tests are not allowed in pytest",
-        "It's faster than reading the config"
+        "The fix can then be applied to all three at once",
+        "The failure then shows which layer it comes from",
+        "The coverage is then high enough for a refactor",
+        "The model then needs no access to the real code"
       ],
       "answerIndex": 1,
-      "explanation": "Tool, generator, and end-to-end tests triangulate: two layers pass honestly, one shows the anomaly — leading straight to MAX_RESULTS = 0. Evidence before surgery."
+      "explanation": "Tool, generator, and end-to-end tests triangulate: two layers pass honestly, one shows the anomaly — leading straight to MAX_RESULTS = 0. Evidence before surgery.",
+      "conceptIds": [
+        "cc-testing-debugging"
+      ]
     },
     {
       "prompt": "Git worktrees let you…",
       "choices": [
-        "Clone the repo three times with different remotes",
-        "Check out multiple branches of the same repo into separate directories — isolated files, shared history — one Claude session per feature",
-        "Run git without commits",
-        "Avoid merge conflicts entirely"
+        "Keep several clones of a repo, each with its own remote",
+        "Keep several branches checked out, each in its own folder",
+        "Keep several versions of a file in one branch, side by side",
+        "Keep several sessions in one folder, without any conflicts"
       ],
       "answerIndex": 1,
-      "explanation": "Three independent features (UI, tests, quality) proceed in parallel; the merge back — delegated to Claude — is the only serial step. Start from a clean tree."
+      "explanation": "Isolated files, shared history, one Claude session per feature. Three independent features (UI, tests, quality) proceed in parallel; then Claude merges them back and resolves the conflicts. Start from a clean tree.",
+      "conceptIds": [
+        "cc-parallel-automation"
+      ]
     },
     {
       "prompt": "A hook differs from a custom slash command because…",
       "choices": [
-        "Hooks are written in Python",
-        "A hook fires deterministically at lifecycle points (before/after tools, on finish); a slash command is a packaged prompt you trigger",
-        "Slash commands can't take arguments",
-        "Hooks only run on GitHub"
+        "A hook is a prompt you saved; a command is a shell script",
+        "A hook runs at fixed moments; a command waits for you",
+        "A hook runs on GitHub; a command runs in your terminal",
+        "A hook takes arguments; a command always runs the same"
       ],
       "answerIndex": 1,
-      "explanation": "Commands package prompts ($ARGUMENTS for the variable part) and can drift like any instruction; hooks are shell commands the lifecycle guarantees."
+      "explanation": "Hooks are shell commands the lifecycle guarantees: before or after a tool, on finish. Slash commands package a prompt you keep retyping ($ARGUMENTS for the variable part), and can drift like any instruction.",
+      "conceptIds": [
+        "cc-parallel-automation"
+      ]
     },
     {
       "prompt": "In the Figma lesson, two MCP servers are attached because…",
       "choices": [
-        "One is a backup for the other",
-        "One reads the source of truth (the mockup); the other verifies the built app against it (Playwright)",
-        "Figma requires two connections",
-        "Next.js needs both to compile"
+        "One reads the mockup and the other fetches chart data",
+        "One reads the mockup and the other checks the result",
+        "One writes the components and the other styles them",
+        "One serves the designer and the other the developer"
       ],
       "answerIndex": 1,
-      "explanation": "Claude both builds and checks — against artifacts, not adjectives. The follow-up wires real FRED data into the finished dashboard."
+      "explanation": "Figma's server supplies the source of truth, Playwright compares the built app with it. Claude both builds and checks — against artifacts, not adjectives.",
+      "conceptIds": [
+        "cc-beyond-code"
+      ]
     }
   ]
 }

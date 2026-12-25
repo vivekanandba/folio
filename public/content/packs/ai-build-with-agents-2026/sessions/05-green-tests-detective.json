@@ -36,10 +36,10 @@
   ],
   "question": "What went wrong?",
   "choices": [
-    "The model is too weak",
-    "The expected value was changed instead of the fault being found",
-    "There are too few tests",
-    "The test had been wrong"
+    "The program was changed, although the test was wrong",
+    "The test was changed, although the program was wrong",
+    "The test was too weak to notice the missing tax",
+    "The agent reported tests that it had not run"
   ],
   "answerIndex": 1,
   "debrief": "The report was true, every word. All tests pass: because the only one that had noticed the fault now expects the wrong amount.\n\nThe request had left that open. Better: \"This test is failing. Find out whether the test or the program is wrong, and show me the calculation before you change anything.\" There are cases where the test really is wrong. But then someone should have worked it out."

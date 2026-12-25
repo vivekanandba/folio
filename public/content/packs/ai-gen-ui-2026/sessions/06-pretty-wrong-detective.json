@@ -36,10 +36,10 @@
   ],
   "question": "How do you prevent this for good?",
   "choices": [
-    "Ask the agent to be more careful",
-    "Let the component fetch the figures itself; the agent passes only which report and period",
-    "Use a different kind of chart",
-    "Show the chart only to finance"
+    "Tell the agent to check each figure twice",
+    "Let the component fetch the figure itself",
+    "Let the browser check the shape of the data",
+    "Give the agent a data source that is fresher"
   ],
   "answerIndex": 1,
   "debrief": "The agent **copied** a number and slipped. It chose the right chart and the source was right; the mistake happened in between, where a language model was used as a copying machine. That it goes well the next time makes it worse, not better.\n\nHave it pass \"growth, Q3\" and let the component fetch the value. The agent then decides *what* to show and never touches *how much*. A request to be careful lowers the odds and leaves the hole."

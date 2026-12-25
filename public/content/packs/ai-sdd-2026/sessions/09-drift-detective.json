@@ -17,10 +17,10 @@
   ],
   "question": "What went wrong with this project?",
   "choices": [
-    "The constitution was badly written from the start",
-    "Drift: hand-edited code desynced from the specs, so the specs now lie to the agent",
-    "The agent's model degraded and needs replacing",
-    "SDD doesn't work for projects older than a few weeks"
+    "The constitution was vague, so the agent had to guess",
+    "The code was patched by hand, so the specs went stale",
+    "The agent's model got worse, so it forgot past decisions",
+    "The roadmap was outdated, so features came in the wrong order"
   ],
   "answerIndex": 1,
   "meterLabel": "Evidence of spec–code drift",

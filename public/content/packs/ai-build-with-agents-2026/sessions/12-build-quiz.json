@@ -14,112 +14,142 @@
     {
       "prompt": "\"Make it simpler.\" Which addition protects you best?",
       "choices": [
-        "\"Please\"",
+        "\"Explain each change in a comment\"",
         "\"Do not remove any functionality\"",
-        "\"Quickly\"",
-        "\"As you like\""
+        "\"Do not touch more than one file\"",
+        "\"Do not add any new library\""
       ],
       "answerIndex": 1,
-      "explanation": "Otherwise simpler may mean less."
+      "explanation": "Otherwise simpler may mean less. The agent does what the words say, and leaving things out is simpler too.",
+      "conceptIds": [
+        "say-what-you-mean"
+      ]
     },
     {
       "prompt": "You draw a sketch with a red pen. What should you add?",
       "choices": [
-        "Nothing",
-        "Which parts of it count: the position, not the colour",
-        "The brand of the pen",
-        "A second sketch"
+        "That the whole drawing counts, in every detail",
+        "That the position counts and the colour doesn't",
+        "That a second, neater drawing will follow",
+        "That the colour counts and the position doesn't"
       ],
       "answerIndex": 1,
-      "explanation": "Otherwise the red ends up in the app."
+      "explanation": "A sketch says too much as well. Without that sentence, the red ends up in the app.",
+      "conceptIds": [
+        "say-what-you-mean"
+      ]
     },
     {
       "prompt": "The agent has completely misunderstood you. What now?",
       "choices": [
-        "Correct it until it fits",
+        "Explain the difference and have it repair the result",
         "Go back to before the request and put it more clearly",
-        "Start the project again",
-        "Accept it"
+        "Keep the result and put the rest in a new conversation",
+        "Repeat the request in the same words, but more firmly"
       ],
       "answerIndex": 1,
-      "explanation": "So the wrong attempts vanish from files and conversation."
+      "explanation": "So the wrong attempts vanish from files and conversation. Left there, they confuse everything that follows.",
+      "conceptIds": [
+        "small-steps"
+      ]
     },
     {
       "prompt": "What belongs in a report of a fault?",
       "choices": [
-        "\"Doesn't work\"",
-        "How it should be, how it is, and the actual message",
-        "Your opinion of the agent",
-        "The whole project history"
+        "What you tried, how long it took and how urgent it is",
+        "How it should be, how it is and the error message",
+        "What the app does, who uses it and what it runs on",
+        "Who found it, when it began and which files are open"
       ],
       "answerIndex": 1,
-      "explanation": "Then it doesn't have to guess."
+      "explanation": "Then it doesn't have to guess. Paste the actual message, not your summary of it.",
+      "conceptIds": [
+        "small-steps"
+      ]
     },
     {
       "prompt": "A model tells you with great confidence what was wrong. What does that prove?",
       "choices": [
-        "That it is right",
-        "Nothing about whether it is right",
-        "That it has tested it",
-        "That the bug is fixed"
+        "A lot, as it would hedge if it were unsure",
+        "Nothing, as it sounds the same when wrong",
+        "Something, as it sounds surer once tested",
+        "Nothing, as models can't read error messages"
       ],
       "answerIndex": 1,
-      "explanation": "It sounds the same either way."
+      "explanation": "Right place, wrong detail, confident tone: that pattern keeps coming back. Run it and look for yourself.",
+      "conceptIds": [
+        "look-for-yourself"
+      ]
     },
     {
       "prompt": "A failing test is \"repaired\" by changing the expected value. Is that all right?",
       "choices": [
-        "Always",
-        "Only if it has been shown that the test was wrong",
-        "Never",
-        "If all tests are green afterwards"
+        "Yes, if the program is in use already",
+        "Yes, if the test is shown to be wrong",
+        "No, as the test was there before the code",
+        "Yes, if all tests are green afterwards"
       ],
       "answerIndex": 1,
-      "explanation": "Work it out, then decide."
+      "explanation": "It does happen that the test is at fault. Work the value out on paper, then decide.",
+      "conceptIds": [
+        "look-for-yourself"
+      ]
     },
     {
       "prompt": "You want every place that uses `sendInvoice`. Which search?",
       "choices": [
-        "By meaning",
-        "Text search",
-        "On the web",
-        "None"
+        "By meaning, for the function's purpose",
+        "By text, for the function's name",
+        "On the web, for the function's manual",
+        "By date, for the function's last change"
       ],
       "answerIndex": 1,
-      "explanation": "You know the exact word and want all of them."
+      "explanation": "You know the exact word and want all of its places. Search by meaning when you know what it's about, but not what it's called.",
+      "conceptIds": [
+        "context-and-tools"
+      ]
     },
     {
       "prompt": "Which command should never run without asking?",
       "choices": [
-        "List files",
-        "Run tests",
-        "Delete or publish",
-        "Show a file"
+        "Listing the project's files",
+        "Running the project's tests",
+        "Publishing the project's new version",
+        "Searching the project's code"
       ],
       "answerIndex": 2,
-      "explanation": "What can't be undone."
+      "explanation": "Publishing can't simply be undone, and neither can deleting. Both belong on the list of what it must always ask about.",
+      "conceptIds": [
+        "context-and-tools"
+      ]
     },
     {
       "prompt": "You change something after deploying. Who sees it?",
       "choices": [
-        "Everybody at once",
-        "Nobody, until you deploy again",
-        "Only friends",
-        "Only on phones"
+        "Everybody, as soon as you save the file",
+        "Nobody online, until you deploy again",
+        "New visitors, as the others have it cached",
+        "Anyone who reloads the page by hand"
       ],
       "answerIndex": 1,
-      "explanation": "A deployment is a snapshot."
+      "explanation": "A deployment is a snapshot. Later changes stay with you until you publish them.",
+      "conceptIds": [
+        "live-is-not-ready"
+      ]
     },
     {
       "prompt": "A visitor may enter any address, and your server fetches it. What is the danger?",
       "choices": [
-        "It gets slow",
-        "The server can be sent to places only it can reach",
-        "None",
-        "The page looks ugly"
+        "Your server shows pages that are out of date",
+        "Your server reaches into your internal network",
+        "Your server hands the visitor its source code",
+        "Your server is blocked by the visitor's browser"
       ],
       "answerIndex": 1,
-      "explanation": "Your internal network, for example."
+      "explanation": "The visitor can't get there, but your server can, and now it fetches for them. Check what a stranger can make it do.",
+      "conceptIds": [
+        "live-is-not-ready"
+      ]
     }
   ]
 }

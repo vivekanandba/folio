@@ -17,10 +17,10 @@
   ],
   "question": "What's broken?",
   "choices": [
-    "The AI generator calls the wrong tool",
-    "MAX_RESULTS is 0 — the search is asked to return nothing, and every layer above faithfully handles an empty result",
-    "The vector database has lost its collections",
-    "The chatbot's error handling is too aggressive"
+    "The AI generator: it calls the wrong search tool",
+    "The configuration: it caps the results at zero",
+    "The vector database: it has lost its collections",
+    "The error handling: it rejects correct results"
   ],
   "answerIndex": 1,
   "meterLabel": "Evidence localizing the failure",
