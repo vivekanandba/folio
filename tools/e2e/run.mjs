@@ -1505,6 +1505,18 @@ try {
             if (missing.length) bad.push(v.label + ' does not show its own ' + missing.slice(0, 3).join(', '))
             if (!v.names.length && ${stopped ? 'true' : 'false'} && !vis.some((b) => b.t === 'you stopped here')) bad.push(v.label + ' does not say where the learner stopped')
           }
+          // And closer still: a name grows with its lamp, and never into it.
+          if (chips[1]) {
+            chips[1].click()
+            for (let z = 0; z < 6; z++) {
+              window.__boxes = []
+              window.__lamps = []
+              document.querySelector('.floor-controls button[aria-label="Zoom in"]').click()
+              const k = Number(document.querySelector('.floor-canvas').dataset.scale)
+              const lit = window.__boxes.filter(onCanvas).filter((b) => window.__lamps.some((l) => Math.hypot(Math.max(b.x0 - l.x, l.x - b.x1, 0), Math.max(b.y0 - l.y, l.y - b.y1, 0)) < l.r - 0.5))
+              if (lit.length) bad.push('at zoom ' + k + ', over a lamp: ' + lit[0].t)
+            }
+          }
           return JSON.stringify({ drawn, views: views.length, owned: owned.length, shared: shared.size, bad })
         })()`)))
         assert(out.owned >= 3 && out.views === out.owned + 1, `expected the halls and the whole floor, found ${out.owned} halls in the list and ${out.views} chips`)

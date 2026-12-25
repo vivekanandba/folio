@@ -49,6 +49,8 @@ interface HallRing {
   x: number
   y: number
   r: number
+  /** From the centre up to where the plaque stands: over the ring, and over a mark that reaches past it. */
+  rise: number
   /** Its lamps. */
   lamps: Lamp[]
   /** What the hall occupies with every name drawn, from its centre. */
@@ -80,8 +82,14 @@ export function lampName(title: string): string {
 const STOPPED = 'you stopped here'
 /** Its size and the size of a short name, on screen. */
 const FAR_PX = 10.5
-/** A stair's mark on screen: "↑7" in a box above the lamp. */
-const STEP = { w: 24, h: 14, up: 5 }
+/** A stair's mark on screen: "↑7" in a box above the lamp, `up` clear of it, `apart` from the next. */
+const STEP = { w: 24, h: 14, up: 12, apart: 32 }
+/** A finger's reach: a press opens the nearest lamp or mark within this many px. */
+const REACH = 24
+/** A finger never holds quite still: a press that goes further is a drag. */
+const SLIP = 8
+/** From a lamp's edge down to the baseline of its name. */
+const nameDrop = (px: number): number => 1.2 * px + 2
 
 /** Text sizes on screen at a zoom: a floor so names stay legible zoomed out. */
 const plaquePx = (scale: number): number => Math.max(10, 11 * scale)
@@ -210,26 +218,31 @@ export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor
     const lines = wrapWords(`HALL ${num} — ${meta.title.toUpperCase()}`, 2 * r, (s) => worldWidth(s, plaqueFont(pPx), pPx))
     if (stopped) lines.push(STOPPED.toUpperCase())
     const plaqueW = Math.max(...lines.map((l) => worldWidth(l, plaqueFont(pPx), pPx)))
+    // The height of a mark's top over its lamp's centre.
+    const markTop = 10 + (STEP.up + STEP.h) / S
+    const angle = (j: number): number => (j / meta.concepts.length) * Math.PI * 2 - Math.PI / 2 + i
+    const rise = Math.max(r, ...meta.concepts.map((cid, j) =>
+      (stairsOf(`${meta.id}::${cid}`).length ? markTop - Math.sin(angle(j)) * conceptR : 0)))
     const foot: Footprint = {
       left: Math.max(r, plaqueW / 2),
       right: Math.max(r, plaqueW / 2),
       // Last line's baseline 8px above the circle; earlier lines above it.
-      top: r + (8 + (lines.length - 1) * LINE_GAP * pPx + pPx) / S,
+      top: rise + (8 + (lines.length - 1) * LINE_GAP * pPx + pPx) / S,
       bottom: r,
     }
     meta.concepts.forEach((cid, j) => {
-      const a = (j / meta.concepts.length) * Math.PI * 2 - Math.PI / 2 + i
+      const a = angle(j)
       const dx = Math.cos(a) * conceptR
       const dy = Math.sin(a) * conceptR
       const label = conceptTitle(meta.id, cid)
       const stairs = stairsOf(`${meta.id}::${cid}`)
       const lines = wrapWords(lampName(label), LABEL_MAX, (w) => worldWidth(w, labelFont(lPx), lPx))
-      // A name is drawn centred 13px below its lamp, a line per LINE_GAP;
+      // A name is drawn centred nameDrop() below its lamp, a line per LINE_GAP;
       // the lamp is at its largest when hovered.
-      const half = Math.max(...lines.map((l) => worldWidth(l, labelFont(lPx), lPx)), (stairs.length * STEP.w) / S) / 2
+      const half = Math.max(...lines.map((l) => worldWidth(l, labelFont(lPx), lPx)), ((stairs.length - 1) * STEP.apart + STEP.w) / S) / 2
       foot.left = Math.max(foot.left, half - dx)
       foot.right = Math.max(foot.right, dx + half)
-      foot.bottom = Math.max(foot.bottom, dy + LAMP_R_HOVER + (13 + (lines.length - 1) * LINE_GAP * lPx + 0.3 * lPx) / S)
+      foot.bottom = Math.max(foot.bottom, dy + LAMP_R_HOVER + (nameDrop(lPx) + (lines.length - 1) * LINE_GAP * lPx + 0.3 * lPx) / S)
       const st = getConceptState(meta.id, cid)
       const band = st?.learnedAt || (st?.reviewCount ?? 0) > 0 ? masteryBand(st!.mastery) : 'unvisited'
       const node: Lamp = {
@@ -246,7 +259,7 @@ export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor
       nodes.push(node)
       local.push({ hall: i, dx, dy, node })
     })
-    halls.push({ packId: meta.id, title: meta.title, short: shorts[i], stopped, num, tone: hallTone(hallCategory(meta)), x: 0, y: 0, r, lamps: nodes.slice(-meta.concepts.length), foot, lines })
+    halls.push({ packId: meta.id, title: meta.title, short: shorts[i], stopped, num, tone: hallTone(hallCategory(meta)), x: 0, y: 0, r, rise, lamps: nodes.slice(-meta.concepts.length), foot, lines })
   })
   packHalls(halls.map((h) => h.foot), HALL_GAP).forEach((p, i) => {
     halls[i].x = p.x
@@ -275,6 +288,8 @@ export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor
   let oy = 0
   let dpr = 1
   let hovered: Lamp | null = null
+  /** Which of its stairs, if it is not the lamp itself. */
+  let hoveredStair: number | undefined
   let laidOut = false
   /** The width last laid out for. */
   let width = 0
@@ -363,7 +378,7 @@ export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor
   /** Where the mark of a lamp's k-th stair is, on the canvas, up close. */
   function stepBox(n: Lamp, k: number): { x: number; y: number } {
     return {
-      x: n.x * scale + ox + (k - n.stairs.length / 2) * STEP.w,
+      x: n.x * scale + ox + (k - (n.stairs.length - 1) / 2) * STEP.apart - STEP.w / 2,
       y: n.y * scale + oy - 10 * scale - STEP.up - STEP.h,
     }
   }
@@ -431,7 +446,7 @@ export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor
         // Up close, the plaque, wrapped to the hall's width at layout. It is not
         // nudged into view: its place is part of the hall's footprint, and moving
         // it would carry it onto a neighbour's names (review of PR #87).
-        const y = sy(hall.y - hall.r) - 8
+        const y = sy(hall.y - hall.rise) - 8
         ctx.font = plaqueFont(px)
         hall.lines.forEach((line, k) => {
           ctx.fillStyle = hall.stopped && k === hall.lines.length - 1 ? '#f2ede4' : hallRgba(hall.tone, 0.95, wrap)
@@ -461,7 +476,7 @@ export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor
 
     // lamps
     for (const n of nodes) {
-      const r = (n === hovered ? LAMP_R_HOVER : 10) * scale
+      const r = (n === hovered && hoveredStair === undefined ? LAMP_R_HOVER : 10) * scale
       const x = sx(n.x)
       const y = sy(n.y)
       // due pulse ring
@@ -494,7 +509,7 @@ export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor
         ctx.fillStyle = n === hovered ? '#f2ede4' : 'rgba(197, 189, 177, 0.85)'
         ctx.font = labelFont(px)
         ctx.textAlign = 'center'
-        for (let k = 0; k < n.lines.length; k++) ctx.fillText(n.lines[k], x, y + r + 13 + k * LINE_GAP * px)
+        for (let k = 0; k < n.lines.length; k++) ctx.fillText(n.lines[k], x, y + r + nameDrop(px) + k * LINE_GAP * px)
         ctx.font = plaqueFont(FAR_PX)
         n.stairs.forEach((to, k) => {
           const box = stepBox(n, k)
@@ -530,44 +545,37 @@ export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor
   })
 
   // ---- interactions -------------------------------------------------------
-  function toWorld(e: PointerEvent | WheelEvent): { x: number; y: number } {
+  function toCanvas(e: PointerEvent): { x: number; y: number } {
     const rect = canvas.getBoundingClientRect()
-    return {
-      x: (e.clientX - rect.left - ox) / scale,
-      y: (e.clientY - rect.top - oy) / scale,
-    }
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top }
   }
 
-  function nodeAt(wx: number, wy: number): Lamp | null {
-    let best: Lamp | null = null
-    // Hit radius in SCREEN pixels (finger-sized), converted to world units —
-    // zoomed out, lamps would otherwise be impossible to tap.
-    let bestD = 24 / scale
-    for (const n of nodes) {
-      const d = Math.hypot(n.x - wx, n.y - wy)
-      if (d < bestD) { best = n; bestD = d }
+  /** What a press at a point of the canvas means: the nearest lamp or, up close, stair. */
+  function targetAt(px: number, py: number): { lamp: Lamp; stair?: number } | null {
+    let best: { lamp: Lamp; stair?: number } | null = null
+    // In SCREEN pixels (finger-sized): zoomed out, lamps would otherwise be
+    // impossible to tap.
+    let bestD = REACH
+    const near = labelPolicy(scale).conceptNames
+    for (const lamp of nodes) {
+      const d = Math.hypot(lamp.x * scale + ox - px, lamp.y * scale + oy - py)
+      if (d < bestD) { best = { lamp }; bestD = d }
+      if (near) lamp.stairs.forEach((_, stair) => {
+        const box = stepBox(lamp, stair)
+        const ds = Math.hypot(box.x + STEP.w / 2 - px, box.y + STEP.h / 2 - py)
+        if (ds < bestD) { best = { lamp, stair }; bestD = ds }
+      })
     }
     return best
-  }
-
-  /** The floor a stair's mark leads to, at a point of the canvas. */
-  function stairAt(px: number, py: number): Floor | undefined {
-    if (!labelPolicy(scale).conceptNames) return undefined
-    for (const n of nodes) {
-      const k = n.stairs.findIndex((_, i) => {
-        const box = stepBox(n, i)
-        // A little generous above; below is the lamp itself.
-        return px >= box.x && px < box.x + STEP.w && py >= box.y - 6 && py < box.y + STEP.h + 2
-      })
-      if (k >= 0) return n.stairs[k]
-    }
-    return undefined
   }
 
   let dragging = false
   let moved = false
   let lastX = 0
   let lastY = 0
+  // Where the press began: a slow drag is made of steps too small to tell.
+  let downX = 0
+  let downY = 0
   // two-finger pinch state
   const pointers = new Map<number, { x: number; y: number }>()
   let pinchDist = 0
@@ -595,8 +603,8 @@ export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor
     }
     dragging = true
     moved = false
-    lastX = e.clientX
-    lastY = e.clientY
+    lastX = downX = e.clientX
+    lastY = downY = e.clientY
     canvas.setPointerCapture(e.pointerId)
   })
   canvas.addEventListener('pointermove', (e) => {
@@ -616,7 +624,7 @@ export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor
     if (dragging) {
       const dx = e.clientX - lastX
       const dy = e.clientY - lastY
-      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > SLIP) moved = true
       if (moved) showing(null)
       ox += dx
       oy += dy
@@ -624,16 +632,21 @@ export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor
       lastY = e.clientY
       draw(performance.now())
     } else {
-      const w = toWorld(e)
-      const hit = nodeAt(w.x, w.y)
-      if (hit !== hovered) {
-        hovered = hit
+      const p = toCanvas(e)
+      const hit = targetAt(p.x, p.y)
+      if (hit?.lamp !== hovered || hit?.stair !== hoveredStair) {
+        hovered = hit?.lamp ?? null
+        hoveredStair = hit?.stair
         canvas.style.cursor = hit ? 'pointer' : 'grab'
         if (hit) {
-          tip.textContent = `${hit.label} — ${hit.due ? 'due for review' : hit.band}`
+          const { lamp, stair } = hit
+          const mark = stair === undefined ? null : stepBox(lamp, stair)
+          tip.textContent = stair === undefined
+            ? `${lamp.label} — ${lamp.due ? 'due for review' : lamp.band}`
+            : floorLabel(lamp.stairs[stair])
           tip.removeAttribute('hidden')
-          tip.style.left = `${hit.x * scale + ox}px`
-          tip.style.top = `${hit.y * scale + oy - 34}px`
+          tip.style.left = `${mark ? mark.x + STEP.w / 2 : lamp.x * scale + ox}px`
+          tip.style.top = `${mark ? mark.y - 30 : lamp.y * scale + oy - 34}px`
         } else {
           tip.setAttribute('hidden', 'true')
         }
@@ -646,18 +659,17 @@ export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor
     if (pointers.size < 2) pinchDist = 0
     dragging = false
     if (!moved && pointers.size === 0) {
-      const w = toWorld(e)
-      const stair = stairAt(w.x * scale + ox, w.y * scale + oy)
-      if (stair) {
-        location.hash = href(floorRoute(stair, 'map')).slice(1)
-        return
-      }
-      const hit = nodeAt(w.x, w.y)
+      const p = toCanvas(e)
+      const hit = targetAt(p.x, p.y)
       // Zoomed out, a finger covers half a hall and no lamp has a name: the
       // tap opens the hall. A mouse has seen the lamp's name in the tooltip.
-      const hall = halls.find((h2) => Math.hypot(h2.x - w.x, h2.y - w.y) <= h2.r)
+      const hall = halls.find((h2) => Math.hypot(h2.x * scale + ox - p.x, h2.y * scale + oy - p.y) <= h2.r * scale)
       if (hall && !labelPolicy(scale).conceptNames && (!hit || e.pointerType === 'touch')) focusHall(hall)
-      else if (hit) location.hash = href({ name: 'concept', packId: hit.packId, conceptId: hit.conceptId }).slice(1)
+      else if (hit) {
+        location.hash = href(hit.stair === undefined
+          ? { name: 'concept', packId: hit.lamp.packId, conceptId: hit.lamp.conceptId }
+          : floorRoute(hit.lamp.stairs[hit.stair], 'map')).slice(1)
+      }
     }
   })
   canvas.addEventListener('pointercancel', (e) => {
@@ -667,6 +679,7 @@ export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor
   })
   canvas.addEventListener('pointerleave', () => {
     hovered = null
+    hoveredStair = undefined
     tip.setAttribute('hidden', 'true')
     draw(performance.now())
   })
@@ -711,7 +724,7 @@ export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor
   }
 
   // ---- a11y/keyboard mirror ----------------------------------------------
-  const listSections = shown.map(({ meta, num }) => {
+  const listSections = shown.map(({ meta, num, stopped }) => {
     const items = meta.concepts.map((cid) => {
       const n = nodeIndex.get(`${meta.id}::${cid}`)
       const status = n?.due ? ' — due for review' : n && n.band !== 'unvisited' ? ` — ${n.band}` : ' — unvisited'
@@ -721,7 +734,7 @@ export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor
       ])
     })
     return el('div', {}, [
-      el('h3', {}, [`Hall ${num} — ${meta.title}`]),
+      el('h3', {}, [`Hall ${num} — ${meta.title}${stopped ? ` · ${STOPPED}` : ''}`]),
       el('ul', { class: 'floor-list' }, items),
     ])
   })

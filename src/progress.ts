@@ -190,19 +190,18 @@ export function awardMilestones(ctx: MilestoneCtx): Milestone[] {
 
 /**
  * Persist a completed session AND fold it into each linked concept's SRS
- * state. Returns the plaques this earned, newest first. `ctx` may be null to
- * award none, as below.
+ * state. Returns the plaques this earned, newest first.
  */
 export function saveSessionResult(
   result: SessionResult,
   conceptIds: string[] = [],
-  ctx: MilestoneCtx | null = NO_HALLS,
+  ctx: MilestoneCtx = NO_HALLS,
 ): Milestone[] {
   const store = loadProgress()
   store.sessions[`${result.packId}::${result.sessionId}`] = result
   const n = performanceOf(result)
   applyReview(store, result.packId, conceptIds, n, 'session', result.sessionId, result.kind)
-  const earned = ctx ? award(store, ctx) : []
+  const earned = award(store, ctx)
   persist(store)
   return earned
 }

@@ -213,3 +213,118 @@ test('the list of every exhibit gives the notes\' own titles', async () => {
   const names = el.querySelector('.floor-mirror')!.querySelectorAll('a').map((a) => a.textContent)
   assert.ok(names.includes('Quantization — fewer bits, same answers'))
 })
+
+/* ---------------------------------------------------- pressing on the map --- */
+
+interface Drawn { texts: { t: string; x: number; y: number }[]; dots: { x: number; y: number; r: number }[] }
+/** The map of a floor as a phone shows it, and what its canvas last drew. */
+async function pressable(floorId: string, chip = 1): Promise<{ el: Node; drawn: Drawn; at: (type: string, x: number, y: number, over?: object) => void; tap: (x: number, y: number) => string }> {
+  const drawn: Drawn = { texts: [], dots: [] }
+  const proto = (globalThis as unknown as { HTMLElement: { prototype: { getContext(kind: string): object } } }).HTMLElement.prototype
+  const real = proto.getContext
+  proto.getContext = function (kind: string): object {
+    return new Proxy(real.call(this, kind), {
+      get: (to, name) => {
+        if (name === 'clearRect') return () => { drawn.texts = []; drawn.dots = [] }
+        if (name === 'fillText') return (t: string, x: number, y: number) => drawn.texts.push({ t, x, y })
+        if (name === 'arc') return (x: number, y: number, r: number) => { if (r < 30) drawn.dots.push({ x, y, r }) }
+        if (name === 'measureText') return (s: string) => ({ width: s.length * 5 })
+        return (to as Record<string | symbol, unknown>)[name]
+      },
+      set: () => true,
+    })
+  }
+  try {
+    const el = await mapAt(358, floorId)
+    ;(el.querySelectorAll('.floor-chip')[chip] as Node & { click(): void }).click()
+    const canvas = el.querySelector('.floor-canvas') as unknown as { dispatchEvent(e: object): void }
+    const at = (type: string, x: number, y: number, over: object = {}): void =>
+      canvas.dispatchEvent({ type, pointerId: 1, clientX: x, clientY: y, pointerType: 'touch', ...over })
+    const tap = (x: number, y: number): string => {
+      location.hash = '#/floor/' + floorId
+      at('pointerdown', x, y)
+      at('pointerup', x, y)
+      return location.hash
+    }
+    return { el, drawn, at, tap }
+  } finally {
+    proto.getContext = real
+  }
+}
+
+test('a press opens the nearest of a lamp and its stairs', async () => {
+  const { drawn, tap } = await pressable('agents')
+  const mark = drawn.texts.find((t) => t.t === '↓5')!
+  assert.ok(mark, drawn.texts.map((t) => t.t).join(' | '))
+  const lamp = drawn.dots.find((d) => Math.abs(d.x - mark.x) < 1 && d.y > mark.y && d.y - mark.y < 60)!
+  const NOTE = '#/pack/ai-tool-use-2026/concept/calling-functions'
+  assert.equal(tap(lamp.x, lamp.y), NOTE)
+  assert.equal(tap(lamp.x, lamp.y - 12), NOTE, 'a little above the lamp is still the lamp')
+  assert.equal(tap(mark.x, mark.y), '#/floor/knowledge')
+  assert.equal(tap(mark.x + 14, mark.y - 12), '#/floor/knowledge', 'a finger beside the mark')
+  assert.equal(tap(mark.x, mark.y - 40), '#/floor/agents', 'and far from both, nothing')
+})
+
+test('marks side by side leave a finger room for each', async () => {
+  const { drawn, tap } = await pressable('agents', 3)
+  const marks = drawn.texts.filter((t) => /^[↑↓]\d$/.test(t.t))
+  const row = marks.filter((m) => marks.filter((o) => Math.abs(o.y - m.y) < 1).length === 4).sort((a, b) => a.x - b.x)
+  assert.deepEqual(row.map((m) => m.t), ['↓4', '↓5', '↑7', '↑8'], 'MCP architecture leads to four floors')
+  for (let i = 1; i < row.length; i++) assert.ok(row[i].x - row[i - 1].x >= 32)
+  assert.deepEqual(row.map((m) => tap(m.x + 13, m.y - 3)), ['#/floor/models', '#/floor/knowledge', '#/floor/world', '#/floor/craft'])
+})
+
+test('a slow drag that begins on a lamp is a drag, and an unsteady finger still taps', async () => {
+  const { drawn, at } = await pressable('agents')
+  const { x, y } = drawn.dots[0]
+  const go = (steps: number, by: number): string => {
+    location.hash = '#/floor/agents'
+    at('pointerdown', x, y)
+    for (let i = 1; i <= steps; i++) at('pointermove', x + i * by, y)
+    at('pointerup', x + steps * by, y)
+    return location.hash
+  }
+  assert.equal(go(5, 1).startsWith('#/pack/'), true, 'five pixels are a tap')
+  const again = await pressable('agents')
+  const dot = again.drawn.dots[0]
+  location.hash = '#/floor/agents'
+  again.at('pointerdown', dot.x, dot.y)
+  // The map moves with the finger, so the lamp is still under it at the end.
+  for (let i = 1; i <= 40; i++) again.at('pointermove', dot.x + i, dot.y)
+  again.at('pointerup', dot.x + 40, dot.y)
+  assert.equal(location.hash, '#/floor/agents')
+})
+
+test('a mouse is told where a mark leads, and what a lamp is', async () => {
+  const { el, drawn, at } = await pressable('agents')
+  const mark = drawn.texts.find((t) => t.t === '↓5')!
+  const tip = el.querySelector('.floor-tip')! as Node & { hasAttribute(k: string): boolean }
+  const canvas = el.querySelector('.floor-canvas') as unknown as { style: { cursor: string } }
+  at('pointermove', mark.x, mark.y, { pointerType: 'mouse' })
+  assert.equal(tip.textContent, 'Floor 5 · What the model knows')
+  assert.equal(canvas.style.cursor, 'pointer')
+  const lamp = drawn.dots.find((d) => Math.abs(d.x - mark.x) < 1 && d.y > mark.y && d.y - mark.y < 60)!
+  at('pointermove', lamp.x, lamp.y, { pointerType: 'mouse' })
+  assert.equal(tip.textContent, 'Function calling: the model asks, your code acts — unvisited')
+  at('pointermove', 2, 2, { pointerType: 'mouse' })
+  assert.equal(tip.hasAttribute('hidden'), true)
+  assert.equal(canvas.style.cursor, 'grab')
+})
+
+test('where the learner stopped is said in the hall\'s title on the map, and in the list', async () => {
+  store({ lastPackId: 'ai-tool-use-2026' })
+  const { el, drawn } = await pressable('agents')
+  assert.equal(drawn.texts.filter((t) => t.t === 'YOU STOPPED HERE').length, 1)
+  const heads = el.querySelector('.floor-mirror')!.querySelectorAll('h3').map((h) => h.textContent)
+  assert.deepEqual(heads.filter((h) => /you stopped here/.test(h)), ['Hall 23 — Tool Use — From Words to Calls · you stopped here'])
+  localStorage.clear()
+  assert.equal((await pressable('agents')).drawn.texts.filter((t) => /stopped/i.test(t.t)).length, 0)
+})
+
+test('a short title still says which hall it is', async () => {
+  const { shortTitles } = await import('../src/pages/tiles.ts')
+  assert.deepEqual(
+    shortTitles(['RAG — Retrieval You Can Trust', 'Mutual Fund Insight — Jul 2026', 'Mutual Fund Insight — Aug 2026', 'Plain']),
+    ['RAG', 'Mutual Fund Insight — Jul 2026', 'Mutual Fund Insight — Aug 2026', 'Plain'],
+  )
+})

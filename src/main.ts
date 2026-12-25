@@ -150,7 +150,7 @@ async function draw(root: HTMLElement, route: Route, signal: AbortSignal): Promi
         await renderToday(root)
         break
       case 'review':
-        await renderReview(root, signal)
+        await renderReview(root)
         break
       case 'report':
         await renderReport(root)
@@ -162,7 +162,7 @@ async function draw(root: HTMLElement, route: Route, signal: AbortSignal): Promi
         await renderConcept(root, route.packId, route.conceptId)
         break
       case 'session':
-        await renderSession(root, route.packId, route.sessionId, false, signal)
+        await renderSession(root, route.packId, route.sessionId)
         break
       case 'notfound':
         notFound(root)

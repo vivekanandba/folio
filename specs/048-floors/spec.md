@@ -90,13 +90,14 @@ tiles) or as a **Map** (the lamps and wires). The tab bar says
 
 The map draws one floor. A wire between two halls on it stays as it is. A link to
 another floor is a stair at the lamp: zoomed out a tick, up or down; close up a mark,
-↑7 or ↓5, which a tap follows. Under the map, "Stairs from this floor" lists those
+↑7 or ↓5, which a tap follows (a tap goes to the
+nearest of lamp and mark). Under the map, "Stairs from this floor" lists those
 links by floor, as real links. The list of every exhibit covers this floor. "Whole
 museum" becomes "Whole floor".
 
 Zoomed out, each hall has its number in its middle and, where there is room between
 its lamps, its short name: the title's first half. "You stopped here" stands under
-that hall, or in its title close up. A lamp is named by the first half of its note's
+that hall, or in its title close up; the list of every exhibit says it too. A lamp is named by the first half of its note's
 title; the lists give all of it. No name lies over another, or over a lamp.
 
 ### 6. Everywhere else
@@ -138,8 +139,7 @@ Nothing is stored: the last hall is already known, and the visit is in memory.
 - Every tap on the stairs counts: the bar stays in place, and a tap before the next
   floor is drawn goes on from that one, in the view asked for last.
 - The page before stays, and works, until the next one is ready; after 0.4 s the next
-  one is shown, saying that it loads. The last link tapped wins. A plaque is not given
-  on the way out, where nobody would see it, but at the next save. A new page fades in
+  one is shown, saying that it loads. The last link tapped wins. A new page fades in
   by its stylesheet, and for 0.3 s its content takes no press, which may be the second
   of a double tap; the tabs, the stairs and the lift do. There is no view
   transition: while one runs the browser takes no press at all.
