@@ -165,8 +165,9 @@ export async function renderSession(
     note.append(ways)
     shell.append(note)
     // A weak result is played, but not yet understood: the main action is
-    // another go, and the ways on are the quieter links after it.
-    const weak = maxScore > 0 && normalize(score, maxScore) < PASS_MARK
+    // another go, and the ways on are the quieter links after it. A self-audit has
+    // no right answers: a low score is an honest one, and nothing to do over.
+    const weak = session.kind !== 'audit' && maxScore > 0 && normalize(score, maxScore) < PASS_MARK
     if (weak) {
       const retry = el('button', { class: 'primary', type: 'button' }, ['Try again'])
       retry.addEventListener('click', () => {

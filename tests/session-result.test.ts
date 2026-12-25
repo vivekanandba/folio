@@ -45,10 +45,10 @@ type Node = {
 const storage = globalThis.localStorage as unknown as Storage
 const settle = () => new Promise((r) => setTimeout(r, 30))
 
-async function open(id: string): Promise<HTMLElement & Node> {
+async function open(id: string, hall = HALL): Promise<HTMLElement & Node> {
   const el = document.createElement('div') as unknown as HTMLElement & Node
   document.body.append(el as never)
-  await renderSession(el, HALL, id)
+  await renderSession(el, hall, id)
   return el
 }
 
@@ -144,4 +144,18 @@ test('another go is a replay even where nothing can be stored', async () => {
   } finally {
     storage.setItem = setItem
   }
+})
+
+test('a low self-audit is honest, not weak', async () => {
+  storage.clear()
+  const el = await open('four-pillar-audit', 'finance-mfi-2026-07')
+  const pillars = el.querySelectorAll('.pillar-tile').length
+  for (let i = 0; i < pillars; i++) el.querySelectorAll('.pillar-tile')[i].querySelector('.score-btn')!.click() // 1 of 4
+  el.querySelectorAll('.primary').at(-1)!.click()
+  await settle()
+  const saved = getSessionResult('finance-mfi-2026-07', 'four-pillar-audit')!
+  assert.ok(saved.score / saved.maxScore < 0.6, 'fixture: a low score')
+  assert.match(main(el).join(), /^Next: /)
+  assert.doesNotMatch(ways(el).textContent, /Try again/)
+  storage.clear()
 })

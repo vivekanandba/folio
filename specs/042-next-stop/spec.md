@@ -18,7 +18,8 @@ costs a detour through the hall page to find the next one.
    the place the browser remembers.
    **Since 2026-12-24:** after a scored session that ends below 60%, "Try again"
    comes first and is the main action, with "Next" and "Back to the hall" as
-   quieter links. The stop counts as played all the same. A first attempt that is
+   quieter links. Not after a self-audit, whose score is the learner's own honest
+   rating. The stop counts as played all the same. A first attempt that is
    not perfect is stamped "Exhibit finished"; "revisited" is for replays.
    A finished walkthrough also links to the full note of each of its concepts,
    under the recap. "Next" stays the main action.
@@ -39,7 +40,8 @@ The Today page and how a hall's route is ordered.
       to the place a page was left at *(gate: npm run e2e)*
 - [x] One link to the note per concept after a walkthrough, none after an
       exercise *(gate: tests/pages.test.ts)*
-- [x] Another go below 60%, not at 60%, and not after a walkthrough; it starts at
+- [x] Another go below 60%, not at 60%, and not after a walkthrough or a
+      self-audit; it starts at
       the top with the focus on the page *(gate: tests/session-result.test.ts;
       the scroll by npm run e2e)*
 - [x] A session never offers itself, even where nothing can be stored
