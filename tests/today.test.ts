@@ -89,7 +89,7 @@ test('a first visit: nothing due, the first hall on offer, and a page to read fi
   assert.equal(start.getAttribute('href'), '#/pack/finance-mfi-2026-07/concept/flexi-cap-vs-multi-cap')
   assert.equal(start.textContent, 'Learn something new in Mutual Fund Insight — Jul 2026')
   assert.match(el.textContent, /Up next: Flexi-cap/)
-  assert.equal(el.querySelector('.today-other')!.getAttribute('href'), '#/halls')
+  assert.equal(el.querySelector('.today-other')!.getAttribute('href'), '#/halls/money')
   assert.equal(el.querySelector('.today-resume'), null, 'no history, so nowhere to resume')
   // "0/0" counts nothing; a ring is drawn only when there is something to count.
   assert.equal(el.querySelector('.today-ring'), null, 'no ring when nothing is due and nothing was reviewed')
@@ -118,7 +118,7 @@ test('the due count and its split by floor are what the review queue holds, the 
   // The stub matches compound selectors only, so find the list, then its items.
   const rows = el.querySelector('.today-split')!.querySelectorAll('a')
   assert.deepEqual(rows.map((a) => a.textContent), ['Floor 2 Numbers and chance 2 due', 'Floor 1 Money 1 due'])
-  assert.ok(rows.every((a) => a.getAttribute('href') === '#/halls'))
+  assert.deepEqual(rows.map((a) => a.getAttribute('href')), ['#/halls/numbers', '#/halls/money'])
   const ring = el.querySelector('.today-ring')
   assert.equal(ring?.getAttribute('aria-label'), '0 of 3 reviewed today')
   // Eight floors are longer than a phone's first screen (npm run e2e measures it).

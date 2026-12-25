@@ -13,10 +13,10 @@
 
 /** Routes the shell can be waiting on. Mirrors `Route['name']` in router.ts. */
 export type Waiting =
-  | 'hub'
+  | 'halls'
   | 'today'
   | 'review'
-  | 'floor'
+  | 'map'
   | 'report'
   | 'pack'
   | 'concept'
@@ -29,8 +29,8 @@ export type Waiting =
  * set. The two that already existed keep their words.
  */
 const WAITING: Record<Waiting, string> = {
-  floor: 'Lighting the halls…',
-  hub: 'Unlocking the doors…',
+  map: 'Lighting the halls…',
+  halls: 'Unlocking the doors…',
   pack: 'Unlocking the hall…',
   concept: 'Turning up the lamp…',
   session: 'Setting the stage…',
@@ -45,7 +45,7 @@ export function loadingLine(route: Waiting): string {
 }
 
 /**
- * The greeting on the floor, by time of day. folio's own copy says the museum
+ * The greeting on the front door, by time of day. folio's own copy says the museum
  * is "open all night", so the small hours get the warmest line rather than a
  * scolding one — this is a private collection, not a productivity app.
  *

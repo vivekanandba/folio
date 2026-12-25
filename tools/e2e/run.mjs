@@ -33,6 +33,9 @@ const PREVIEW = mkdtempSync(join(tmpdir(), 'folio-preview-'))
 // synchronously, which rmSync is.
 process.on('exit', () => rmSync(PREVIEW, { recursive: true, force: true }))
 const BASELINES = join(ROOT, 'tests/baselines')
+/** Files the server answers late, for a check of what the learner can do meanwhile. */
+let slowly = null
+const FLOOR_IDS = JSON.parse(readFileSync(join(ROOT, 'public/content/catalog.json'), 'utf8')).floors.map((f) => f.id)
 const UPDATE = process.argv.includes('--update')
 
 /**
@@ -73,7 +76,7 @@ const MIME = {
 const served = new Map()
 
 function serve(dir, port) {
-  const server = createServer((req, res) => {
+  const server = createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
     const t0 = Date.now()
     const rec = served.get(path) ?? { arrived: 0, finished: 0, aborted: 0 }
@@ -85,6 +88,7 @@ function serve(dir, port) {
       rec.aborted++
       console.error(`serve: response for ${path} ABORTED after ${Date.now() - t0}ms`)
     })
+    if (slowly?.files.test(path)) await new Promise((go) => { setTimeout(go, slowly.ms) })
     let file = join(dir, path === '/' ? 'index.html' : path)
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html')
     if (!existsSync(file)) { res.writeHead(404); res.end('nope'); return }
@@ -1069,7 +1073,7 @@ try {
     try {
       // Clear the profile FIRST. Every page in this run shares one origin,
       // and the checks above write real progress — the session-play checks
-      // deliberately, the ledger check by importing a store. floor.ts keeps
+      // deliberately, the ledger check by importing a store. map.ts keeps
       // its rAF loop running for as long as any concept is due (it pulses
       // the due lamps off Math.sin(now / 450)), so inheriting a store with
       // something due makes the canvas animate, and the "is it still?" guard
@@ -1136,7 +1140,7 @@ try {
         }
         // Establish that the canvas is STILL first. Everything below reads
         // "the bitmap changed" as evidence that the button did something —
-        // which is worth nothing if the canvas redraws on its own. floor.ts
+        // which is worth nothing if the canvas redraws on its own. map.ts
         // runs a rAF loop that animates while any concept is due, and this
         // check inherits whatever the ledger check left in localStorage, so
         // "it happens to be static today" is not a safe assumption to leave
@@ -1207,13 +1211,15 @@ try {
       })
       const ROUTES = [
         { hash: '#/', ready: '.today-due', tab: 'Today' },
-        { hash: '#/floor', ready: '.floor-canvas', tab: 'Floor' },
-        // Every hall in at most three phone screens (specs/016): the page was
-        // ten before the tiles, and went over again at seventeen (specs/019).
-        { hash: '#/halls', ready: '.pack-card', tab: 'Halls', maxScreens: 3 },
+        { hash: '#/floor', ready: '.floor-canvas', tab: 'Floors' },
+        // Any floor in at most two phone screens (specs/048).
+        ...FLOOR_IDS.flatMap((id) => [
+          { hash: `#/halls/${id}`, ready: '.pack-card', tab: 'Floors', maxScreens: 2 },
+          { hash: `#/floor/${id}`, ready: '.floor-canvas', tab: 'Floors' },
+        ]),
         // A hall is a route: two phone screens at most on a first visit (specs/016).
-        { hash: '#/pack/math-xii-2026', ready: '.route-stop', tab: 'Halls', maxScreens: 2, firstStationOpen: true },
-        { hash: '#/pack/math-xii-2026/concept/matrices', ready: '.concept-pager', tab: 'Halls', stepper: true },
+        { hash: '#/pack/math-xii-2026', ready: '.route-stop', tab: 'Floors', maxScreens: 2, firstStationOpen: true },
+        { hash: '#/pack/math-xii-2026/concept/matrices', ready: '.concept-pager', tab: 'Floors', stepper: true },
         { hash: '#/review', ready: 'main h1, main h2', tab: 'Today' },
         { hash: '#/report', ready: 'main h1', tab: 'Report' },
       ]
@@ -1423,7 +1429,7 @@ try {
           return orig.call(this, t, x, y, ...rest)
         }
       })()` })
-      await page.goto(`${origin}/index.html?floor360=1#/floor`)
+      await page.goto(`${origin}/index.html?floor360=1#/floor/money`)
       await page.waitFor('!!document.querySelector(".floor-canvas") && document.querySelectorAll(".floor-chip").length > 1', { label: 'floor at 360px' })
       const after = async (click) => {
         const expr = `(() => {
@@ -1462,7 +1468,8 @@ try {
           // text, so it is not counted for either — and the count says so.
           const all = owned.flat()
           const shared = new Set(all.filter((n, i) => all.indexOf(n) !== i))
-          const views = chips.map((c, i) => ({ c, hall: /hall-/.test(c.className), label: /hall-/.test(c.className) ? 'hall ' + (i + 1) : 'whole museum', names: /hall-/.test(c.className) ? owned[i].filter((n) => !shared.has(n)) : [] }))
+          // The first chip shows the whole floor, each other one its hall.
+          const views = chips.map((c, i) => ({ c, label: c.textContent, names: i ? owned[i - 1].filter((n) => !shared.has(n)) : [] }))
           let drawn = 0
           const bad = []
           for (const v of views) {
@@ -1485,16 +1492,16 @@ try {
           }
           return JSON.stringify({ drawn, views: views.length, owned: owned.length, shared: shared.size, bad })
         })()`)))
-        assert(out.owned >= 15 && out.views >= 16, `expected 15 halls and the whole museum, found ${out.owned} halls in the list and ${out.views} chips`)
+        assert(out.owned >= 3 && out.views === out.owned + 1, `expected the halls and the whole floor, found ${out.owned} halls in the list and ${out.views} chips`)
         assert(!out.bad.length, `at ${where}, ${out.bad.length} view(s) crowded or cut: ${out.bad.slice(0, 4).join(' ;; ')}`)
-        return `${out.drawn}${out.shared ? ` (${out.shared} shared name(s) not attributable)` : ''}`
+        return out
       }
-      const whole = JSON.parse(await step('fit-all', () => after(`[...document.querySelectorAll('.floor-chip')].find((c) => c.textContent === 'Whole museum').click()`)))
+      const whole = JSON.parse(await step('fit-all', () => after(`[...document.querySelectorAll('.floor-chip')].find((c) => c.textContent === 'Whole floor').click()`)))
       assert(whole.length > 0, 'fit-all drew nothing at all')
       const notPlaques = whole.filter((t) => !/^(HALL )?\d\d$/.test(t))
       assert(!notPlaques.length, `fit-all drew names: ${notPlaques.slice(0, 4).join(', ')}`)
       // Hall 01 is the biggest hall: the hardest to open readable.
-      const near = JSON.parse(await step('open hall 01', () => after(`document.querySelector('.floor-chip').click()`)))
+      const near = JSON.parse(await step('open hall 01', () => after(`document.querySelectorAll('.floor-chip')[1].click()`)))
       assert(near.some((t) => /^HALL 01 — /.test(t)), `opening Hall 01 did not draw its title: ${near.slice(0, 3).join(', ')}`)
       assert(near.some((t) => !/^HALL /.test(t)), 'opening Hall 01 drew no concept names')
       // The chips are the key: each hall chip's mark is its hall's colour.
@@ -1505,19 +1512,31 @@ try {
         const wantRgb = getComputedStyle(probe).color; probe.remove()
         return { tone, mark: getComputedStyle(c).borderLeftColor, want: wantRgb, width: getComputedStyle(c).borderLeftWidth }
       }))`)))
-      assert(chips.length >= 15, `expected a chip per hall, found ${chips.length}`)
+      assert(chips.length >= 5, `expected a chip per hall, found ${chips.length}`)
       const off = chips.filter((c) => c.mark !== c.want || c.width !== '3px')
       assert(!off.length, `chips not wearing their hall colour: ${JSON.stringify(off.slice(0, 2))}`)
-      const crowded = await everyHall('360px')
+      const everyFloor = async (width) => {
+        let texts = 0
+        let halls = 0
+        for (const id of FLOOR_IDS) {
+          await page.goto(`${origin}/index.html?floors${width}=${id}#/floor/${id}`)
+          await page.waitFor(`location.search === '?floors${width}=${id}' && document.querySelectorAll('.floor-chip').length > 1`, { label: `${id} at ${width}px` })
+          const out = await everyHall(`${width}px, floor ${id}`)
+          texts += out.drawn
+          halls += out.owned
+        }
+        return `${halls} halls, ${texts} texts`
+      }
+      const crowded = await everyFloor(360)
       await uncaughtErrors(page, 'on the floor at 360px')
       // And between the OLD threshold (0.4) and the new one (0.75), where the
       // old policy drew every name: since the halls were packed, fit-all sits
       // below both (~0.3), so it cannot tell them apart. Zoom in to a known
       // scale, read back from the canvas, and look there (review of PR #87).
       await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
-      await page.goto(`${origin}/index.html?floor1280=1#/floor`)
+      await page.goto(`${origin}/index.html?floor1280=1#/floor/money`)
       await page.waitFor('!!document.querySelector(".floor-canvas") && document.querySelectorAll(".floor-chip").length > 1', { label: 'floor at 1280px' })
-      const wide = JSON.parse(await step('desktop fit-all', () => after(`[...document.querySelectorAll('.floor-chip')].find((c) => c.textContent === 'Whole museum').click()`)))
+      const wide = JSON.parse(await step('desktop fit-all', () => after(`[...document.querySelectorAll('.floor-chip')].find((c) => c.textContent === 'Whole floor').click()`)))
       const wideNames = wide.filter((t) => !/^(HALL )?\d\d$/.test(t))
       assert(wide.length > 0 && !wideNames.length, `desktop fit-all drew names: ${wideNames.slice(0, 4).join(', ')}`)
       const scaleNow = async () => Number(await page.evaluate(`document.querySelector('.floor-canvas').dataset.scale`))
@@ -1534,9 +1553,395 @@ try {
       assert(between, `could not reach a scale between 0.4 and 0.75 with the zoom buttons (at ${await scaleNow()})`)
       const midNames = between.drawn.filter((t) => !/^HALL \d\d$/.test(t))
       assert(between.drawn.length > 0 && !midNames.length, `at scale ${between.k} the floor drew names: ${midNames.slice(0, 4).join(', ')}`)
-      const wideCrowded = await everyHall('1280px')
+      const wideCrowded = await everyFloor(1280)
       return `fit-all (360 and 1280): plaques only; Hall 01 opens with names at 360px; ${chips.length} chips in colour; ` +
-        `no names at ${between.k}; every hall opened at 360 and 1280: no text over another, every name of the opened hall on the canvas (${crowded} and ${wideCrowded} texts drawn)`
+        `no names at ${between.k}; every hall of every floor opened at 360 and 1280: no text over another, every name of the opened hall on the canvas (${crowded}; ${wideCrowded})`
+    } finally {
+      await page.close()
+    }
+  })
+
+  await check('the floors can be walked: from Today, by the lift, by the stairs, into a hall, and Back (specs/048)', async () => {
+    const page = await browser.newPage()
+    try {
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
+      // The slide between floors is Web Animations, which the stylesheet's
+      // reduced-motion rule does not reach: count it where it starts.
+      await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
+        window.__slides = []
+        const orig = Element.prototype.animate
+        Element.prototype.animate = function (frames, ...rest) {
+          if (this.classList.contains('storey-page')) window.__slides.push(frames[0].transform)
+          return orig.call(this, frames, ...rest)
+        }
+      })()` })
+      const motion = (value) => page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] })
+      await motion('no-preference')
+      await page.goto(`${origin}/index.html?walk=seed#/report`)
+      await page.waitFor('!!document.querySelector("main h1")', { label: 'walk: a page to seed from' })
+      await page.evaluate(`localStorage.clear(); localStorage.setItem('folio-progress-v2', JSON.stringify({ version: 2, sessions: {}, attempts: [], daily: {}, lastPackId: 'ai-rag-2026', concepts: {
+        'ai-tool-use-2026::calling-functions': { packId: 'ai-tool-use-2026', conceptId: 'calling-functions', ease: 2.3, intervalDays: 3, reps: 2, lapses: 0, due: '2026-01-02', lastReviewedAt: '2026-01-01T10:00:00.000Z', mastery: 0.5, reviewCount: 2 },
+      } }))`)
+      await page.goto(`${origin}/index.html?walk=1#/`)
+      await page.waitFor('!!document.querySelector(".today-split a")', { label: 'walk: Today with a floor' })
+      // The heading is the same in both views of a floor, so the view is part of
+      // being there; and the focus follows only when the page has settled.
+      const on = (name, hash) => page.waitFor(`document.querySelector('main h1')?.textContent === '${name}' && location.hash === '${hash}' && document.title.startsWith('${name}') && document.querySelector('.views [aria-current]')?.getAttribute('data-keep') === '${hash.startsWith('#/halls') ? 'halls' : 'map'}'`, { label: `walk: ${name} at ${hash}` })
+      const FOCUS = `(() => { const a = document.activeElement; return a.id === 'main' ? 'main' : a.getAttribute('data-keep') ?? a.className })()`
+      const says = async (what, want) => {
+        try { await page.waitFor(`${FOCUS} === '${want}'`, { label: what, timeoutMs: 5000 }) } catch { throw new Error(`${what}: the focus is on "${await page.evaluate(FOCUS)}", not "${want}"`) }
+      }
+      const press = async (sel) => {
+        await page.waitFor(`!!document.querySelector(${JSON.stringify(sel)})`, { label: `walk: ${sel}` })
+        await page.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.focus(); e.click() })()`)
+      }
+
+      await press('.today-split a')
+      await on('Building agents', '#/halls/agents')
+      await says('a floor opened from Today', 'main')
+
+      await press('.lift-btn')
+      await page.waitFor('!!document.querySelector(".lift-panel[open]")', { label: 'walk: the lift opens' })
+      await says('the lift, open', 'floor-agents')
+      const inside = await page.evaluate(`(() => { const r = document.querySelector('.lift-panel').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight })()`)
+      assert(inside, 'the lift reaches outside the screen')
+      // A real key: Escape on a dialog is the browser's to handle.
+      for (const type of ['rawKeyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+      await page.waitFor('!document.querySelector(".lift-panel[open]")', { label: 'walk: Escape closes the lift' })
+      await says('the lift, closed', 'lift')
+      await press('.lift-btn')
+      await press('.lift-panel a[href="#/halls/systems"]')
+      await on('Systems', '#/halls/systems')
+      await says('a floor chosen in the lift', 'lift')
+      const own = await page.evaluate(`document.querySelector('.tab-floors').getAttribute('href')`)
+      assert(own === '#/halls/systems', `on a floor, the Floors tab leads away from it, to ${own}`)
+
+      await press('[data-keep="up"]')
+      await on('Inside the model', '#/halls/models')
+      await says('after the stairs', 'up')
+      await press('[data-keep="map"]')
+      await on('Inside the model', '#/floor/models')
+      await says('the other view', 'map')
+      await page.waitFor('Number(document.querySelector(".floor-canvas")?.dataset.scale) > 0', { label: 'walk: the map is drawn' })
+      await press('[data-keep="down"]')
+      await on('Systems', '#/floor/systems')
+      const slides = await page.evaluate('window.__slides.join()')
+      assert(slides === 'translateY(18px),translateY(-18px),translateY(18px)', `the floors slid ${slides}: down from below, up from above, and not between views`)
+
+      // Into a hall and Back: the floor it was opened from, in the same view.
+      await press('[data-keep="halls"]')
+      await on('Systems', '#/halls/systems')
+      await press('.pack-card')
+      await page.waitFor('!!document.querySelector(".hall-route")', { label: 'walk: the hall' })
+      const crumb = await page.evaluate(`document.querySelector('.crumb a').textContent + ' ' + document.querySelector('.crumb a').getAttribute('href')`)
+      assert(crumb === 'Floor 3 · Systems #/halls/systems', `the hall says it is on "${crumb}"`)
+      const tab = await page.evaluate(`document.querySelector('.tab-floors').getAttribute('href')`)
+      assert(tab === '#/halls/systems', `the Floors tab leads to ${tab}, not to the floor last looked at`)
+      await page.evaluate('history.back()')
+      await on('Systems', '#/halls/systems')
+
+      // The old addresses open the learner's own floor, and Back to one shows the same again.
+      await page.evaluate(`location.hash = '#/floor'`)
+      await on('What the model knows', '#/floor')
+      await press('[data-keep="up"]')
+      await on('Building agents', '#/floor/agents')
+      await page.evaluate('history.back()')
+      await on('What the model knows', '#/floor')
+
+      await motion('reduce')
+      await page.evaluate('window.__slides = []')
+      await press('[data-keep="up"]')
+      await on('Building agents', '#/floor/agents')
+      const still = await page.evaluate('window.__slides.length')
+      assert(still === 0, 'the page slid although the device asks for less motion')
+      // At the top there are no more stairs, and the focus goes to the lift.
+      await press('[data-keep="up"]')
+      await on('Out in the world', '#/floor/world')
+      await press('[data-keep="up"]')
+      await on('Making software', '#/floor/craft')
+      await says('at the top', 'lift')
+      await uncaughtErrors(page, 'while walking the floors')
+
+      // Back with the lift open: its row is also in the building beside the
+      // page, which a phone hides, and a hidden element takes no focus.
+      await press('.lift-btn')
+      await page.waitFor('!!document.querySelector(".lift-panel[open]")', { label: 'walk: the lift before Back' })
+      await page.evaluate('history.back()')
+      await on('Out in the world', '#/floor/world')
+      await says('Back with the lift open', 'lift')
+
+      // Five quick taps on the stairs are five floors, also with motion on.
+      await motion('no-preference')
+      await press('.lift-btn')
+      await press('.lift-panel a[href="#/floor/money"]')
+      await on('Money', '#/floor/money')
+      const up = JSON.parse(await page.evaluate(`(() => { const r = document.querySelector('[data-keep="up"]').getBoundingClientRect(); return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2 }) })()`))
+      // Held for a moment and close together; then faster than a floor is drawn.
+      await page.evaluate(`(() => { window.__taps = []; for (const type of ['mousedown', 'mouseup', 'click', 'hashchange']) addEventListener(type, (e) => __taps.push(type + (e.target.className ? ' on ' + e.target.className : '') + ' at ' + location.hash), true) })()`)
+      const climbed = async (name, hash) => {
+        try { await on(name, hash) } catch (err) { throw new Error(`${err.message.slice(0, 120)}; the taps were ${await page.evaluate('__taps.join(", ")')}`) }
+      }
+      const taps = async (at, hold, gap) => {
+        for (let i = 0; i < 5; i++) {
+          await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at, button: 'left', clickCount: 1 })
+          await new Promise((r) => setTimeout(r, hold))
+          await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at, button: 'left', clickCount: 1 })
+          await new Promise((r) => setTimeout(r, gap))
+        }
+      }
+      // On a slow phone: a busy CI runner lost the fifth tap before this was fixed.
+      await page.send('Emulation.setCPUThrottlingRate', { rate: 6 })
+      await taps(up, 60, 60)
+      await climbed('Building agents', '#/floor/agents')
+      await page.evaluate('__taps.length = 0')
+      await taps({ x: 390 - up.x, y: up.y }, 0, 0)
+      await climbed('Money', '#/floor/money')
+      // The view and a floor together, in either order; and the lift, called on
+      // the way to a floor, stays open and shows that floor.
+      const tapTwo = (one, two) => page.evaluate(`(() => { for (const s of ${JSON.stringify([one, two])}) document.querySelector('.view-row ' + s + ', .floorbar ' + s).click() })()`)
+      await tapTwo('[data-keep="halls"]', '[data-keep="up"]')
+      await on('Numbers and chance', '#/halls/numbers')
+      await tapTwo('[data-keep="up"]', '[data-keep="map"]')
+      await on('Systems', '#/floor/systems')
+      await tapTwo('[data-keep="up"]', '.lift-btn')
+      await on('Inside the model', '#/floor/models')
+      await says('the lift, called on the way', 'floor-models')
+      assert(await page.evaluate(`document.querySelector('.lift-panel').open`), 'the lift called on the way to a floor closed by itself')
+      await press('.lift-panel a[href="#/floor/money"]')
+      await on('Money', '#/floor/money')
+      await page.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+
+      // Two addresses at once: the last one wins, whatever the first still loads.
+      await page.evaluate(`location.hash = '#/floor/craft'; setTimeout(() => { location.hash = '#/halls/money' }, 2)`)
+      await on('Money', '#/halls/money')
+      await page.evaluate('new Promise((r) => setTimeout(r, 600))')
+      await on('Money', '#/halls/money')
+
+      // The same from page to page, where the change is cross-faded: the next one
+      // cuts the fade short, which is no error.
+      await page.evaluate(`location.hash = '#/report'; setTimeout(() => { location.hash = '#/' }, 2); setTimeout(() => { location.hash = '#/halls/money' }, 60)`)
+      await on('Money', '#/halls/money')
+      await page.evaluate('new Promise((r) => setTimeout(r, 400))')
+      await on('Money', '#/halls/money')
+      await uncaughtErrors(page, 'while changing pages quickly')
+
+      // Eight changes later the document is listened to by one map, not nine.
+      const listeners = async () => {
+        const { result } = await page.send('Runtime.evaluate', { expression: 'document' })
+        const { listeners: all } = await page.send('DOMDebugger.getEventListeners', { objectId: result.objectId })
+        return all.filter((l) => l.type === 'visibilitychange').length
+      }
+      await page.evaluate(`location.hash = '#/floor/money'`)
+      await on('Money', '#/floor/money')
+      const held = await listeners()
+      for (let i = 0; i < 4; i++) for (const id of ['up', 'down']) { await press(`[data-keep="${id}"]`); await on(id === 'up' ? 'Numbers and chance' : 'Money', id === 'up' ? '#/floor/numbers' : '#/floor/money') }
+      assert(await listeners() === held, `eight floors later ${await listeners()} listeners wait for the page to be shown, not ${held}`)
+
+      // The size changes: the map shows what it showed, and the open lift gives
+      // way to the building that now stands beside the floor.
+      const size = (width, height) => page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true })
+      const scale = () => page.evaluate('Number(document.querySelector(".floor-canvas").dataset.scale)')
+      await press('.floor-chip')
+      const small = await scale()
+      await press('.lift-btn')
+      await page.waitFor('!!document.querySelector(".lift-panel[open]")', { label: 'walk: the lift before the screen widens' })
+      await size(844, 390)
+      await page.waitFor('!document.querySelector(".lift-panel[open]")', { label: 'walk: a wide screen closes the lift' })
+      await says('a screen made wide with the lift open', 'floor-money')
+      const beside = await page.evaluate(`document.activeElement.closest('.lift') !== null && document.activeElement.getClientRects().length > 0`)
+      assert(beside, 'the focus is not in the building that can be seen')
+      await page.waitFor(`Number(document.querySelector(".floor-canvas").dataset.scale) > ${small} * 1.1`, { label: 'walk: the whole floor is fitted to the new size' })
+      assert(await page.evaluate(`document.querySelector('.floor-chip').getAttribute('aria-pressed') === 'true'`), 'the map was refitted and says it shows something else')
+      // A screen lower than the building: every floor can be reached in it.
+      const low = JSON.parse(await page.evaluate(`JSON.stringify((() => {
+        const lift = document.querySelector('.lift')
+        const seen = () => { const a = lift.getBoundingClientRect(); return [...lift.querySelectorAll('a')].filter((x) => { const b = x.getBoundingClientRect(); return b.top >= a.top - 1 && b.bottom <= Math.min(a.bottom, innerHeight) + 1 }).map((x) => x.getAttribute('data-keep')) }
+        lift.scrollTop = 0
+        const top = seen()
+        lift.scrollTop = 9999
+        return { bottom: lift.getBoundingClientRect().bottom, vh: innerHeight, top, end: seen() }
+      })())`))
+      assert(low.bottom <= low.vh && low.top.includes('floor-craft') && low.end.includes('floor-money'), `on a low screen the building ends at ${low.bottom}px of ${low.vh}px, showing ${low.top} and then ${low.end}`)
+      await page.goto(`${origin}/index.html?low=1#/halls/money`)
+      await page.waitFor(`location.search === '?low=1' && !!document.querySelector('.lift [aria-current]')`, { label: 'walk: floor 1 on a low screen' })
+      assert(await page.evaluate(`(() => { const l = document.querySelector('.lift').getBoundingClientRect(), r = document.querySelector('.lift [aria-current]').getBoundingClientRect(); return r.top >= l.top && r.bottom <= l.bottom })()`), 'the floor shown is out of sight in the building')
+
+      // The longest name the content check allows, without a space to break at.
+      await size(320, 640)
+      const wideName = await page.evaluate(`(() => {
+        for (const n of document.querySelectorAll('.storey-page h1, .lift-floor, .storey-name')) n.append('W'.repeat(24))
+        document.querySelector('.lift-btn').click()
+        for (const n of document.querySelectorAll('.lift-panel .storey-name')) n.append('W'.repeat(24))
+        const p = document.querySelector('.lift-panel')
+        return Math.max(document.documentElement.scrollWidth, p.scrollWidth)
+      })()`)
+      assert(wideName <= 320, `a long floor name makes a 320px page ${wideName}px wide`)
+      await page.evaluate(`document.querySelector('.lift-panel').close()`)
+
+      // Two bars at the foot of a small phone: whatever a floor ends with can be
+      // scrolled clear of them, and the first hall and the map are seen at once.
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 740, deviceScaleFactor: 1, mobile: true })
+      for (const id of FLOOR_IDS) for (const [view, first] of [['halls', '.pack-card'], ['floor', '.floor-chip']]) {
+        await page.goto(`${origin}/index.html?clear=${id}-${view}#/${view}/${id}`)
+        await page.waitFor(`location.search === '?clear=${id}-${view}' && !!document.querySelector('${first}')`, { label: `walk: ${id} at 360px` })
+        const m = JSON.parse(await page.evaluate(`JSON.stringify((() => {
+          const bar = document.querySelector('.floorbar').getBoundingClientRect()
+          const seen = document.querySelector('${first}').getBoundingClientRect().bottom
+          window.scrollTo(0, document.documentElement.scrollHeight)
+          return { bar: bar.top, under: bar.bottom - document.querySelector('.tabbar').getBoundingClientRect().top, seen, end: document.querySelector('.colophon').getBoundingClientRect().bottom, sw: document.documentElement.scrollWidth }
+        })())`))
+        assert(m.seen <= m.bar, `${view}/${id}: ${first} is behind the bars (${m.seen}px, they start at ${m.bar}px)`)
+        assert(m.end <= m.bar, `${view}/${id}: the page ends at ${m.end}px and cannot be scrolled above the bars at ${m.bar}px`)
+        assert(Math.abs(m.under) <= 1.5, `${view}/${id}: the two bars overlap or part by ${m.under}px`)
+        assert(m.sw <= 360, `${view}/${id}: the page is ${m.sw}px wide at 360px`)
+      }
+
+      // On a wide screen the building stands open, and there is no bar.
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
+      const wide = JSON.parse(await page.evaluate(`JSON.stringify({ bar: getComputedStyle(document.querySelector('.floorbar')).display, lift: document.querySelector('.lift').getBoundingClientRect().height })`))
+      assert(wide.bar === 'none' && wide.lift > 300, `at 1280px the bar is "${wide.bar}" and the building ${wide.lift}px high`)
+      await press('.lift a[href="#/floor/money"]')
+      await on('Money', '#/floor/money')
+      await says('a floor chosen in the building', 'floor-money')
+      await page.evaluate('localStorage.clear()')
+      return 'Today, lift, stairs, both views, a hall, Back; focus, Escape and reduced motion; quick taps, a turned screen, a low one; clear of the bars at 360px'
+    } finally {
+      await page.close()
+    }
+  })
+
+  await check('a page that loads slowly takes no tap away (specs/048)', async () => {
+    const page = await browser.newPage()
+    try {
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
+      // Neither cache may answer for the slow server.
+      await page.send('Network.enable')
+      await page.send('Network.setBypassServiceWorker', { bypass: true })
+      await page.send('Network.setCacheDisabled', { cacheDisabled: true })
+      const centre = async (sel) => JSON.parse(await page.evaluate(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2 }) })()`))
+      const tap = async (at) => { for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 }) }
+      const press = async (sel) => tap(await centre(sel))
+      const wait = (ms) => new Promise((go) => setTimeout(go, ms))
+      const now = async () => JSON.parse(await page.evaluate(`JSON.stringify({ hash: location.hash, h1: document.querySelector('main h1')?.textContent, title: document.title, entries: history.length })`))
+      const start = async (n, id = 'systems', name = 'Systems') => {
+        slowly = null
+        await page.goto(`${origin}/index.html?slow=${n}#/halls/${id}`)
+        await page.waitFor(`location.search === '?slow=${n}' && document.title.startsWith('${name}')`, { label: `slow ${n}: a floor` })
+        await wait(400) // it has faded in
+        return (await now()).entries
+      }
+      const HALL = '.pack-card[href="#/pack/sysarch-data-2026"]'
+      const ends = []
+      for (const [n, ms] of [300, 800, 1500, 3000].entries()) {
+        const from = await start(n)
+        slowly = { files: /sysarch-data-2026\/sessions/, ms }
+        await press(HALL)
+        await wait(100)
+        await press('.tab-floors')
+        await wait(100)
+        await press('.tab-report')
+        await wait(ms + 700)
+        const end = await now()
+        assert(end.hash === '#/report' && end.h1 === 'Your museum, measured' && end.title.startsWith('Your museum') && end.entries === from + 3,
+          `hall (${ms} ms), Floors, Report ended at ${JSON.stringify(end)}, from ${from} entries`)
+        ends.push(end.entries - from)
+      }
+      // Floors alone, early and when the hall already says that it loads.
+      const alone = []
+      for (const [n, after] of [100, 900].entries()) {
+        await start(`alone${n}`)
+        slowly = { files: /sysarch-data-2026\/sessions/, ms: 4000 }
+        await press(HALL)
+        await wait(after)
+        const loading = await page.evaluate(`document.querySelector('main').textContent`)
+        assert((after > 400) === /^Unlocking the hall/.test(loading), `${after} ms after the tap the page says "${loading.slice(0, 60)}"`)
+        const t0 = Date.now()
+        await press('.tab-floors')
+        await page.waitFor(`location.hash === '#/halls/systems' && document.title.startsWith('Systems') && document.querySelectorAll('.pack-card').length > 0`, { label: 'slow: Floors, while the hall loads' })
+        alone.push(Date.now() - t0)
+        assert(alone.at(-1) < 2000, `Floors took ${alone.at(-1)} ms: it waited for the hall`)
+      }
+      // A double tap on a link opens that link, once. Under this hall's tile the
+      // hall itself has its "Next" link.
+      const TWICE = '#/pack/ai-browser-agents-2026'
+      for (const gap of [40, 90, 150, 200]) {
+        const from = await start(`double${gap}`, 'world', 'Out in the world')
+        const at = await centre(`.pack-card[href="${TWICE}"]`)
+        await tap(at)
+        await wait(gap)
+        await tap(at) // the same place, whatever is there by now
+        await wait(800)
+        const end = await now()
+        const under = await page.evaluate(`document.elementFromPoint(${at.x}, ${at.y}).closest('a')?.className`)
+        assert(end.hash === TWICE && end.entries === from + 1, `a double tap ${gap} ms apart ended at ${JSON.stringify(end)}, from ${from} entries`)
+        assert(under === 'route-next', `under the second tap is "${under}", not a link: this proves nothing`)
+      }
+      await uncaughtErrors(page, 'while pages loaded slowly')
+      return `hall, Floors, Report: Report, ${ends.join('/')} entries; Floors alone in ${alone.join(' and ')} ms while the hall took 4000; double taps open one page`
+    } finally {
+      slowly = null
+      await page.close()
+    }
+  })
+
+  await check('a page left while it loads leaves nothing running (specs/048)', async () => {
+    const page = await browser.newPage()
+    try {
+      await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
+        window.__frames = 0
+        const raf = window.requestAnimationFrame.bind(window)
+        window.requestAnimationFrame = (fn) => raf((t) => { window.__frames += 1; fn(t) })
+        window.__gl = []
+        const get = HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+          const ctx = get.call(this, kind, ...rest)
+          if (ctx && kind === 'webgl' && !window.__gl.includes(ctx)) window.__gl.push(ctx)
+          return ctx
+        }
+      })()` })
+      await page.goto(`${origin}/index.html?left=1#/report`)
+      await page.waitFor('!!document.querySelector(".report-hall")', { label: 'left: the report' })
+      const running = async () => {
+        const { result } = await page.send('Runtime.evaluate', { expression: 'document' })
+        const { listeners } = await page.send('DOMDebugger.getEventListeners', { objectId: result.objectId })
+        const seen = JSON.parse(await page.evaluate(`(async () => {
+          const from = window.__frames
+          await new Promise((r) => setTimeout(r, 1000))
+          return JSON.stringify({ frames: window.__frames - from, contexts: window.__gl.filter((gl) => !gl.isContextLost()).length })
+        })()`))
+        return { ...seen, listeners: listeners.filter((l) => l.type === 'visibilitychange').length }
+      }
+      const before = await running()
+      // Each is left 40 ms after it was asked for, and needs a quarter of a second at least.
+      const leave = readdirSync(join(ROOT, 'public/content/packs')).slice(0, 20).map((pack) => {
+        const file = readdirSync(join(ROOT, 'public/content/packs', pack, 'sessions')).sort()[0]
+        return `#/pack/${pack}/session/${JSON.parse(readFileSync(join(ROOT, 'public/content/packs', pack, 'sessions', file), 'utf8')).id}`
+      })
+      leave.push('#/', '#/pack/sysarch-lss-2026/concept/quality-attributes', '#/floor/agents', '#/review')
+      await page.send('Network.enable')
+      await page.send('Network.emulateNetworkConditions', { offline: false, latency: 250, downloadThroughput: -1, uploadThroughput: -1 })
+      for (const hash of leave) {
+        await page.evaluate(`location.hash = ${JSON.stringify(hash)}; new Promise((r) => setTimeout(r, 40))`)
+      }
+      await page.evaluate(`location.hash = '#/report'; new Promise((r) => setTimeout(r, 2500))`)
+      await page.waitFor('!!document.querySelector(".report-hall")', { label: 'left: the report again' })
+      const after = await running()
+      console.log(`  ${leave.length} pages left while loading: before ${JSON.stringify(before)}, after ${JSON.stringify(after)}`)
+      assert(after.contexts === before.contexts && after.listeners === before.listeners && after.frames <= before.frames + 5,
+        `the report runs ${JSON.stringify(after)} after leaving ${leave.length} pages, and ${JSON.stringify(before)} before`)
+      // And what is seen does run, and stops when it is left.
+      await page.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
+      await page.evaluate(`location.hash = '#/pack/ai-vllm-inf-2026/session/batching-lab'`)
+      await page.waitFor('!!document.querySelector(".sim-machine") && !!document.querySelector(".aurora-canvas")', { label: 'left: a session with a machine and an aurora' })
+      const shown = await running()
+      assert(shown.frames > before.frames + 10 && shown.contexts === 1 && shown.listeners > before.listeners, `a session in view runs only ${JSON.stringify(shown)}`)
+      await page.evaluate(`location.hash = '#/report'`)
+      await page.waitFor('!!document.querySelector(".report-hall")', { label: 'left: the report at last' })
+      await page.evaluate('new Promise((r) => setTimeout(r, 500))')
+      const end = await running()
+      assert(end.contexts === before.contexts && end.listeners === before.listeners && end.frames <= before.frames + 5, `the report runs ${JSON.stringify(end)} after a session was seen`)
+      await uncaughtErrors(page, 'while pages were left')
+      return `${leave.length} pages left while loading: frames a second ${before.frames} → ${after.frames}, contexts ${before.contexts} → ${after.contexts}, listeners ${before.listeners} → ${after.listeners}`
     } finally {
       await page.close()
     }
@@ -1545,7 +1950,7 @@ try {
   await check('every text reads against what is behind it, by day and by night (specs/016)', async () => {
     const page = await browser.newPage()
     try {
-      const routes = ['#/', '#/halls', '#/pack/math-xii-2026', '#/pack/math-xii-2026/concept/matrices', '#/pack/sysarch-lss-2026/concept/quality-attributes', '#/report', '#/floor', '#/review']
+      const routes = ['#/', '#/halls/craft', '#/pack/math-xii-2026', '#/pack/math-xii-2026/concept/matrices', '#/pack/sysarch-lss-2026/concept/quality-attributes', '#/report', '#/floor/agents', '#/review']
       const byKind = new Map()
       for (const pack of readdirSync(join(ROOT, 'public/content/packs'))) {
         const dir = join(ROOT, 'public/content/packs', pack, 'sessions')
@@ -1597,6 +2002,19 @@ try {
           checked += res.checked
           for (const f of res.fails) report.push(`[${want}] ⌘K palette ${f}`)
         }
+        // The lift, open on a phone: the other dialog no route renders.
+        {
+          await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
+          await page.goto(`${origin}/index.html?audit=lift-${scheme}#/halls/agents`)
+          await page.waitFor(`location.search === '?audit=lift-${scheme}' && !!document.querySelector(".lift-btn")`, { label: `audit ${scheme}: the lift` })
+          await page.evaluate(`document.querySelector('.lift-btn').click()`)
+          await page.waitFor('!!document.querySelector("dialog.lift-panel[open] .storey")', { label: `audit ${scheme}: lift open` })
+          const res = JSON.parse(await page.evaluate(CONTRAST_AUDIT))
+          assert(res.checked >= 16, `lift (${want}): only ${res.checked} texts measured`)
+          checked += res.checked
+          for (const f of res.fails) report.push(`[${want}] the lift ${f}`)
+          await page.send('Emulation.clearDeviceMetricsOverride')
+        }
       }
       // And with a history: Today's split, resume and lit week, a route part
       // played, a report with every section filled. A fresh profile renders
@@ -1626,7 +2044,7 @@ try {
         '#/': '.today-split, .today-resume, .week-day.lit',
         '#/pack/math-xii-2026': '.route-stop.done',
         '#/report': '.report-lamp, .acquisition-shelf, .report-hall',
-        '#/halls': '.pack-progress-fill',
+        '#/halls/numbers': '.building .due-pill, .windows .lit, .hall-tile .due-pill, .pack-progress-fill',
         '#/pack/math-xii-2026/concept/matrices': '.session-card-link.done',
       }
       const withHistory = Object.keys(historyParts)
@@ -1765,8 +2183,10 @@ try {
 
   const PAGES = [
     { name: 'today', hash: '#/', ready: '!!document.querySelector(".today-due")' },
-    { name: 'floor', hash: '#/floor', ready: '!!document.querySelector(".floor-canvas")' },
-    { name: 'halls', hash: '#/halls', ready: 'document.querySelectorAll(".pack-card").length > 0' },
+    { name: 'floor', hash: '#/floor/agents', ready: '!!document.querySelector(".floor-canvas")' },
+    { name: 'halls', hash: '#/halls/agents', ready: 'document.querySelectorAll(".pack-card").length > 0' },
+    // The stairs and the lift exist only on a phone.
+    { name: 'halls-phone', hash: '#/halls/agents', width: 390, ready: 'document.querySelectorAll(".pack-card").length > 0' },
     { name: 'concept-matrices', hash: '#/pack/math-xii-2026/concept/matrices', ready: '!!document.querySelector(".learn-path")' },
     { name: 'pack-math', hash: '#/pack/math-xii-2026', ready: 'document.querySelectorAll(".route-stop").length >= 10' },
   ]
@@ -1783,7 +2203,7 @@ try {
       const page = await browser.newPage()
       try {
         await page.send('Emulation.setDeviceMetricsOverride', {
-          width: 1280, height: 900, deviceScaleFactor: 1, mobile: false,
+          width: shot.width ?? 1280, height: 900, deviceScaleFactor: 1, mobile: !!shot.width,
         })
         // Freeze motion before capturing. The halls aurora animates, so an
         // unfrozen capture drifted ~2% run to run — noise indistinguishable

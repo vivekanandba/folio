@@ -107,11 +107,15 @@ list of every exhibit covers this floor. "Whole museum" becomes "Whole floor".
 ### 7. Addresses
 
 - `#/halls` and `#/floor` keep working, for ever. They open the Halls and the Map
-  view of the floor last looked at in this visit; otherwise the floor of the last
-  hall worked in; otherwise floor 1.
+  view of the floor of the last hall worked in, otherwise floor 1. The Floors tab
+  leads to the floor last looked at in this visit, by its own address. (Were
+  `#/halls` itself to follow the learner, Back to it would show another floor than
+  the one left.)
 - `#/halls/agents` and `#/floor/agents` are new, one per floor.
 - An unknown floor id opens the same floor as `#/halls`.
 - Hall, concept and session addresses do not change.
+- With a cached catalog from before floors there is no floor to open. The page is
+  then called "The halls" and shows every hall, in both views, without a lift.
 
 Nothing is stored: the last hall is already known, and the visit is in memory.
 
@@ -125,6 +129,17 @@ Nothing is stored: the last hall is already known, and the visit is in memory.
   walked with the keyboard. The floor's name is announced.
 - Going up, the page slides in from above; going down, from below. With reduced
   motion it just changes.
+- Every tap on the stairs counts: the bar stays in place, and a tap before the next
+  floor is drawn goes on from that one, in the view asked for last.
+- The page before stays, and works, until the next one is ready; after 0.4 s the next
+  one is shown, saying that it loads. The last link tapped wins. A new page fades in
+  by its stylesheet, and for 0.3 s its content takes no press, which may be the second
+  of a double tap; the tabs, the stairs and the lift do. There is no view
+  transition: while one runs the browser takes no press at all.
+- A page that is ready only after the learner went on never shows, and lets go of
+  what it listened to.
+- On a screen lower than the building (a phone on its side) the building scrolls by
+  itself. If the screen gets wide while the lift is open, the lift closes.
 - No new colours: due marks use `--tone-orange`, the current row `--accent-soft`.
 
 ### 9. With 100 halls
@@ -173,13 +188,16 @@ Answered on 2026-12-25: the proposal, for all four.
 
 ## Acceptance criteria — each line names its gate
 
-- [ ] Every hall is on exactly one floor; each refusal in section 3 *(gate: lint:content, and a new tests/floors.test.ts with one bad catalog per rule)*
-- [ ] Old and new addresses, and which floor each opens *(gate: tests/progress-router.test.ts, tests/floors.test.ts)*
-- [ ] Due counts per floor add up to Today's count *(gate: tests/floors.test.ts, tests/today.test.ts)*
+- [x] Every hall is on exactly one floor; each refusal in section 3 *(gate: lint:content, and a new tests/floors.test.ts with one bad catalog per rule)*
+- [x] Old and new addresses, and which floor each opens; from Today to a floor, the lift, the stairs, a hall, and Back *(gate: tests/progress-router.test.ts, tests/floors-page.test.ts, npm run e2e)*
+- [x] Due counts per floor add up to Today's heading, past what one review holds *(gate: tests/floors-page.test.ts, tests/today.test.ts)*
 - [ ] The map draws only its floor; the listed stairs are exactly the index's links that leave it *(gate: tests/floor.test.ts)*
-- [ ] Tabs, crumbs, search and report name the right floor, and with a cached catalog without floors every page still opens *(gate: tests/tabbar.test.ts, tests/floors-in-words.test.ts)*
-- [ ] Any floor's Halls view is at most 2 phone screens; no sideways scroll at 360, 390 and 1280px *(gate: npm run e2e)*
-- [ ] On every floor, no drawn text meets another, zoomed out and with each hall open *(gate: npm run e2e, the specs/017 check run per floor)*
-- [ ] Panel focus, Escape, focus kept on a change of floor, no slide under reduced motion *(gate: npm run e2e)*
-- [ ] Contrast in both themes, with the panel open *(gate: npm run e2e)*
+- [x] Tabs, crumbs, search and report name the right floor, and with a cached catalog without floors every page still opens *(gate: tests/tabbar.test.ts, tests/floors-page.test.ts, tests/floors-in-words.test.ts)*
+- [x] Any floor's Halls view is at most 2 phone screens; no sideways scroll at 360 and 390px; the bars never cover what a floor ends with *(gate: npm run e2e)*
+- [x] On every floor, no drawn text meets another, zoomed out and with each hall open *(gate: npm run e2e, the specs/017 check run per floor)*
+- [x] Panel focus, Escape, focus kept on a change of floor, no slide under reduced motion *(gate: npm run e2e)*
+- [x] A slow hall, then Floors, then Report ends on Report, one history entry each; Floors alone does not wait for the hall; a double tap opens one page *(gate: npm run e2e, tests/main-routing.test.ts)*
+- [x] A page never paints over the one the learner went on to *(gate: tests/main-routing.test.ts, through main.ts)*
+- [x] Five quick taps climb five floors; a map leaves no listener behind; a turned, a low and a 320px screen *(gate: npm run e2e)*
+- [x] Contrast in both themes, with the panel open *(gate: npm run e2e)*
 - [ ] A made-up catalog of 100 halls on 10 floors: Floors asks for no hall file *(gate: tests/floors.test.ts)*

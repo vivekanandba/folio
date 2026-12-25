@@ -16,8 +16,8 @@ import { buildToday, isLearned, recallRounds, today, type ConceptRef } from '../
 import { conceptTitle } from '../titles'
 
 function header(): HTMLElement {
-  return el('nav', { class: 'crumb' }, [
-    el('a', { href: href({ name: 'hub' }) }, ['Folio']),
+  return el('nav', { class: 'crumb', 'aria-label': 'Breadcrumb' }, [
+    el('a', { href: href({ name: 'halls' }) }, ['Folio']),
     el('span', {}, [' / ']),
     el('span', {}, ['Today’s review']),
   ])
@@ -80,7 +80,7 @@ export async function renderReview(root: HTMLElement): Promise<void> {
         el('p', { class: 'saved-ways' }, [
           step
             ? el('a', { class: 'primary', href: href(step.route) }, [`Learn something new in ${hall.title}`])
-            : el('a', { class: 'primary', href: href({ name: 'hub' }) }, ['Choose another hall']),
+            : el('a', { class: 'primary', href: href({ name: 'halls' }) }, ['Choose another hall']),
           el('a', { href: href({ name: 'today' }) }, ['Back to Today']),
         ]),
       ]),

@@ -34,8 +34,7 @@ const { addDays, today } = await import('../src/srs.ts')
 const { buildIndex } = await import('../src/search.ts')
 const page = {
   today: (await import('../src/pages/today.ts')).renderToday,
-  hub: (await import('../src/pages/hub.ts')).renderHub,
-  floor: (await import('../src/pages/floor.ts')).renderFloor,
+  floors: (await import('../src/pages/floors.ts')).renderFloors,
   report: (await import('../src/pages/report.ts')).renderReport,
   pack: (await import('../src/pages/pack.ts')).renderPack,
   concept: (await import('../src/pages/concept.ts')).renderConcept,
@@ -61,6 +60,7 @@ const crumbs = async (): Promise<[string, string][]> => {
     await drawn((r) => page.session(r, 'math-xii-2026', 'relations-explainer')),
   ]
   return pages.map((p) => {
+    assert.equal(p.querySelector('.crumb')!.getAttribute('aria-label'), 'Breadcrumb', 'told from the other navigations')
     const first = p.querySelector('.crumb')!.querySelector('a')!
     return [first.textContent, first.getAttribute('href')!]
   })
@@ -91,17 +91,27 @@ if (STRAY) {
     const report = await drawn(page.report)
     assert.equal(report.querySelectorAll('.report-hall').length, (await loadCatalog()).packs.length)
     assert.equal(report.querySelectorAll('.report-floor').length, 0)
-    assert.ok((await drawn(page.hub)).querySelectorAll('.pack-card').length > 30)
-    assert.ok((await drawn(page.floor)).querySelectorAll('.floor-chip').length > 30)
+    // The defined fallback of the Floors page: every hall, in both views, and no lift.
+    const halls = (await loadCatalog()).packs.length
+    const tiles = await drawn((r) => page.floors(r, { name: 'halls', floorId: 'agents' }))
+    const map = await drawn((r) => page.floors(r, { name: 'map' }))
+    assert.equal(tiles.querySelectorAll('.pack-card').length, halls)
+    assert.equal(map.querySelectorAll('.floor-chip').length, halls + 1)
+    for (const p of [tiles, map]) {
+      assert.equal(p.querySelector('h1')!.textContent, 'The halls')
+      assert.equal(p.querySelectorAll('.building').length + p.querySelectorAll('.floorbar').length, 0)
+      assert.deepEqual(p.querySelector('.views')!.querySelectorAll('a').map((a) => a.getAttribute('href')), ['#/halls', '#/floor'])
+      assert.doesNotMatch(p.textContent, /Floor \d|undefined/)
+    }
     assert.equal((await buildIndex()).find((d) => d.href === `#/pack/${RAG}`)!.subtitle, 'ai-engineering')
     assert.doesNotMatch(front.textContent + report.textContent, /Floor \d|undefined/)
   })
 } else {
   test('the crumb of a hall, a concept and a session is the floor', async () => {
     assert.deepEqual(await crumbs(), [
-      ['Floor 5 · What the model knows', '#/halls'],
-      ['Floor 5 · What the model knows', '#/halls'],
-      ['Floor 2 · Numbers and chance', '#/halls'],
+      ['Floor 5 · What the model knows', '#/halls/knowledge'],
+      ['Floor 5 · What the model knows', '#/halls/knowledge'],
+      ['Floor 2 · Numbers and chance', '#/halls/numbers'],
     ])
   })
 
@@ -110,6 +120,9 @@ if (STRAY) {
     assert.equal(front.querySelector('h1')!.textContent, '5 concepts are due')
     assert.deepEqual(dueRows(front), ['Floor 8 Making software 1 due', 'Floor 5 What the model knows 3 due', 'Floor 2 Numbers and chance 1 due'])
     assert.match(front.querySelector('.today-resume')!.textContent, /Floor 5 · What the model knows/)
+    // Each row, and the way to another hall, leads to its own floor.
+    assert.deepEqual(front.querySelector('.today-split')!.querySelectorAll('a').map((a) => a.getAttribute('href')), ['#/halls/craft', '#/halls/knowledge', '#/halls/numbers'])
+    assert.equal(front.querySelector('.today-other')!.getAttribute('href'), '#/halls/knowledge')
   })
 
   test('the report lists every hall once, under its floor, in the floor\'s order', async () => {

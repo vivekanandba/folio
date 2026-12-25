@@ -1,5 +1,6 @@
 import { prefersReducedMotion } from '../a11y'
 import { el } from '../dom'
+import { onPage } from '../on-page'
 import { SIM_MODELS, type SimModel, type SimState } from './models'
 
 /**
@@ -10,7 +11,7 @@ import { SIM_MODELS, type SimModel, type SimState } from './models'
  * Fixed-timestep accumulator under rAF (stable when frames stutter). Under
  * reduced motion the machine starts PAUSED with a prominent "Step" button —
  * the information is identical, only the free-running motion is opt-in.
- * Pauses off-screen/hidden; self-destroys when detached (after first attach).
+ * Runs only while it is on the page (on-page.ts), and not while hidden.
  */
 
 export interface SimSpec {
@@ -27,7 +28,6 @@ export interface SimHandle {
   play: () => void
   pause: () => void
   reset: () => void
-  destroy: () => void
 }
 
 const SIM_DT = 0.1 // seconds of sim time per fixed step
@@ -50,8 +50,7 @@ export function mountSim(
   let state = model.init(params)
   const reduced = prefersReducedMotion()
   let running = !reduced
-  let destroyed = false
-  let everConnected = false
+  let live: AbortSignal | null = null
   let raf = 0
   let acc = 0
   let lastNow = 0
@@ -211,21 +210,7 @@ export function mountSim(
 
   function frame(now: number): void {
     raf = 0
-    if (destroyed) return
-    if (!canvas.isConnected) {
-      if (everConnected) { destroy(); return }
-      raf = requestAnimationFrame(frame)
-      return
-    }
-    if (!everConnected) {
-      everConnected = true
-      resizeCanvas()
-      // seed a little history so the chart isn't empty on arrival
-      for (let i = 0; i < 30; i++) tick(SIM_DT)
-      draw()
-      updateReadouts()
-      if (!running) return
-    }
+    if (!live || live.aborted) return
     if (!running || document.hidden) return
     if (lastNow) {
       acc += Math.min(0.25, (now - lastNow) / 1000)
@@ -242,29 +227,32 @@ export function mountSim(
 
   function start(): void {
     lastNow = 0
-    if (!destroyed && !raf) raf = requestAnimationFrame(frame)
+    if (live && !live.aborted && !raf) raf = requestAnimationFrame(frame)
   }
 
-  const onVisibility = (): void => { if (!document.hidden) start() }
-  document.addEventListener('visibilitychange', onVisibility)
-  const io = new IntersectionObserver((entries) => {
-    if (entries[0]?.isIntersecting) start()
+  // Built before it is on the page; it runs only while it is there.
+  onPage(wrap, (signal) => {
+    live = signal
+    resizeCanvas()
+    // seed a little history so the chart isn't empty on arrival
+    for (let i = 0; i < 30; i++) tick(SIM_DT)
+    draw()
+    updateReadouts()
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) start() }, { signal })
+    const io = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting) start()
+    })
+    io.observe(host)
+    const ro = new ResizeObserver(() => { resizeCanvas(); draw() })
+    ro.observe(wrap)
+    signal.addEventListener('abort', () => {
+      running = false
+      if (raf) cancelAnimationFrame(raf)
+      io.disconnect()
+      ro.disconnect()
+    })
+    start()
   })
-  io.observe(host)
-  const ro = new ResizeObserver(() => { resizeCanvas(); draw() })
-  ro.observe(wrap)
-
-  function destroy(): void {
-    if (destroyed) return
-    destroyed = true
-    running = false
-    if (raf) cancelAnimationFrame(raf)
-    io.disconnect()
-    ro.disconnect()
-    document.removeEventListener('visibilitychange', onVisibility)
-  }
-
-  start()
 
   return {
     get state() { return state },
@@ -273,7 +261,6 @@ export function mountSim(
     play: () => { running = true; start() },
     pause: () => { running = false },
     reset: () => { state = model.init(params); draw(); updateReadouts() },
-    destroy,
   }
 }
 

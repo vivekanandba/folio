@@ -96,22 +96,22 @@ const CHECKS = [
     },
   },
   {
-    name: 'floor boots with the constellation',
-    ready: "!!document.querySelector('.floor-canvas') && !!document.querySelector('.floor-strip')",
+    name: 'floor boots with its map',
+    ready: "!!document.querySelector('.floor-canvas')",
     hash: '#/floor',
     assert: (dom) => {
       mustMatch(dom, /class="floor-canvas"/, 'floor canvas present')
-      mustMatch(dom, /The Folio Museum/, 'title present')
-      mustMatch(dom, /floor-strip/, 'due strip present')
+      mustMatch(dom, /Floor <span class="plaque-num">1<\/span> of \d/, 'the floor says which it is')
+      mustMatch(dom, /class="building"/, 'the way to the other floors is present')
     },
   },
   {
-    name: 'halls page boots with every hall as a tile',
+    name: 'floor boots with its halls as tiles',
     ready: "document.querySelectorAll('.pack-card').length > 0",
     hash: '#/halls',
     assert: (dom) => {
       const tiles = dom.match(/class="pack-card hall-tile hall-/g)?.length ?? 0
-      if (tiles < 10) throw new Error(`only ${tiles} hall tiles rendered`)
+      if (tiles < 3) throw new Error(`only ${tiles} hall tiles rendered`)
     },
   },
   {

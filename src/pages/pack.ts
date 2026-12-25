@@ -133,7 +133,7 @@ export async function renderPack(
   ])
 
   root.replaceChildren(
-    el('nav', { class: 'crumb' }, [
+    el('nav', { class: 'crumb', 'aria-label': 'Breadcrumb' }, [
       el('a', { href: href(floor.route) }, [floor.label]),
       el('span', { class: 'crumb-here' }, [` / ${meta.title}`]),
     ]),

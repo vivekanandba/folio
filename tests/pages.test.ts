@@ -2,7 +2,7 @@
 //
 // Pages were the largest untested surface in the app (~1,500 lines across
 // seven modules) and the one the user actually looks at. Nothing checked that
-// a page assembles: a throw inside renderFloor would have left a blank museum
+// a page assembles: a throw inside renderFloors would have left a blank museum
 // with lint, tsc and the unit suite all green.
 //
 // `fetch` is backed by public/ on disk, so these are the real 13 packs, the
@@ -39,8 +39,8 @@ globalThis.fetch = (async (input: string | URL) => {
 }) as typeof fetch
 
 const pages = {
-  floor: await import('../src/pages/floor.ts'),
-  hub: await import('../src/pages/hub.ts'),
+  floors: await import('../src/pages/floors.ts'),
+  tiles: await import('../src/pages/tiles.ts'),
   pack: await import('../src/pages/pack.ts'),
   concept: await import('../src/pages/concept.ts'),
   session: await import('../src/pages/session.ts'),
@@ -87,14 +87,14 @@ test('a failed load is not cached, so a retry can succeed', async () => {
 
 test('the floor renders the museum', async () => {
   const el = root()
-  await pages.floor.renderFloor(el)
+  await pages.floors.renderFloors(el, { name: 'map' })
   rendered(el as never, 'floor')
 })
 
-test('the halls render every pack', async () => {
+test('a floor renders its halls', async () => {
   const el = root()
-  await pages.hub.renderHub(el)
-  rendered(el as never, 'hub')
+  await pages.floors.renderFloors(el, { name: 'halls' })
+  rendered(el as never, 'halls')
   const catalog = await content.loadCatalog()
   const meta = await content.loadPackMeta(catalog.packs[0].path)
   assert.ok((el as never as { textContent: string }).textContent.includes(meta.title), 'a pack title appears')
@@ -356,10 +356,10 @@ test('an unknown concept rejects, naming the concept', async () => {
 })
 
 test('museum numbering is stable and formatted', () => {
-  const a = pages.hub.museumNum(0)
-  const b = pages.hub.museumNum(12)
+  const a = pages.tiles.museumNum(0)
+  const b = pages.tiles.museumNum(12)
   assert.ok(a.length > 0 && b.length > 0)
-  assert.equal(pages.hub.museumNum(0), a, 'same input, same label')
+  assert.equal(pages.tiles.museumNum(0), a, 'same input, same label')
 })
 
 /* ----------------------------------------------------------------- search --- */

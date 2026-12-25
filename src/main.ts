@@ -5,12 +5,11 @@ import { settleOldWalkthroughs } from './learn'
 import { el } from './dom'
 import { adoptStoredPreference, cue, feedbackEnabled, FEEDBACK_KEY, setFeedbackEnabled } from './feedback'
 import { initPalette } from './palette'
-import { onRoute, takeOpened } from './router'
+import { onRoute, takeOpened, type Route } from './router'
 import { paintTabs, tabBar } from './tabbar'
 import { applyTheme, choseThisSession, currentTheme, resolveTheme, THEME_KEY, themeToggle } from './theme'
 import { renderConcept } from './pages/concept'
-import { renderFloor } from './pages/floor'
-import { renderHub } from './pages/hub'
+import { renderFloors } from './pages/floors'
 import { renderReport } from './pages/report'
 import { renderPack } from './pages/pack'
 import { renderReview } from './pages/review'
@@ -98,6 +97,10 @@ const skipLink = el('a', { class: 'skip-link', href: '#main' }, ['Skip to conten
 const liveRegion = el('div', { class: 'sr-only', id: 'sr-status', 'aria-live': 'polite', role: 'status' })
 setLiveRegion(liveRegion)
 
+function freshMain(): HTMLElement {
+  return el('main', { class: 'main', id: 'main', tabindex: '-1' })
+}
+
 const shell = el('div', { class: 'app-shell' }, [
   skipLink,
   el('header', { class: 'topbar' }, [
@@ -105,21 +108,21 @@ const shell = el('div', { class: 'app-shell' }, [
     tabs,
     el('div', { class: 'topbar-actions' }, [themeBtn, soundBtn, searchBtn]),
   ]),
-  el('main', { class: 'main', id: 'main', tabindex: '-1' }),
+  freshMain(),
   el('footer', { class: 'colophon' }, ['Folio · a private museum of things worth remembering']),
   liveRegion,
 ])
 app.append(shell)
 
-const main = shell.querySelector<HTMLElement>('#main')!
+let main = shell.querySelector<HTMLElement>('#main')!
 
 skipLink.addEventListener('click', (e) => {
   e.preventDefault()
   main.focus()
 })
 
-function notFound(): void {
-  main.replaceChildren(
+function notFound(root: HTMLElement): void {
+  root.replaceChildren(
     el('div', { class: 'error' }, [
       el('h1', {}, ['Page not found']),
       el('p', {}, ['That link does not point anywhere in Folio.']),
@@ -128,77 +131,102 @@ function notFound(): void {
   )
 }
 
-// Which navigation is current. A page that finishes after the learner has
-// moved on must not set the title, move focus or announce itself over the
-// page they are on now (review of PR #87).
-let routeGen = 0
+/** The element that shows floors, while it is on the page. */
+let floorsRoot: HTMLElement | null = null
+/** Aborted when the learner goes on to the next page. */
+let current = new AbortController()
 
-onRoute(async (route) => {
-  const gen = ++routeGen
-  const opened = takeOpened()
-  paintTabs(tabs, route)
-  shell.classList.toggle('in-session', route.name === 'session')
-  const render = async (): Promise<void> => {
-    main.classList.remove('main-wide')
-    main.replaceChildren(
-      el('p', { class: 'muted', role: 'status' }, [loadingLine(route.name)]),
-    )
-    try {
-      await settleOldWalkthroughs() // before any page says what is due
-      switch (route.name) {
-        case 'hub':
-          await renderHub(main)
-          break
-        case 'today':
-          await renderToday(main)
-          break
-        case 'review':
-          await renderReview(main)
-          break
-        case 'floor':
-          await renderFloor(main)
-          break
-        case 'report':
-          await renderReport(main)
-          break
-        case 'pack':
-          await renderPack(main, route.packId)
-          break
-        case 'concept':
-          await renderConcept(main, route.packId, route.conceptId)
-          break
-        case 'session':
-          await renderSession(main, route.packId, route.sessionId)
-          break
-        case 'notfound':
-          notFound()
-          break
-      }
-    } catch (err) {
-      main.replaceChildren(
-        el('div', { class: 'error' }, [
-          el('h1', {}, ['Something broke']),
-          el('p', {}, [err instanceof Error ? err.message : String(err)]),
-          el('a', { href: '#/' }, ['Back home']),
-        ]),
-      )
+/** Fill `root` with the page. It may be long done with, or off the page, when this ends. */
+async function draw(root: HTMLElement, route: Route, signal: AbortSignal): Promise<void> {
+  try {
+    await settleOldWalkthroughs() // before any page says what is due
+    if (signal.aborted) return // the page is not wanted any more
+    switch (route.name) {
+      case 'halls':
+      case 'map':
+        await renderFloors(root, route, signal)
+        break
+      case 'today':
+        await renderToday(root)
+        break
+      case 'review':
+        await renderReview(root)
+        break
+      case 'report':
+        await renderReport(root)
+        break
+      case 'pack':
+        await renderPack(root, route.packId)
+        break
+      case 'concept':
+        await renderConcept(root, route.packId, route.conceptId)
+        break
+      case 'session':
+        await renderSession(root, route.packId, route.sessionId)
+        break
+      case 'notfound':
+        notFound(root)
+        break
     }
+  } catch (err) {
+    if (signal.aborted) return
+    root.replaceChildren(
+      el('div', { class: 'error' }, [
+        el('h1', {}, ['Something broke']),
+        el('p', {}, [err instanceof Error ? err.message : String(err)]),
+        el('a', { href: '#/' }, ['Back home']),
+      ]),
+    )
+  }
+}
+
+/** A page that takes longer than this shows that it is loading. */
+const PATIENCE = 400
+
+// The page before stays, and works, until the next one is ready: a link tapped
+// meanwhile is simply the next navigation, and the last one wins. Every page is
+// drawn in an element of its own, so one the learner did not wait for finishes
+// out of sight and never sets the title, moves the focus or speaks. The new page
+// fades in by its stylesheet (.main). This was a view transition: it laid a
+// picture over the whole page, and the browser took no press until it was gone.
+onRoute(async (route) => {
+  current.abort()
+  current = new AbortController()
+  const { signal } = current
+  const opened = takeOpened()
+  const toFloors = route.name === 'halls' || route.name === 'map'
+  // From floor to floor the element stays too, and the control that was used
+  // keeps the focus (specs/048).
+  const between = toFloors && main === floorsRoot
+  const keep = between ? document.activeElement?.closest('[data-keep]')?.getAttribute('data-keep') : null
+  const show = (): void => {
+    paintTabs(tabs, route)
+    shell.classList.toggle('in-session', route.name === 'session')
+    shell.classList.toggle('on-floors', toFloors)
     // A page opened by a link starts at its top. Without this, the link at the
     // foot of a finished session opened the next one with its heading out of
     // sight. Back and Forward keep the place the browser gives them.
-    if (opened && gen === routeGen) window.scrollTo(0, 0)
+    if (opened) window.scrollTo(0, 0)
   }
-
-  // Cross-fade page changes via the View Transitions API where available
-  // (progressive enhancement; skipped under reduced motion).
-  const doc = document as Document & { startViewTransition?: (cb: () => Promise<void>) => { finished: Promise<void> } }
-  if (doc.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    await doc.startViewTransition(() => render()).finished.catch(() => {})
+  if (between) {
+    await draw(main, route, signal)
+    if (signal.aborted) return
+    show()
   } else {
-    await render()
+    const next = freshMain()
+    next.append(el('p', { class: 'muted', role: 'status' }, [loadingLine(route.name)]))
+    const ready = draw(next, route, signal)
+    // The first page has nothing before it to keep.
+    if (main.childNodes.length) await Promise.race([ready, new Promise((go) => { setTimeout(go, PATIENCE) })])
+    if (signal.aborted) return
+    main.replaceWith(next)
+    main = next
+    floorsRoot = toFloors ? next : null
+    show()
+    await ready
+    if (signal.aborted) return
+    paintTabs(tabs, route) // the floor now shown is where the Floors tab leads
   }
-
-  if (gen !== routeGen) return
 
   // Central focus + document.title management on every route change.
   const heading = main.querySelector('h1')
@@ -215,7 +243,13 @@ onRoute(async (route) => {
   // the gate while leaving every real navigation jumping, and made the
   // baselines encode a framing no user ever sees. The harness pin stays as
   // belt-and-braces; this is the cause.
-  main.focus({ preventScroll: true })
+  // At the top or the bottom there are no more stairs that way: the lift has it.
+  // The building is on the page twice, and only one is to be seen.
+  const seen = (sel: string): HTMLElement | undefined =>
+    [...main.querySelectorAll<HTMLElement>(sel)].find((node) => node.getClientRects().length > 0)
+  const kept = keep ? seen(`[data-keep="${keep}"]`) ?? seen('.lift-btn') : undefined
+  // A lift called on the way here is open, and has put the focus on its own row.
+  if (!main.querySelector('dialog[open]')) (kept ?? main).focus({ preventScroll: true })
   if (title) liveAnnounce(`${title} loaded`)
 })
 

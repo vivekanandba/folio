@@ -112,7 +112,7 @@ export async function renderConcept(
   }
 
   const children: (Node | string)[] = [
-    el('nav', { class: 'crumb' }, [
+    el('nav', { class: 'crumb', 'aria-label': 'Breadcrumb' }, [
       el('a', { href: href(floor.route) }, [floor.label]),
       el('span', {}, [' / ']),
       el('a', { href: href({ name: 'pack', packId }) }, [meta.title]),

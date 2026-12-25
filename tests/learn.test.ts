@@ -35,7 +35,7 @@ const { renderConcept } = await import('../src/pages/concept.ts')
 const { renderSession } = await import('../src/pages/session.ts')
 const { renderReview } = await import('../src/pages/review.ts')
 const { renderReport } = await import('../src/pages/report.ts')
-const { renderFloor } = await import('../src/pages/floor.ts')
+const { renderFloors } = await import('../src/pages/floors.ts')
 
 type Node = {
   textContent: string
@@ -133,7 +133,7 @@ test('Today: with something due, the review stays first and learning is the quie
   assert.equal(el.querySelectorAll('.primary').length, 1)
   assert.equal(el.querySelector('.today-start')!.textContent, 'Start the review')
   assert.match(el.querySelector('.today-learn')!.textContent, /^Learn something new in Class XII Maths/)
-  assert.equal(el.querySelector('.today-other')!.getAttribute('href'), '#/halls')
+  assert.equal(el.querySelector('.today-other')!.getAttribute('href'), '#/halls/numbers')
 })
 
 test('Today: a finished hall offers the choice of another, and itself to revisit', async () => {
@@ -145,7 +145,7 @@ test('Today: a finished hall offers the choice of another, and itself to revisit
   const el = root()
   await renderToday(el)
   assert.equal(el.querySelector('.today-start')!.textContent, 'Choose another hall')
-  assert.equal(el.querySelector('.today-start')!.getAttribute('href'), '#/halls')
+  assert.equal(el.querySelector('.today-start')!.getAttribute('href'), '#/halls/money')
   assert.equal(el.querySelector('.today-other')!.getAttribute('href'), `#/pack/${EQUITY}`)
 })
 
@@ -235,7 +235,7 @@ test('nothing due: no page sends the learner to an empty review', async () => {
   const page = root()
   await renderConcept(page, MATH, 'relations-functions')
   const floor = root()
-  await renderFloor(floor)
+  await renderFloors(floor, { name: 'map', floorId: 'numbers' })
   for (const el of [page, floor]) assert.ok(!el.querySelectorAll('a').some((a) => a.getAttribute('href') === '#/review'))
 })
 
@@ -341,7 +341,7 @@ test('five pages, one answer to "is it due"', async () => {
   assert.deepEqual(saysDue(pages), want, 'concept page')
 
   const floor = root()
-  await renderFloor(floor)
+  await renderFloors(floor, { name: 'map', floorId: 'numbers' })
   const lamps = floor.querySelectorAll('li').filter((li) => li.querySelector('a')?.getAttribute('href')?.startsWith(`#/pack/${MATH}/concept/`))
   assert.deepEqual(saysDue(lamps.map((li) => [li.querySelector('a')!.getAttribute('href')!.split('/').pop()!, li.textContent])), want, 'floor')
   for (const el of [front, hall, report, floor]) assert.doesNotMatch(el.textContent, /undefined/)

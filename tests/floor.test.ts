@@ -22,7 +22,9 @@ globalThis.fetch = (async (input: string | URL) => {
   }
 }) as typeof fetch
 
-const floor = await import('../src/pages/floor.ts')
+const floor = await import('../src/pages/map.ts')
+const { renderFloors } = await import('../src/pages/floors.ts')
+const { floorsOf } = await import('../src/floors.ts')
 const halls = await import('../src/halls.ts')
 const content = await import('../src/content.ts')
 
@@ -49,19 +51,21 @@ test('zoomed in: hall titles and concept names', () => {
 
 test('each hall chip wears its hall\'s colour and says its number and name', async () => {
   const el = document.createElement('div') as unknown as HTMLElement & Node
-  await floor.renderFloor(el)
+  await renderFloors(el, { name: 'map' })
   const chips = el.querySelectorAll('.floor-chip')
   const catalog = await content.loadCatalog()
-  // One chip per hall, then "Whole museum" (no hall, so no colour).
-  assert.equal(chips.length, catalog.packs.length + 1)
-  assert.equal(chips[chips.length - 1].textContent, 'Whole museum')
-  assert.doesNotMatch(chips[chips.length - 1].getAttribute('class') ?? '', /\bhall-/)
-  for (const [i, ref] of catalog.packs.entries()) {
-    const meta = await content.loadPackMeta(ref.path)
+  // "Whole floor" (no hall, so no colour), then a chip for each hall of floor 1.
+  const { halls: here } = floorsOf(catalog)[0]
+  assert.equal(chips.length, here.length + 1)
+  assert.equal(chips[0].textContent, 'Whole floor')
+  assert.doesNotMatch(chips[0].getAttribute('class') ?? '', /\bhall-/)
+  for (const [k, id] of here.entries()) {
+    const i = catalog.packs.findIndex((p) => p.id === id)
+    const meta = await content.loadPackMeta(catalog.packs[i].path)
     const tone = halls.hallTone(halls.hallCategory(meta))
-    assert.match(chips[i].getAttribute('class') ?? '', new RegExp(`\\bhall-${tone}\\b`), meta.id)
-    assert.ok(chips[i].textContent.includes(String(i + 1).padStart(2, '0')), `${meta.id}: number`)
-    assert.ok(chips[i].textContent.includes(meta.title), `${meta.id}: name`)
+    assert.match(chips[k + 1].getAttribute('class') ?? '', new RegExp(`\\bhall-${tone}\\b`), meta.id)
+    assert.ok(chips[k + 1].textContent.includes(String(i + 1).padStart(2, '0')), `${meta.id}: number`)
+    assert.ok(chips[k + 1].textContent.includes(meta.title), `${meta.id}: name`)
   }
 })
 
@@ -91,11 +95,11 @@ test('a floor still waiting for its fonts does not paint over the page the learn
     ready: Promise.resolve(),
   }
   try {
-    location.hash = '#/floor'
+    const page = new AbortController()
     const el = document.createElement('div') as unknown as HTMLElement & Node
-    const done = floor.renderFloor(el)
+    const done = renderFloors(el, { name: 'map' }, page.signal)
     await isParked
-    location.hash = '#/review'
+    page.abort()
     const t0 = Date.now()
     release()
     await done
@@ -107,11 +111,57 @@ test('a floor still waiting for its fonts does not paint over the page the learn
 })
 
 test('a floor whose catalog loads after the learner left does not paint either', async () => {
-  location.hash = '#/floor'
+  const page = new AbortController()
   const el = document.createElement('div') as unknown as HTMLElement & Node
-  const done = floor.renderFloor(el)
-  // Leave before the first await has returned: the hash is read on entry.
-  location.hash = '#/review'
+  const done = renderFloors(el, { name: 'map' }, page.signal)
+  // Leave before the first await has returned.
+  page.abort()
   await done
   assert.equal(el.querySelectorAll('.floor-canvas').length, 0, 'the floor painted after the learner left during the catalog load')
+})
+
+/* -------------------------------------------------- what the map shows --- */
+
+const pressed = (el: Node): string[] =>
+  el.querySelectorAll('.floor-chip').filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.textContent)
+/** A map as wide as this. The stub has no layout, and 0 means a wide screen. */
+async function mapAt(width: number, floorId: string): Promise<Node> {
+  const proto = (globalThis as unknown as { HTMLElement: { prototype: object } }).HTMLElement.prototype
+  Object.defineProperty(proto, 'clientWidth', { value: width, configurable: true })
+  try {
+    const el = document.createElement('div') as unknown as HTMLElement & Node
+    // A map is laid out when it is on the page.
+    document.body.append(el as never)
+    await renderFloors(el, { name: 'map', floorId })
+    return el
+  } finally {
+    delete (proto as { clientWidth?: number }).clientWidth
+  }
+}
+const store = (over: object): void =>
+  localStorage.setItem('folio-progress-v2', JSON.stringify({ version: 2, sessions: {}, concepts: {}, attempts: [], daily: {}, ...over }))
+
+test('a phone\'s map opens the hall the learner stopped in, else the first with something due, else the first', async () => {
+  localStorage.clear()
+  assert.deepEqual(pressed(await mapAt(358, 'agents')), ['23 Tool Use — From Words to Calls'])
+  const due = { 'ai-mcp-2026::mcp-servers': { packId: 'ai-mcp-2026', conceptId: 'mcp-servers', ease: 2.3, intervalDays: 3, reps: 2, lapses: 0, due: '2026-01-02', lastReviewedAt: '2026-01-01T10:00:00.000Z', mastery: 0.5, reviewCount: 2 } }
+  store({ concepts: due })
+  assert.deepEqual(pressed(await mapAt(358, 'agents')), ['07 MCP — Build Rich-Context AI Apps'])
+  store({ concepts: due, lastPackId: 'ai-agents-improve-2026' })
+  assert.deepEqual(pressed(await mapAt(358, 'agents')), ['29 Agents That Improve — Harness, Loops, Learning'])
+  assert.deepEqual(pressed(await mapAt(640, 'agents')), ['Whole floor'], 'a wide screen shows the floor')
+  localStorage.clear()
+})
+
+test('one chip is pressed: what the map shows; none once it was moved by hand', async () => {
+  const el = await mapAt(640, 'agents')
+  const chips = el.querySelectorAll('.floor-chip') as (Node & { click(): void })[]
+  chips[2].click()
+  assert.deepEqual(pressed(el), [chips[2].textContent])
+  chips[0].click()
+  assert.deepEqual(pressed(el), ['Whole floor'])
+  const zoomIn = el.querySelectorAll('.floor-zoom').find((b) => b.getAttribute('aria-label') === 'Zoom in') as Node & { click(): void }
+  zoomIn.click()
+  assert.deepEqual(pressed(el), [])
+  assert.ok(chips.every((c) => c.getAttribute('aria-pressed') === 'false'), 'and each says so')
 })
