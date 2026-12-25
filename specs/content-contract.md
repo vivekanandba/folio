@@ -25,7 +25,7 @@
   length: single longest in at most 35% of questions, single shortest in at
   most 35%, on average 0.8 to 1.25 times as long as the wrong ones, and every
   quiz question names its `conceptIds`. Measured per kind, overall and per pack.
-  Reported only, until every pack meets it (specs/046). *(linter,
+  A miss is an error (specs/046). *(linter,
   `tools/lint/options.ts`; tests/fair-options.test.ts)*
 - Narrative fields (intro/debrief/briefing/explanations) are markdown and
   may embed ```viz fences — every fence must parse and reference known
