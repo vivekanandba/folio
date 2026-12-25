@@ -52,7 +52,7 @@ beforeEach(async () => {
 // First: the hall's file is asked for once a process, and only that once can be slow.
 test('a floor that waited for an old store does not paint over the page the learner went on to', async () => {
   localStorage.setItem('folio-progress-v2', UNSETTLED)
-  slow = /ai-mcp-2026\/folio\.json/
+  slow = /content\/index\.json/
   go('#/floor/agents')
   await settle()
   assert.ok(waiting.length > 0, 'the page waits, or this proves nothing')

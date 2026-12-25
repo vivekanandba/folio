@@ -34,12 +34,21 @@ export interface Catalog {
 }
 
 /**
- * Precomputed cross-links between concepts, built by tools/content-index.
- * Each edge is a pair of `packId::conceptId` keys, undirected and sorted.
+ * What is the same until the next deploy, built by tools/content-index: every
+ * hall's folio.json, and the cross-links between concepts. Each edge is a pair
+ * of `packId::conceptId` keys, undirected and sorted.
  */
 export interface ContentIndex {
   version: number
   edges: [string, string][]
+  /** Absent in a copy kept from before it had them. */
+  halls?: FolioPackMeta[]
+}
+
+/** The sessions as search lists them, by hall. */
+export interface SearchIndex {
+  version: number
+  sessions: Record<string, { id: string; title: string; kind: string; conceptIds: string[] }[]>
 }
 
 /** The words of every concept note, for search: `pack::concept` → plain text. */

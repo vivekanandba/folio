@@ -1,477 +1,161 @@
-{
-  "version": 1,
-  "edges": [
-    [
-      "ai-agent-ready-web-2026::a-door-for-agents",
-      "ai-agent-skills-2026::what-is-a-skill"
-    ],
-    [
-      "ai-agent-ready-web-2026::a-door-for-agents",
-      "ai-browser-agents-2026::seeing-and-clicking"
-    ],
-    [
-      "ai-agent-ready-web-2026::a-door-for-agents",
-      "ai-mcp-2026::mcp-architecture"
-    ],
-    [
-      "ai-agent-ready-web-2026::four-gates",
-      "ai-browser-agents-2026::trust-on-the-web"
-    ],
-    [
-      "ai-agent-ready-web-2026::trust-and-payment",
-      "ai-gen-ui-2026::declarative-ui"
-    ],
-    [
-      "ai-agent-skills-2026::skill-or-tool",
-      "ai-agent-skills-2026::what-is-a-skill"
-    ],
-    [
-      "ai-agent-skills-2026::skill-or-tool",
-      "ai-mcp-2026::mcp-architecture"
-    ],
-    [
-      "ai-agent-skills-2026::skills-in-practice",
-      "ai-claude-code-2026::cc-features-mcp"
-    ],
-    [
-      "ai-agent-skills-2026::skills-in-practice",
-      "ai-sdd-2026::replanning-and-skills"
-    ],
-    [
-      "ai-agent-skills-2026::what-is-a-skill",
-      "ai-agent-skills-2026::writing-a-skill"
-    ],
-    [
-      "ai-agent-skills-2026::what-is-a-skill",
-      "ai-tabular-2026::agent-and-model"
-    ],
-    [
-      "ai-agent-skills-2026::writing-a-skill",
-      "ai-gen-ui-2026::controlled-ui"
-    ],
-    [
-      "ai-agentic-engg-2026::agent-foundations",
-      "ai-agentic-engg-2026::agentic-mcp"
-    ],
-    [
-      "ai-agentic-engg-2026::agent-foundations",
-      "ai-agentic-engg-2026::langgraph"
-    ],
-    [
-      "ai-agentic-engg-2026::agent-foundations",
-      "ai-agents-control-2026::how-much-agency"
-    ],
-    [
-      "ai-agentic-engg-2026::agent-foundations",
-      "ai-claude-code-2026::cc-testing-debugging"
-    ],
-    [
-      "ai-agentic-engg-2026::agent-foundations",
-      "ai-media-agents-2026::media-agents"
-    ],
-    [
-      "ai-agentic-engg-2026::agent-foundations",
-      "ai-tool-use-2026::the-agent-loop"
-    ],
-    [
-      "ai-agentic-engg-2026::agentic-mcp",
-      "ai-mcp-2026::mcp-architecture"
-    ],
-    [
-      "ai-agentic-engg-2026::crewai",
-      "ai-agentic-engg-2026::langgraph"
-    ],
-    [
-      "ai-agentic-engg-2026::crewai",
-      "ai-agentic-engg-2026::openai-agents-sdk"
-    ],
-    [
-      "ai-agentic-engg-2026::langgraph",
-      "ai-agentic-engg-2026::openai-agents-sdk"
-    ],
-    [
-      "ai-agents-control-2026::containing-code",
-      "ai-agents-control-2026::how-much-agency"
-    ],
-    [
-      "ai-agents-control-2026::containing-code",
-      "ai-agents-improve-2026::guarding-the-borders"
-    ],
-    [
-      "ai-agents-control-2026::seeing-what-happened",
-      "ai-llm-accuracy-2026::measuring-accuracy"
-    ],
-    [
-      "ai-agents-improve-2026::cheapest-layer",
-      "ai-llm-accuracy-2026::when-to-tune"
-    ],
-    [
-      "ai-agents-improve-2026::four-loops",
-      "ai-agents-improve-2026::learning-from-runs"
-    ],
-    [
-      "ai-agents-improve-2026::guarding-the-borders",
-      "ai-agents-improve-2026::the-harness"
-    ],
-    [
-      "ai-agents-improve-2026::learning-from-runs",
-      "ai-rag-2026::knowledge-graphs"
-    ],
-    [
-      "ai-build-with-agents-2026::say-what-you-mean",
-      "ai-sdd-2026::feature-cycle"
-    ],
-    [
-      "ai-claude-code-2026::cc-features-mcp",
-      "ai-mcp-2026::mcp-architecture"
-    ],
-    [
-      "ai-claude-code-2026::cc-parallel-automation",
-      "ai-sdd-2026::replanning-and-skills"
-    ],
-    [
-      "ai-claude-code-2026::cc-workflow",
-      "ai-fast-inf-2026::fast-coding-agents"
-    ],
-    [
-      "ai-claude-code-2026::cc-workflow",
-      "ai-sdd-2026::feature-cycle"
-    ],
-    [
-      "ai-cloud-to-local-2026::running-locally",
-      "ai-vllm-inf-2026::quantization"
-    ],
-    [
-      "ai-code-review-2026::context-beats-model",
-      "ai-rag-2026::rag-pipeline"
-    ],
-    [
-      "ai-code-review-2026::measuring-a-reviewer",
-      "ai-tabular-2026::reading-predictions"
-    ],
-    [
-      "ai-code-review-2026::the-review-flow",
-      "ai-teamwork-2026::the-moved-bottleneck"
-    ],
-    [
-      "ai-data-agents-2026::who-writes-the-query",
-      "ai-tool-use-2026::calling-functions"
-    ],
-    [
-      "ai-device-memory-2026::memory-as-vectors",
-      "ai-rag-2026::rag-pipeline"
-    ],
-    [
-      "ai-device-memory-2026::near-is-not-same",
-      "ai-tabular-2026::reading-predictions"
-    ],
-    [
-      "ai-fast-inf-2026::engineering-shifts",
-      "sysarch-data-2026::message-brokers"
-    ],
-    [
-      "ai-fast-inf-2026::fast-coding-agents",
-      "ai-sdd-2026::feature-cycle"
-    ],
-    [
-      "ai-fast-inf-2026::measuring-speed",
-      "ai-fast-inf-2026::memory-wall"
-    ],
-    [
-      "ai-fast-inf-2026::measuring-speed",
-      "ai-llmops-2026::going-out-carefully"
-    ],
-    [
-      "ai-fast-inf-2026::memory-wall",
-      "ai-vllm-inf-2026::quantization"
-    ],
-    [
-      "ai-federated-2026::counting-the-traffic",
-      "ai-federated-2026::federated-rounds"
-    ],
-    [
-      "ai-federated-2026::counting-the-traffic",
-      "ai-vllm-inf-2026::quantization"
-    ],
-    [
-      "ai-gen-ui-2026::controlled-ui",
-      "ai-gen-ui-2026::declarative-ui"
-    ],
-    [
-      "ai-gen-ui-2026::gen-ui-spectrum",
-      "ai-mcp-2026::mcp-architecture"
-    ],
-    [
-      "ai-gen-ui-2026::shared-canvas",
-      "ai-voice-2026::voice-in-an-app"
-    ],
-    [
-      "ai-llm-accuracy-2026::making-training-data",
-      "ai-llm-accuracy-2026::measuring-accuracy"
-    ],
-    [
-      "ai-llm-accuracy-2026::measuring-accuracy",
-      "ai-llm-accuracy-2026::nearly-right"
-    ],
-    [
-      "ai-llm-accuracy-2026::measuring-accuracy",
-      "ai-rag-2026::rag-triad"
-    ],
-    [
-      "ai-mcp-2026::mcp-architecture",
-      "ai-mcp-2026::mcp-deployment"
-    ],
-    [
-      "ai-mcp-2026::mcp-architecture",
-      "ai-mcp-2026::mcp-servers"
-    ],
-    [
-      "ai-mcp-2026::mcp-architecture",
-      "ai-rag-2026::rag-in-production"
-    ],
-    [
-      "ai-mcp-2026::mcp-architecture",
-      "ai-sdd-2026::sdd-anywhere"
-    ],
-    [
-      "ai-mcp-2026::mcp-architecture",
-      "ai-tabular-2026::agent-and-model"
-    ],
-    [
-      "ai-mcp-2026::mcp-architecture",
-      "ai-tool-use-2026::calling-functions"
-    ],
-    [
-      "ai-mcp-2026::mcp-clients",
-      "ai-mcp-2026::mcp-primitives"
-    ],
-    [
-      "ai-mcp-2026::mcp-deployment",
-      "sysarch-lss-2026::quality-attributes"
-    ],
-    [
-      "ai-mcp-2026::mcp-primitives",
-      "ai-voice-2026::voice-for-agents"
-    ],
-    [
-      "ai-media-agents-2026::agents-building-agents",
-      "ai-media-agents-2026::media-agents"
-    ],
-    [
-      "ai-media-agents-2026::agents-building-agents",
-      "ai-sdd-2026::replanning-and-skills"
-    ],
-    [
-      "ai-media-agents-2026::generative-media-map",
-      "ai-media-agents-2026::media-evaluation"
-    ],
-    [
-      "ai-media-agents-2026::generative-media-map",
-      "ai-media-agents-2026::media-prompting"
-    ],
-    [
-      "ai-media-agents-2026::media-agents",
-      "ai-media-agents-2026::media-evaluation"
-    ],
-    [
-      "ai-rag-2026::better-retrieval",
-      "ai-rag-2026::knowledge-graphs"
-    ],
-    [
-      "ai-rag-2026::better-retrieval",
-      "ai-rag-2026::rag-pipeline"
-    ],
-    [
-      "ai-rag-2026::better-retrieval",
-      "ai-rag-2026::rag-triad"
-    ],
-    [
-      "ai-rag-2026::graph-rag",
-      "ai-rag-2026::knowledge-graphs"
-    ],
-    [
-      "ai-rag-2026::graph-rag",
-      "ai-rag-2026::rag-triad"
-    ],
-    [
-      "ai-rag-2026::rag-in-production",
-      "ai-rag-2026::rag-triad"
-    ],
-    [
-      "ai-rag-2026::rag-pipeline",
-      "ai-rag-2026::rag-triad"
-    ],
-    [
-      "ai-rag-2026::rag-pipeline",
-      "sysarch-cases-2026::taxi-app"
-    ],
-    [
-      "ai-rag-2026::rag-triad",
-      "ai-voice-2026::voice-evals"
-    ],
-    [
-      "ai-sdd-2026::constitution-and-roadmap",
-      "ai-sdd-2026::feature-cycle"
-    ],
-    [
-      "ai-sdd-2026::constitution-and-roadmap",
-      "ai-sdd-2026::sdd-anywhere"
-    ],
-    [
-      "ai-sdd-2026::constitution-and-roadmap",
-      "ai-sdd-2026::vibe-coding-vs-sdd"
-    ],
-    [
-      "ai-sdd-2026::feature-cycle",
-      "ai-teamwork-2026::team-and-workflow"
-    ],
-    [
-      "ai-tabular-2026::agent-and-model",
-      "ai-tabular-2026::tables-as-context"
-    ],
-    [
-      "ai-tool-use-2026::calling-functions",
-      "ai-tool-use-2026::extracting-facts"
-    ],
-    [
-      "ai-tool-use-2026::extracting-facts",
-      "ai-tool-use-2026::tools-with-data"
-    ],
-    [
-      "equity-wi-2026-07::wealth-creators",
-      "equity-wi-2026-08::growth-quality"
-    ],
-    [
-      "equity-wi-2026-08::investor-wisdom",
-      "finance-mfi-2026-09::retirement-math"
-    ],
-    [
-      "equity-wi-2026-08::monday-screens",
-      "finance-mfi-2026-09::portfolio-checkups"
-    ],
-    [
-      "finance-mfi-2026-07::active-share",
-      "finance-mfi-2026-07::expense-ratio-ter"
-    ],
-    [
-      "finance-mfi-2026-07::debt-fund-categories",
-      "finance-mfi-2026-07::four-pillars-planning"
-    ],
-    [
-      "finance-mfi-2026-07::expense-ratio-ter",
-      "finance-mfi-2026-07::style-drift-flexi-tax"
-    ],
-    [
-      "finance-mfi-2026-07::flexi-cap-vs-multi-cap",
-      "finance-mfi-2026-07::style-drift-flexi-tax"
-    ],
-    [
-      "finance-mfi-2026-07::four-pillars-planning",
-      "finance-mfi-2026-08::market-discipline"
-    ],
-    [
-      "finance-mfi-2026-07::four-pillars-planning",
-      "finance-mfi-2026-09::investor-lessons"
-    ],
-    [
-      "finance-mfi-2026-07::style-drift-flexi-tax",
-      "finance-mfi-2026-08::sif-funds"
-    ],
-    [
-      "finance-mfi-2026-08::lifecycle-funds",
-      "finance-mfi-2026-09::retirement-math"
-    ],
-    [
-      "finance-mfi-2026-08::market-discipline",
-      "finance-mfi-2026-09::market-cycles-2026"
-    ],
-    [
-      "math-xii-2026::inverse-trigonometry",
-      "math-xii-2026::relations-functions"
-    ],
-    [
-      "sysarch-cases-2026::messenger",
-      "sysarch-cases-2026::photo-feed"
-    ],
-    [
-      "sysarch-cases-2026::photo-feed",
-      "sysarch-data-2026::edge-gateway-cdn"
-    ],
-    [
-      "sysarch-cases-2026::video-service",
-      "sysarch-data-2026::replication-and-cap"
-    ],
-    [
-      "sysarch-data-2026::architecture-patterns",
-      "sysarch-data-2026::message-brokers"
-    ],
-    [
-      "sysarch-data-2026::architecture-patterns",
-      "sysarch-data-2026::replication-and-cap"
-    ],
-    [
-      "sysarch-data-2026::choosing-a-store",
-      "sysarch-data-2026::replication-and-cap"
-    ],
-    [
-      "sysarch-data-2026::edge-gateway-cdn",
-      "sysarch-data-2026::load-balancing"
-    ],
-    [
-      "sysarch-data-2026::edge-gateway-cdn",
-      "sysarch-data-2026::message-brokers"
-    ],
-    [
-      "sysarch-data-2026::load-balancing",
-      "sysarch-lss-2026::quality-attributes"
-    ],
-    [
-      "sysarch-data-2026::load-balancing",
-      "sysarch-streams-2026::design-method"
-    ],
-    [
-      "sysarch-data-2026::message-brokers",
-      "sysarch-lss-2026::api-design"
-    ],
-    [
-      "sysarch-data-2026::message-brokers",
-      "sysarch-streams-2026::batch-and-lambda"
-    ],
-    [
-      "sysarch-data-2026::replication-and-cap",
-      "sysarch-streams-2026::design-method"
-    ],
-    [
-      "sysarch-lss-2026::api-design",
-      "sysarch-lss-2026::quality-attributes"
-    ],
-    [
-      "sysarch-lss-2026::api-design",
-      "sysarch-lss-2026::requirements-drivers"
-    ],
-    [
-      "sysarch-lss-2026::api-design",
-      "sysarch-lss-2026::what-is-architecture"
-    ],
-    [
-      "sysarch-lss-2026::quality-attributes",
-      "sysarch-lss-2026::what-is-architecture"
-    ],
-    [
-      "sysarch-streams-2026::batch-and-lambda",
-      "sysarch-streams-2026::late-events"
-    ],
-    [
-      "sysarch-streams-2026::batch-and-lambda",
-      "sysarch-streams-2026::stream-windows"
-    ],
-    [
-      "sysarch-streams-2026::design-method",
-      "sysarch-streams-2026::marketplace-design"
-    ],
-    [
-      "sysarch-streams-2026::late-events",
-      "sysarch-streams-2026::stream-windows"
-    ]
-  ]
-}
+{"version":1,
+"edges":[
+["ai-agent-ready-web-2026::a-door-for-agents","ai-agent-skills-2026::what-is-a-skill"],
+["ai-agent-ready-web-2026::a-door-for-agents","ai-browser-agents-2026::seeing-and-clicking"],
+["ai-agent-ready-web-2026::a-door-for-agents","ai-mcp-2026::mcp-architecture"],
+["ai-agent-ready-web-2026::four-gates","ai-browser-agents-2026::trust-on-the-web"],
+["ai-agent-ready-web-2026::trust-and-payment","ai-gen-ui-2026::declarative-ui"],
+["ai-agent-skills-2026::skill-or-tool","ai-agent-skills-2026::what-is-a-skill"],
+["ai-agent-skills-2026::skill-or-tool","ai-mcp-2026::mcp-architecture"],
+["ai-agent-skills-2026::skills-in-practice","ai-claude-code-2026::cc-features-mcp"],
+["ai-agent-skills-2026::skills-in-practice","ai-sdd-2026::replanning-and-skills"],
+["ai-agent-skills-2026::what-is-a-skill","ai-agent-skills-2026::writing-a-skill"],
+["ai-agent-skills-2026::what-is-a-skill","ai-tabular-2026::agent-and-model"],
+["ai-agent-skills-2026::writing-a-skill","ai-gen-ui-2026::controlled-ui"],
+["ai-agentic-engg-2026::agent-foundations","ai-agentic-engg-2026::agentic-mcp"],
+["ai-agentic-engg-2026::agent-foundations","ai-agentic-engg-2026::langgraph"],
+["ai-agentic-engg-2026::agent-foundations","ai-agents-control-2026::how-much-agency"],
+["ai-agentic-engg-2026::agent-foundations","ai-claude-code-2026::cc-testing-debugging"],
+["ai-agentic-engg-2026::agent-foundations","ai-media-agents-2026::media-agents"],
+["ai-agentic-engg-2026::agent-foundations","ai-tool-use-2026::the-agent-loop"],
+["ai-agentic-engg-2026::agentic-mcp","ai-mcp-2026::mcp-architecture"],
+["ai-agentic-engg-2026::crewai","ai-agentic-engg-2026::langgraph"],
+["ai-agentic-engg-2026::crewai","ai-agentic-engg-2026::openai-agents-sdk"],
+["ai-agentic-engg-2026::langgraph","ai-agentic-engg-2026::openai-agents-sdk"],
+["ai-agents-control-2026::containing-code","ai-agents-control-2026::how-much-agency"],
+["ai-agents-control-2026::containing-code","ai-agents-improve-2026::guarding-the-borders"],
+["ai-agents-control-2026::seeing-what-happened","ai-llm-accuracy-2026::measuring-accuracy"],
+["ai-agents-improve-2026::cheapest-layer","ai-llm-accuracy-2026::when-to-tune"],
+["ai-agents-improve-2026::four-loops","ai-agents-improve-2026::learning-from-runs"],
+["ai-agents-improve-2026::guarding-the-borders","ai-agents-improve-2026::the-harness"],
+["ai-agents-improve-2026::learning-from-runs","ai-rag-2026::knowledge-graphs"],
+["ai-build-with-agents-2026::say-what-you-mean","ai-sdd-2026::feature-cycle"],
+["ai-claude-code-2026::cc-features-mcp","ai-mcp-2026::mcp-architecture"],
+["ai-claude-code-2026::cc-parallel-automation","ai-sdd-2026::replanning-and-skills"],
+["ai-claude-code-2026::cc-workflow","ai-fast-inf-2026::fast-coding-agents"],
+["ai-claude-code-2026::cc-workflow","ai-sdd-2026::feature-cycle"],
+["ai-cloud-to-local-2026::running-locally","ai-vllm-inf-2026::quantization"],
+["ai-code-review-2026::context-beats-model","ai-rag-2026::rag-pipeline"],
+["ai-code-review-2026::measuring-a-reviewer","ai-tabular-2026::reading-predictions"],
+["ai-code-review-2026::the-review-flow","ai-teamwork-2026::the-moved-bottleneck"],
+["ai-data-agents-2026::who-writes-the-query","ai-tool-use-2026::calling-functions"],
+["ai-device-memory-2026::memory-as-vectors","ai-rag-2026::rag-pipeline"],
+["ai-device-memory-2026::near-is-not-same","ai-tabular-2026::reading-predictions"],
+["ai-fast-inf-2026::engineering-shifts","sysarch-data-2026::message-brokers"],
+["ai-fast-inf-2026::fast-coding-agents","ai-sdd-2026::feature-cycle"],
+["ai-fast-inf-2026::measuring-speed","ai-fast-inf-2026::memory-wall"],
+["ai-fast-inf-2026::measuring-speed","ai-llmops-2026::going-out-carefully"],
+["ai-fast-inf-2026::memory-wall","ai-vllm-inf-2026::quantization"],
+["ai-federated-2026::counting-the-traffic","ai-federated-2026::federated-rounds"],
+["ai-federated-2026::counting-the-traffic","ai-vllm-inf-2026::quantization"],
+["ai-gen-ui-2026::controlled-ui","ai-gen-ui-2026::declarative-ui"],
+["ai-gen-ui-2026::gen-ui-spectrum","ai-mcp-2026::mcp-architecture"],
+["ai-gen-ui-2026::shared-canvas","ai-voice-2026::voice-in-an-app"],
+["ai-llm-accuracy-2026::making-training-data","ai-llm-accuracy-2026::measuring-accuracy"],
+["ai-llm-accuracy-2026::measuring-accuracy","ai-llm-accuracy-2026::nearly-right"],
+["ai-llm-accuracy-2026::measuring-accuracy","ai-rag-2026::rag-triad"],
+["ai-mcp-2026::mcp-architecture","ai-mcp-2026::mcp-deployment"],
+["ai-mcp-2026::mcp-architecture","ai-mcp-2026::mcp-servers"],
+["ai-mcp-2026::mcp-architecture","ai-rag-2026::rag-in-production"],
+["ai-mcp-2026::mcp-architecture","ai-sdd-2026::sdd-anywhere"],
+["ai-mcp-2026::mcp-architecture","ai-tabular-2026::agent-and-model"],
+["ai-mcp-2026::mcp-architecture","ai-tool-use-2026::calling-functions"],
+["ai-mcp-2026::mcp-clients","ai-mcp-2026::mcp-primitives"],
+["ai-mcp-2026::mcp-deployment","sysarch-lss-2026::quality-attributes"],
+["ai-mcp-2026::mcp-primitives","ai-voice-2026::voice-for-agents"],
+["ai-media-agents-2026::agents-building-agents","ai-media-agents-2026::media-agents"],
+["ai-media-agents-2026::agents-building-agents","ai-sdd-2026::replanning-and-skills"],
+["ai-media-agents-2026::generative-media-map","ai-media-agents-2026::media-evaluation"],
+["ai-media-agents-2026::generative-media-map","ai-media-agents-2026::media-prompting"],
+["ai-media-agents-2026::media-agents","ai-media-agents-2026::media-evaluation"],
+["ai-rag-2026::better-retrieval","ai-rag-2026::knowledge-graphs"],
+["ai-rag-2026::better-retrieval","ai-rag-2026::rag-pipeline"],
+["ai-rag-2026::better-retrieval","ai-rag-2026::rag-triad"],
+["ai-rag-2026::graph-rag","ai-rag-2026::knowledge-graphs"],
+["ai-rag-2026::graph-rag","ai-rag-2026::rag-triad"],
+["ai-rag-2026::rag-in-production","ai-rag-2026::rag-triad"],
+["ai-rag-2026::rag-pipeline","ai-rag-2026::rag-triad"],
+["ai-rag-2026::rag-pipeline","sysarch-cases-2026::taxi-app"],
+["ai-rag-2026::rag-triad","ai-voice-2026::voice-evals"],
+["ai-sdd-2026::constitution-and-roadmap","ai-sdd-2026::feature-cycle"],
+["ai-sdd-2026::constitution-and-roadmap","ai-sdd-2026::sdd-anywhere"],
+["ai-sdd-2026::constitution-and-roadmap","ai-sdd-2026::vibe-coding-vs-sdd"],
+["ai-sdd-2026::feature-cycle","ai-teamwork-2026::team-and-workflow"],
+["ai-tabular-2026::agent-and-model","ai-tabular-2026::tables-as-context"],
+["ai-tool-use-2026::calling-functions","ai-tool-use-2026::extracting-facts"],
+["ai-tool-use-2026::extracting-facts","ai-tool-use-2026::tools-with-data"],
+["equity-wi-2026-07::wealth-creators","equity-wi-2026-08::growth-quality"],
+["equity-wi-2026-08::investor-wisdom","finance-mfi-2026-09::retirement-math"],
+["equity-wi-2026-08::monday-screens","finance-mfi-2026-09::portfolio-checkups"],
+["finance-mfi-2026-07::active-share","finance-mfi-2026-07::expense-ratio-ter"],
+["finance-mfi-2026-07::debt-fund-categories","finance-mfi-2026-07::four-pillars-planning"],
+["finance-mfi-2026-07::expense-ratio-ter","finance-mfi-2026-07::style-drift-flexi-tax"],
+["finance-mfi-2026-07::flexi-cap-vs-multi-cap","finance-mfi-2026-07::style-drift-flexi-tax"],
+["finance-mfi-2026-07::four-pillars-planning","finance-mfi-2026-08::market-discipline"],
+["finance-mfi-2026-07::four-pillars-planning","finance-mfi-2026-09::investor-lessons"],
+["finance-mfi-2026-07::style-drift-flexi-tax","finance-mfi-2026-08::sif-funds"],
+["finance-mfi-2026-08::lifecycle-funds","finance-mfi-2026-09::retirement-math"],
+["finance-mfi-2026-08::market-discipline","finance-mfi-2026-09::market-cycles-2026"],
+["math-xii-2026::inverse-trigonometry","math-xii-2026::relations-functions"],
+["sysarch-cases-2026::messenger","sysarch-cases-2026::photo-feed"],
+["sysarch-cases-2026::photo-feed","sysarch-data-2026::edge-gateway-cdn"],
+["sysarch-cases-2026::video-service","sysarch-data-2026::replication-and-cap"],
+["sysarch-data-2026::architecture-patterns","sysarch-data-2026::message-brokers"],
+["sysarch-data-2026::architecture-patterns","sysarch-data-2026::replication-and-cap"],
+["sysarch-data-2026::choosing-a-store","sysarch-data-2026::replication-and-cap"],
+["sysarch-data-2026::edge-gateway-cdn","sysarch-data-2026::load-balancing"],
+["sysarch-data-2026::edge-gateway-cdn","sysarch-data-2026::message-brokers"],
+["sysarch-data-2026::load-balancing","sysarch-lss-2026::quality-attributes"],
+["sysarch-data-2026::load-balancing","sysarch-streams-2026::design-method"],
+["sysarch-data-2026::message-brokers","sysarch-lss-2026::api-design"],
+["sysarch-data-2026::message-brokers","sysarch-streams-2026::batch-and-lambda"],
+["sysarch-data-2026::replication-and-cap","sysarch-streams-2026::design-method"],
+["sysarch-lss-2026::api-design","sysarch-lss-2026::quality-attributes"],
+["sysarch-lss-2026::api-design","sysarch-lss-2026::requirements-drivers"],
+["sysarch-lss-2026::api-design","sysarch-lss-2026::what-is-architecture"],
+["sysarch-lss-2026::quality-attributes","sysarch-lss-2026::what-is-architecture"],
+["sysarch-streams-2026::batch-and-lambda","sysarch-streams-2026::late-events"],
+["sysarch-streams-2026::batch-and-lambda","sysarch-streams-2026::stream-windows"],
+["sysarch-streams-2026::design-method","sysarch-streams-2026::marketplace-design"],
+["sysarch-streams-2026::late-events","sysarch-streams-2026::stream-windows"]
+],
+"halls":[
+{"id":"finance-mfi-2026-07","title":"Mutual Fund Insight — Jul 2026","subject":"finance","category":"Finance","type":"magazine","source":"Personal study notes paraphrased from Value Research Mutual Fund Insight, July 2026 (Vol. XXIII, No. 10). Not affiliated with Value Research; not investment advice.","summary":"Learn then revise: deep explainers plus interactive sessions on fund categories, fees, returns, planning, and debt-fund risk.","tags":["mutual-funds","india","sebi","value-research"],"concepts":["flexi-cap-vs-multi-cap","style-drift-flexi-tax","four-pillars-planning","active-share","invit-yields","crowded-corners","expense-ratio-ter","rolling-returns","sip-vs-lumpsum","debt-fund-categories"],"sessions":["01-label-detective.json","02-sebi-fork.json","03-act-or-leave-alone.json","04-four-pillar-audit.json","05-active-share-lab.json","06-yield-trap.json","07-planning-sequence.json","08-yield-estimate.json","09-overlap-hotspot.json","10-active-share-explainer.json","11-ter-explainer.json","12-sip-explainer.json","13-ter-quiz.json","14-real-return-estimate.json","15-debt-ladder-sequence.json","16-debt-risk-classify.json","17-fee-drag-lab.json","18-four-pillar-blueprint.json"]},
+{"id":"equity-wi-2026-07","title":"Wealth Insight — Jul 2026","subject":"equity","category":"Finance","type":"magazine","source":"Personal study notes paraphrased from Value Research Wealth Insight, July 2026 (subscription copy). Not affiliated with Value Research; not investment advice.","summary":"How ordinary small companies become decade-long compounders — the moat J-curve, earnings that track returns, capital allocation, and runway.","tags":["equity","stocks","india","value-research","compounding"],"concepts":["wealth-creators"],"sessions":["01-anatomy-explainer.json","02-spot-the-compounder.json","03-lifecycle-sequence.json","04-moat-or-hype-classify.json","05-compounding-estimate.json","06-runway-lab.json","07-compounder-blueprint.json"]},
+{"id":"sysarch-lss-2026","title":"Software Architecture — Large-Scale Systems","subject":"system-design","category":"Software","type":"course","source":"Personal study notes paraphrased from Michael Pogrebinsky's 'Software Architecture & Design of Large-Scale Systems' (Udemy, §1–4, own copy). Not affiliated; for personal revision only.","summary":"What architecture really is, the quality attributes and constraints that drive it, how to measure performance/availability at the tail, and how to design REST vs RPC APIs that last.","tags":["system-design","software-architecture","scalability","availability","api-design","rest","grpc"],"concepts":["what-is-architecture","requirements-drivers","quality-attributes","api-design"],"sessions":["01-what-is-architecture-explainer.json","02-architecture-or-detail-classify.json","03-requirements-explainer.json","04-driver-classify.json","05-discovery-sequence.json","06-quality-attributes-explainer.json","07-availability-estimate.json","08-bottleneck-detective.json","09-quality-attributes-quiz.json","10-api-design-explainer.json","11-rest-or-rpc-classify.json","12-api-quiz.json","13-latency-lab.json","14-availability-lab.json","15-fault-tolerant-blueprint.json","16-api-edge-blueprint.json"]},
+{"id":"ai-vllm-inf-2026","title":"LLM Inference — Fast & Efficient with vLLM","subject":"ai-inference","category":"AI","type":"course","source":"Personal study notes paraphrased from 'Fast and Efficient LLM Inference with vLLM' (DeepLearning.AI × Red Hat, Cedric Clyburn; own completed course). Not affiliated; for personal revision only.","summary":"Why inference dominates AI cost, how the KV cache eats GPU memory, quantization without quality loss, vLLM's continuous batching + PagedAttention + prefix caching, and how to benchmark a deployment honestly.","tags":["llm","inference","vllm","quantization","kv-cache","gpu","benchmarking","serving"],"concepts":["inference-costs-slos","kv-cache-memory","quantization","llm-compressor-workflow","serving-vllm","benchmarking-evaluation"],"sessions":["01-inference-costs-explainer.json","02-kv-cache-explainer.json","03-forward-pass-sequence.json","04-kv-size-estimate.json","05-optimization-classify.json","06-quantization-explainer.json","07-quant-scheme-classify.json","08-quant-size-estimate.json","09-compression-sequence.json","10-serving-explainer.json","11-oom-detective.json","12-batching-lab.json","13-kv-budget-lab.json","14-slo-quiz.json","15-sweep-hotspot.json","16-deploy-decision.json","17-graded-quiz.json","18-serving-blueprint.json"]},
+{"id":"ai-sdd-2026","title":"Spec-Driven Development — Coding with Agents","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from 'Spec-Driven Development with Coding Agents' (JetBrains × DeepLearning.AI, own completion). Not affiliated; for personal revision only.","summary":"Ditch vibe coding: constitutions, feature specs, the plan→implement→validate loop, replanning, skills, and agent-agnostic workflows — the methodology this very museum is now built with.","tags":["sdd","spec-driven","coding-agents","ai-engineering","workflow","skills","mcp"],"concepts":["vibe-coding-vs-sdd","constitution-and-roadmap","feature-cycle","replanning-and-skills","sdd-anywhere"],"sessions":["01-why-sdd-explainer.json","02-vibe-or-sdd-classify.json","03-constitution-explainer.json","04-which-doc-classify.json","05-sdd-blueprint.json","06-feature-cycle-explainer.json","07-doc-triple-classify.json","08-feature-phase-sequence.json","09-drift-detective.json","10-replanning-decision.json","11-replanning-explainer.json","12-sdd-anywhere-explainer.json","13-graded-quiz.json"]},
+{"id":"ai-media-agents-2026","title":"AI Agents for Image & Video Generation","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from 'AI Agents for Image and Video Generation' (DeepLearning.AI × Google, own completion). Not affiliated; for personal revision only.","summary":"The generative media map, prompting formulas for stills and motion, the evaluation funnel (SigLIP → judges → rubrics → humans), and agents that generate, judge, and retry — including agents that build agents.","tags":["generative-media","image-generation","video-generation","evaluation","adk","agents","gemini","veo"],"concepts":["generative-media-map","media-prompting","media-evaluation","media-agents","agents-building-agents"],"sessions":["01-media-map-explainer.json","02-paradigm-classify.json","03-prompting-explainer.json","04-prompt-dimension-classify.json","05-eval-explainer.json","06-eval-method-classify.json","07-eval-funnel-sequence.json","08-media-agent-blueprint.json","09-agent-loop-explainer.json","10-retry-detective.json","11-agents-building-agents-explainer.json","12-media-quiz.json"]},
+{"id":"ai-mcp-2026","title":"MCP — Build Rich-Context AI Apps","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from 'MCP: Build Rich-Context AI Apps with Anthropic' (DeepLearning.AI × Anthropic, own completion). Not affiliated; for personal revision only.","summary":"The protocol that kills M×N glue: hosts, clients and servers; FastMCP tools; the session ritual; tools vs resources vs prompts; and taking servers remote with SSE and streamable HTTP.","tags":["mcp","anthropic","protocol","agents","fastmcp","tools","ai-engineering"],"concepts":["mcp-architecture","mcp-servers","mcp-clients","mcp-primitives","mcp-deployment"],"sessions":["01-architecture-explainer.json","02-role-classify.json","03-server-explainer.json","04-server-build-sequence.json","05-mcp-blueprint.json","06-client-explainer.json","07-config-detective.json","08-primitives-explainer.json","09-primitive-classify.json","10-transport-classify.json","11-deployment-explainer.json","12-deploy-sequence.json","13-mcp-quiz.json"]},
+{"id":"ai-agentic-engg-2026","title":"Agentic AI Engineering — Frameworks in Anger","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from Ed Donner's 'Master AI Agentic Engineering' (Udemy, own completion). Not affiliated; for personal revision only.","summary":"Six weeks, four frameworks, one taxonomy: bare-handed agentic patterns, the OpenAI Agents SDK, CrewAI's org charts, LangGraph's state machines, AutoGen's runtime — and MCP spent in anger on an autonomous trading floor.","tags":["agents","agentic","openai-sdk","crewai","langgraph","autogen","mcp","ai-engineering"],"concepts":["agent-foundations","openai-agents-sdk","crewai","langgraph","autogen","agentic-mcp"],"sessions":["01-foundations-explainer.json","02-pattern-classify.json","03-agentic-loop-sequence.json","04-sdk-explainer.json","05-agentic-blueprint.json","06-crew-explainer.json","07-crew-build-sequence.json","08-langgraph-explainer.json","09-coordination-classify.json","10-autogen-explainer.json","11-framework-classify.json","12-autonomy-detective.json","13-agentic-mcp-explainer.json","14-autonomy-decision.json","15-agentic-quiz.json"]},
+{"id":"ai-claude-code-2026","title":"Claude Code — Agentic Coding in Practice","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from 'Claude Code: A Highly Agentic Coding Assistant' (DeepLearning.AI × Anthropic, own completion). Not affiliated; for personal revision only.","summary":"The working discipline of agentic coding: CLAUDE.md memory and context budgets, anchored feature prompts, tests-first debugging, parallel worktrees, hooks and slash commands — and the workflow transferring to notebooks and Figma mockups.","tags":["claude-code","agentic-coding","workflow","worktrees","hooks","mcp","ai-engineering"],"concepts":["cc-workflow","cc-features-mcp","cc-testing-debugging","cc-parallel-automation","cc-beyond-code"],"sessions":["01-workflow-explainer.json","02-command-classify.json","03-onboarding-sequence.json","04-features-explainer.json","05-prompt-anatomy-classify.json","06-cc-blueprint.json","07-debugging-detective.json","08-testing-explainer.json","09-worktrees-explainer.json","10-worktree-sequence.json","11-automation-classify.json","12-beyond-code-explainer.json","13-cc-quiz.json"]},
+{"id":"finance-mfi-2026-08","title":"Mutual Fund Insight — Aug 2026","subject":"finance","category":"Finance","type":"magazine","source":"Personal study notes paraphrased from Value Research Mutual Fund Insight, August 2026 (subscription copy). Not affiliated with Value Research; not investment advice.","summary":"SIFs one year in (the shorting freedom barely used), India's first life-cycle funds and their glide paths — live machine included — plus the dynamic-bond timing audit and the gold-drift discipline.","tags":["mutual-funds","sif","target-date","glide-path","bonds","discipline","value-research"],"concepts":["sif-funds","lifecycle-funds","bond-timing","market-discipline"],"sessions":["01-sif-explainer.json","02-sif-ladder-classify.json","03-sif-detective.json","04-lifecycle-explainer.json","05-glidepath-lab.json","06-wrapper-classify.json","07-bond-timing-detective.json","08-gold-drift-decision.json","09-discipline-explainer.json","10-mfi-aug-quiz.json"]},
+{"id":"finance-mfi-2026-09","title":"Mutual Fund Insight — Sep 2026","subject":"finance","category":"Finance","type":"magazine","source":"Personal study notes paraphrased from Value Research Mutual Fund Insight, September 2026 (subscription copy). Not affiliated with Value Research; not investment advice.","summary":"The reader-stories special (the almost-paused SIP, the liquidity gap), the yearly four checks, same-50-stocks weighting lesson, the IT de-rating's twist, small caps' three-year truth, and retirement's promised-away money.","tags":["mutual-funds","sip","discipline","indexing","retirement","value-research"],"concepts":["investor-lessons","portfolio-checkups","market-cycles-2026","retirement-math"],"sessions":["01-lessons-explainer.json","02-first-crash-decision.json","03-checkups-explainer.json","04-signal-noise-classify.json","05-weighting-explainer.json","06-cycles-explainer.json","07-it-detective.json","08-smallcap-estimate.json","09-corpus-estimate.json","10-mfi-sep-quiz.json"]},
+{"id":"equity-wi-2026-08","title":"Wealth Insight — Aug 2026","subject":"equity","category":"Finance","type":"magazine","source":"Personal study notes paraphrased from Value Research Wealth Insight, August 2026 (subscription copy). Not affiliated with Value Research; not investment advice.","summary":"Arora's Nvidia-vs-Coca-Cola growth lesson, valuation lenses that outsmart the obvious multiple (the 400× P/E detective), five Monday-morning frameworks with the QGV compromise audit, and the survivorship truth behind multibagger tables.","tags":["equity","stocks","valuation","screening","growth","value-research"],"concepts":["growth-quality","valuation-lenses","monday-screens","investor-wisdom"],"sessions":["01-growth-kind-explainer.json","02-growth-kind-classify.json","03-valuation-lenses-explainer.json","04-hcg-detective.json","05-screens-explainer.json","06-compromise-classify.json","07-wisdom-explainer.json","08-survivorship-detective.json","09-rupee-estimate.json","10-wi-aug-quiz.json"]},
+{"id":"math-xii-2026","title":"Class XII Maths — the Engineering Lens","subject":"mathematics","category":"Mathematics","type":"course","source":"Personal study notes from my own Class XII Mathematics revision project (CBSE chapters 1–5, Days 1–15), where each theorem was verified in NumPy/SymPy and mapped onto aerospace, electronics and computing systems.","summary":"Five chapters read as engineering structure: the equivalence triad and the leg that fails quietly, domain restriction as the price of an inverse, matrices as operators whose order is physics, the determinant as a verdict on whether an answer exists, and the corner that separates continuity from smoothness.","tags":["mathematics","cbse","class-xii","linear-algebra","calculus","engineering-maths"],"concepts":["relations-functions","inverse-trigonometry","matrices","determinants","continuity-differentiability"],"sessions":["01-relations-explainer.json","02-triad-classify.json","03-mapping-classify.json","04-invertibility-detective.json","05-inverse-trig-explainer.json","06-radar-detective.json","07-arctan-sum-estimate.json","08-matrices-explainer.json","09-structure-classify.json","10-strain-detective.json","11-determinants-explainer.json","12-adjoint-sequence.json","13-system-classify.json","14-triangle-estimate.json","15-continuity-explainer.json","16-discontinuity-classify.json","17-tower-estimate.json","18-parametric-detective.json","19-recoverable-chain-blueprint.json","20-math-xii-quiz.json"]},
+{"id":"math-xii-calculus-2026","title":"Calculus in Anger — Class XII, Chapters 6–9","subject":"mathematics","category":"Mathematics","type":"course","source":"Personal study notes from my own Class XII Mathematics revision project (Days 16–26), where each theorem was verified in NumPy/SymPy and mapped onto aerospace, electronics and computing.","summary":"The derivative as rate, direction and extreme — including the maximum that hides at an endpoint; integration as a family of curves whose lost constant is a physical measurement; definite integrals read from boundary states, with parity as a free shortcut; and differential equations that describe what is possible until one condition says what happened.","tags":["mathematics","cbse","class-xii","calculus","integration","differential-equations"],"concepts":["derivative-applications","integration-techniques","definite-integrals-areas","differential-equations"],"sessions":["01-derivative-apps-explainer.json","02-critical-point-classify.json","03-optimum-detective.json","04-box-estimate.json","05-integration-explainer.json","06-navigator-detective.json","07-substitution-sequence.json","08-definite-integrals-explainer.json","09-parity-classify.json","10-integral-estimate.json","11-areas-estimate.json","12-odes-explainer.json","13-ode-classify.json","14-family-detective.json","15-separable-sequence.json","16-calculus-quiz.json"]},
+{"id":"math-xii-space-2026","title":"Vectors, Space & Uncertainty — Class XII, Chapters 10–13","subject":"mathematics","category":"Mathematics","type":"course","source":"Personal study notes from my own Class XII Mathematics revision project (Days 27–33, including the capstone), where each theorem was verified in NumPy/SymPy and mapped onto aerospace, electronics and computing.","summary":"Direction as a number and the two products that answer different questions; the skew case that only exists in three dimensions and the collision screening built on it; the corner-point theorem and the solver that confidently answers the opposite question; base rates that survive strong evidence; and the capstone where four engines become one pipeline.","tags":["mathematics","cbse","class-xii","vectors","linear-programming","probability","bayes"],"concepts":["vector-algebra","lines-in-space","linear-programming","probability-bayes","systems-integration"],"sessions":["01-vectors-explainer.json","02-dot-cross-classify.json","03-direction-cosine-estimate.json","04-lines-explainer.json","05-line-pair-classify.json","06-skew-distance-estimate.json","07-collision-detective.json","08-lp-explainer.json","09-lp-detective.json","10-lp-estimate.json","11-bayes-explainer.json","12-base-rate-detective.json","13-posterior-estimate.json","14-integration-explainer.json","15-mission-blueprint.json","16-space-quiz.json"]},
+{"id":"sysarch-data-2026","title":"Building Blocks, Data & Patterns","subject":"system-design","category":"Software","type":"course","source":"Personal study notes paraphrased from Michael Pogrebinsky's 'Software Architecture & Design of Large-Scale Systems' (Udemy, §5–7, own copy). The quorum and leader-follower machines go beyond the course. Not affiliated; for personal revision only.","summary":"The parts every large system is built from (load balancers, brokers, gateways, CDNs), how data survives and spreads across machines, and the three patterns that hold it all together.","tags":["system-design","software-architecture","load-balancing","message-broker","databases","replication","cap-theorem","microservices","event-driven"],"concepts":["load-balancing","message-brokers","edge-gateway-cdn","choosing-a-store","replication-and-cap","architecture-patterns"],"sessions":["01-front-door-explainer.json","02-broker-explainer.json","03-call-or-publish-classify.json","04-edge-explainer.json","05-cdn-estimate.json","06-which-block-classify.json","07-edge-blueprint.json","08-stores-explainer.json","09-which-store-classify.json","10-half-transfer-detective.json","11-copies-explainer.json","12-quorum-lab.json","13-failover-lab.json","14-cp-or-ap-classify.json","15-patterns-explainer.json","16-shared-database-detective.json","17-compensate-sequence.json","18-blocks-data-quiz.json"]},
+{"id":"sysarch-streams-2026","title":"Streams, Big Data & Design Practice","subject":"system-design","category":"Software","type":"course","source":"Personal study notes paraphrased from Michael Pogrebinsky's 'Software Architecture & Design of Large-Scale Systems' (Udemy, §8–10, own copy). Not affiliated; for personal revision only.","summary":"How to count things that never stop arriving, how to have both a deep answer and a fast one, and the whole course applied twice: a discussion forum and a marketplace.","tags":["system-design","software-architecture","stream-processing","windowing","watermark","big-data","lambda-architecture","system-design-interview"],"concepts":["stream-windows","late-events","batch-and-lambda","design-method","marketplace-design"],"sessions":["01-windows-explainer.json","02-which-window-classify.json","03-boundary-lab.json","04-silent-alarm-detective.json","05-late-explainer.json","06-which-clock-classify.json","07-late-trades-quiz.json","08-batch-lambda-explainer.json","09-batch-or-live-classify.json","10-lambda-blueprint.json","11-method-explainer.json","12-method-sequence.json","13-double-vote-detective.json","14-quality-tool-classify.json","15-market-explainer.json","16-checkout-decision.json","17-streams-design-quiz.json"]},
+{"id":"ai-rag-2026","title":"RAG — Retrieval You Can Trust","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from three DeepLearning.AI short courses: 'Building and Evaluating Advanced RAG', 'JavaScript RAG Web Apps with LlamaIndex' and 'Knowledge Graphs for RAG' (own completion). Not affiliated; for personal revision only.","summary":"Giving a language model the right pages before it answers: the pipeline, how to measure it, how to retrieve better, when a graph beats a pile of text, and what changes in production.","tags":["rag","retrieval","embeddings","evaluation","rag-triad","sentence-window","auto-merging","knowledge-graph","cypher","llamaindex"],"concepts":["rag-pipeline","rag-triad","better-retrieval","knowledge-graphs","graph-rag","rag-in-production"],"sessions":["01-pipeline-explainer.json","02-stage-classify.json","03-chunk-estimate.json","04-triad-explainer.json","05-triad-classify.json","06-confident-apple-detective.json","07-retrieval-explainer.json","08-retrieval-lab.json","09-method-classify.json","10-improve-sequence.json","11-graph-explainer.json","12-graph-parts-classify.json","13-sec-blueprint.json","14-graph-rag-explainer.json","15-which-search-classify.json","16-production-explainer.json","17-skipped-tool-detective.json","18-rag-quiz.json"]},
+{"id":"ai-fast-inf-2026","title":"Fast Inference — When the Wait Disappears","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from 'Fast LLM Inference with Cerebras' (DeepLearning.AI × Cerebras, own completion). Vendor-made course: benchmark figures are the course's own, as of mid-2026. Not affiliated; for personal revision only.","summary":"Why generating text is limited by moving weights, how a chip the size of a wafer gets round that, how to measure speed honestly, and what you can delete from your code once an answer takes half a second.","tags":["llm-inference","latency","ttft","memory-wall","wafer-scale","agents","structured-output","coding-agents"],"concepts":["measuring-speed","memory-wall","engineering-shifts","fast-coding-agents"],"sessions":["01-speed-explainer.json","02-agent-chain-estimate.json","03-which-clock-matters-classify.json","04-wall-explainer.json","05-haul-estimate.json","06-way-out-classify.json","07-bigger-gpu-detective.json","08-shifts-explainer.json","09-delete-or-keep-classify.json","10-triage-blueprint.json","11-coding-explainer.json","12-session-sequence.json","13-fast-slop-detective.json","14-fast-quiz.json"]},
+{"id":"ai-voice-2026","title":"Voice Agents — Talk, Listen, Act","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from 'Voice for AI Agents and Applications' (DeepLearning.AI × Vocal Bridge, own completion). Vendor-taught course. Not affiliated; for personal revision only.","summary":"Why talking machines had to choose between quick and clever, how to stop choosing, the three places voice fits in a product, and how to test something whose output is a conversation.","tags":["voice-ai","speech","latency","turn-taking","agents","tool-use","evaluation","realtime"],"concepts":["voice-architectures","voice-in-an-app","voice-for-agents","voice-evals"],"sessions":["01-voice-explainer.json","02-architecture-classify.json","03-turn-lab.json","04-cascade-estimate.json","05-in-app-explainer.json","06-direction-classify.json","07-drifting-board-detective.json","08-agent-voice-explainer.json","09-concierge-blueprint.json","10-call-sequence.json","11-evals-explainer.json","12-which-layer-classify.json","13-silent-regression-detective.json","14-voice-quiz.json"]},
+{"id":"ai-agent-skills-2026","title":"Agent Skills — Teach It Once","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from 'Agent Skills with Anthropic' (DeepLearning.AI × Anthropic, own completion). Not affiliated; for personal revision only.","summary":"How to stop explaining the same job to an agent every week: what a skill is, why hundreds of them fit in one context window, how to write one that fires at the right moment, and how it works with tools, MCP and subagents.","tags":["agent-skills","claude","progressive-disclosure","mcp","subagents","prompting","evaluation"],"concepts":["what-is-a-skill","writing-a-skill","skill-or-tool","skills-in-practice"],"sessions":["01-skill-explainer.json","02-layer-classify.json","03-writing-explainer.json","04-freedom-classify.json","05-silent-skill-detective.json","06-four-parts-explainer.json","07-which-part-classify.json","08-insight-blueprint.json","09-practice-explainer.json","10-build-skill-sequence.json","11-skills-quiz.json"]},
+{"id":"ai-gen-ui-2026","title":"Generative UI — Agents You Can Click","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from 'Build Interactive Agents with Generative UI' (DeepLearning.AI × CopilotKit, own completion). Vendor-taught course. Not affiliated; for personal revision only.","summary":"When a paragraph is the wrong answer: three ways to let an agent show something instead of saying it, how to choose between them, and how agent and user can work on the same screen.","tags":["generative-ui","agents","frontend","react","ag-ui","a2ui","mcp-apps","shared-state"],"concepts":["gen-ui-spectrum","controlled-ui","declarative-ui","shared-canvas"],"sessions":["01-spectrum-explainer.json","02-spectrum-classify.json","03-controlled-explainer.json","04-render-sequence.json","05-looser-explainer.json","06-pretty-wrong-detective.json","07-canvas-explainer.json","08-tool-or-state-classify.json","09-canvas-blueprint.json","10-genui-quiz.json"]},
+{"id":"ai-tool-use-2026","title":"Tool Use — From Words to Calls","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from two DeepLearning.AI short courses: 'Function-Calling and Data Extraction with LLMs' (Nexusflow) and 'Functions, Tools and Agents with LangChain' (own completion). Not affiliated; for personal revision only.","summary":"How a model that only writes text gets things done: describing functions it can ask for, reading structured facts out of messy prose, touching a database without handing over the keys, and the loop that turns calls into an agent.","tags":["function-calling","tool-use","structured-output","extraction","agents","sql","langchain","schemas"],"concepts":["calling-functions","call-shapes","extracting-facts","tools-with-data","the-agent-loop"],"sessions":["01-calling-explainer.json","02-loop-sequence.json","03-shape-classify.json","04-nested-list-detective.json","05-extract-explainer.json","06-sql-safety-classify.json","07-data-explainer.json","08-chat-table-blueprint.json","09-loop-explainer.json","10-endless-agent-detective.json","11-tools-quiz.json"]},
+{"id":"ai-llm-accuracy-2026","title":"Accuracy — From 30% to Trustworthy","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from 'Improving Accuracy of LLM Applications' (DeepLearning.AI × Lamini × Meta, own completion). Vendor-taught: accuracy and cost figures are the vendor's own. Not affiliated; for personal revision only.","summary":"A demo that is right one time in three is easy. This is the climb after it: measuring properly, finding out why answers are wrong, making the data that repairs them, and knowing when tuning is the right tool.","tags":["evaluation","fine-tuning","lora","hallucination","text-to-sql","synthetic-data","error-analysis"],"concepts":["nearly-right","measuring-accuracy","when-to-tune","making-training-data"],"sessions":["01-nearly-explainer.json","02-loud-silent-classify.json","03-measure-explainer.json","04-noise-estimate.json","05-tune-explainer.json","06-ladder-classify.json","07-leaky-test-detective.json","08-data-sequence.json","09-accuracy-quiz.json"]},
+{"id":"ai-federated-2026","title":"Federated Learning — Send the Model, Not the Data","subject":"machine-learning","category":"AI","type":"course","source":"Personal study notes paraphrased from 'Intro to Federated Learning' (DeepLearning.AI × Flower Labs, own completion). Not affiliated; for personal revision only.","summary":"Hospitals can't pool their patients and phones shouldn't upload your messages. How a model can learn from all of them anyway, what still leaks, and what it costs to send a model back and forth.","tags":["federated-learning","fedavg","privacy","differential-privacy","secure-aggregation","bandwidth","machine-learning"],"concepts":["why-federated","federated-rounds","what-still-leaks","counting-the-traffic"],"sessions":["01-why-explainer.json","02-need-federated-classify.json","03-round-sequence.json","04-rounds-explainer.json","05-fedavg-estimate.json","06-leaks-explainer.json","07-which-shield-classify.json","08-private-round-blueprint.json","09-traffic-estimate.json","10-fed-quiz.json"]},
+{"id":"ai-agent-ready-web-2026","title":"Agent-Ready Web — When the Visitor Is a Machine","subject":"web-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from 'Adapting Web Applications for AI Agents' (DeepLearning.AI × Ora, own completion). Vendor-taught: research figures are the vendor's own. Not affiliated; for personal revision only.","summary":"More and more visitors to a website are somebody's agent. How it finds you, why it gets stuck, how to give it a door of its own, and how to let it act and pay without letting it do anything it likes.","tags":["ai-agents","web","accessibility","robots-txt","webmcp","mcp-apps","identity","payments"],"concepts":["four-gates","found-and-read","a-door-for-agents","trust-and-payment"],"sessions":["01-gates-explainer.json","02-gate-classify.json","03-read-explainer.json","04-lock-or-sign-classify.json","05-door-explainer.json","06-budget-estimate.json","07-trust-explainer.json","08-permission-classify.json","09-checkout-blueprint.json","10-web-quiz.json"]},
+{"id":"ai-teamwork-2026","title":"Teams with AI — Faster Code, Same Release?","subject":"software-teams","category":"Software","type":"course","source":"Personal study notes paraphrased from 'Adapting Teamwork for AI-Assisted Software Development' (DeepLearning.AI × Microsoft, own completion). Not affiliated; for personal revision only.","summary":"Everyone writes code twice as fast, and the release date doesn't move. Where the work now piles up, how to choose a team and a way of working for each project, and who decides what when a machine does the typing.","tags":["teamwork","software-engineering","bottleneck","kanban","code-review","decision-making","ai-assisted-development"],"concepts":["the-moved-bottleneck","team-and-workflow","who-decides"],"sessions":["01-bottleneck-explainer.json","02-queue-lab.json","03-symptom-classify.json","04-fit-explainer.json","05-team-classify.json","06-decide-explainer.json","07-delegate-classify.json","08-green-tests-detective.json","09-teamwork-quiz.json"]},
+{"id":"ai-agents-control-2026","title":"Agents Under Control — Pause, Rewind, Contain","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from four DeepLearning.AI short courses: 'AI Agents in LangGraph', 'AI Agentic Design Patterns with AutoGen', 'Multi AI Agent Systems with crewAI' and 'Building Code Agents with Hugging Face smolagents' (own completion). Not affiliated; for personal revision only.","summary":"What four agent courses teach once the framework names are taken away: how much freedom to give, how to save, pause and rewind a run, how to contain an agent that writes code, when a second agent helps, and how to see what happened.","tags":["ai-agents","langgraph","crewai","autogen","smolagents","human-in-the-loop","checkpointing","sandbox","tracing"],"concepts":["how-much-agency","pause-and-rewind","containing-code","more-than-one-agent","seeing-what-happened"],"sessions":["01-agency-explainer.json","02-rung-classify.json","03-pause-explainer.json","04-approval-sequence.json","05-double-order-detective.json","06-contain-explainer.json","07-wall-classify.json","08-sandbox-blueprint.json","09-second-explainer.json","10-trace-explainer.json","11-agents-quiz.json"]},
+{"id":"ai-agents-improve-2026","title":"Agents That Improve — Harness, Loops, Learning","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from three DeepLearning.AI courses: 'Agent Harness Engineering' (OpenWorker), 'Loop Engineering with LangChain Deep Agents' and 'Building Adaptive AI Agents' (Oracle). Not affiliated; for personal revision only.","summary":"The code around the model, and the loops around the code: guarding the borders, checking the work, starting at the right moment, and carrying what was learnt into tomorrow.","tags":["ai-agents","harness","guardrails","verification","memory","continual-learning","skills","code-graph","lora"],"concepts":["the-harness","guarding-the-borders","four-loops","learning-from-runs","cheapest-layer"],"sessions":["01-harness-explainer.json","02-model-or-harness-classify.json","03-guard-explainer.json","04-border-classify.json","05-loops-explainer.json","06-which-loop-classify.json","07-attempts-estimate.json","08-learn-explainer.json","09-memory-classify.json","10-learning-blueprint.json","11-layers-explainer.json","12-layer-classify.json","13-same-remark-detective.json","14-improve-quiz.json"]},
+{"id":"ai-device-memory-2026","title":"On-Device Memory — Remember Without the Cloud","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from 'Building AI Assistants with On-Device Memory' (DeepLearning.AI × Qdrant). Not affiliated; for personal revision only.","summary":"An assistant that recognises your mug, finds the note about the locker code and never sends either anywhere. How memories become vectors, when \"nearest\" means \"the same\", and how to forget.","tags":["on-device","vector-search","embeddings","clip","similarity-threshold","privacy","memory","edge-ai"],"concepts":["memory-as-vectors","near-is-not-same","teach-and-forget"],"sessions":["01-vectors-explainer.json","02-memory-sequence.json","03-near-explainer.json","04-threshold-lab.json","05-strict-classify.json","06-forget-explainer.json","07-half-life-estimate.json","08-wrong-code-detective.json","09-device-quiz.json"]},
+{"id":"ai-tabular-2026","title":"Tabular Models — Predicting from Rows","subject":"machine-learning","category":"AI","type":"course","source":"Personal study notes paraphrased from 'Tabular Foundation Models for Data Science Agents' (DeepLearning.AI × Prior Labs). Vendor-taught: performance claims are the vendor's own. Not affiliated; for personal revision only.","summary":"Will this customer leave? What will this house fetch? Most business questions are tables. A model that reads your table as an example, how to read what it says, why it says it, and when an assistant should ask it instead of guessing.","tags":["machine-learning","tabular-data","tabpfn","classification","regression","shap","calibration","agents"],"concepts":["tables-as-context","reading-predictions","why-this-prediction","agent-and-model"],"sessions":["01-tables-explainer.json","02-cache-classify.json","03-reading-explainer.json","04-precision-estimate.json","05-metric-classify.json","06-why-explainer.json","07-leaky-column-detective.json","08-agent-explainer.json","09-lookup-classify.json","10-tabular-quiz.json"]},
+{"id":"ai-code-review-2026","title":"AI Code Review — A Second Pair of Eyes","subject":"software-quality","category":"Software","type":"course","source":"Personal study notes paraphrased from 'AI Code Review' (DeepLearning.AI × Qodo). Vendor-taught: measurements are the vendor's own, on small sets. Not affiliated; for personal revision only.","summary":"More code is written than people can read. What a machine reviewer is good at, why what it is shown matters so much, and how to keep people from nodding everything through.","tags":["code-review","software-quality","ai-assisted-development","precision-recall","context","security","agents"],"concepts":["what-review-is-for","context-beats-model","the-review-flow","measuring-a-reviewer"],"sessions":["01-review-explainer.json","02-four-goals-classify.json","03-context-explainer.json","04-needs-context-classify.json","05-flow-explainer.json","06-triage-classify.json","07-review-sequence.json","08-measure-explainer.json","09-f1-estimate.json","10-ignored-tool-detective.json","11-review-quiz.json"]},
+{"id":"ai-cloud-to-local-2026","title":"Cloud to Local — Choosing Your Coding Setup","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from 'AI Coding Workflows: From Cloud to Local' (DeepLearning.AI × JetBrains). Figures are from single runs of one small project. Not affiliated; for personal revision only.","summary":"Which agent, which model, whose computer? Three choices most people never make, because the tool made them already. What each one costs, and how to cut work so that a small model can do it.","tags":["coding-agents","local-llm","subagents","model-routing","privacy","cost","open-models"],"concepts":["three-choices","big-and-small","running-locally","shaping-work"],"sessions":["01-choices-explainer.json","02-dial-classify.json","03-small-explainer.json","04-split-estimate.json","05-who-does-classify.json","06-local-explainer.json","07-fits-estimate.json","08-shape-explainer.json","09-spec-gone-detective.json","10-stage-sequence.json","11-local-quiz.json"]},
+{"id":"sysarch-cases-2026","title":"Architecture Case Studies — Five Systems You Use Daily","subject":"system-design","category":"Software","type":"course","source":"Personal study notes paraphrased from 'Software Architecture & System Design: Practical Case Studies' (Michael Pogrebinsky, Udemy). Not affiliated; for personal revision only.","summary":"A photo feed, a video service, a messenger, a search box that finishes your words, and a taxi app. Each has one hard problem at its centre, and the rest is building blocks you already know.","tags":["system-design","case-study","fan-out","cqrs","video-streaming","websockets","typeahead","geohash","bloom-filter"],"concepts":["photo-feed","video-service","messenger","typeahead","taxi-app"],"sessions":["01-feed-explainer.json","02-timeline-lab.json","03-ahead-or-open-classify.json","04-video-explainer.json","05-upload-sequence.json","06-petabyte-estimate.json","07-messenger-explainer.json","08-messenger-blueprint.json","09-keep-or-lose-classify.json","10-typeahead-explainer.json","11-taxi-explainer.json","12-missing-driver-detective.json","13-cases-quiz.json"]},
+{"id":"ai-browser-agents-2026","title":"Browser Agents — Hands on the Web","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from 'Building AI Browser Agents' (DeepLearning.AI × AGI Inc). Results are the authors' own. Not affiliated; for personal revision only.","summary":"An agent that clicks, types and scrolls for you. How it sees a page, why small errors ruin long tasks, how trying things out in advance helps, and what it must never do without asking.","tags":["browser-agents","web-automation","tree-search","mcts","preference-training","prompt-injection","evaluation"],"concepts":["seeing-and-clicking","errors-add-up","trying-before-choosing","trust-on-the-web"],"sessions":["01-clicking-explainer.json","02-read-or-act-classify.json","03-add-up-explainer.json","04-chain-estimate.json","05-wrong-day-detective.json","06-search-explainer.json","07-search-sequence.json","08-trust-explainer.json","09-approval-blueprint.json","10-browser-quiz.json"]},
+{"id":"ai-build-with-agents-2026","title":"Building with Agents — Small Steps, Real Apps","subject":"software-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from three DeepLearning.AI courses: 'Build Apps with Windsurf's AI Coding Agents', 'Vibe Coding 101 with Replit' and 'Pair Programming with a Large Language Model' (Google). Not affiliated; for personal revision only.","summary":"An app in an hour is easy. An app that does what you meant is a skill: asking precisely, going in small steps, looking for yourself, going back instead of arguing, and knowing what is still missing before strangers use it.","tags":["ai-coding","vibe-coding","prompting","debugging","code-context","checkpoints","deployment","pair-programming"],"concepts":["say-what-you-mean","small-steps","look-for-yourself","context-and-tools","live-is-not-ready"],"sessions":["01-say-explainer.json","02-clear-request-classify.json","03-back-explainer.json","04-one-feature-sequence.json","05-green-tests-detective.json","06-look-explainer.json","07-evidence-classify.json","08-context-tools-explainer.json","09-search-tool-classify.json","10-live-explainer.json","11-before-launch-classify.json","12-build-quiz.json"]},
+{"id":"ai-data-agents-2026","title":"Data Agents — Asking a Database in Words","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from 'Building Your Own Database Agent' (DeepLearning.AI × Microsoft). Not affiliated; for personal revision only.","summary":"\"How many people were in hospital in New York in October?\" An agent writes the query, runs it and answers. Who should write the query, why a correct one can still give a wrong answer, and what keeps your data safe.","tags":["database-agent","sql","text-to-sql","function-calling","data-quality","sql-injection","least-privilege"],"concepts":["who-writes-the-query","right-query-wrong-answer","keeping-data-safe"],"sessions":["01-ask-explainer.json","02-who-writes-classify.json","03-zero-explainer.json","04-which-check-classify.json","05-average-estimate.json","06-locks-explainer.json","07-ask-or-lock-classify.json","08-data-agent-blueprint.json","09-data-quiz.json"]},
+{"id":"ai-llmops-2026","title":"LLMOps — Keeping a Model in Production","subject":"ai-engineering","category":"AI","type":"course","source":"Personal study notes paraphrased from 'LLMOps' (DeepLearning.AI × Google Cloud). Not affiliated; for personal revision only.","summary":"One tuned model by hand is an experiment. Five of them, renewed each quarter, need a production line: data that can be traced, steps that run by themselves, a prompt that is the same on both sides, and a careful way out to users.","tags":["llmops","mlops","pipelines","data-versioning","orchestration","training-serving-skew","canary","monitoring"],"concepts":["the-production-line","data-with-a-birth-certificate","same-prompt-both-sides","going-out-carefully"],"sessions":["01-line-explainer.json","02-ops-or-app-classify.json","03-pipeline-sequence.json","04-certificate-explainer.json","05-split-rows-estimate.json","06-skew-explainer.json","07-quiet-drop-detective.json","08-rollout-explainer.json","09-watch-classify.json","10-llmops-quiz.json"]}
+]}

@@ -1,4 +1,4 @@
-import { loadCatalog, loadPackMeta, loadSearchNotes, loadSession } from './content'
+import { loadCatalog, loadPackMeta, loadSearchIndex, loadSearchNotes } from './content'
 import { prettyId } from './dom'
 import { floorLabel, floorOfHall, floorRoute, floorsOf } from './floors'
 import { href, type Route } from './router'
@@ -33,7 +33,12 @@ export function buildIndex(): Promise<SearchDoc[]> {
     // no message and no way back short of a reload. Dropping the handle lets
     // the next open try again, which is what a reader of "build (once)"
     // would reasonably assume it already did.
-    indexPromise = build().catch((err: unknown) => {
+    //
+    // One without the sessions is not kept either: it is what there is offline.
+    indexPromise = build().then((docs) => {
+      if (!hasSessions(docs)) indexPromise = null
+      return docs
+    }).catch((err: unknown) => {
       indexPromise = null
       throw err
     })
@@ -41,13 +46,21 @@ export function buildIndex(): Promise<SearchDoc[]> {
   return indexPromise
 }
 
+/** False for an index that was built while the sessions' names could not be had. */
+export function hasSessions(docs: SearchDoc[]): boolean {
+  return docs.some((d) => d.type === 'session')
+}
+
 async function build(): Promise<SearchDoc[]> {
   const docs: SearchDoc[] = []
+  // Without it the floors, halls and concepts are still found.
+  const names = loadSearchIndex().catch(() => null)
   const catalog = await loadCatalog()
   const floors = floorsOf(catalog)
   const packs = await Promise.all(
-    catalog.packs.map(async (ref) => ({ ref, meta: await loadPackMeta(ref.path) })),
+    catalog.packs.map((ref) => loadPackMeta(ref.path)),
   )
+  const sessions = (await names)?.sessions ?? {}
 
   for (const floor of floors) {
     const r = floorRoute(floor)
@@ -61,7 +74,7 @@ async function build(): Promise<SearchDoc[]> {
     })
   }
 
-  for (const { ref, meta } of packs) {
+  for (const meta of packs) {
     const packRoute: Route = { name: 'pack', packId: meta.id }
     const floor = floorOfHall(floors, meta.id)
     docs.push({
@@ -88,11 +101,7 @@ async function build(): Promise<SearchDoc[]> {
       })
     }
 
-    const sessions = await Promise.all(
-      meta.sessions.map((f) => loadSession(ref.path, f).catch(() => null)),
-    )
-    for (const s of sessions) {
-      if (!s) continue
+    for (const s of sessions[meta.id] ?? []) {
       const r: Route = { name: 'session', packId: meta.id, sessionId: s.id }
       docs.push({
         type: 'session',

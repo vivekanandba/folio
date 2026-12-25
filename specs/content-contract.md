@@ -17,6 +17,10 @@
   + `sessions/*.json`. Every declared file must exist; files on disk should
   be declared (warn). *(linter)*
 
+- `index.json`, `search-index.json` and `search.json` are generated from the packs by
+  `npm run content:index`. Pages that show many halls read those, not the packs, so a
+  stale one is an error. *(tests/delivery.test.ts, tests/one-index.test.ts)*
+
 ## Sessions
 
 - `kind` ∈ `KNOWN_KINDS` (12). Per-kind field checks live in the linter

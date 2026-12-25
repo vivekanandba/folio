@@ -273,12 +273,16 @@ test('the text search reads is current, and has every note', async () => {
 test('the content index is served, and is current', async () => {
   // Generated files rot. The floor reads this instead of every concept's
   // markdown, so a stale index means missing wires with nothing to notice it.
-  const { buildIndex } = await import('../tools/content-index/build.mjs')
-  const expected = `${JSON.stringify(buildIndex(), null, 2)}\n`
+  const { indexText, searchIndexText } = await import('../tools/content-index/build.mjs')
   const onDisk = readFileSync(join(ROOT, 'public/content/index.json'), 'utf8')
-  assert.equal(onDisk, expected, 'public/content/index.json is stale — run `npm run content:index`')
+  assert.equal(onDisk, indexText(), 'public/content/index.json is stale — run `npm run content:index`')
 
-  const index = JSON.parse(onDisk) as { version: number; edges: [string, string][] }
+  assert.ok(
+    readFileSync(join(ROOT, 'public/content/search-index.json'), 'utf8') === searchIndexText(),
+    'public/content/search-index.json is stale — run `npm run content:index`',
+  )
+
+  const index = JSON.parse(onDisk) as { version: number; edges: [string, string][]; halls: { id: string }[] }
   assert.equal(index.version, 1)
   assert.ok(index.edges.length > 10, `expected a populated index, got ${index.edges.length} edges`)
   // Every endpoint must exist, or the floor silently loses a wire.
@@ -286,10 +290,13 @@ test('the content index is served, and is current', async () => {
     packs: { path: string }[]
   }
   const known = new Set<string>()
-  for (const ref of catalog.packs) {
+  assert.equal(index.halls.length, catalog.packs.length)
+  for (const [i, ref] of catalog.packs.entries()) {
     const meta = JSON.parse(readFileSync(join(CONTENT, ref.path, 'folio.json'), 'utf8')) as {
       id: string; concepts: string[]
     }
+    // A page may show a hall from either, so they must say the same.
+    for (const [key, value] of Object.entries(index.halls[i])) assert.deepEqual(value, meta[key as 'id'], `${ref.path}: ${key}`)
     for (const c of meta.concepts) known.add(`${meta.id}::${c}`)
   }
   for (const [a, b] of index.edges) {
