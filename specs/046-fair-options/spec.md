@@ -1,6 +1,6 @@
 # Spec 046 — Options that do not give the answer away
 
-**Status:** pilot in review (owner's brief of 2026-12-24; two packs of 38 rewritten)
+**Status:** agreed; pilot approved by the owner on 2026-12-25; two packs of 38 rewritten
 **Constitution check:** Art. III (the check and its tests come with the first
 content). Art. VI (options are data; nothing in the app changes). Art. VIII (a
 right answer should show what was learned, not what an answer looks like).
