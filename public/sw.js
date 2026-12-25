@@ -28,6 +28,28 @@ self.addEventListener('activate', (event) => {
   )
 })
 
+/**
+ * The same answer with its whole body read first, never a stream still open.
+ *
+ * A response from the cache is a stream. Chrome can garbage-collect it after
+ * respondWith() has taken it and before its body has gone out, and then the
+ * page gets net::ERR_ABORTED for a file that is right here in the cache. One
+ * lost module leaves the page blank. A blob has nothing left to collect
+ * (specs/049).
+ *
+ * Anything but a plain success goes back untouched: a redirect cannot be
+ * rebuilt (its status reads as 0), and the browser has to see it to follow it.
+ */
+async function whole(response) {
+  if (!response.ok) return response
+  const body = await response.blob()
+  return new Response(body.size ? body : null, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  })
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request
   if (request.method !== 'GET') return
@@ -41,10 +63,10 @@ self.addEventListener('fetch', (event) => {
         try {
           const fresh = await fetch(request)
           if (fresh.ok) cache.put(request, fresh.clone()) // never replay an error page offline
-          return fresh
+          return await whole(fresh)
         } catch {
           const hit = (await cache.match(request)) ?? (await cache.match(self.registration.scope))
-          return hit ?? Response.error()
+          return hit ? whole(hit) : Response.error()
         }
       })(),
     )
@@ -61,7 +83,8 @@ self.addEventListener('fetch', (event) => {
           return fresh
         })
         .catch(() => undefined)
-      return hit ?? (await refresh) ?? Response.error()
+      const answer = hit ?? (await refresh)
+      return answer ? whole(answer) : Response.error()
     })(),
   )
 })
