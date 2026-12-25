@@ -3,6 +3,7 @@ import { loadContentIndex } from '../content'
 import { el, prettyId } from '../dom'
 import { packHalls, wrapWords, type Footprint } from '../floor-layout'
 import { hallCategory, hallTone, type HallTone } from '../halls'
+import { onPage } from '../on-page'
 import { getConceptState } from '../progress'
 import { href } from '../router'
 import { isDue, masteryBand, today } from '../srs'
@@ -117,11 +118,10 @@ const BAND_GLOW: Record<Lamp['band'], number> = {
 
 
 /**
- * The map of these halls: the elements, and what to run once they are on the
- * page. `whole` is what the chip that shows everything is called. When `signal`
- * is aborted the map lets go of all it listens to.
+ * The map of these halls: the elements, and what lays it out once they are on
+ * the page. `whole` is what the chip that shows everything is called.
  */
-export async function hallMap(shown: HallOnFloor[], whole: string, signal: AbortSignal): Promise<{ parts: HTMLElement[]; start: () => void }> {
+export async function hallMap(shown: HallOnFloor[], whole: string): Promise<{ parts: HTMLElement[]; start: () => void }> {
   const canvas = document.createElement('canvas')
   canvas.className = 'floor-canvas'
   canvas.setAttribute('aria-hidden', 'true')
@@ -435,17 +435,21 @@ export async function hallMap(shown: HallOnFloor[], whole: string, signal: Abort
 
   // gentle pulse loop only when due lamps exist and motion is allowed
   const hasDue = nodes.some((n) => n.due)
-  let raf = 0
-  function loop(now: number): void {
-    raf = 0
-    if (signal.aborted || document.hidden) return
-    draw(now)
-    if (hasDue && !reduced) raf = requestAnimationFrame(loop)
-  }
-  const onVisibility = (): void => {
-    if (!document.hidden && !raf) raf = requestAnimationFrame(loop)
-  }
-  document.addEventListener('visibilitychange', onVisibility, { signal })
+  onPage(wrap, (signal) => {
+    let raf = 0
+    const loop = (now: number): void => {
+      raf = 0
+      if (signal.aborted || document.hidden) return
+      draw(now)
+      if (hasDue && !reduced) raf = requestAnimationFrame(loop)
+    }
+    const wake = (): void => { if (!document.hidden && !raf) raf = requestAnimationFrame(loop) }
+    document.addEventListener('visibilitychange', wake, { signal })
+    const sized = new ResizeObserver(() => resize())
+    sized.observe(wrap)
+    signal.addEventListener('abort', () => sized.disconnect())
+    wake()
+  })
 
   // ---- interactions -------------------------------------------------------
   function toWorld(e: PointerEvent | WheelEvent): { x: number; y: number } {
@@ -653,13 +657,7 @@ export async function hallMap(shown: HallOnFloor[], whole: string, signal: Abort
         ...listSections,
       ]),
     ],
-    start: () => {
-      const sized = new ResizeObserver(() => resize())
-      sized.observe(wrap)
-      signal.addEventListener('abort', () => sized.disconnect())
-      resize()
-      raf = requestAnimationFrame(loop)
-    },
+    start: resize,
   }
 }
 

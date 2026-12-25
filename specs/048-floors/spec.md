@@ -130,7 +130,8 @@ Nothing is stored: the last hall is already known, and the visit is in memory.
 - Going up, the page slides in from above; going down, from below. With reduced
   motion it just changes.
 - Every tap on the stairs counts: there is no cross-fade between floors, the bar
-  stays in place, and a tap before the next floor is drawn goes on from that one.
+  stays in place, and a tap before the next floor is drawn goes on from that one, in the view
+  asked for last.
 - A page that is ready only after the learner went on never shows, and lets go of
   what it listened to.
 - On a screen lower than the building (a phone on its side) the building scrolls by

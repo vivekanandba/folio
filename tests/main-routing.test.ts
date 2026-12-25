@@ -29,13 +29,6 @@ const letGo = (): void => {
 const app = document.createElement('div')
 app.id = 'app'
 document.body.append(app)
-// Recorded, because the stub's document does not act on a signal.
-const listens: { type: string; signal?: AbortSignal }[] = []
-const real = document.addEventListener.bind(document)
-document.addEventListener = ((type: string, f: never, options?: { signal?: AbortSignal }) => {
-  listens.push({ type, signal: options?.signal })
-  real(type, f)
-}) as never
 location.hash = '#/nowhere' // Today would load every hall, and then nothing could be slow
 await import('../src/main.ts')
 
@@ -113,17 +106,4 @@ test('a page that fails after the learner left says nothing about it', async () 
   go('#/report')
   await settle()
   assert.equal(heading(), 'Your museum, measured')
-})
-
-test('a map lets go of the document when the learner leaves it', async () => {
-  listens.length = 0
-  for (const id of ['money', 'numbers', 'systems', 'models']) {
-    go(`#/floor/${id}`)
-    await settle()
-  }
-  const held = () => listens.filter((l) => l.type === 'visibilitychange' && !l.signal?.aborted).length
-  assert.equal(listens.filter((l) => l.type === 'visibilitychange').length, 4)
-  assert.equal(held(), 1, 'only the map on the page listens')
-  go('#/report')
-  assert.equal(held(), 0, 'at once, not with the next frame')
 })

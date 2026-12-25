@@ -5,6 +5,7 @@ import {
   connectivityAvailability, edgeKey, evalRule, nodesOf, shortestHops,
   type BpNode, type Edge, type RuleResult,
 } from './blueprint-rules'
+import { onPage } from '../on-page'
 import type { BlueprintRule, BlueprintSession } from '../types'
 import { richBlock } from '../widgets'
 import { iconSpan } from './icon'
@@ -268,7 +269,11 @@ function mountBlueprint(
   }
 
   renderAll()
-  new ResizeObserver(() => drawWires()).observe(board)
+  onPage(board, (signal) => {
+    const sized = new ResizeObserver(() => drawWires())
+    sized.observe(board)
+    signal.addEventListener('abort', () => sized.disconnect())
+  })
 
   root.replaceChildren(
     stage('blueprint', 'Drafting table', session.title, [

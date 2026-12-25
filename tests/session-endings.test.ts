@@ -278,7 +278,7 @@ test('a lab that has ended cannot end again', () => {
 /* --------------------------------------------------------- machine room --- */
 
 test('the transport runs, steps and resets the machine', () => {
-  const host = root()
+  const host = document.createElement('div') as unknown as HTMLElement // not on the page, so nothing but the buttons moves it
   const handle = mountSim(host, { model: 'retention', title: 'Curve' })
   assert.ok(handle, 'a known model mounts')
 
@@ -318,17 +318,20 @@ test('the transport runs, steps and resets the machine', () => {
   // settle for the weak one.
   btn(/Reset/).click()
   assert.equal(readouts(), beforeStep, 'resetting restores the initial state')
-  handle!.destroy()
 })
 
-test('a machine can be torn down, twice, without complaint', () => {
-  const host = root()
+test('a machine runs while it is on the page, and is stopped when it leaves', async () => {
+  const host = document.createElement('div') as unknown as HTMLElement
   const handle = mountSim(host, { model: 'retention' })!
-  handle.play()
+  const readouts = (): string => node(host).querySelectorAll('.sim-readout-value').map((v) => v.textContent).join('|')
+  assert.match(readouts(), /^—/, 'built, it has not moved')
+  document.body.append(host as never)
+  await Promise.resolve()
+  assert.match(readouts(), /^\d/, 'on the page, it has a history to show')
   assert.equal(handle.running(), true)
-  handle.destroy()
-  assert.equal(handle.running(), false, 'teardown stops the loop')
-  assert.doesNotThrow(() => handle.destroy(), 'and is idempotent')
+  ;(host as unknown as { remove(): void }).remove()
+  await Promise.resolve()
+  assert.equal(handle.running(), false)
 })
 
 test('an unknown model is reported, not rendered as an empty box', () => {

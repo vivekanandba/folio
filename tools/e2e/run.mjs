@@ -1688,6 +1688,19 @@ try {
       await on('Building agents', '#/floor/agents')
       await taps({ x: 390 - up.x, y: up.y }, 0, 0)
       await on('Money', '#/floor/money')
+      // The view and a floor together, in either order; and the lift, called on
+      // the way to a floor, stays open and shows that floor.
+      const tapTwo = (one, two) => page.evaluate(`(() => { for (const s of ${JSON.stringify([one, two])}) document.querySelector('.view-row ' + s + ', .floorbar ' + s).click() })()`)
+      await tapTwo('[data-keep="halls"]', '[data-keep="up"]')
+      await on('Numbers and chance', '#/halls/numbers')
+      await tapTwo('[data-keep="up"]', '[data-keep="map"]')
+      await on('Systems', '#/floor/systems')
+      await tapTwo('[data-keep="up"]', '.lift-btn')
+      await on('Inside the model', '#/floor/models')
+      await says('the lift, called on the way', 'floor-models')
+      assert(await page.evaluate(`document.querySelector('.lift-panel').open`), 'the lift called on the way to a floor closed by itself')
+      await press('.lift-panel a[href="#/floor/money"]')
+      await on('Money', '#/floor/money')
       await page.send('Emulation.setCPUThrottlingRate', { rate: 1 })
 
       // Two addresses at once: the last one wins, whatever the first still loads.
@@ -1784,6 +1797,69 @@ try {
       await says('a floor chosen in the building', 'floor-money')
       await page.evaluate('localStorage.clear()')
       return 'Today, lift, stairs, both views, a hall, Back; focus, Escape and reduced motion; quick taps, a turned screen, a low one; clear of the bars at 360px'
+    } finally {
+      await page.close()
+    }
+  })
+
+  await check('a page left while it loads leaves nothing running (specs/048)', async () => {
+    const page = await browser.newPage()
+    try {
+      await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
+        window.__frames = 0
+        const raf = window.requestAnimationFrame.bind(window)
+        window.requestAnimationFrame = (fn) => raf((t) => { window.__frames += 1; fn(t) })
+        window.__gl = []
+        const get = HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+          const ctx = get.call(this, kind, ...rest)
+          if (ctx && kind === 'webgl' && !window.__gl.includes(ctx)) window.__gl.push(ctx)
+          return ctx
+        }
+      })()` })
+      await page.goto(`${origin}/index.html?left=1#/report`)
+      await page.waitFor('!!document.querySelector(".report-hall")', { label: 'left: the report' })
+      const running = async () => {
+        const { result } = await page.send('Runtime.evaluate', { expression: 'document' })
+        const { listeners } = await page.send('DOMDebugger.getEventListeners', { objectId: result.objectId })
+        const seen = JSON.parse(await page.evaluate(`(async () => {
+          const from = window.__frames
+          await new Promise((r) => setTimeout(r, 1000))
+          return JSON.stringify({ frames: window.__frames - from, contexts: window.__gl.filter((gl) => !gl.isContextLost()).length })
+        })()`))
+        return { ...seen, listeners: listeners.filter((l) => l.type === 'visibilitychange').length }
+      }
+      const before = await running()
+      // Each is left 40 ms after it was asked for, and needs a quarter of a second at least.
+      const leave = readdirSync(join(ROOT, 'public/content/packs')).slice(0, 20).map((pack) => {
+        const file = readdirSync(join(ROOT, 'public/content/packs', pack, 'sessions')).sort()[0]
+        return `#/pack/${pack}/session/${JSON.parse(readFileSync(join(ROOT, 'public/content/packs', pack, 'sessions', file), 'utf8')).id}`
+      })
+      leave.push('#/', '#/pack/sysarch-lss-2026/concept/quality-attributes', '#/floor/agents', '#/review')
+      await page.send('Network.enable')
+      await page.send('Network.emulateNetworkConditions', { offline: false, latency: 250, downloadThroughput: -1, uploadThroughput: -1 })
+      for (const hash of leave) {
+        await page.evaluate(`location.hash = ${JSON.stringify(hash)}; new Promise((r) => setTimeout(r, 40))`)
+      }
+      await page.evaluate(`location.hash = '#/report'; new Promise((r) => setTimeout(r, 2500))`)
+      await page.waitFor('!!document.querySelector(".report-hall")', { label: 'left: the report again' })
+      const after = await running()
+      console.log(`  ${leave.length} pages left while loading: before ${JSON.stringify(before)}, after ${JSON.stringify(after)}`)
+      assert(after.contexts === before.contexts && after.listeners === before.listeners && after.frames <= before.frames + 5,
+        `the report runs ${JSON.stringify(after)} after leaving ${leave.length} pages, and ${JSON.stringify(before)} before`)
+      // And what is seen does run, and stops when it is left.
+      await page.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
+      await page.evaluate(`location.hash = '#/pack/ai-vllm-inf-2026/session/batching-lab'`)
+      await page.waitFor('!!document.querySelector(".sim-machine") && !!document.querySelector(".aurora-canvas")', { label: 'left: a session with a machine and an aurora' })
+      const shown = await running()
+      assert(shown.frames > before.frames + 10 && shown.contexts === 1 && shown.listeners > before.listeners, `a session in view runs only ${JSON.stringify(shown)}`)
+      await page.evaluate(`location.hash = '#/report'`)
+      await page.waitFor('!!document.querySelector(".report-hall")', { label: 'left: the report at last' })
+      await page.evaluate('new Promise((r) => setTimeout(r, 500))')
+      const end = await running()
+      assert(end.contexts === before.contexts && end.listeners === before.listeners && end.frames <= before.frames + 5, `the report runs ${JSON.stringify(end)} after a session was seen`)
+      await uncaughtErrors(page, 'while pages were left')
+      return `${leave.length} pages left while loading: frames a second ${before.frames} → ${after.frames}, contexts ${before.contexts} → ${after.contexts}, listeners ${before.listeners} → ${after.listeners}`
     } finally {
       await page.close()
     }

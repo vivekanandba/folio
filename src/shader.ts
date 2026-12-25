@@ -1,15 +1,15 @@
 import { prefersReducedMotion } from './a11y'
+import { onPage } from './on-page'
 
 /**
  * Ambient aurora — a slow, flowing WebGL gradient field layered over the
  * existing CSS glows. Hand-written (no deps); every failure mode degrades
- * silently to the CSS underneath: `mountAurora` returns null (mounting
- * nothing) on reduced-motion, missing WebGL, or shader compile failure.
+ * silently to the CSS underneath: `mountAurora` mounts nothing on reduced-motion, missing WebGL, or shader compile failure.
  *
  * Perf contract: DPR capped at 1.5 and backing store at 720px wide (it's a
  * blurry glow — low res is free quality), ~30fps frame skip, pauses when the
- * tab is hidden or the host scrolls out of view, self-destroys when the
- * canvas leaves the DOM or the GL context is lost.
+ * tab is hidden or the host scrolls out of view. It has a GL context only while
+ * its host is on the page (on-page.ts), and gives it up if the context is lost.
  */
 
 export interface AuroraOptions {
@@ -19,12 +19,6 @@ export interface AuroraOptions {
   intensity?: number
   /** Flow speed multiplier. Default 1. */
   speed?: number
-}
-
-export interface AuroraHandle {
-  canvas: HTMLCanvasElement
-  setColors(colors: [string, string, string]): void
-  destroy(): void
 }
 
 const VERT = `
@@ -85,25 +79,29 @@ function compile(gl: WebGLRenderingContext, type: number, src: string): WebGLSha
   return sh
 }
 
-/** Mount an aurora canvas into `host`. Returns null when it can't (or shouldn't) run. */
-export function mountAurora(host: HTMLElement, opts: AuroraOptions): AuroraHandle | null {
+/** An aurora canvas in `host`, while `host` is on the page. Nothing where it can't (or shouldn't) run. */
+export function mountAurora(host: HTMLElement, opts: AuroraOptions): void {
+  if (prefersReducedMotion()) return
+  onPage(host, (signal) => start(host, opts, signal))
+}
+
+function start(host: HTMLElement, opts: AuroraOptions, signal: AbortSignal): void {
   try {
-    if (prefersReducedMotion()) return null
     const canvas = document.createElement('canvas')
     canvas.className = 'aurora-canvas'
     canvas.setAttribute('aria-hidden', 'true')
     const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true })
-    if (!gl) return null
+    if (!gl) return
 
     const vs = compile(gl, gl.VERTEX_SHADER, VERT)
     const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG)
-    if (!vs || !fs) return null
+    if (!vs || !fs) return
     const prog = gl.createProgram()
-    if (!prog) return null
+    if (!prog) return
     gl.attachShader(prog, vs)
     gl.attachShader(prog, fs)
     gl.linkProgram(prog)
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return
     gl.useProgram(prog)
 
     // Fullscreen triangle.
@@ -123,14 +121,12 @@ export function mountAurora(host: HTMLElement, opts: AuroraOptions): AuroraHandl
 
     const intensity = Math.max(0, Math.min(1, opts.intensity ?? 0.45))
     const speed = opts.speed ?? 1
-    let colors = opts.colors.map(hexToRgb01) as [number, number, number][]
+    const colors = opts.colors.map(hexToRgb01) as [number, number, number][]
 
     let raf = 0
-    let running = true
     let inView = true
     let destroyed = false
     let firstFrame = true
-    let everConnected = false
     let last = 0
     const t0 = performance.now()
 
@@ -149,18 +145,7 @@ export function mountAurora(host: HTMLElement, opts: AuroraOptions): AuroraHandl
     const frame = (now: number) => {
       raf = 0
       if (destroyed) return
-      if (!canvas.isConnected) {
-        // Callers build stages before attaching them: only a canvas that has
-        // BEEN in the document and left it is dead. Pre-attach, just wait.
-        if (everConnected) { destroy(); return }
-        raf = requestAnimationFrame(frame)
-        return
-      }
-      if (!everConnected) {
-        everConnected = true
-        resize() // now the host has real dimensions
-      }
-      if (!running || !inView || document.hidden) return
+      if (!inView || document.hidden) return
       if (now - last >= 32) { // ~30fps
         last = now
         gl.uniform2f(uRes, canvas.width, canvas.height)
@@ -178,25 +163,22 @@ export function mountAurora(host: HTMLElement, opts: AuroraOptions): AuroraHandl
       raf = requestAnimationFrame(frame)
     }
 
-    const start = () => {
-      if (!destroyed && !raf && running && inView && !document.hidden) raf = requestAnimationFrame(frame)
+    const wake = () => {
+      if (!destroyed && !raf && inView && !document.hidden) raf = requestAnimationFrame(frame)
     }
 
-    const onVisibility = () => start()
     const io = new IntersectionObserver((entries) => {
       inView = entries[0]?.isIntersecting ?? true
-      start()
+      wake()
     })
     const ro = new ResizeObserver(() => { resize() })
 
     const destroy = () => {
       if (destroyed) return
       destroyed = true
-      running = false
       if (raf) cancelAnimationFrame(raf)
       io.disconnect()
       ro.disconnect()
-      document.removeEventListener('visibilitychange', onVisibility)
       canvas.remove()
       const ext = gl.getExtension('WEBGL_lose_context')
       ext?.loseContext()
@@ -206,22 +188,15 @@ export function mountAurora(host: HTMLElement, opts: AuroraOptions): AuroraHandl
       e.preventDefault()
       destroy()
     })
-    document.addEventListener('visibilitychange', onVisibility)
+    document.addEventListener('visibilitychange', wake, { signal })
+    signal.addEventListener('abort', destroy)
     io.observe(host)
     ro.observe(host)
 
     host.append(canvas)
     resize()
-    start()
-
-    return {
-      canvas,
-      setColors(next) {
-        colors = next.map(hexToRgb01) as [number, number, number][]
-      },
-      destroy,
-    }
+    wake()
   } catch {
-    return null
+    /* the gradient underneath is the aurora then */
   }
 }

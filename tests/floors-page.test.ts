@@ -161,10 +161,12 @@ test('a floor is found by its name and by its number', async () => {
 
 test('from floor to floor the bar stays where it is, and only what it says changes', async () => {
   const root = document.createElement('div') as unknown as HTMLElement & Node
+  location.hash = '#/halls/agents'
   await renderFloors(root, { name: 'halls', floorId: 'agents' })
   const [bar, page] = [root.querySelector('.floorbar'), root.querySelector('.storey-page')]
   const [, up] = root.querySelector('.floorbar')!.querySelectorAll('a')
   root.querySelector('.lift-btn')!.click()
+  location.hash = '#/floor/world'
   await renderFloors(root, { name: 'map', floorId: 'world' })
   assert.equal(root.querySelector('.floorbar'), bar, 'a finger on it still rests on the same element')
   assert.equal(root.querySelectorAll('.floorbar').length + root.querySelectorAll('.storey-page').length + root.querySelectorAll('dialog').length, 3)
@@ -174,6 +176,20 @@ test('from floor to floor the bar stays where it is, and only what it says chang
   root.querySelector('.lift-btn')!.click()
   const current = root.querySelector('dialog')!.querySelectorAll('.storey').filter((a) => a.getAttribute('aria-current'))
   assert.deepEqual(current.map((a) => a.getAttribute('href')), ['#/floor/world'], 'and shows the floor of now')
+})
+
+test('the lift called on the way to a floor stays open, and shows that floor when it is ready', async () => {
+  const root = document.createElement('div') as unknown as HTMLElement & Node
+  location.hash = '#/halls/agents'
+  await renderFloors(root, { name: 'halls', floorId: 'agents' })
+  location.hash = '#/halls/world' // up was tapped
+  root.querySelector('.lift-btn')!.click()
+  await renderFloors(root, { name: 'halls', floorId: 'world' })
+  const panel = root.querySelector('dialog')!
+  assert.equal(panel.open, true)
+  const current = panel.querySelectorAll('.storey').find((a) => a.getAttribute('aria-current'))!
+  assert.equal(current.getAttribute('href'), '#/halls/world')
+  assert.equal(document.activeElement, current)
 })
 
 test('a tap on the stairs before the next floor is ready counts from there', async () => {
@@ -196,4 +212,23 @@ test('a tap on the stairs before the next floor is ready counts from there', asy
   assert.equal(tap(up, { ctrlKey: true }), false, 'a new tab is the browser\'s to open')
   location.hash = '#/report'
   assert.equal(tap(up), false)
+})
+
+test('a view and a floor asked for one after the other both count, before anything is drawn', async () => {
+  const page = await draw({ name: 'halls', floorId: 'agents' })
+  type Link = { dispatchEvent(e: object): void }
+  const tap = (link: unknown): void => {
+    let stopped = false
+    ;(link as Link).dispatchEvent({ type: 'click', preventDefault: () => { stopped = true } })
+    // As the browser does with a link nobody stopped.
+    if (!stopped) location.hash = (link as Node).getAttribute('href')!
+  }
+  const up = page.querySelector('.floorbar')!.querySelectorAll('a')[1]
+  const [, map] = page.querySelector('.views')!.querySelectorAll('a')
+  const money = page.querySelector('.lift')!.querySelectorAll('a').at(-1)
+  for (const [taps, to] of [[[map, up], '#/floor/world'], [[up, map], '#/floor/world'], [[map, money], '#/floor/money'], [[up, up, map], '#/floor/craft']] as [unknown[], string][]) {
+    location.hash = '#/halls/agents'
+    for (const link of taps) tap(link)
+    assert.equal(location.hash, to)
+  }
 })

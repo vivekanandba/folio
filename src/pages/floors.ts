@@ -44,6 +44,7 @@ function building(floors: Floor[], current: Floor, view: FloorView, on: (f: Floo
       ...(due ? [' ', el('span', { class: 'due-pill' }, [`${due} due`])] : []),
     ])
     if (floor === current) link.setAttribute('aria-current', 'page')
+    link.addEventListener('click', (e) => onTheWay(e, { floors, floor: current, view }, (_, asked) => floorRoute(floor, asked)))
     return el('li', {}, [link])
   })
   return [
@@ -54,6 +55,21 @@ function building(floors: Floor[], current: Floor, view: FloorView, on: (f: Floo
       el('span', { class: 'windows' }, [el('i', {})]), 'not begun',
     ]),
   ]
+}
+
+/**
+ * A link tapped before the page the learner is on the way to is drawn: it still
+ * says where it led from the page they are leaving. Go from the floor and the
+ * view they asked for last instead, so that no tap is lost.
+ */
+function onTheWay(e: MouseEvent, shown: { floors: Floor[]; floor: Floor; view: FloorView }, next: (floor: Floor, view: FloorView) => Route | undefined): void {
+  const going = parseHash()
+  if (e.ctrlKey || e.metaKey || e.shiftKey || (going.name !== 'halls' && going.name !== 'map')) return
+  const floor = shown.floors.find((f) => f.id === going.floorId) ?? shown.floor
+  if (floor.id === shown.floor.id && going.name === shown.view) return
+  e.preventDefault()
+  const to = next(floor, going.name)
+  if (to) navigate(to)
 }
 
 /** What the bar says and leads to; it changes with the floor. */
@@ -74,17 +90,10 @@ function floorBar(): { parts: HTMLElement[]; show: (state: BarState, signal: Abo
   let now: BarState
   const stair = (by: 1 | -1): { node: HTMLElement; show: () => void } => {
     const node = el('a', { class: 'stair' }, [by > 0 ? '↑' : '↓'])
-    node.addEventListener('click', (e) => {
-      // Tapped again before the next floor is ready: one more floor from the
-      // one the learner is on the way to, not from the one still shown.
-      const going = parseHash()
-      if (e.ctrlKey || e.metaKey || e.shiftKey || (going.name !== 'halls' && going.name !== 'map')) return
-      const to = now.floors.find((f) => f.id === going.floorId)
-      if (!to || to.id === now.floor.id) return
-      e.preventDefault()
-      const next = floorBeside(now.floors, to, by)
-      if (next) navigate(floorRoute(next, going.name))
-    })
+    node.addEventListener('click', (e) => onTheWay(e, now, (floor, view) => {
+      const next = floorBeside(now.floors, floor, by)
+      return next && floorRoute(next, view)
+    }))
     return {
       node,
       show: () => {
@@ -108,14 +117,18 @@ function floorBar(): { parts: HTMLElement[]; show: (state: BarState, signal: Abo
   const lift = el('button', { class: 'lift-btn', type: 'button', 'aria-haspopup': 'dialog', 'data-keep': 'lift' })
   const close = el('button', { class: 'ghost', type: 'button' }, ['Close'])
   const panel = el('dialog', { class: 'lift-panel', 'aria-label': 'Floors' })
-  lift.addEventListener('click', () => {
-    if (!panel.childNodes.length) {
-      panel.append(el('div', { class: 'lift-head' }, [el('h2', {}, ['Which floor?']), close]), ...now.plan())
-      // Closed by hand, even for the floor already shown, which changes no page.
-      for (const a of panel.querySelectorAll('a')) a.addEventListener('click', () => panel.close())
-    }
-    panel.showModal()
+  const fill = (): void => {
+    panel.replaceChildren(el('div', { class: 'lift-head' }, [el('h2', {}, ['Which floor?']), close]), ...now.plan())
+    // Closed by hand, even for the floor already shown, which changes no page.
+    for (const a of panel.querySelectorAll('a')) a.addEventListener('click', () => panel.close())
     panel.querySelector<HTMLElement>('[aria-current]')?.focus()
+  }
+  /** Where the learner was, or was on the way to, when they called the lift. */
+  let calledAt = ''
+  lift.addEventListener('click', () => {
+    calledAt = location.hash
+    panel.showModal()
+    fill()
   })
   close.addEventListener('click', () => panel.close())
   panel.addEventListener('click', (e) => { if (e.target === panel) panel.close() })
@@ -132,9 +145,10 @@ function floorBar(): { parts: HTMLElement[]; show: (state: BarState, signal: Abo
         ' ',
         el('small', {}, [elsewhere ? `${elsewhere} due on other floors` : 'All floors']),
       )
-      // Still open after Back. It is built again when it is next called.
-      if (panel.open) panel.close()
-      panel.replaceChildren()
+      // Called on the way to this floor, it stays open, and shows it. Left open
+      // by Back, it closes.
+      if (panel.open && calledAt === location.hash) fill()
+      else if (panel.open) panel.close()
       // A phone turned on its side, or a window made wider: the building now stands
       // open beside the floor, so the lift's copy of it closes, and the focus goes there.
       window.matchMedia('(max-width: 760px)').addEventListener?.('change', (e) => {
@@ -183,7 +197,7 @@ export async function renderFloors(
   const halls = floor ? on(floor) : [...all.values()]
   const due = dueIn(halls)
 
-  const map = view === 'map' ? await hallMap(halls, floor ? 'Whole floor' : 'Whole museum', signal) : undefined
+  const map = view === 'map' ? await hallMap(halls, floor ? 'Whole floor' : 'Whole museum') : undefined
   // Everything is loaded, and nothing is on the page yet. A floor that is ready
   // after the learner left must not paint over their page (review of PR #87).
   if (signal.aborted) return
@@ -191,6 +205,7 @@ export async function renderFloors(
   const switchTo = (to: FloorView, label: string): HTMLElement => {
     const a = el('a', { href: href(floorRoute(floor, to)), 'data-keep': to }, [label])
     if (to === view) a.setAttribute('aria-current', 'page')
+    if (floor) a.addEventListener('click', (e) => onTheWay(e, { floors, floor, view }, (asked) => floorRoute(asked, to)))
     return a
   }
   const page = el('div', { class: 'storey-page' }, [

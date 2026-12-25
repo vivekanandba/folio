@@ -131,19 +131,18 @@ function notFound(root: HTMLElement): void {
   )
 }
 
-// Aborted when the learner goes on to the next page. A page that finishes after the learner has
+// A page that finishes after the learner has
 // moved on must not set the title, move focus or announce itself over the
 // page they are on now (review of PR #87).
 /** The element that shows floors, while it is on the page. */
 let floorsRoot: HTMLElement | null = null
-let onPage = new AbortController()
+/** Aborted when the learner goes on to the next page. */
+let current = new AbortController()
 
 onRoute(async (route) => {
-  // The learner has left the page before: what it still waits for is dropped,
-  // and what it listened to is let go.
-  onPage.abort()
-  onPage = new AbortController()
-  const { signal } = onPage
+  current.abort()
+  current = new AbortController()
+  const { signal } = current
   const opened = takeOpened()
   paintTabs(tabs, route)
   shell.classList.toggle('in-session', route.name === 'session')
@@ -169,6 +168,7 @@ onRoute(async (route) => {
     const root = main
     try {
       await settleOldWalkthroughs() // before any page says what is due
+      if (signal.aborted) return // the page is not wanted any more
       switch (route.name) {
         case 'halls':
         case 'map':
@@ -248,7 +248,8 @@ onRoute(async (route) => {
   const seen = (sel: string): HTMLElement | undefined =>
     [...main.querySelectorAll<HTMLElement>(sel)].find((node) => node.getClientRects().length > 0)
   const kept = keep ? seen(`[data-keep="${keep}"]`) ?? seen('.lift-btn') : undefined
-  ;(kept ?? main).focus({ preventScroll: true })
+  // A lift called on the way here is open, and has put the focus on its own row.
+  if (!main.querySelector('dialog[open]')) (kept ?? main).focus({ preventScroll: true })
   if (title) liveAnnounce(`${title} loaded`)
 })
 

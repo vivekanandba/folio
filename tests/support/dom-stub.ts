@@ -118,6 +118,33 @@ function splitSelectorList(sel: string): string[] {
   return parts
 }
 
+/**
+ * MutationObserver, for the document as a whole: told that something changed,
+ * a microtask later, once for all changes. No records: nothing here reads them.
+ */
+const watchers = new Set<() => void>()
+let told = false
+function changed(): void {
+  if (told || !watchers.size) return
+  told = true
+  queueMicrotask(() => {
+    told = false
+    for (const tell of [...watchers]) tell()
+  })
+}
+class StubMutationObserver {
+  private tell: () => void
+  constructor(tell: () => void) {
+    this.tell = tell
+  }
+  observe(): void {
+    watchers.add(this.tell)
+  }
+  disconnect(): void {
+    watchers.delete(this.tell)
+  }
+}
+
 export class StubNode {
   parentNode: StubElement | null = null
   childNodes: StubNode[] = []
@@ -319,6 +346,7 @@ export class StubElement extends StubNode {
       if (node instanceof StubElement) node.parentNode = this
       this.childNodes.push(node)
     }
+    changed()
     this.rawHtml = ''
   }
   /**
@@ -339,6 +367,8 @@ export class StubElement extends StubNode {
     return node
   }
   replaceChildren(...nodes: (StubNode | string)[]): void {
+    // Those that go are off the page, as in a browser, unless they are put back.
+    for (const c of this.childNodes) if (c.parentNode === this) c.parentNode = null
     this.childNodes = []
     this.rawHtml = ''
     this.append(...nodes)
@@ -348,6 +378,7 @@ export class StubElement extends StubNode {
     if (!p) return
     p.childNodes = p.childNodes.filter((c) => c !== this)
     this.parentNode = null
+    changed()
   }
   replaceWith(...nodes: (StubNode | string)[]): void {
     const p = this.parentNode
@@ -357,6 +388,7 @@ export class StubElement extends StubNode {
     for (const n of built) if (n instanceof StubElement) n.parentNode = p
     p.childNodes.splice(at, 1, ...built)
     this.parentNode = null
+    changed()
   }
   closest(sel: string): StubElement | null {
     let cur: StubElement | null = this
@@ -460,10 +492,16 @@ export class StubElement extends StubNode {
     return this.descendants().filter((e) => e.matches(sel))
   }
 
-  addEventListener(type: string, fn: (ev: unknown) => void): void {
+  addEventListener(type: string, fn: (ev: unknown) => void, options?: { signal?: AbortSignal }): void {
+    if (options?.signal?.aborted) return
+    options?.signal?.addEventListener('abort', () => this.removeEventListener(type, fn))
     const list = this.listeners.get(type) ?? []
     list.push(fn)
     this.listeners.set(type, list)
+  }
+  /** How many wait for an event: the one thing about listeners a browser does not tell a page. */
+  listenerCount(type: string): number {
+    return this.listeners.get(type)?.length ?? 0
   }
   removeEventListener(type: string, fn: (ev: unknown) => void): void {
     this.listeners.set(type, (this.listeners.get(type) ?? []).filter((f) => f !== fn))
@@ -670,7 +708,7 @@ export function installDomStub(): { document: StubDocument; reset: () => void } 
     }
     g.ResizeObserver = StubObserver
     g.IntersectionObserver = StubObserver
-    g.MutationObserver = StubObserver
+    g.MutationObserver = StubMutationObserver
     // `location` is real enough to route with: assigning `hash` fires
     // hashchange, which is the contract src/router.ts is written against.
     const windowListeners = new Map<string, ((ev: unknown) => void)[]>()

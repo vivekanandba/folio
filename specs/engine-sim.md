@@ -70,6 +70,7 @@
 ## Engine loop (DOM — covered by smoke, not unit tests)
 
 - Fixed-timestep accumulator under rAF; pauses when hidden/off-screen;
-  `everConnected` latch so pre-attach mounts don't self-destroy.
+  a machine is built before it is attached, and starts through `onPage`
+  (`src/on-page.ts`) when it is on the page.
 - Reduced motion: starts **paused** with a prominent Step button — identical
   information, opt-in motion. Knobs re-tick while paused.

@@ -25,10 +25,15 @@
 3. **Dual reduced-motion gate:** the CSS blanket block AND
    `prefersReducedMotion()` in every JS/rAF/WebGL module. Information must
    survive stillness (stamps render, sims step manually, floor draws static).
-4. Canvas/WebGL modules (aurora, sim engine, floor) pause when hidden or
-   off-screen and use an `everConnected` latch — they must never self-destroy
-   because they were built before DOM attach (PR #17), and never grow the
-   layout that contains them (PR #29; smoke asserts aurora height ≤ 700).
+4. Whatever a page keeps running (frames, observers, page-wide listeners, a GPU
+   context) is started with `onPage(node, (signal) => …)` from `src/on-page.ts`:
+   when the node comes onto the page, and let go when it leaves. A page's parts are
+   built before they are attached (PR #17), and a page left while it loads is never
+   attached at all: its loops ran on until the tab was reloaded (PR #127).
+   *(tests/on-page.test.ts refuses one started any other way, and leaves every
+   route while it loads; e2e counts the real frames, contexts and listeners)*
+   They also pause while the page is hidden, and never grow the layout that contains
+   them (PR #29; smoke asserts aurora height ≤ 700).
 
 ## Layout lessons (paid for)
 
