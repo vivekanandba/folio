@@ -489,6 +489,31 @@ test('a walkthrough clicked to its end is done, and is no flawless run', async (
   storage.clear()
 })
 
+test('a plaque earned while the learner is already leaving is left for the next save, where it is seen', async () => {
+  const storage = globalThis.localStorage as unknown as Storage
+  storage.clear()
+  const progress = await import('../src/progress.ts')
+  type N = { click: () => void; querySelector: (s: string) => N | null }
+  const finish = async (id: string, leaving: boolean): Promise<N> => {
+    const el = root() as unknown as N
+    document.body.append(el as never) // the page is still to be seen for a moment
+    const page = new AbortController()
+    await pages.session.renderSession(el as never, 'math-xii-2026', id, false, page.signal)
+    if (leaving) page.abort()
+    for (let i = 0; i < 30 && !progress.getSessionResult('math-xii-2026', id); i++) el.querySelector('.primary')!.click()
+    await new Promise((r) => setTimeout(r, 60))
+    return el
+  }
+  const left = await finish('relations-explainer', true)
+  assert.ok(progress.getSessionResult('math-xii-2026', 'relations-explainer'), 'the session counts')
+  assert.deepEqual(progress.loadProgress().milestones ?? {}, {}, 'but no plaque is spent unseen')
+  assert.equal(left.querySelector('.acquisition'), null)
+  const stayed = await finish('matrices-explainer', false)
+  assert.ok('first-exhibit' in (progress.loadProgress().milestones ?? {}))
+  assert.ok(stayed.querySelector('.acquisition'), 'and here it is shown')
+  storage.clear()
+})
+
 test('a finished walkthrough links to the full note, one link for each concept', async () => {
   const storage = globalThis.localStorage as unknown as Storage
   type N = { textContent: string; click: () => void; getAttribute: (a: string) => string | null; querySelector: (s: string) => N | null; querySelectorAll: (s: string) => N[] }

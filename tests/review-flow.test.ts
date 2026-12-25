@@ -118,6 +118,30 @@ test('a round worked to the end tallies what was reviewed, and says so once', as
   storage().clear()
 })
 
+test('a round finished while the learner is already leaving spends no plaque', async () => {
+  const { loadProgress } = await import('../src/progress.ts')
+  for (const leaving of [true, false]) {
+    storage().clear()
+    // Three days running, the last of them today: this round completes the streak.
+    const { addDays, today } = await import('../src/srs.ts')
+    seedDue()
+    const store = JSON.parse(storage().getItem('folio-progress-v2')!)
+    storage().setItem('folio-progress-v2', JSON.stringify({ ...store, daily: { [addDays(today(), -1)]: 1, [addDays(today(), -2)]: 1 } }))
+    const page = new AbortController()
+    const el = root()
+    await review.renderReview(el, page.signal)
+    if (leaving) page.abort()
+    for (let i = 0; i < 120 && !node(el).querySelector('.review-summary'); i++) {
+      ;(node(el).querySelectorAll('.grade-btn')[0] ?? node(el).querySelectorAll('.primary')[0] ?? node(el).querySelectorAll('.choice-btn')[0]).click()
+      await tick(5)
+    }
+    assert.ok(node(el).querySelector('.review-summary'))
+    assert.equal('streak-3' in (loadProgress().milestones ?? {}), !leaving, `leaving: ${leaving}`)
+    assert.equal(!!node(el).querySelector('.acquisition'), !leaving)
+  }
+  storage().clear()
+})
+
 // NOT tested here: the "Review interrupted" panel in advance()'s catch.
 //
 // What was verified: a FETCH failure cannot reach it. runNext()'s only

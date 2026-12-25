@@ -20,6 +20,8 @@ export async function renderSession(
   sessionId: string,
   /** Opened by "Try again": a replay even where nothing could be stored. */
   again = false,
+  /** Aborted when the learner goes on. The page may still be seen for a moment. */
+  signal: AbortSignal = new AbortController().signal,
 ): Promise<void> {
   root.replaceChildren(el('p', { class: 'muted' }, [loadingLine('session')]))
   const packPath = await resolvePackPath(packId)
@@ -108,6 +110,8 @@ export async function renderSession(
         completedAt: new Date().toISOString(),
       },
       session.conceptIds,
+      // On the way out nobody would see a plaque: leave it for the next save.
+      signal.aborted ? null : undefined,
     )
     // The chord is unconditional: finishing an exhibit is worth hearing even
     // if the kind that rendered it has no .stage for the bloom to land on.
@@ -156,7 +160,7 @@ export async function renderSession(
         // awardMilestones() RECORDS what it hands out, so granting into an
         // empty room would spend the plaque. Left ungranted it is earned on
         // the next save, which is why detection is satisfied-minus-recorded.
-        if (!shell.isConnected) return
+        if (!shell.isConnected || signal.aborted) return
         showPlaques(awardMilestones({ halls }))
       })
     const note = el('div', { class: 'saved-note plaque-card' }, [
@@ -173,7 +177,7 @@ export async function renderSession(
     if (weak) {
       const retry = el('button', { class: 'primary', type: 'button' }, ['Try again'])
       retry.addEventListener('click', () => {
-        void renderSession(root, packId, sessionId, true).then(() => {
+        void renderSession(root, packId, sessionId, true, signal).then(() => {
           window.scrollTo(0, 0)
           root.focus({ preventScroll: true }) // the button that had it is gone
           liveAnnounce(`${session.title}, from the start`)

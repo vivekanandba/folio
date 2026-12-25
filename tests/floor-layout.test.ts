@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { packHalls, wrapWords, type Footprint } from '../src/floor-layout.ts'
+import { nameBetween, packHalls, wrapWords, type Footprint } from '../src/floor-layout.ts'
 
 function rect(f: Footprint, p: { x: number; y: number }) {
   return { x0: p.x - f.left, x1: p.x + f.right, y0: p.y - f.top, y1: p.y + f.bottom }
@@ -78,4 +78,18 @@ test('a footprint that can never clear is refused, not searched for forever', ()
   assert.throws(() => packHalls([{ left: 1, right: 1, top: 1, bottom: 1 }, { left: Number.NaN, right: 1, top: 1, bottom: 1 }], 24), /extent of NaN/)
   assert.throws(() => packHalls([{ left: 1, right: Infinity, top: 1, bottom: 1 }], 24), /extent of Infinity/)
   assert.throws(() => packHalls([{ left: 1, right: 1, top: 1, bottom: 1 }], Number.NaN), /gap/)
+})
+
+test('a hall\'s name stands inside its ring, clear of the lamps, on as few lines as it can', () => {
+  const width = (s: string): number => s.length * 6
+  const name = (text: string, radius: number, dots: { x: number; y: number; r: number }[] = [], most?: number) =>
+    nameBetween(text, radius, dots, 12, 6, width, most)
+  assert.deepEqual(name('Agent Skills', 45), ['Agent Skills'])
+  assert.deepEqual(name('Agent Skills', 30), ['Agent', 'Skills'], 'two lines where one is too wide')
+  assert.equal(name('Agent Skills', 15), null)
+  assert.deepEqual(name('Agent Skills', 45, [{ x: 33, y: 6, r: 5 }]), ['Agent', 'Skills'], 'a lamp in the way of the wide line')
+  assert.deepEqual(name('Agent Skills', 45, [{ x: 33, y: 30, r: 5 }]), ['Agent Skills'], 'one below it is not')
+  assert.equal(name('Agent Skills', 45, [{ x: 0, y: 6, r: 5 }]), null, 'a lamp in the middle leaves no room')
+  assert.equal(name('one two three four', 28, [], 2), null, 'nor do more lines than allowed')
+  assert.equal(name('Reconnaissance', 40), null, 'a word is never cut')
 })

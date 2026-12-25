@@ -27,6 +27,7 @@ const { renderFloors } = await import('../src/pages/floors.ts')
 const { floorsOf } = await import('../src/floors.ts')
 const halls = await import('../src/halls.ts')
 const content = await import('../src/content.ts')
+const titles = await import('../src/titles.ts')
 
 type Node = { textContent: string; getAttribute(k: string): string | null; querySelectorAll(s: string): Node[] }
 
@@ -38,9 +39,11 @@ test('zoomed out: halls by number only, and no concept names', () => {
   }
 })
 
-test('from far away a hall is "HALL 07" where the words fit, and "07" where they do not', () => {
-  assert.equal(floor.farPlaque('07', 42, 42), 'HALL 07')
-  assert.equal(floor.farPlaque('07', 42, 41.9), '07')
+test('a lamp is named by the first half of its note\'s title', () => {
+  assert.equal(floor.lampName('Quantization — fewer bits, same answers'), 'Quantization')
+  assert.equal(floor.lampName('Function calling: the model asks, your code acts'), 'Function calling')
+  assert.equal(floor.lampName('Who reviews what, and when?'), 'Who reviews what, and when?')
+  assert.equal(floor.lampName('Fine-tuning'), 'Fine-tuning')
 })
 
 test('zoomed in: hall titles and concept names', () => {
@@ -164,4 +167,49 @@ test('one chip is pressed: what the map shows; none once it was moved by hand', 
   zoomIn.click()
   assert.deepEqual(pressed(el), [])
   assert.ok(chips.every((c) => c.getAttribute('aria-pressed') === 'false'), 'and each says so')
+})
+
+test('the stairs of a floor are the links that leave it, no more and no fewer, and each is a real link', async () => {
+  const index = await content.loadContentIndex()
+  const floors = floorsOf(await content.loadCatalog())
+  const on = (key: string) => floors.find((f) => f.halls.includes(key.split('::')[0]))!
+  let all = 0
+  for (const f of floors) {
+    const want = index.edges.flatMap(([a, b]) => [[a, b], [b, a]])
+      .filter(([a, b]) => on(a) === f && on(b) !== f)
+      .map(([a, b]) => `${titles.conceptTitle(...(a.split('::') as [string, string]))} → #/pack/${b.replace('::', '/concept/')}`)
+    const el = document.createElement('div') as unknown as HTMLElement & Node
+    await renderFloors(el, { name: 'map', floorId: f.id })
+    const section = el.querySelector('.floor-stairs')
+    const groups = section?.querySelectorAll('details') ?? []
+    const got: string[] = []
+    const order: number[] = []
+    for (const g of groups) {
+      const [go, ...links] = g.querySelectorAll('li')
+      const summary = g.querySelector('summary')!.textContent
+      const to = floors.find((x) => summary.includes(`Floor ${x.no} · ${x.name}`))!
+      order.push(to.no)
+      assert.ok(summary.startsWith(to.no > f.no ? '↑' : '↓'), summary)
+      assert.match(summary, new RegExp(` ${links.length} links?$`))
+      assert.equal(go.querySelector('a')!.getAttribute('href'), `#/floor/${to.id}`)
+      for (const li of links) {
+        const a = li.querySelector('a')!
+        const [, , pack, , concept] = a.getAttribute('href')!.split('/')
+        assert.ok(to.halls.includes(pack))
+        assert.equal(a.textContent, titles.conceptTitle(pack, concept), 'by the title of the note')
+        got.push(`${li.textContent.split(' → ')[0]} → ${a.getAttribute('href')}`)
+      }
+    }
+    assert.deepEqual(got.sort(), want.sort(), f.name)
+    assert.deepEqual(order, [...order].sort((a, b) => b - a), 'the top floor first')
+    all += got.length
+  }
+  assert.ok(all > 40, `${all} stairs in the whole museum`)
+})
+
+test('the list of every exhibit gives the notes\' own titles', async () => {
+  const el = document.createElement('div') as unknown as HTMLElement & Node
+  await renderFloors(el, { name: 'map', floorId: 'models' })
+  const names = el.querySelector('.floor-mirror')!.querySelectorAll('a').map((a) => a.textContent)
+  assert.ok(names.includes('Quantization — fewer bits, same answers'))
 })

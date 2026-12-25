@@ -26,7 +26,8 @@ function header(): HTMLElement {
 /** main.ts names the document after the page's h1, and a round had none: the tab said "Folio". */
 const pageName = (): HTMLElement => el('h1', { class: 'sr-only' }, ['Today’s review'])
 
-export async function renderReview(root: HTMLElement): Promise<void> {
+/** `signal` is aborted when the learner goes on; the page may still be seen for a moment. */
+export async function renderReview(root: HTMLElement, signal: AbortSignal = new AbortController().signal): Promise<void> {
   // The daily round is its own run; it does not inherit one from a session.
   resetRun()
   root.classList.add('main-wide')
@@ -145,8 +146,9 @@ export async function renderReview(root: HTMLElement): Promise<void> {
     // the stamp belongs to the result, not after the way out of it.
     card.append(cta)
     // Awarded here, where they are also shown — recorded and celebrated in
-    // the same breath, so neither can happen without the other.
-    const earned = awardMilestones({ halls })
+    // the same breath, so neither can happen without the other. On the way out
+    // nobody would see them: they are left for the next save.
+    const earned = signal.aborted ? [] : awardMilestones({ halls })
     const plaques = acquisitionCard(earned)
     if (plaques) {
       cue('milestone')

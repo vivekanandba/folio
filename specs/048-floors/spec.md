@@ -89,9 +89,15 @@ tiles) or as a **Map** (the lamps and wires). The tab bar says
 ### 5. The map
 
 The map draws one floor. A wire between two halls on it stays as it is. A link to
-another floor is a short stair at the lamp; close up it is marked ↑7 or ↓5. Under
-the map, "Stairs from this floor" lists those links by floor, as real links. The
-list of every exhibit covers this floor. "Whole museum" becomes "Whole floor".
+another floor is a stair at the lamp: zoomed out a tick, up or down; close up a mark,
+↑7 or ↓5, which a tap follows. Under the map, "Stairs from this floor" lists those
+links by floor, as real links. The list of every exhibit covers this floor. "Whole
+museum" becomes "Whole floor".
+
+Zoomed out, each hall has its number in its middle and, where there is room between
+its lamps, its short name: the title's first half. "You stopped here" stands under
+that hall, or in its title close up. A lamp is named by the first half of its note's
+title; the lists give all of it. No name lies over another, or over a lamp.
 
 ### 6. Everywhere else
 
@@ -132,7 +138,8 @@ Nothing is stored: the last hall is already known, and the visit is in memory.
 - Every tap on the stairs counts: the bar stays in place, and a tap before the next
   floor is drawn goes on from that one, in the view asked for last.
 - The page before stays, and works, until the next one is ready; after 0.4 s the next
-  one is shown, saying that it loads. The last link tapped wins. A new page fades in
+  one is shown, saying that it loads. The last link tapped wins. A plaque is not given
+  on the way out, where nobody would see it, but at the next save. A new page fades in
   by its stylesheet, and for 0.3 s its content takes no press, which may be the second
   of a double tap; the tabs, the stairs and the lift do. There is no view
   transition: while one runs the browser takes no press at all.
@@ -191,10 +198,10 @@ Answered on 2026-12-25: the proposal, for all four.
 - [x] Every hall is on exactly one floor; each refusal in section 3 *(gate: lint:content, and a new tests/floors.test.ts with one bad catalog per rule)*
 - [x] Old and new addresses, and which floor each opens; from Today to a floor, the lift, the stairs, a hall, and Back *(gate: tests/progress-router.test.ts, tests/floors-page.test.ts, npm run e2e)*
 - [x] Due counts per floor add up to Today's heading, past what one review holds *(gate: tests/floors-page.test.ts, tests/today.test.ts)*
-- [ ] The map draws only its floor; the listed stairs are exactly the index's links that leave it *(gate: tests/floor.test.ts)*
+- [x] The map draws only its floor; the listed stairs are exactly the index's links that leave it *(gate: tests/floor.test.ts)*
 - [x] Tabs, crumbs, search and report name the right floor, and with a cached catalog without floors every page still opens *(gate: tests/tabbar.test.ts, tests/floors-page.test.ts, tests/floors-in-words.test.ts)*
 - [x] Any floor's Halls view is at most 2 phone screens; no sideways scroll at 360 and 390px; the bars never cover what a floor ends with *(gate: npm run e2e)*
-- [x] On every floor, no drawn text meets another, zoomed out and with each hall open *(gate: npm run e2e, the specs/017 check run per floor)*
+- [x] On every floor, no drawn text meets another, or a lamp, zoomed out and with each hall open *(gate: npm run e2e, the specs/017 check run per floor)*
 - [x] Panel focus, Escape, focus kept on a change of floor, no slide under reduced motion *(gate: npm run e2e)*
 - [x] A slow hall, then Floors, then Report ends on Report, one history entry each; Floors alone does not wait for the hall; a double tap opens one page *(gate: npm run e2e, tests/main-routing.test.ts)*
 - [x] A page never paints over the one the learner went on to *(gate: tests/main-routing.test.ts, through main.ts)*

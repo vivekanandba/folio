@@ -1,21 +1,23 @@
 import { prefersReducedMotion } from '../a11y'
 import { loadContentIndex } from '../content'
-import { el, prettyId } from '../dom'
-import { packHalls, wrapWords, type Footprint } from '../floor-layout'
+import { el } from '../dom'
+import { nameBetween, packHalls, wrapWords, type Footprint } from '../floor-layout'
+import { floorLabel, floorOfHall, floorRoute, type Floor } from '../floors'
 import { hallCategory, hallTone, type HallTone } from '../halls'
 import { onPage } from '../on-page'
 import { getConceptState } from '../progress'
 import { href } from '../router'
 import { isDue, masteryBand, today } from '../srs'
-import type { HallOnFloor } from './tiles'
+import { conceptTitle } from '../titles'
+import { shortTitles, type HallOnFloor } from './tiles'
 
 /**
  * The map of a floor (specs/048) — navigation as space. Every concept of the
  * floor's halls is a lamp on a pannable, zoomable canvas: dark = unvisited,
  * warm = shaky, blue = developing, bright teal = solid; a pulsing ring means
  * it's due for review. Halls (packs) are radial clusters; brass wires are the
- * cross-links written inside concept markdown. Click a lamp to walk into the
- * exhibit.
+ * cross-links written inside concept markdown, and a link to another floor is a
+ * stair at its lamp. Click a lamp to walk into the exhibit.
  *
  * A11y: the canvas is aria-hidden; a full list-of-links mirror lives beneath
  * it ("Every exhibit, as a list"), which is also the keyboard path.
@@ -24,23 +26,31 @@ import type { HallOnFloor } from './tiles'
 interface Lamp {
   packId: string
   conceptId: string
+  /** The note's title. */
   label: string
-  /** The name, wrapped to at most LABEL_MAX world units a line. */
+  /** The title's first half, wrapped to at most LABEL_MAX world units a line. */
   lines: string[]
   x: number
   y: number
   band: 'unvisited' | 'shaky' | 'developing' | 'solid'
   due: boolean
+  /** The floors its links lead to, the lowest first. */
+  stairs: Floor[]
 }
 
 interface HallRing {
   packId: string
   title: string
+  /** The title's first half, where no other hall has the same. */
+  short: string
+  stopped: boolean
   num: string
   tone: HallTone
   x: number
   y: number
   r: number
+  /** Its lamps. */
+  lamps: Lamp[]
   /** What the hall occupies with every name drawn, from its centre. */
   foot: Footprint
   /** The plaque, wrapped to the hall's width. */
@@ -49,10 +59,11 @@ interface HallRing {
 
 /**
  * Which names the map draws at a zoom (specs/016). Zoomed out — a whole floor
- * is 0.30–0.35 on a phone and 0.38–0.63 at 1280px — names would be a few pixels high: a hall is its
- * number, in its colour, and the chips under the canvas say which number is
- * which. Names come with zoom, and the halls are packed so that from this
- * scale up no name reaches another hall's.
+ * is 0.30–0.35 on a phone and 0.38–0.63 at 1280px — a concept's name would be a
+ * few pixels high: only the halls are named, by number and, where it fits
+ * between the lamps, by the short name (specs/048). Concept names come with
+ * zoom, and the halls are packed so that from this scale up no name reaches
+ * another hall's.
  */
 export const NAMES_MIN_SCALE = 0.75
 export function labelPolicy(scale: number): { hallTitle: boolean; conceptNames: boolean } {
@@ -60,15 +71,17 @@ export function labelPolicy(scale: number): { hallTitle: boolean; conceptNames: 
   return { hallTitle: near, conceptNames: near }
 }
 
-/**
- * A hall's name from far away: "HALL 07", or "07" once the words would be
- * wider than the narrowest hall. All halls change together, so a number never
- * looks like another kind of thing. With 33 halls a 360px screen shows the
- * whole museum so small that "HALL 01" ran into "HALL 02" (specs/031).
- */
-export function farPlaque(num: string, wordWidth: number, room: number): string {
-  return wordWidth <= room ? `HALL ${num}` : num
+/** "Quantization — fewer bits, same answers" and "Function calling: the model asks" by their first half. */
+export function lampName(title: string): string {
+  return title.split(/ — |: /)[0]
 }
+
+/** What the map says of the hall the learner last worked in, as the tiles do. */
+const STOPPED = 'you stopped here'
+/** Its size and the size of a short name, on screen. */
+const FAR_PX = 10.5
+/** A stair's mark on screen: "↑7" in a box above the lamp. */
+const STEP = { w: 24, h: 14, up: 5 }
 
 /** Text sizes on screen at a zoom: a floor so names stay legible zoomed out. */
 const plaquePx = (scale: number): number => Math.max(10, 11 * scale)
@@ -119,9 +132,10 @@ const BAND_GLOW: Record<Lamp['band'], number> = {
 
 /**
  * The map of these halls: its elements. It is laid out when they come onto
- * the page. `whole` is what the chip that shows everything is called.
+ * the page. `whole` is what the chip that shows everything is called. Links
+ * that leave `floor` are its stairs.
  */
-export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTMLElement[]> {
+export async function hallMap(shown: HallOnFloor[], whole: string, floors: Floor[] = [], floor?: Floor): Promise<HTMLElement[]> {
   const canvas = document.createElement('canvas')
   canvas.className = 'floor-canvas'
   canvas.setAttribute('aria-hidden', 'true')
@@ -150,9 +164,25 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
     clearTimeout(timer)
   }
 
+  // ---- links that leave the floor ------------------------------------------
+  // The wires were once found by fetching every concept's markdown: 73 requests
+  // and ~500 KB, to draw a few dozen lines. The index ships them in ~4 KB.
+  const index = await loadContentIndex()
+  const packOf = (key: string): string => key.slice(0, key.indexOf('::'))
+  /** From a concept here to one on another floor. */
+  const leaving: { from: string; to: string; floor: Floor }[] = []
+  for (const [a, b] of index.edges) {
+    for (const [from, to] of [[a, b], [b, a]]) {
+      const there = floorOfHall(floors, packOf(to))
+      if (floor && there && there.id !== floor.id && floor.halls.includes(packOf(from))) leaving.push({ from, to, floor: there })
+    }
+  }
+  const stairsOf = (key: string): Floor[] =>
+    floors.filter((f) => leaving.some((l) => l.from === key && l.floor.id === f.id))
+
   // ---- layout: concepts on a ring per hall, halls packed by footprint -----
   // Text width in WORLD units at the names threshold. That is the worst case:
-  // below it only "HALL nn" is drawn, and above it the font grows no faster
+  // below it no concept is named, and above it the font grows no faster
   // than the zoom (size = max(floor, k·scale)), so text takes fewer world units.
   // Measured with the canvas when there is one; a 0.6em average otherwise.
   // The 10% margin absorbs a webfont that arrives after this measurement
@@ -171,12 +201,14 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
   const t = today()
   const local: { hall: number; dx: number; dy: number; node: Lamp }[] = []
 
-  shown.forEach(({ meta, num }, i) => {
+  const shorts = shortTitles(shown.map((h) => h.meta.title))
+  shown.forEach(({ meta, num, stopped }, i) => {
     const conceptR = 68 + meta.concepts.length * 9
     const r = conceptR + 34
     const pPx = plaquePx(S)
     const lPx = labelPx(S)
     const lines = wrapWords(`HALL ${num} — ${meta.title.toUpperCase()}`, 2 * r, (s) => worldWidth(s, plaqueFont(pPx), pPx))
+    if (stopped) lines.push(STOPPED.toUpperCase())
     const plaqueW = Math.max(...lines.map((l) => worldWidth(l, plaqueFont(pPx), pPx)))
     const foot: Footprint = {
       left: Math.max(r, plaqueW / 2),
@@ -189,11 +221,12 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
       const a = (j / meta.concepts.length) * Math.PI * 2 - Math.PI / 2 + i
       const dx = Math.cos(a) * conceptR
       const dy = Math.sin(a) * conceptR
-      const label = prettyId(cid)
-      const lines = wrapWords(label, LABEL_MAX, (w) => worldWidth(w, labelFont(lPx), lPx))
+      const label = conceptTitle(meta.id, cid)
+      const stairs = stairsOf(`${meta.id}::${cid}`)
+      const lines = wrapWords(lampName(label), LABEL_MAX, (w) => worldWidth(w, labelFont(lPx), lPx))
       // A name is drawn centred 13px below its lamp, a line per LINE_GAP;
       // the lamp is at its largest when hovered.
-      const half = Math.max(...lines.map((l) => worldWidth(l, labelFont(lPx), lPx))) / 2
+      const half = Math.max(...lines.map((l) => worldWidth(l, labelFont(lPx), lPx)), (stairs.length * STEP.w) / S) / 2
       foot.left = Math.max(foot.left, half - dx)
       foot.right = Math.max(foot.right, dx + half)
       foot.bottom = Math.max(foot.bottom, dy + LAMP_R_HOVER + (13 + (lines.length - 1) * LINE_GAP * lPx + 0.3 * lPx) / S)
@@ -208,11 +241,12 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
         y: 0,
         band,
         due: isDue(st, t),
+        stairs,
       }
       nodes.push(node)
       local.push({ hall: i, dx, dy, node })
     })
-    halls.push({ packId: meta.id, title: meta.title, num, tone: hallTone(hallCategory(meta)), x: 0, y: 0, r, foot, lines })
+    halls.push({ packId: meta.id, title: meta.title, short: shorts[i], stopped, num, tone: hallTone(hallCategory(meta)), x: 0, y: 0, r, lamps: nodes.slice(-meta.concepts.length), foot, lines })
   })
   packHalls(halls.map((h) => h.foot), HALL_GAP).forEach((p, i) => {
     halls[i].x = p.x
@@ -223,13 +257,9 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
     node.y = halls[hall].y + dy
   }
 
-  // ---- edges, precomputed ------------------------------------------------
-  // Previously this fetched every concept's markdown to find cross-links:
-  // 73 requests and ~500 KB on the home page, growing with every pack added,
-  // to draw a few dozen lines. The index ships the same links in ~4 KB.
+  // ---- wires between two lamps of this floor --------------------------------
   const edges: [Lamp, Lamp][] = []
   const nodeIndex = new Map(nodes.map((n) => [`${n.packId}::${n.conceptId}`, n]))
-  const index = await loadContentIndex()
   for (const [a, b] of index.edges) {
     const from = nodeIndex.get(a)
     const to = nodeIndex.get(b)
@@ -255,7 +285,7 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
 
   /** The whole floor in view: the scale and offsets fitAll would set. */
   function fitView(): { scale: number; ox: number; oy: number } {
-    const pad = 60
+    const pad = 30
     const xs = [...halls.map((h) => h.x - h.foot.left), ...halls.map((h) => h.x + h.foot.right)]
     const ys = [...halls.map((h) => h.y - h.foot.top), ...halls.map((h) => h.y + h.foot.bottom)]
     const minX = Math.min(...xs) - pad
@@ -329,6 +359,15 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
     draw(performance.now())
   }
 
+  const stepText = (to: Floor): string => `${floor && to.no < floor.no ? '↓' : '↑'}${to.no}`
+  /** Where the mark of a lamp's k-th stair is, on the canvas, up close. */
+  function stepBox(n: Lamp, k: number): { x: number; y: number } {
+    return {
+      x: n.x * scale + ox + (k - n.stairs.length / 2) * STEP.w,
+      y: n.y * scale + oy - 10 * scale - STEP.up - STEP.h,
+    }
+  }
+
   function draw(now: number): void {
     if (!ctx) return
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -339,15 +378,9 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
     const sx = (x: number): number => x * scale + ox
     const sy = (y: number): number => y * scale + oy
 
-    // hall rings + plaques
-    const cw = canvas.width / dpr
+    // hall rings: each hall's region in its subject's colour, a faint wash and a ring
     const names = labelPolicy(scale)
-    // On-screen width every hall has to itself, on both sides of its centre.
-    const room = Math.min(...halls.map((h) => 2 * Math.min(h.foot.left, h.foot.right))) * scale
-    ctx.font = plaqueFont(plaquePx(scale))
-    const wordWidth = ctx.measureText('HALL 00').width
     for (const hall of halls) {
-      // Each hall's region in its subject's colour: a faint wash and a ring.
       ctx.beginPath()
       ctx.arc(sx(hall.x), sy(hall.y), hall.r * scale, 0, Math.PI * 2)
       ctx.fillStyle = hallRgba(hall.tone, 0.06, wrap)
@@ -357,28 +390,6 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
       ctx.lineWidth = 1
       ctx.stroke()
       ctx.setLineDash([])
-      ctx.fillStyle = hallRgba(hall.tone, 0.95, wrap)
-      const px = plaquePx(scale)
-      ctx.font = plaqueFont(px)
-      ctx.textAlign = 'center'
-      // Zoomed out, a hall is its number (labelPolicy); up close, its plaque,
-      // wrapped to the hall's width at layout. A number is nudged inside the
-      // canvas when its hall is in view (never a far-off hall's, which would
-      // caption someone else's lamps). A titled plaque is never nudged: its
-      // place is part of the hall's footprint, and moving it would carry it
-      // onto a neighbour's names (review of PR #87).
-      const plaque = names.hallTitle ? hall.lines : [farPlaque(hall.num, wordWidth, room)]
-      let tw = 0
-      for (const line of plaque) tw = Math.max(tw, ctx.measureText(line).width)
-      const anchorX = sx(hall.x)
-      const anchorY = sy(hall.y - hall.r) - 8
-      const tx = names.hallTitle ? anchorX : Math.min(Math.max(anchorX, tw / 2 + 6), cw - tw / 2 - 6)
-      const ch = canvas.height / dpr
-      if (Math.abs(tx - anchorX) < 90 && anchorY > -20 && anchorY < ch + 20) {
-        for (let k = 0; k < plaque.length; k++) {
-          ctx.fillText(plaque[k], tx, anchorY - (plaque.length - 1 - k) * LINE_GAP * px)
-        }
-      }
     }
 
     // cross-link wires
@@ -392,6 +403,61 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
       ctx.stroke()
     }
     ctx.setLineDash([])
+
+    // stairs: a line up from the lamp to the floors its links lead to. Zoomed out
+    // it is a tick, up or down; the list under the map says where it goes.
+    ctx.strokeStyle = '#c9a86a'
+    ctx.lineWidth = 1.4
+    for (const n of nodes) {
+      const x = sx(n.x)
+      const y = sy(n.y)
+      n.stairs.forEach((to, k) => {
+        const box = names.conceptNames ? stepBox(n, k) : null
+        const down = !box && !!floor && to.no < floor.no
+        ctx.beginPath()
+        ctx.moveTo(x, y)
+        if (box) ctx.lineTo(box.x + STEP.w / 2, box.y + STEP.h)
+        else ctx.lineTo(x + (k - (n.stairs.length - 1) / 2) * 6, y + (10 * scale + 6) * (down ? 1 : -1))
+        ctx.stroke()
+      })
+    }
+
+    // hall names, over the wires
+    ctx.textAlign = 'center'
+    for (const hall of halls) {
+      const x = sx(hall.x)
+      const px = plaquePx(scale)
+      if (names.hallTitle) {
+        // Up close, the plaque, wrapped to the hall's width at layout. It is not
+        // nudged into view: its place is part of the hall's footprint, and moving
+        // it would carry it onto a neighbour's names (review of PR #87).
+        const y = sy(hall.y - hall.r) - 8
+        ctx.font = plaqueFont(px)
+        hall.lines.forEach((line, k) => {
+          ctx.fillStyle = hall.stopped && k === hall.lines.length - 1 ? '#f2ede4' : hallRgba(hall.tone, 0.95, wrap)
+          ctx.fillText(line, x, y - (hall.lines.length - 1 - k) * LINE_GAP * px)
+        })
+        continue
+      }
+      // Zoomed out, the number in the middle of the hall, and the short name
+      // under it if it fits between the lamps.
+      const lead = FAR_PX * 1.15
+      // A due lamp has its pulse around it.
+      const dots = hall.lamps.map((n) => ({ x: (n.x - hall.x) * scale, y: (n.y - hall.y) * scale, r: 10 * scale + (n.due ? 10 : 3) }))
+      ctx.font = labelFont(FAR_PX)
+      const name = nameBetween(hall.short, hall.r * scale - 2, dots, lead, px * 0.6, (s) => ctx.measureText(s).width) ?? []
+      const top = sy(hall.y) - (name.length * lead) / 2 + px * 0.6
+      ctx.fillStyle = '#d9d2c7'
+      name.forEach((line, k) => ctx.fillText(line, x, top + (k + 0.8) * lead))
+      ctx.font = plaqueFont(px)
+      ctx.fillStyle = hallRgba(hall.tone, 0.95, wrap)
+      ctx.fillText(hall.num, x, name.length ? top - 2 : sy(hall.y) + px * 0.35)
+      if (hall.stopped) {
+        ctx.font = labelFont(FAR_PX)
+        ctx.fillStyle = '#f2ede4'
+        ctx.fillText(STOPPED, x, sy(hall.y + hall.r) + FAR_PX + 1)
+      }
+    }
 
     // lamps
     for (const n of nodes) {
@@ -429,6 +495,17 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
         ctx.font = labelFont(px)
         ctx.textAlign = 'center'
         for (let k = 0; k < n.lines.length; k++) ctx.fillText(n.lines[k], x, y + r + 13 + k * LINE_GAP * px)
+        ctx.font = plaqueFont(FAR_PX)
+        n.stairs.forEach((to, k) => {
+          const box = stepBox(n, k)
+          ctx.fillStyle = '#2c2418'
+          ctx.fillRect(box.x + 1, box.y, STEP.w - 2, STEP.h)
+          ctx.strokeStyle = '#c9a86a'
+          ctx.lineWidth = 1
+          ctx.strokeRect(box.x + 1, box.y, STEP.w - 2, STEP.h)
+          ctx.fillStyle = '#e3c88d'
+          ctx.fillText(stepText(to), box.x + STEP.w / 2, box.y + STEP.h - 3.5)
+        })
       }
     }
   }
@@ -471,6 +548,20 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
       if (d < bestD) { best = n; bestD = d }
     }
     return best
+  }
+
+  /** The floor a stair's mark leads to, at a point of the canvas. */
+  function stairAt(px: number, py: number): Floor | undefined {
+    if (!labelPolicy(scale).conceptNames) return undefined
+    for (const n of nodes) {
+      const k = n.stairs.findIndex((_, i) => {
+        const box = stepBox(n, i)
+        // A little generous above; below is the lamp itself.
+        return px >= box.x && px < box.x + STEP.w && py >= box.y - 6 && py < box.y + STEP.h + 2
+      })
+      if (k >= 0) return n.stairs[k]
+    }
+    return undefined
   }
 
   let dragging = false
@@ -556,6 +647,11 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
     dragging = false
     if (!moved && pointers.size === 0) {
       const w = toWorld(e)
+      const stair = stairAt(w.x * scale + ox, w.y * scale + oy)
+      if (stair) {
+        location.hash = href(floorRoute(stair, 'map')).slice(1)
+        return
+      }
       const hit = nodeAt(w.x, w.y)
       // Zoomed out, a finger covers half a hall and no lamp has a name: the
       // tap opens the hall. A mouse has seen the lamp's name in the tooltip.
@@ -620,7 +716,7 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
       const n = nodeIndex.get(`${meta.id}::${cid}`)
       const status = n?.due ? ' — due for review' : n && n.band !== 'unvisited' ? ` — ${n.band}` : ' — unvisited'
       return el('li', {}, [
-        el('a', { href: href({ name: 'concept', packId: meta.id, conceptId: cid }) }, [prettyId(cid)]),
+        el('a', { href: href({ name: 'concept', packId: meta.id, conceptId: cid }) }, [conceptTitle(meta.id, cid)]),
         el('span', { class: 'muted small' }, [status]),
       ])
     })
@@ -628,6 +724,23 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
       el('h3', {}, [`Hall ${num} — ${meta.title}`]),
       el('ul', { class: 'floor-list' }, items),
     ])
+  })
+
+  // ---- the stairs, in words -------------------------------------------------
+  const stairs = [...floors].reverse().flatMap((to) => {
+    const links = leaving.filter((l) => l.floor.id === to.id)
+    if (!links.length || !floor) return []
+    const name = (key: string): string => conceptTitle(packOf(key), key.slice(packOf(key).length + 2))
+    return [el('details', {}, [
+      el('summary', {}, [`${stepText(to)[0]} ${floorLabel(to)} `, el('span', { class: 'muted small' }, [`${links.length} link${links.length === 1 ? '' : 's'}`])]),
+      el('ul', { class: 'floor-list' }, [
+        el('li', {}, [el('a', { href: href(floorRoute(to, 'map')) }, [`Go to floor ${to.no}`])]),
+        ...links.map((l) => el('li', {}, [
+          `${name(l.from)} → `,
+          el('a', { href: href({ name: 'concept', packId: packOf(l.to), conceptId: l.to.slice(packOf(l.to).length + 2) }) }, [name(l.to)]),
+        ])),
+      ]),
+    ])]
   })
 
   const legend = el('div', { class: 'floor-legend' }, [
@@ -639,6 +752,7 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
       el('i', { class: 'viz-swatch floor-due-swatch' }),
       'pulsing = due',
     ]),
+    ...(leaving.length ? [el('span', { class: 'viz-legend-item' }, [el('i', { class: 'floor-stair-swatch' }), 'stairs to another floor'])] : []),
   ])
 
   wrap.append(canvas, tip)
@@ -652,6 +766,7 @@ export async function hallMap(shown: HallOnFloor[], whole: string): Promise<HTML
       legend,
     ]),
     el('p', { class: 'muted small' }, ['Every concept is a lamp. Drag to move, pinch or scroll to zoom, tap a lamp to open it.']),
+    ...(stairs.length ? [el('section', { class: 'floor-stairs' }, [el('h3', {}, ['Stairs from this floor']), ...stairs])] : []),
     el('details', { class: 'deeper floor-mirror' }, [
       el('summary', {}, ['Every exhibit, as a list']),
       ...listSections,
