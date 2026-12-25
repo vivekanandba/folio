@@ -8,46 +8,50 @@
     {
       "prompt": "MCP is best described as…",
       "choices": [
-        "An open protocol standardizing how LLM applications connect to tools and data sources",
-        "A Python library for calling the Anthropic API",
-        "A replacement for REST APIs in web development",
-        "A model architecture for faster inference"
+        "A protocol for connecting LLM apps to tools and data sources",
+        "A protocol for calling LLMs from different providers",
+        "A protocol for storing the prompts that LLM apps share",
+        "A protocol for passing tasks from one agent to another"
       ],
       "answerIndex": 0,
-      "explanation": "The course's analogy: REST standardized web↔backend, LSP standardized IDE↔language tools, MCP standardizes AI apps↔external systems."
+      "explanation": "It is open, and each side implements it once. What REST did for web and backend, and LSP for editors and language tools, MCP does for AI apps and outside systems.",
+      "conceptIds": ["mcp-architecture"]
     },
     {
       "prompt": "The problem MCP solves is often summarized as…",
       "choices": [
-        "M×N → M+N: every app no longer needs custom glue for every data source",
-        "Making models smaller",
-        "Eliminating the need for tool use",
-        "Replacing JSON with a binary format"
+        "M×N becomes M+N: each app and each source is adapted once",
+        "M+N becomes M×N: each app can reach each source by itself",
+        "M×N becomes M: each app is adapted, the sources need nothing",
+        "M+N becomes 1: all apps share one server for all sources"
       ],
       "answerIndex": 0,
-      "explanation": "Without MCP each of M apps builds custom integrations to each of N sources. With MCP, each side implements the protocol once — and a server built once is reused by every compatible app."
+      "explanation": "Without it, each of M apps builds its own connection to each of N sources. With it, each side implements the protocol once, and one server serves every compatible app.",
+      "conceptIds": ["mcp-architecture"]
     },
     {
       "prompt": "In the architecture, the MCP client…",
       "choices": [
-        "Is a lightweight program exposing capabilities",
-        "Lives inside the host and maintains a 1:1 connection with one server",
-        "Is the LLM itself",
-        "Stores the papers_info.json files"
+        "Runs outside the host and serves many apps at once",
+        "Lives inside the host and talks to exactly one server",
+        "Lives inside the server and shows its tools to the host",
+        "Lives inside the host and talks to all of the servers"
       ],
       "answerIndex": 1,
-      "explanation": "Hosts (Claude Desktop, IDEs, agents) contain clients; each client speaks the protocol 1:1 with one server. Servers are the lightweight capability programs."
+      "explanation": "A host, such as Claude Desktop or an IDE, holds one client per connection, 1:1 with a server. The server is the light program that exposes tools, resources and prompts.",
+      "conceptIds": ["mcp-architecture"]
     },
     {
       "prompt": "With FastMCP, a tool's schema comes from…",
       "choices": [
-        "A JSON schema file you write by hand",
-        "The decorated function's type hints and docstring",
-        "The server_config.json entry",
-        "The inspector"
+        "A JSON file: the fields you fill in by hand",
+        "The function: its type hints and docstring",
+        "The config: its command and its arguments",
+        "The inspector: its list of tools and test calls"
       ],
       "answerIndex": 1,
-      "explanation": "@mcp.tool() turns a plain function into a protocol-compliant tool — signature + docstring become the schema. Low-level implementations handle ListToolsRequest/CallToolRequest directly."
+      "explanation": "The @mcp.tool() decorator registers the function, and FastMCP derives the schema from its signature and docstring. No handwritten JSON, and one source of truth.",
+      "conceptIds": ["mcp-servers"]
     },
     {
       "prompt": "The client session ritual, in order, is…",
@@ -55,54 +59,59 @@
         "call_tool → list_tools → initialize",
         "initialize → list_tools → call_tool",
         "list_tools → initialize → call_tool",
-        "fetch → generate → evaluate"
+        "initialize → call_tool → list_tools"
       ],
       "answerIndex": 1,
-      "explanation": "Connect (for stdio: launch the subprocess), initialize the session, list what's available, then call. The chatbot repeats this per configured server."
+      "explanation": "Connect first (for stdio, by launching the subprocess), then open the session, see what the server offers, and call it. The chatbot repeats this for each configured server.",
+      "conceptIds": ["mcp-clients"]
     },
     {
       "prompt": "Which is a RESOURCE rather than a tool?",
       "choices": [
-        "search_papers — queries arXiv and saves results to disk",
-        "papers://{topic} — read-only access to already-stored paper info",
-        "Sending a message to a channel",
-        "Updating a database record"
+        "Looking up papers on arXiv and saving them",
+        "Listing the topics of papers saved before",
+        "Passing a short message on to a channel",
+        "Bringing a record in a database up to date"
       ],
       "answerIndex": 1,
-      "explanation": "Resources are read-only, GET-like data addressed by URI — no side effects. search_papers writes files (tool); send/update are actions (tools)."
+      "explanation": "A resource is read-only data behind a URI, here papers://folders, with no side effects. Saving, sending and updating are actions, so they are tools.",
+      "conceptIds": ["mcp-primitives"]
     },
     {
       "prompt": "MCP prompts exist so that…",
       "choices": [
-        "The model can invoke them autonomously mid-conversation",
-        "The server author can ship high-quality, well-tested interaction templates users trigger on demand",
-        "Clients can avoid calling initialize()",
-        "Servers can store conversation history"
+        "The model can pick a fitting template in mid-conversation",
+        "The server's author can ship tested templates to users",
+        "The client can tell the model which tools it may call",
+        "The user can store their own templates for later use"
       ],
       "answerIndex": 1,
-      "explanation": "Prompts are pre-defined User/Assistant message templates — authored and tested once on the server (the chatbot exposes them as /prompt commands). Tools are the model-initiated primitive."
+      "explanation": "Users trigger them on demand, in the course chatbot with /prompt. Tested once on the server, they save everyone from improvising. What the model starts by itself is a tool.",
+      "conceptIds": ["mcp-primitives"]
     },
     {
       "prompt": "The key operational difference between stdio and remote servers is…",
       "choices": [
-        "stdio servers are launched by their client as a subprocess; remote servers must already be running independently",
-        "stdio is faster because it skips JSON",
-        "Remote servers cannot expose resources",
-        "stdio servers require OAuth 2.1"
+        "A stdio server is launched by its client; a remote one runs already",
+        "A stdio server offers only tools; a remote one has resources as well",
+        "A stdio server signs in with OAuth 2.1; a remote one with env variables",
+        "A stdio server is found by its URL; a remote one by command and args"
       ],
       "answerIndex": 0,
-      "explanation": "Local: the client owns the lifecycle (command + args in config, env-var auth). Remote: independent infrastructure reached by URL (/sse or /mcp/), OAuth 2.1 available since the March 2025 spec."
+      "explanation": "Locally the client owns the lifecycle, using the command and args in its config. A remote server is infrastructure of its own, reached by URL, and may use OAuth 2.1.",
+      "conceptIds": ["mcp-deployment"]
     },
     {
       "prompt": "A streamable-HTTP server with stateless_http=True is appropriate when…",
       "choices": [
-        "Requests are simple and independent — no memory of prior interactions needed",
-        "A multi-step workflow needs the server to remember the client across requests",
-        "The server runs locally",
-        "You need the client to launch the server"
+        "Requests are simple and don't depend on each other",
+        "Requests are follow-ups and come from the same client",
+        "Requests are long and take several steps to finish",
+        "Requests are private and have to stay on one machine"
       ],
       "answerIndex": 0,
-      "explanation": "Stateless = independent request/response (and easy scaling). Choose stateful when a workflow genuinely needs session memory across calls."
+      "explanation": "Stateless means independent requests and answers, which also scales like any web service. Choose stateful when a workflow needs the server to remember the client.",
+      "conceptIds": ["mcp-deployment"]
     }
   ]
 }

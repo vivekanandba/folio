@@ -13,101 +13,131 @@
     {
       "prompt": "An agent has 200 skills. What is in its context when you say hello?",
       "choices": [
-        "All instructions",
-        "The 200 names and descriptions",
-        "Nothing",
-        "The most recently used skill"
+        "All 200 skills, with their full instructions",
+        "All 200 names, with their descriptions",
+        "The last skill used, with its scripts",
+        "Only the 200 names, until one is asked for"
       ],
       "answerIndex": 1,
-      "explanation": "Instructions and resources are loaded only when a task matches."
+      "explanation": "That is how it can tell when one matches. Instructions are opened when a task fits, and references and scripts only if the instructions call for them.",
+      "conceptIds": [
+        "what-is-a-skill"
+      ]
     },
     {
       "prompt": "Which description will fire most reliably?",
       "choices": [
-        "\"Data helper\"",
-        "\"A powerful, flexible assistant for all analysis needs\"",
-        "\"Finds unusual values in time series. Use when the user has dated measurements and asks about spikes, drops or anomalies\"",
-        "\"See SKILL.md\""
+        "\"Works through data of many kinds. Use whenever a careful analysis would be helpful\"",
+        "\"Detects outliers by z-score, with a script in Python. See SKILL.md for the parameters\"",
+        "\"Finds unusual values in dated measurements. Use for spikes, drops or anomalies\"",
+        "\"Time series helper, made by the data team. Use it together with our other data skills\""
       ],
       "answerIndex": 2,
-      "explanation": "It says what it does, when to use it, and contains the words people use."
+      "explanation": "It says what it does and when to use it, in the words people type. The others are too general, leave out the \"when\", or describe the team instead of the task.",
+      "conceptIds": [
+        "writing-a-skill"
+      ]
     },
     {
       "prompt": "A step must be done in exactly one way. What do you put in the skill?",
       "choices": [
-        "A very detailed description of the step",
-        "A script, and the instruction to run it",
-        "A request to be careful",
-        "Three examples"
+        "A detailed description, with each move spelt out",
+        "A finished script, with the instruction to run it",
+        "A strict warning, with the reason why it matters",
+        "A worked example, with a template to adapt"
       ],
       "answerIndex": 1,
-      "explanation": "A script does it the same way every time."
+      "explanation": "A script does it the same way every time. Text, examples and templates leave some freedom, which is right only where more than one way will do.",
+      "conceptIds": [
+        "writing-a-skill"
+      ]
     },
     {
       "prompt": "The agent reaches the sales table but calculates \"active customer\" wrongly. What is missing?",
       "choices": [
-        "An MCP server",
-        "A skill",
-        "A subagent",
-        "A bigger context window"
+        "An MCP server, so that it gets more of the data",
+        "A skill, to give it the rules for the figure",
+        "A subagent, to keep details out of its way",
+        "A tool, to let it open the sales table"
       ],
       "answerIndex": 1,
-      "explanation": "It has access. It lacks your definition."
+      "explanation": "It can reach the data and does the wrong thing with it. So access is there, and method is missing: how your company counts a customer.",
+      "conceptIds": [
+        "skill-or-tool",
+        "what-is-a-skill"
+      ]
     },
     {
       "prompt": "Why does a tool cost more context than a skill you are not using?",
       "choices": [
-        "Tools contain code",
-        "A tool's full definition is always loaded; an unused skill shows only its description",
-        "Skills are compressed",
-        "It doesn't"
+        "A tool's code is loaded in full, a skill's scripts aren't",
+        "A tool's definition is always loaded, a skill's body isn't",
+        "A tool's results stay in context, a skill's are dropped",
+        "A tool's definition is long, while the body of a skill is short"
       ],
       "answerIndex": 1,
-      "explanation": "Permanent cost against cost on demand."
+      "explanation": "It is permanent cost against cost on demand. An unused skill shows only its name and a short description.",
+      "conceptIds": [
+        "skill-or-tool",
+        "what-is-a-skill"
+      ]
     },
     {
       "prompt": "You give a reviewer subagent its task. It ignores the team's checklist, which the main agent knows. Why?",
       "choices": [
-        "Subagents cannot use skills",
-        "The checklist skill was never loaded for it",
-        "The checklist is too long",
-        "It needs the same model"
+        "A subagent is not able to open or follow a skill",
+        "A subagent has to be given its skills separately",
+        "A subagent drops a skill when its task gets long",
+        "A subagent needs the same model to share a skill"
       ],
       "answerIndex": 1,
-      "explanation": "The main agent's loaded skills are not passed on. List the skill for the subagent."
+      "explanation": "What the main agent has loaded is not passed on. List the checklist skill for the subagent, and it is there from the start.",
+      "conceptIds": [
+        "skill-or-tool"
+      ]
     },
     {
       "prompt": "Which skill should not start by itself?",
       "choices": [
-        "House writing style",
-        "Generating tests",
-        "Sending the newsletter to all customers",
-        "Explaining code"
+        "Writing texts in the house style",
+        "Writing tests for new functions",
+        "Sending a newsletter to customers",
+        "Explaining code to a new colleague"
       ],
       "answerIndex": 2,
-      "explanation": "What cannot be undone waits for a person."
+      "explanation": "What reaches others and can't be undone waits for a person, who starts it by name. The other three do no harm if they start unasked.",
+      "conceptIds": [
+        "skills-in-practice"
+      ]
     },
     {
       "prompt": "Automatic starting is on. A skill works when started by name and never by itself. Where do you look?",
       "choices": [
-        "At the scripts",
-        "At the description",
-        "At the model",
-        "At the references"
+        "At the scripts, which may fail without a message",
+        "At the description, which may be about something else",
+        "At the instructions, which may be too long to be followed",
+        "At the folder, which may have the wrong name"
       ],
       "answerIndex": 1,
-      "explanation": "The instructions work. What fails is the match."
+      "explanation": "Started by name it works, so folder, scripts and instructions are fine. What fails is the match between the description and what people type.",
+      "conceptIds": [
+        "skills-in-practice",
+        "writing-a-skill"
+      ]
     },
     {
       "prompt": "You find a useful skill on the internet. What first?",
       "choices": [
-        "Install it and see",
-        "Read it, including its scripts",
-        "Ask the agent whether it is safe",
-        "Rename it"
+        "Try it on a small task and watch what it does",
+        "Read it through, with the scripts that it contains",
+        "Ask the agent to judge whether it can be trusted",
+        "Check how many other people have installed it"
       ],
       "answerIndex": 1,
-      "explanation": "It will run with your permissions. Treat it like any program from a stranger."
+      "explanation": "It will run with your permissions, even on a small task. Treat it like any program from a stranger.",
+      "conceptIds": [
+        "writing-a-skill"
+      ]
     }
   ]
 }

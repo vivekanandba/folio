@@ -14,112 +14,142 @@
     {
       "prompt": "Your task always has the same five steps. What do you build?",
       "choices": [
-        "An agent that decides freely",
-        "A program with fixed steps that calls a model where needed",
-        "Five agents",
-        "A code agent"
+        "An agent that is told the five steps in its prompt",
+        "A program that calls a model where a step needs it",
+        "A crew that has one agent for each of the steps",
+        "A code agent that writes a script for them on each run"
       ],
       "answerIndex": 1,
-      "explanation": "What can be written down needs no decision."
+      "explanation": "A list that never changes leaves nothing to decide, so a model shouldn't be deciding it. Take the lowest step of freedom that does the job.",
+      "conceptIds": [
+        "how-much-agency"
+      ]
     },
     {
       "prompt": "Why does a code agent often need fewer rounds?",
       "choices": [
-        "It uses a faster model",
-        "A loop in one program replaces many single calls",
-        "It skips steps",
-        "It doesn't"
+        "It keeps results in memory, so no call is repeated",
+        "It writes one loop, which replaces many single calls",
+        "It runs several agents, which share out the calls",
+        "It leaves out the checks, which take a round each"
       ],
       "answerIndex": 1,
-      "explanation": "Four countries with three look-ups each: one program instead of twelve calls."
+      "explanation": "Four countries with three look-ups each make twelve calls, one at a time. A code agent writes one small program that does them all in a single round.",
+      "conceptIds": [
+        "how-much-agency"
+      ]
     },
     {
       "prompt": "What makes it possible for an agent to wait for approval until Monday?",
       "choices": [
-        "A long time limit",
-        "Its state is saved, and it can be continued from there",
-        "The model remembers",
-        "A person who stays awake"
+        "Its time limit is raised, and the process keeps running",
+        "Its state is saved, and the run later goes on from there",
+        "Its model remembers the chat, and picks it up again",
+        "Its task is queued, and the run starts again from step one"
       ],
       "answerIndex": 1,
-      "explanation": "Nothing has to keep running."
+      "explanation": "Nothing has to keep running in between. The program stops before the step, and loads the saved state when somebody agrees.",
+      "conceptIds": [
+        "pause-and-rewind"
+      ]
     },
     {
       "prompt": "Where must \"ask before sending\" be enforced?",
       "choices": [
-        "In the prompt",
-        "In the program, which stops before that step",
-        "In the manual",
-        "In the model's training"
+        "In the prompt, as a rule for the model to follow",
+        "In the program, as a stop ahead of the sending step",
+        "In the tool's description, as a warning to the model",
+        "In the review, as a check on what has been sent"
       ],
       "answerIndex": 1,
-      "explanation": "A prompt is a request."
+      "explanation": "A prompt or a description is a request, and a model may pass over it. A program that stops by itself is a rule. A check afterwards comes too late.",
+      "conceptIds": [
+        "pause-and-rewind"
+      ]
     },
     {
       "prompt": "You go back to an earlier state and let it run again. What about the email already sent?",
       "choices": [
-        "It is recalled",
-        "It stays sent, and may be sent again",
-        "It is deleted",
-        "Nothing can go wrong"
+        "It is recalled, since the later states are dropped",
+        "It stays sent, and the run may send it once more",
+        "It stays sent, and the run knows not to repeat it",
+        "It is cancelled, since its step no longer counts"
       ],
       "answerIndex": 1,
-      "explanation": "Only the agent's memory is rewound. Steps with effects have to be safe to repeat."
+      "explanation": "Only the agent's memory goes back; the world doesn't. Every step with effects happens again, unless you have built it to recognise that it has been done.",
+      "conceptIds": [
+        "pause-and-rewind"
+      ]
     },
     {
       "prompt": "Why isn't a list of forbidden commands enough?",
       "choices": [
-        "It is too long",
-        "There are always ways round it that you didn't think of",
-        "Python doesn't support it",
-        "It is enough"
+        "Each check takes time, so a long list slows the agent",
+        "It never names every detour, so code can get round it",
+        "The model can't see it, so it breaks rules by accident",
+        "The list is public, so attackers know what is banned"
       ],
       "answerIndex": 1,
-      "explanation": "Allow little, and run the rest where nothing valuable is."
+      "explanation": "A permitted library may itself import a forbidden one, and no list names every such way. Allow little instead, and run the code where nothing valuable is.",
+      "conceptIds": [
+        "containing-code"
+      ]
     },
     {
       "prompt": "What does NOT belong in the sandbox?",
       "choices": [
-        "A copy of the file to be analysed",
-        "Your API keys",
-        "The script to be run",
-        "A plotting library"
+        "A copy of the data file",
+        "A copy of your API key",
+        "A script from the model",
+        "A library for drawing charts"
       ],
       "answerIndex": 1,
-      "explanation": "What isn't in there can't be stolen."
+      "explanation": "What isn't in there can't be stolen. If the code needs a service, let something outside make the call. The file, the script and the library are what the job needs.",
+      "conceptIds": [
+        "containing-code"
+      ]
     },
     {
       "prompt": "A critic finds nothing, though there are errors. What do you change first?",
       "choices": [
-        "Add ten more rounds",
-        "Give it something to check against: a source, a checklist, a test",
-        "A friendlier tone",
-        "Leave the critic out"
+        "Its rounds, so that it looks at the text more often",
+        "Its material, so that it has a source to check against",
+        "Its tone, so that it is less polite to the writer",
+        "Its brief, so that it comments on everything at once"
       ],
       "answerIndex": 1,
-      "explanation": "With the same information it has the same blind spots."
+      "explanation": "With the same information it shares the writer's blind spots. Give it something different: the source, a checklist, or a test that runs. More rounds usually change only the words.",
+      "conceptIds": [
+        "more-than-one-agent"
+      ]
     },
     {
       "prompt": "A test checks only that no tool was called. The agent invents the answer. What is the result?",
       "choices": [
-        "The test fails",
-        "The test passes",
-        "The agent stops",
-        "An error message"
+        "The test fails, because the answer is wrong",
+        "The test passes, because its only condition is met",
+        "The test stops, because it has nothing to compare with",
+        "The test warns, because no tool backs the answer"
       ],
       "answerIndex": 1,
-      "explanation": "Route correct, result invented. Test both."
+      "explanation": "The route was as expected, so the test is satisfied; it never looks at the result. Check both, and read some records yourself.",
+      "conceptIds": [
+        "seeing-what-happened"
+      ]
     },
     {
       "prompt": "What is the best source of new test cases?",
       "choices": [
-        "Examples you make up",
-        "Runs that went wrong in real use",
-        "The framework's manual",
-        "Random text"
+        "Requests your team thinks up around a table",
+        "Requests that went wrong for a real user",
+        "Requests that went well and can be repeated",
+        "Requests a model writes from the documentation"
       ],
       "answerIndex": 1,
-      "explanation": "Real requests with known wrong results."
+      "explanation": "A bad run is a real request with a known wrong result. Add the right answer and you have a test that nobody could have thought up.",
+      "conceptIds": [
+        "seeing-what-happened"
+      ]
     }
   ]
 }

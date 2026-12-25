@@ -36,10 +36,10 @@
   ],
   "question": "What lets the run be restarted safely after a crash like this?",
   "choices": [
-    "Saving less often",
-    "Giving the order a fixed number beforehand, so that the supplier recognises the repeat",
-    "A better model",
-    "Not restarting it"
+    "More frequent saving, so that less is lost in a crash",
+    "An order number saved first, so that a repeat is noticed",
+    "A stronger model, so that it recalls what it has ordered",
+    "A restart from step 1, so that nothing is left half done"
   ],
   "answerIndex": 1,
   "debrief": "Saving and restarting worked as they should. Between \"order placed\" and \"state saved\" there is always a small gap, and one day a crash falls into it. More frequent saving makes the gap smaller but doesn't close it.\n\nSo make the step itself **safe to repeat**: decide on the order number *before* sending and save it in the state. The second attempt then carries the same number, and the supplier says: already have it."

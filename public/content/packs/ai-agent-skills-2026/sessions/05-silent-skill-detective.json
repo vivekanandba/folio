@@ -37,10 +37,10 @@
   ],
   "question": "What should they change?",
   "choices": [
-    "Shorten the instructions",
-    "Rewrite the description: what it makes, and when to use it, with words like \"outage\" and \"post-mortem\"",
-    "Move the skill to another folder",
-    "Use a larger model"
+    "The instructions: cut them to fewer than a hundred lines",
+    "The description: say what it makes and when to use it",
+    "The folder: move it to where the agent will find it",
+    "The model: take a larger one that understands people better"
   ],
   "answerIndex": 1,
   "debrief": "Started by name, it works. So folder, instructions and model are fine, and only the **trigger** is left. \"Documentation helper\" shares no idea with \"write up last night's outage\".\n\nBetter: *\"Writes incident reports and post-mortems. Use when the user wants to write up an outage, incident or failure.\"* Then test with the sentences people really type, and with one that should not match."
