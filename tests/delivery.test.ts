@@ -48,7 +48,10 @@ test('the linter REFUSES malformed content, with a message naming the file', asy
     const pack = join(dir, 'packs/broken')
     mkdirSync(join(pack, 'sessions'), { recursive: true })
     mkdirSync(join(pack, 'concepts'), { recursive: true })
-    writeFileSync(join(dir, 'catalog.json'), JSON.stringify({ packs: [{ id: 'broken', path: 'packs/broken' }] }))
+    writeFileSync(join(dir, 'catalog.json'), JSON.stringify({
+      packs: [{ id: 'broken', path: 'packs/broken' }],
+      floors: [{ id: 'f', name: 'F', about: 'A.', halls: ['broken'] }],
+    }))
     writeFileSync(join(pack, 'folio.json'), JSON.stringify({
       id: 'broken', title: 'Broken', concepts: ['ghost'], sessions: ['01-bad.json'],
     }))
@@ -62,6 +65,7 @@ test('the linter REFUSES malformed content, with a message naming the file', asy
     assert.equal(code, 1, `linter must exit 1 on malformed content:\n${out}`)
     assert.match(out, /ghost/, 'the missing concept should be named')
     assert.match(out, /answerIndex/, 'the out-of-range answer should be named')
+    assert.doesNotMatch(out, /ERROR +content\/catalog\.json/, 'and the catalog itself is good, so it is not what failed')
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

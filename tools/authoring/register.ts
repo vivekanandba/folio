@@ -1,6 +1,13 @@
 import type { Catalog, CatalogPackRef } from '../../src/types.ts'
 import { FLOOR_MAX } from '../lint/referential.ts'
 
+/** What to say when `--floor` is given for a pack that already has a place, whatever floor it names. */
+export function keptPlace(catalog: Catalog, packId: string, floorId?: string): string | undefined {
+  if (!floorId || !catalog.packs.some((p) => p.id === packId)) return undefined
+  const on = catalog.floors?.find((f) => f.halls.includes(packId))
+  return `Pack "${packId}" is registered already and keeps its place${on ? ` on floor "${on.id}"` : ''}. --floor ${floorId} is ignored; move it in catalog.json.`
+}
+
 /**
  * The catalog with a pack in it, last on the floor it names (specs/048). A pack
  * that is there already keeps its number and its place. Throws where the content

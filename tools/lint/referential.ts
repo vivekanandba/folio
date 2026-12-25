@@ -166,8 +166,9 @@ function lintFloors(floors: Json, packIds: string[]): LintIssue[] {
     }
     if (typeof f?.name === 'string') {
       if (f.name.length > FLOOR_NAME_MAX) report('error', `floor name "${f.name}" is longer than ${FLOOR_NAME_MAX} characters`)
-      if (names.has(f.name)) report('error', `duplicate floor name "${f.name}"`)
-      names.add(f.name)
+      const same = f.name.trim().toLowerCase()
+      if (names.has(same)) report('error', `duplicate floor name "${f.name}"`)
+      names.add(same)
     }
     const halls: Json[] = Array.isArray(f?.halls) ? f.halls : []
     if (halls.length === 0) report('error', `floor "${f?.id}" has no halls`)
@@ -189,6 +190,11 @@ export function lintPack(pack: PackInput): LintIssue[] {
   const issues: LintIssue[] = []
   const metaFile = `${pack.packId}/folio.json`
   const meta = pack.meta ?? {}
+
+  // Floors name a hall by its catalog id, pages and progress by this one.
+  if (meta.id !== pack.packId) {
+    issues.push({ level: 'error', file: metaFile, message: `id "${meta.id}" is not the id in the catalog, "${pack.packId}"` })
+  }
 
   const declaredConcepts: string[] = Array.isArray(meta.concepts) ? meta.concepts : []
   const declaredSessions: string[] = Array.isArray(meta.sessions) ? meta.sessions : []

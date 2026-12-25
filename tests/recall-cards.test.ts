@@ -114,7 +114,7 @@ test('a tag must be one of the quiz\'s own concepts', () => {
   const messages = (conceptIds: unknown): string[] => {
     const data = quiz(['a', 'b'], { ...question('?'), conceptIds } as never)
     return lintPack({
-      packId: 'p', meta: { concepts: ['a', 'b', 'c'], sessions: ['q.json'] }, conceptSlugs: ['a', 'b', 'c'],
+      packId: 'p', meta: { id: 'p', concepts: ['a', 'b', 'c'], sessions: ['q.json'] }, conceptSlugs: ['a', 'b', 'c'],
       sessionFiles: ['q.json'], sessions: [{ file: 'q.json', data }],
     }).map((i) => `${i.level}: ${i.message}`)
   }

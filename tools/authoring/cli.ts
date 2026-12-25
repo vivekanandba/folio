@@ -9,7 +9,7 @@ import { lintPack, type LintIssue } from '../lint/referential.ts'
 import { emitStructured, emitText, MODELS } from './anthropic.ts'
 import { ingest } from './ingest.ts'
 import { CONCEPT_SYSTEM, PLAN_SYSTEM, sessionSystem } from './prompts.ts'
-import { registerPack } from './register.ts'
+import { keptPlace, registerPack } from './register.ts'
 import { PLAN_SCHEMA, SESSION_SCHEMAS } from './schema.ts'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -54,6 +54,8 @@ async function main(): Promise<void> {
   const catalogPath = join(root, 'public', 'content', 'catalog.json')
   const readCatalog = (): any => JSON.parse(readFileSync(catalogPath, 'utf8'))
   registerPack(readCatalog(), { id: args.packId, path: packPath }, args.floor)
+  const kept = keptPlace(readCatalog(), args.packId, args.floor)
+  if (kept) console.log(`• ${kept}`)
 
   console.log('• Ingesting source…')
   const source = await ingest(args.source)
