@@ -1282,6 +1282,21 @@ try {
       const inSession = await page.evaluate(`getComputedStyle(document.querySelector('.tabbar')).display`)
       assert(inSession === 'none', `during a session the tab bar is still shown (display: ${inSession})`)
       await uncaughtErrors(page, 'in a session at phone width')
+      // With something due on every floor the review must still be on the first
+      // screen of a small phone: the list of floors once pushed it under the bar.
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 740, deviceScaleFactor: 2, mobile: true })
+      await page.evaluate(`(async () => {
+        const json = (p) => fetch('content/' + p).then((r) => r.json())
+        const concepts = {}
+        for (const p of (await json('catalog.json')).packs) for (const c of (await json(p.path + '/folio.json')).concepts)
+          concepts[p.id + '::' + c] = { packId: p.id, conceptId: c, ease: 2.5, intervalDays: 6, reps: 2, lapses: 0, due: '2026-01-01', lastReviewedAt: '', mastery: 0.5, reviewCount: 2 }
+        localStorage.setItem('folio-progress-v2', JSON.stringify({ version: 2, sessions: {}, attempts: [], daily: {}, concepts }))
+      })()`)
+      await page.goto(`${origin}/index.html?phone=alldue#/`)
+      await page.waitFor('document.querySelectorAll(".today-split li").length === 8', { label: 'Today with every floor due' })
+      const first = await page.evaluate(`({ start: document.querySelector('.today-start').getBoundingClientRect().bottom, bar: document.querySelector('.tabbar').getBoundingClientRect().top, y: scrollY })`)
+      assert(first.y === 0 && first.start <= first.bar, `"Start the review" ends at ${first.start}px, under the tab bar at ${first.bar}px`)
+      await page.evaluate('localStorage.clear()')
       return `${ROUTES.length} routes at 390px, stepper stacked, bar steps aside in a session`
     } finally {
       await page.close()

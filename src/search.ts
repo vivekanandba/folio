@@ -1,5 +1,6 @@
 import { loadCatalog, loadPackMeta, loadSearchNotes, loadSession } from './content'
 import { prettyId } from './dom'
+import { floorLabel, floorOfHall, floorsOf } from './floors'
 import { href, type Route } from './router'
 import { kindLabel } from './sessions'
 import { conceptTitle } from './titles'
@@ -43,16 +44,18 @@ export function buildIndex(): Promise<SearchDoc[]> {
 async function build(): Promise<SearchDoc[]> {
   const docs: SearchDoc[] = []
   const catalog = await loadCatalog()
+  const floors = floorsOf(catalog)
   const packs = await Promise.all(
     catalog.packs.map(async (ref) => ({ ref, meta: await loadPackMeta(ref.path) })),
   )
 
   for (const { ref, meta } of packs) {
     const packRoute: Route = { name: 'pack', packId: meta.id }
+    const floor = floorOfHall(floors, meta.id)
     docs.push({
       type: 'pack',
       title: meta.title,
-      subtitle: meta.subject,
+      subtitle: floor ? floorLabel(floor) : meta.subject,
       haystack: `${meta.title} ${meta.subject} ${meta.summary} ${meta.tags.join(' ')}`.toLowerCase(),
       route: packRoute,
       href: href(packRoute),

@@ -1,6 +1,7 @@
 import { loadCatalog, loadPackMeta, sessionIdOf } from '../content'
 import { loadingLine } from '../curator'
 import { el } from '../dom'
+import { byFloor, floorLabel, floorsOf, type Floor } from '../floors'
 import { hallCategory, hallTone } from '../halls'
 import { earnedMilestones, exportProgress, importProgress, loadProgress, packCompletion } from '../progress'
 import { href } from '../router'
@@ -142,26 +143,31 @@ function curveSection(attempts: Attempt[]): HTMLElement {
   ])
 }
 
-/** Every hall's bar, in its colour: sessions played, and concepts solid. */
-function hallSection(metas: FolioPackMeta[], concepts: ReturnType<typeof loadProgress>['concepts']): HTMLElement {
+/** Every hall's bar, in its colour, floor by floor: sessions played, and concepts solid. */
+function hallSection(floors: Floor[], metas: FolioPackMeta[], concepts: ReturnType<typeof loadProgress>['concepts']): HTMLElement {
+  const hallBar = (m: FolioPackMeta): HTMLElement => {
+    // One copy of the key-derivation rule in this file: hall PROGRESS and
+    // hall PLAQUES must agree about what a session id is (CON-COV-003).
+    const ids = m.sessions.map(sessionIdOf)
+    const { done, total } = packCompletion(m.id, ids)
+    const solid = m.concepts.filter((c) => {
+      const st = concepts[`${m.id}::${c}`]
+      return !!st && masteryBand(st.mastery) === 'solid'
+    }).length
+    return bar(
+      m.title,
+      total ? done / total : 0,
+      `${done}/${total} sessions · ${solid}/${m.concepts.length} concepts solid`,
+      `report-hall hall-${hallTone(hallCategory(m))}`,
+    )
+  }
   return el('section', {}, [
     el('h2', {}, ['Hall progress']),
-    ...metas.map((m) => {
-      // One copy of the key-derivation rule in this file: hall PROGRESS and
-      // hall PLAQUES must agree about what a session id is (CON-COV-003).
-      const ids = m.sessions.map(sessionIdOf)
-      const { done, total } = packCompletion(m.id, ids)
-      const solid = m.concepts.filter((c) => {
-        const st = concepts[`${m.id}::${c}`]
-        return !!st && masteryBand(st.mastery) === 'solid'
-      }).length
-      return bar(
-        m.title,
-        total ? done / total : 0,
-        `${done}/${total} sessions · ${solid}/${m.concepts.length} concepts solid`,
-        `report-hall hall-${hallTone(hallCategory(m))}`,
-      )
-    }),
+    ...byFloor(floors, metas, (m) => m.id).flatMap(({ floor, name, items }) => [
+      // Without floors there is one group, and nothing to tell it from.
+      ...(floors.length ? [el('h3', { class: 'report-floor' }, [floor ? floorLabel(floor) : name])] : []),
+      ...items.map(hallBar),
+    ]),
   ])
 }
 
@@ -170,6 +176,7 @@ export async function renderReport(root: HTMLElement): Promise<void> {
   const catalog = await loadCatalog()
   const metas: FolioPackMeta[] = await Promise.all(catalog.packs.map((r) => loadPackMeta(r.path)))
   const store = loadProgress()
+  const floors = floorsOf(catalog)
 
   const crumb = el('nav', { class: 'crumb' }, [
     el('a', { href: href({ name: 'today' }) }, ['Folio']),
@@ -194,7 +201,7 @@ export async function renderReport(root: HTMLElement): Promise<void> {
       ]),
       el('a', { class: 'primary', href: href({ name: 'today' }) }, ['Learn something new']),
       curveSection(store.attempts),
-      hallSection(metas, store.concepts),
+      hallSection(floors, metas, store.concepts),
       ledgerSection(),
     )
     return
@@ -295,7 +302,7 @@ export async function renderReport(root: HTMLElement): Promise<void> {
   ])
 
   // ---- halls --------------------------------------------------------------
-  const hallProgress = hallSection(metas, store.concepts)
+  const hallProgress = hallSection(floors, metas, store.concepts)
 
   root.replaceChildren(crumb, head, stats, acquisitions, curve, lamps, visits, hallProgress, ledgerSection())
 }

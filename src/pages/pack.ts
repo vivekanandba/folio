@@ -1,6 +1,7 @@
 import { loadCatalog, loadPackMeta } from '../content'
 import { loadingLine } from '../curator'
 import { el } from '../dom'
+import { floorCrumb, floorsOf } from '../floors'
 import { loadHallRoute } from '../hall-route'
 import { hallCategory, hallEmblem, hallTone } from '../halls'
 import { getConceptState, getSessionResult, resultText } from '../progress'
@@ -37,6 +38,7 @@ export async function renderPack(
 ): Promise<void> {
   root.replaceChildren(el('p', { class: 'muted' }, [loadingLine('pack')]))
   const catalog = await loadCatalog()
+  const floor = floorCrumb(floorsOf(catalog), packId)
   const hall = museumNum(catalog.packs.findIndex((p) => p.id === packId))
   const packPath = await resolvePackPath(packId)
   const meta = await loadPackMeta(packPath)
@@ -132,9 +134,8 @@ export async function renderPack(
 
   root.replaceChildren(
     el('nav', { class: 'crumb' }, [
-      el('a', { href: href({ name: 'hub' }) }, ['Folio']),
-      el('span', {}, [' / ']),
-      el('span', {}, [meta.title]),
+      el('a', { href: href(floor.route) }, [floor.label]),
+      el('span', { class: 'crumb-here' }, [` / ${meta.title}`]),
     ]),
     el('header', { class: `page-header pack-hero hall-${tone}` }, [
       el('p', { class: 'pack-hero-mark' }, [

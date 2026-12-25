@@ -3272,18 +3272,29 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
   transform-origin: 32px 32px;
 }
 .today-ring text { fill: var(--ink); font-family: var(--font); font-weight: 700; font-size: 15px; }
-.today-split { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
-.today-split li::before {
-  content: "";
-  display: inline-block;
-  width: 0.6rem;
-  height: 0.6rem;
-  margin-right: 0.5rem;
-  border-radius: 50%;
-  background: var(--hall);
+.today-split { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; }
+.today-split li + li { border-top: 1px solid var(--line); }
+.today-split a { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; color: var(--ink); }
+.today-floor { flex: 1; min-width: 0; line-height: 1.25; }
+/* On a phone the page's own name is the heading just below the crumb: said
+   twice, it wrapped the crumb and pushed a hall past two screens (specs/048). */
+@media (max-width: 640px) {
+  .crumb-here { display: none; }
+}
+/* A floor's number, as a lift shows it. */
+.floor-no { font-family: var(--mono); font-weight: 500; color: var(--brass); }
+.due-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--tone-orange);
+  background: var(--tone-orange-bg);
+  border-radius: 999px;
+  padding: 0.08rem 0.5rem;
+  white-space: nowrap;
 }
 .today-sub { margin: 0; }
 .today-start { align-self: stretch; text-align: center; }
+.today-due-row .today-start { flex: 1; align-self: center; }
 .today-learn, .today-other { align-self: center; text-align: center; }
 .learn-step .ls-next { display: inline-block; font-weight: 600; color: var(--accent); }
 .today-resume { border-left: 4px solid var(--hall); }
@@ -3497,6 +3508,7 @@ input[type='range']:active::-moz-range-thumb { transform: scale(1.35); }
 }
 
 /* The report's hall bars in their halls' colours (specs/016). */
+.report-floor { font-family: var(--font); font-size: 1rem; margin: 1.1rem 0 0.4rem; }
 .report-hall .radar-fill { background: var(--hall); }
 .report-hall .radar-track { background: var(--hall-track); }
 /* A hall's name is long: on a phone it takes its own line, and the bar and
