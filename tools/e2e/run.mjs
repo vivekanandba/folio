@@ -1673,6 +1673,18 @@ try {
       await press('.lift-panel a[href="#/floor/money"]')
       await on('Money', '#/floor/money')
       const up = JSON.parse(await page.evaluate(`(() => { const r = document.querySelector('[data-keep="up"]').getBoundingClientRect(); return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2 }) })()`))
+      // The lift was closed a moment ago, and until the next frame is drawn the
+      // page under a modal takes no press: the first tap fell on <html> on CI, and
+      // no finger is that fast. Wait for that frame, and say how long it took.
+      const freed = await page.evaluate(`(async () => {
+        const from = performance.now()
+        const frame = () => new Promise((r) => requestAnimationFrame(r))
+        await frame()
+        await frame()
+        const hit = document.elementFromPoint(${up.x}, ${up.y})
+        return { ms: Math.round(performance.now() - from), hit: hit && (hit.className || hit.tagName) }
+      })()`)
+      assert(freed.hit === 'stair' && freed.ms < 1000, `two frames after the lift closed (${freed.ms} ms) a tap on the stairs would hit "${freed.hit}"`)
       // Held for a moment and close together; then faster than a floor is drawn.
       await page.evaluate(`(() => { window.__taps = []; for (const type of ['mousedown', 'mouseup', 'click', 'hashchange']) addEventListener(type, (e) => __taps.push(type + (e.target.className ? ' on ' + e.target.className : '') + ' at ' + location.hash), true) })()`)
       const climbed = async (name, hash) => {
@@ -1801,7 +1813,7 @@ try {
       await on('Money', '#/floor/money')
       await says('a floor chosen in the building', 'floor-money')
       await page.evaluate('localStorage.clear()')
-      return 'Today, lift, stairs, both views, a hall, Back; focus, Escape and reduced motion; quick taps, a turned screen, a low one; clear of the bars at 360px'
+      return 'Today, lift, stairs, both views, a hall, Back; focus, Escape and reduced motion; quick taps (' + freed.ms + ' ms after the lift), a turned screen, a low one; clear of the bars at 360px'
     } finally {
       await page.close()
     }
