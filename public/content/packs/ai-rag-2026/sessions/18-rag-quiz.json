@@ -60,7 +60,7 @@
         "What is asked from what is answered",
         "What is searched from what is read",
         "What is stored from what is fresh",
-        "What is embedded from what is ranked"
+        "What is true from what is guessed"
       ],
       "answerIndex": 1,
       "explanation": "It searches single sentences and hands the model the surrounding ones.",
