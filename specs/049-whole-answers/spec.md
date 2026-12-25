@@ -25,10 +25,23 @@ the same worker, so a reader can meet it too, on a visit after the first.
 A file is handed over when it has all arrived, not as it arrives. Chrome also
 keeps compiled scripts beside cached ones and cannot do so for a rebuilt answer.
 
+Measured by the reviewer of the PR on the built site, a fresh tab with the cache
+warm, medians in ms, old worker / new worker:
+
+| | loads each | bundle fetched | first paint | last content file |
+|---|---|---|---|---|
+| this machine | 40 | 17 / 24 | 240 / 272 | 621 / 673 |
+| processor slowed 4× | 30 | 26 / 22 | 572 / 544 | 1083 / 1023 |
+
+The differences go both ways and lie within the spread.
+
 ## Acceptance criteria — each line names its gate
 
 - [x] Files and pages, from cache or network, are answered whole, with their type
       and status *(gate: tests/service-worker.test.ts)*
-- [x] A redirect and an error are untouched *(gate: tests/service-worker.test.ts)*
+- [x] A redirect and an error are untouched, and an error is not cached
+      *(gate: tests/service-worker.test.ts)*
+- [x] A page that breaks off halfway falls back to the cached one
+      *(gate: tests/service-worker.test.ts)*
 - [x] With collections forced often, no module is lost: counted by hand, before
       and after, in the PR *(no gate: it takes minutes and a special browser flag)*
