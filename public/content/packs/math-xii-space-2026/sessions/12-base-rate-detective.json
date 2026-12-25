@@ -20,7 +20,7 @@
     "The detector has drifted and no longer meets its specification",
     "The dashboard shows the sensitivity in place of the posterior",
     "The defect rate is far above 1%, so this batch is not typical",
-    "The two detectors share a fault, so their agreement is worthless"
+    "The optics are dirty, so good units look like defective ones"
   ],
   "answerIndex": 1,
   "debrief": "The detector is fine. The vendor is right. The number on the dashboard is simply **the wrong quantity**.\n\n95% is `P(positive | defective)` — the detector's sensitivity. What an operator needs is `P(defective | positive)`, which is a different conditional and requires the base rate:\n\n- True positives: `0.01 × 0.95 = 0.0095`\n- False positives: `0.99 × 0.05 = 0.0495`\n- Posterior: `0.0095 / 0.0590 ≈ **16%**`\n\nSo roughly **five in six flagged units are good** — which is precisely what the follow-up record in clue five already showed. The data was sitting there agreeing with the arithmetic before anyone did the arithmetic.\n\nThe exonerating clue is the last one: two independent detectors agreeing rules out drift and makes a hardware fault the weakest hypothesis, not the strongest. And note that the alert is still **useful** — it lifted the probability from 1% to 16%, a sixteen-fold update, which absolutely justifies a bench test. What it does not justify is scrapping the unit.\n\nThe fix is to report the posterior and carry the base rate explicitly. 'Sixteen percent, up from one' is an honest, actionable sentence. 'Ninety-five percent confident' is neither."

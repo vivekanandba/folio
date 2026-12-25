@@ -95,10 +95,10 @@
         "Go back to x, and evaluate between the translated limits",
         "Stay with u, and evaluate between the translated limits",
         "Stay with u, and evaluate between the original limits",
-        "Go back to x, and multiply by g′(x) before evaluating"
+        "Stay with u, and multiply by g′(x) before evaluating"
       ],
       "answerIndex": 1,
-      "explanation": "The translated limits already belong to u, so that value is final. Mixing the two, x with the limits of u or u with the limits of x, gives a wrong number and no warning.",
+      "explanation": "The translated limits already belong to u, so that value is final. Mixing the two, x with the limits of u or u with the limits of x, usually gives a wrong number and no warning.",
       "conceptIds": ["definite-integrals-areas"]
     },
     {

@@ -95,7 +95,7 @@
         "The vector B on its own: non-zero means no solution",
         "The product (adj A)·B: non-zero means no solution",
         "The product Aᵀ·B: non-zero means no solution",
-        "The product A·(adj A): non-zero means no solution"
+        "The sum of B's entries: non-zero means no solution"
       ],
       "answerIndex": 1,
       "explanation": "x + y = 3 with 2x + 2y = 7 has no solution; with 6 instead of 7 it has infinitely many. There (adj A)·B is zero and the equations are dependent. In larger systems zero can also mean none, so look further.",
