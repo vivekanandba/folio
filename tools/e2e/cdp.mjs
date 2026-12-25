@@ -300,8 +300,8 @@ async function newPage(port) {
       }
       const how = scale > 1 ? ` (${timeoutMs}ms × load ${scale.toFixed(1)})` : ''
       // Say what the page WAS. A bare timeout cannot tell "the app never
-      // booted" (specs/015 task 18d: modules failing inside Chrome's network
-      // stack) from "it rendered, but something lingered" — and each of those
+      // booted" (modules lost on the way from the service worker,
+      // specs/049) from "it rendered, but something lingered" — and each of those
       // has been seen once and left unclassified for want of exactly this.
       let seen = ''
       try {

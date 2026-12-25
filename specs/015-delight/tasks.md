@@ -235,6 +235,9 @@
        readyState, whether #app rendered, main's first words, any lingering
        role=status, page errors and zero-byte requests — so the next
        occurrence classifies itself.
+       2026-12-25: THE DIAGNOSIS ABOVE WAS WRONG. It is a product defect: the
+       worker answered with an open stream, and Chrome collected it as garbage
+       before the body had gone out. Traced, reproduced and fixed in specs/049.
 
 ## PR 4 — spend the headroom (extends specs/013 task 14c)
 
