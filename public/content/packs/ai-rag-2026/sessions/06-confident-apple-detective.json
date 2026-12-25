@@ -37,11 +37,11 @@
   ],
   "question": "Which score would have caught this, and what is the repair?",
   "choices": [
-    "Groundedness; use a stronger model",
-    "Context relevance; let it say \"I don't know\" when the pages don't fit",
-    "Answer relevance; increase the number of chunks",
-    "None; this cannot be detected automatically"
+    "Groundedness; let it leave out what the pages don't say",
+    "Context relevance; let it say that it doesn't know",
+    "Answer relevance; let it read more chunks per question",
+    "All three; let a stronger model write the answers"
   ],
   "answerIndex": 1,
-  "debrief": "Nearest-neighbour search always returns the nearest thing, **even when nothing is near**. The answer was fully grounded in the pages, so groundedness would have scored it well. The break is between the question and the pages.\n\nTwo repairs work together: tell the model it may say it doesn't know, and stop before the model when the best match is poor. Fetching more chunks would only have brought more paragraphs about storage."
+  "debrief": "Nearest-neighbour search always returns the nearest thing, **even when nothing is near**. The answer was fully grounded in the pages, so groundedness would have scored it well. The break is between the question and the pages.\n\nTwo repairs work together: tell the model it may say it doesn't know, and stop before the model when the best match is poor. Answer relevance may have dipped too, but fetching more chunks would only have brought more paragraphs about storage."
 }

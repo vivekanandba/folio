@@ -8,90 +8,98 @@
     {
       "prompt": "Diffusion models generate by…",
       "choices": [
-        "Predicting the next token sequentially",
-        "Starting from noise and refining the whole output pass by pass, in latent space",
-        "Copying the nearest training image",
-        "Sampling a random image and cropping it"
+        "Predicting the output one token after another",
+        "Refining the whole output from noise, pass by pass",
+        "Blending the training images nearest to the prompt",
+        "Drawing a rough sketch and enlarging it in steps"
       ],
       "answerIndex": 1,
-      "explanation": "Diffusion = iterative denoising of the whole output (condition → denoise → decode) — the sculptor mental model. Sequential next-token prediction is the autoregressive paradigm."
+      "explanation": "Diffusion = iterative denoising of the whole output in latent space (condition → denoise → decode) — the sculptor mental model. Sequential next-token prediction is the autoregressive paradigm.",
+      "conceptIds": ["generative-media-map"]
     },
     {
       "prompt": "Autoregressive generation excels at…",
       "choices": [
-        "Instruction following, compositional accuracy, and fine control",
-        "High-fidelity texture and detail",
-        "Running without any compute",
-        "Producing audio only"
+        "Instruction following and fine control",
+        "High-fidelity detail and rich texture",
+        "Native audio and smooth camera movement",
+        "Short prompts and low running costs"
       ],
       "answerIndex": 0,
-      "explanation": "AR builds sequentially like an LLM — its strength is control. Diffusion owns fidelity and texture. Hybrids chain AR structure into diffusion detail."
+      "explanation": "AR builds sequentially like an LLM — its strength is control, compositional accuracy included. Diffusion owns fidelity and texture. Hybrids chain AR structure into diffusion detail.",
+      "conceptIds": ["generative-media-map"]
     },
     {
       "prompt": "Why hand your prompt keywords to an LLM before generating?",
       "choices": [
-        "To count the tokens",
-        "The image model prefers one rich descriptive paragraph — the LLM weaves the keywords into it",
-        "Because keyword lists are forbidden by the API",
-        "To translate the prompt into English"
+        "The image model works best from one short summary",
+        "The image model works best from one rich paragraph",
+        "The keywords need checking against the style guide",
+        "The image model skips keywords that have no verb"
       ],
       "answerIndex": 1,
-      "explanation": "LLM-enhanced prompting: keywords structure your thinking, but the generation model's deep language understanding favors a detailed paragraph — so an LLM acts as the director."
+      "explanation": "LLM-enhanced prompting: keywords structure your thinking, but the generation model's deep language understanding favors a detailed paragraph — so an LLM weaves them into one, as the director.",
+      "conceptIds": ["media-prompting"]
     },
     {
       "prompt": "In the video prompt formula, which dimensions exist that images don't need?",
       "choices": [
-        "Subject and style",
-        "Temporal pacing, camera movement, and audio",
-        "Lighting and composition",
-        "Aspect ratio"
+        "Pacing, lighting, and camera angle",
+        "Timing, camera movement, and audio",
+        "Sound effects, location, and style",
+        "Camera movement, subject, and action"
       ],
       "answerIndex": 1,
-      "explanation": "Video adds the time dimensions: how the scene changes (temporal), motion of the frame itself (pan/tilt), and native audio (dialogue, sound effects)."
+      "explanation": "Video adds the time dimensions: how the scene changes (temporal), motion of the frame itself (pan/tilt), and native audio (dialogue, sound effects).",
+      "conceptIds": ["media-prompting"]
     },
     {
       "prompt": "SigLIP is best used as…",
       "choices": [
-        "The final safety review before shipping",
-        "A fast, deterministic first filter — one alignment score to discard clear failures",
-        "A tool that explains why an image failed",
-        "A video-editing model"
+        "A final check of safety before release",
+        "A quick first filter for clear failures",
+        "A judge that explains what went wrong",
+        "A pass or fail check for each element"
       ],
       "answerIndex": 1,
-      "explanation": "SigLIP's dual encoder gives one 0→1 similarity, cheap and deterministic — ideal at the funnel's mouth. It can't tell you why something failed (that's the judge/rubric tier) and it isn't a human sign-off."
+      "explanation": "SigLIP's dual encoder gives one 0→1 alignment score, cheap and deterministic — ideal at the funnel's mouth. It can't tell you why something failed (that's the judge/rubric tier) and it isn't a human sign-off.",
+      "conceptIds": ["media-evaluation"]
     },
     {
       "prompt": "Gecko's rubric approach works by…",
       "choices": [
-        "Averaging pixel differences against a reference image",
-        "Decomposing the prompt into questions, then verifying each against the image — per-element pass/fail",
-        "Asking three humans to vote",
-        "Measuring generation latency"
+        "Comparing each image with a reference, pixel by pixel",
+        "Turning the prompt into questions and checking each",
+        "Embedding prompt and image and scoring how close they are",
+        "Asking a judge model for one score with its reasons"
       ],
       "answerIndex": 1,
-      "explanation": "Decompose → verify: the same question set applied to every candidate makes comparisons fair, and per-element results are interpretable — you know WHICH part failed."
+      "explanation": "Decompose → verify: the same question set applied to every candidate makes comparisons fair, and per-element results are interpretable — you know WHICH part failed.",
+      "conceptIds": ["media-evaluation"]
     },
     {
       "prompt": "The video agent's evaluator returns failure_type: \"audio\". The right retry is…",
       "choices": [
-        "Regenerate both the reference image and the video",
-        "Regenerate the video only, reusing the reference image",
-        "Re-plan every scene from scratch",
-        "Lower the pass threshold"
+        "Regenerate the image and the video",
+        "Regenerate the video, keep the image",
+        "Regenerate the image, keep the video",
+        "Regenerate the audio, keep the video"
       ],
       "answerIndex": 1,
-      "explanation": "Targeted retries: audio failure → the frame was fine, regenerate only the Veo clip. Visual failure → regenerate both. Classifying the failure is what keeps retries cheap."
+      "explanation": "Targeted retries: audio failure → the frame was fine, and the sound is part of the Veo clip, so regenerate only that. Visual failure → regenerate both. Classifying the failure is what keeps retries cheap.",
+      "conceptIds": ["media-agents"]
     },
     {
       "prompt": "In the ADK triple, the 'instruction' is…",
       "choices": [
-        "The system prompt that sets how the agent orchestrates its tools",
-        "The Python function the agent calls",
-        "The model's weights",
-        "A billing configuration"
+        "The system prompt that steers how tools are used",
+        "The function that the agent calls to do the work",
+        "The user's request that starts off each new run",
+        "The model that picks which tool is called next"
       ],
       "answerIndex": 0,
-      "explanation": "Model = the brain choosing the next tool; tools = the capabilities; instruction = the SYSTEM_PROMPT encoding the loop (analyse → generate → evaluate → retry with feedback, capped)."
+      "explanation": "Model = the brain choosing the next tool; tools = the capabilities; instruction = the SYSTEM_PROMPT encoding the loop (analyse → generate → evaluate → retry with feedback, capped).",
+      "conceptIds": ["media-agents"]
     }
   ]
 }

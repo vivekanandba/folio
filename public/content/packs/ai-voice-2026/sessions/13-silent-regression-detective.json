@@ -37,10 +37,10 @@
   ],
   "question": "What happened?",
   "choices": [
-    "The new model gives wrong answers",
-    "The larger model is slower, and the silence drives people away",
-    "The new voice sounds unpleasant",
-    "The telephone provider has a fault"
+    "The new model is less accurate, and callers give up on it",
+    "The new model is slower, and callers leave before it speaks",
+    "The new model talks too long, and callers stop listening to it",
+    "The phone line is failing, and calls end before the answer"
   ],
   "answerIndex": 1,
   "debrief": "Better answers, delivered too late. The tests read transcripts, and a transcript has no clock.\n\nRight now: a bridge line, or the faster model for the first turns. For the future: measure time to first sound, and let a release fail when it gets worse. That is the step that turns this accident into a test."

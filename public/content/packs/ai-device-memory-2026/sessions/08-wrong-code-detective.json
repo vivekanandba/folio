@@ -37,10 +37,10 @@
   ],
   "question": "What is missing?",
   "choices": [
-    "A higher threshold",
-    "Freshness in the ranking",
-    "A better embedding model",
-    "The September note was lost"
+    "A threshold between the two scores",
+    "Freshness as part of the ranking",
+    "A model trained on your own notes",
+    "A backup of the September note"
   ],
   "answerIndex": 1,
   "debrief": "Both notes fit, and the difference of 0.02 comes only from the wording: the older one happens to be phrased more like the question. Similarity can't know that a code **expires**.\n\nWith freshness in the ranking, the newer one wins clearly. A higher threshold wouldn't help: at 0.82, precisely the *right* one would be dropped."

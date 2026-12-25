@@ -13,101 +13,128 @@
     {
       "prompt": "What is the main trade between a cascade and a voice-to-voice model?",
       "choices": [
-        "Price against quality",
-        "Control and reliability against speed",
-        "Language support against accuracy",
-        "There is none"
+        "A lower price against a wider vocabulary",
+        "Closer control against quicker replies",
+        "More languages against fewer errors",
+        "Better hearing against longer answers"
       ],
       "answerIndex": 1,
-      "explanation": "The cascade can be checked at every step and adds delay at every step. The direct model is quick and hard to steer."
+      "explanation": "The cascade can be checked at every step and adds delay at every step. The direct model is quick and hard to steer.",
+      "conceptIds": [
+        "voice-architectures"
+      ]
     },
     {
       "prompt": "What does turning speech into text throw away?",
       "choices": [
-        "The language",
-        "How it was said: tone, pace, hesitation",
-        "The names",
-        "Nothing important"
+        "The meaning of the longer sentences",
+        "The tone and pace it was said in",
+        "The names that were mentioned in it",
+        "The order in which things were said"
       ],
       "answerIndex": 1,
-      "explanation": "\"Fine\" and \"Fine…\" become the same word."
+      "explanation": "\"Fine\" and \"Fine…\" become the same word. Hesitation and stress are lost as well.",
+      "conceptIds": [
+        "voice-architectures"
+      ]
     },
     {
       "prompt": "You halve the silence you wait for before answering. What else changes?",
       "choices": [
-        "Nothing; it is only faster",
-        "You interrupt more people who had merely paused",
-        "The transcript gets better",
-        "The answers get shorter"
+        "More people ask whether you are still there",
+        "More people are cut off while they think",
+        "Fewer people talk over the agent's answer",
+        "More of the caller's tone is lost on the way"
       ],
       "answerIndex": 1,
-      "explanation": "Every pause longer than your wait looks like the end of a turn."
+      "explanation": "Every pause longer than your wait looks like the end of a turn, also when someone had merely paused.",
+      "conceptIds": [
+        "voice-architectures"
+      ]
     },
     {
       "prompt": "What does a bridge line change?",
       "choices": [
-        "The time until the answer",
-        "The silence, not the time until the answer",
-        "The quality of the answer",
-        "The cost of the model"
+        "How long the answer takes",
+        "How long the caller hears nothing",
+        "How long the whole call lasts",
+        "How long the model has to think"
       ],
       "answerIndex": 1,
-      "explanation": "The work takes as long as before. The caller just knows that it is going on."
+      "explanation": "The answer takes as long as before. The caller just knows that the work is going on.",
+      "conceptIds": [
+        "voice-architectures"
+      ]
     },
     {
       "prompt": "In a voice-enabled app, who should own the state?",
       "choices": [
-        "The language model",
-        "The app",
-        "The user",
-        "Both keep a copy"
+        "The agent, which hears each request",
+        "The app, which draws the screen",
+        "The user, who makes the decisions",
+        "Both sides, each with its own copy"
       ],
       "answerIndex": 1,
-      "explanation": "The app knows it exactly. Models lose track over many turns."
+      "explanation": "The app knows it exactly and sends it after each change. Models lose track over many turns, and two copies drift apart.",
+      "conceptIds": [
+        "voice-in-an-app"
+      ]
     },
     {
       "prompt": "Why does the browser get a short-lived token instead of the key?",
       "choices": [
-        "Tokens are faster",
-        "Anyone using the page could read the key and use it",
-        "Browsers cannot store keys",
-        "It is required for sound"
+        "A key in the page would expire too early",
+        "A key in the page can be read by its users",
+        "A browser can't keep a key between visits",
+        "A token also works after the session ends"
       ],
       "answerIndex": 1,
-      "explanation": "What reaches the browser is public. A token soon expires; a key does not."
+      "explanation": "What reaches the browser is public. A token soon expires; a key does not.",
+      "conceptIds": [
+        "voice-in-an-app"
+      ]
     },
     {
       "prompt": "Why must the phone tool require a purpose?",
       "choices": [
-        "To make billing easier",
-        "The caller's fixed instructions don't say why it is calling this person",
-        "The model would refuse otherwise",
-        "To shorten the call"
+        "The bill has to say what each call was for",
+        "The fixed instructions don't say why it calls",
+        "The number to dial is looked up from it",
+        "The transcript has to be filed under a title"
       ],
       "answerIndex": 1,
-      "explanation": "Character is fixed, purpose changes with every call. Without one, it has nothing to say."
+      "explanation": "Character is fixed, purpose changes with every call. Without one, the caller has nothing to say.",
+      "conceptIds": [
+        "voice-for-agents"
+      ]
     },
     {
       "prompt": "Your judge gives every call 9 out of 10. What is the first suspect?",
       "choices": [
-        "The agent is excellent",
+        "The agent is too good for this test",
         "The objective is too vague to fail",
-        "The recordings are too short",
-        "The judge needs a bigger model"
+        "The recordings are too short to judge",
+        "The judge has heard too many calls"
       ],
       "answerIndex": 1,
-      "explanation": "Without something specific to check, it grades the mood."
+      "explanation": "Without something specific to check, it grades the mood.",
+      "conceptIds": [
+        "voice-evals"
+      ]
     },
     {
       "prompt": "When is a fault in a voice agent repaired?",
       "choices": [
-        "When the prompt has been changed",
-        "When the transcript looks right",
-        "When a new call does better on the same objective",
-        "When nobody complains for a week"
+        "When the new prompt covers the case that failed",
+        "When the old call's transcript reads well",
+        "When a new call scores better on the same goal",
+        "When the old recording gets a better score"
       ],
       "answerIndex": 2,
-      "explanation": "Old calls can't be replayed with the new prompt. You need a fresh one, and ideally several."
+      "explanation": "Old calls can't be replayed with the new prompt. You need a fresh one, and ideally several.",
+      "conceptIds": [
+        "voice-evals"
+      ]
     }
   ]
 }

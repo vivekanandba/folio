@@ -12,57 +12,72 @@
     {
       "prompt": "What is the advantage if you write the queries yourself?",
       "choices": [
-        "More questions can be answered",
+        "The answers cover more questions",
         "The answers are more predictable",
-        "It is less work",
-        "The model gets smarter"
+        "The answers need less work from you",
+        "The answers explain themselves better"
       ],
       "answerIndex": 1,
-      "explanation": "In return, only what you planned for can be answered."
+      "explanation": "In return, only what you planned for can be answered.",
+      "conceptIds": [
+        "who-writes-the-query"
+      ]
     },
     {
       "prompt": "Who runs the query?",
       "choices": [
-        "The model",
-        "Your code",
-        "The user",
-        "Nobody"
+        "The language model",
+        "Your own program",
+        "The person asking",
+        "The model's provider"
       ],
       "answerIndex": 1,
-      "explanation": "The model only writes text."
+      "explanation": "The model only writes text. Your code sends the query to the database and gives back the rows.",
+      "conceptIds": [
+        "who-writes-the-query"
+      ]
     },
     {
       "prompt": "Why show the query along with the answer?",
       "choices": [
-        "It looks professional",
-        "So that misunderstandings become visible",
-        "It is required by law",
-        "To save time"
+        "So that the user need not look at the rows",
+        "So that a misunderstanding can be noticed",
+        "So that the database can check the result",
+        "So that the model can correct its own SQL"
       ],
       "answerIndex": 1,
-      "explanation": "\"Last month\" can mean two things."
+      "explanation": "\"Last month\" can mean the calendar month or the last 30 days. The query shows which one was taken.",
+      "conceptIds": [
+        "who-writes-the-query"
+      ]
     },
     {
       "prompt": "Two methods give the same result. What does that prove?",
       "choices": [
-        "That the answer is true",
-        "That the calculation is probably right",
-        "That the data is complete",
-        "Nothing at all"
+        "That the data is likely complete",
+        "That the calculation is likely right",
+        "That a zero is likely a real zero",
+        "That the column likely means what you think"
       ],
       "answerIndex": 1,
-      "explanation": "Both looked at the same data, gaps included."
+      "explanation": "It catches wrong filters and totals. But both methods looked at the same data, gaps included.",
+      "conceptIds": [
+        "right-query-wrong-answer"
+      ]
     },
     {
       "prompt": "A column shows 0 for a whole month. What do you check first?",
       "choices": [
-        "The font",
-        "Whether 0 means \"none\" or \"not reported\"",
-        "The speed",
-        "The model's version"
+        "Whether a second calculation also gives 0",
+        "Whether 0 can stand for a missing report",
+        "Whether the zeros were added up correctly",
+        "Whether a larger model reads it as 0 too"
       ],
       "answerIndex": 1,
-      "explanation": "A related column often tells you."
+      "explanation": "0 can mean \"none\" or \"not reported\", and a related column often tells you which. Calculating again only adds up the same zeros.",
+      "conceptIds": [
+        "right-query-wrong-answer"
+      ]
     },
     {
       "prompt": "A database skips empty cells when averaging. Two missing values are entered as 0. What happens to the average (all others are positive)?",
@@ -73,40 +88,52 @@
         "An error appears"
       ],
       "answerIndex": 1,
-      "explanation": "Now they count as real zeros."
+      "explanation": "Now they count as real zeros.",
+      "conceptIds": [
+        "right-query-wrong-answer"
+      ]
     },
     {
       "prompt": "What reliably prevents an agent from deleting?",
       "choices": [
-        "A rule in the prompt",
-        "An account without the right to delete",
-        "A larger model",
-        "A warning to the user"
+        "A rule in the prompt that forbids deleting",
+        "A database account that may only read",
+        "A limit on the rows that a query returns",
+        "A fixed slot for each value in the query"
       ],
       "answerIndex": 1,
-      "explanation": "What it isn't able to do, it can't be persuaded to do."
+      "explanation": "What it isn't able to do, it can't be persuaded to do. A prompt can be talked round; row limits and slots guard against other things.",
+      "conceptIds": [
+        "keeping-data-safe"
+      ]
     },
     {
       "prompt": "Why pass values in slots?",
       "choices": [
-        "It is shorter",
-        "So that a value can never become a command",
-        "It is prettier",
-        "Because the database is old"
+        "So that the query itself takes fewer lines",
+        "So that a value can't turn into a command",
+        "So that the model can't make up a value",
+        "So that table names can be filled in as well"
       ],
       "answerIndex": 1,
-      "explanation": "That is protection against SQL injection."
+      "explanation": "That is protection against SQL injection. The query is fixed, and the value travels separately.",
+      "conceptIds": [
+        "keeping-data-safe"
+      ]
     },
     {
       "prompt": "With whose rights should the agent read?",
       "choices": [
-        "The administrator's",
+        "Those of the administrator",
         "Those of the person asking",
-        "Everybody's",
-        "The model's"
+        "Those of the table's owner",
+        "Those that all staff share"
       ],
       "answerIndex": 1,
-      "explanation": "Otherwise it becomes a way round every restriction."
+      "explanation": "Otherwise it becomes a way round every restriction: ask the agent, and see what you may not see yourself.",
+      "conceptIds": [
+        "keeping-data-safe"
+      ]
     }
   ]
 }

@@ -17,10 +17,10 @@
   ],
   "question": "What's the right retry?",
   "choices": [
-    "Regenerate both the image and the video — start the scene over",
-    "Regenerate the video only, reusing the existing reference frame",
-    "Re-run plan_scenes and rebuild the whole scene plan",
-    "Lower the pass threshold to 2.5 and move on"
+    "Regenerate the image and the video from scratch",
+    "Regenerate the video, and reuse the reference frame",
+    "Regenerate the scene plan, and build every scene again",
+    "Regenerate nothing, and lower the threshold to 2.5"
   ],
   "answerIndex": 1,
   "meterLabel": "Evidence the failure is audio-only",
