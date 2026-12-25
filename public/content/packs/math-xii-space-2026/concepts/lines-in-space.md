@@ -32,7 +32,7 @@ For the standard pair — `a₁ = (1,1,0), b₁ = (2,-1,1)` and `a₂ = (2,1,-1)
 
 ## What the distance is used for
 
-**Closest point of approach.** Two flight paths, each a line in space plus time. The shortest distance between them is the CPA, and collision-avoidance is a threshold on it: alert when d drops below the separation minimum. The geometry answers "how close do they get?" before either aircraft is anywhere near the conflict.
+**Closest point of approach.** Two flight paths, each a line in space plus time. The shortest distance between the paths is a lower limit for the CPA, which also depends on timing, and collision-avoidance can start with a threshold on it: alert when d drops below the separation minimum. The geometry answers "how close do the paths get?" before either aircraft is anywhere near the conflict.
 
 **Layer separation.** Two PCB traces running on different layers, one along x and one along y, are skew — and the shortest distance between them comes out as exactly the dielectric thickness (1.6 mm for standard FR4). The geometry recovers a physical constant, which is a satisfying way to check the method is working.
 

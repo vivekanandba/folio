@@ -42,12 +42,12 @@ function mountDetective(
     const board = el('div', { class: 'detective-board' })
     const segs = segsAt(revealed)
     if (segs.length) {
-      board.append(donut(segs, { title: 'What the book looks like', size: 240 }))
+      board.append(donut(segs, { title: 'What the clues show', size: 240 }))
     } else {
       board.append(
         el('div', { class: 'sealed-case' }, [
           el('div', { class: 'sealed-stamp' }, ['SEALED']),
-          el('p', {}, ['The portfolio picture is locked. Open clues to unlock it.']),
+          el('p', {}, ['The full picture is locked. Open clues to unlock it.']),
         ]),
       )
     }

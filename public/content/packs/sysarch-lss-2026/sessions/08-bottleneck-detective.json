@@ -14,7 +14,7 @@
     },
     {
       "label": "CPU profile",
-      "value": "The request handler itself computes in ~6 ms. CPU on each box sits at ~30%.",
+      "value": "The request handler itself computes in ~6 ms. CPU sits at ~30%.",
       "signal": 3
     },
     {
@@ -36,13 +36,13 @@
   "composition": [
     {
       "label": "Waiting in queue",
-      "pct": 88,
+      "pct": 99,
       "revealAfter": 4,
       "color": "#b91c1c"
     },
     {
       "label": "Actual processing",
-      "pct": 12,
+      "pct": 1,
       "revealAfter": 4,
       "color": "#0f766e"
     }
@@ -55,6 +55,6 @@
     "Slow queries: the database is missing an index"
   ],
   "answerIndex": 1,
-  "debrief": "Response time = processing + waiting. Processing is only ~6 ms and CPU is idle-ish, so the code isn't the problem — waiting time is ~88% of the latency. Traffic crossed the capacity knee, so requests pile up in the queue. No clue points to the database either. The fix is capacity/concurrency — scale out horizontally with more replicas — not micro-optimising a handler that's already fast. And the low average is exactly why you SLA on p99: it hid the tail entirely.\n\n```viz\n{\"type\": \"sim\", \"model\": \"queue\", \"title\": \"Drive the queue past its knee\", \"caption\": \"Push arrivals up and watch waiting dwarf processing — then add servers and watch p99 collapse.\"}\n```",
+  "debrief": "Response time = processing + waiting. Processing is only ~6 ms and CPU is idle-ish, so the code isn't the problem — waiting time is ~99% of the p99 latency. Traffic crossed the capacity knee, so requests pile up in the queue. No clue points to the database either. The fix is capacity/concurrency — scale out horizontally with more replicas — not micro-optimising a handler that's already fast. And the low average is exactly why you SLA on p99: it hid the tail entirely.\n\n```viz\n{\"type\": \"sim\", \"model\": \"queue\", \"title\": \"Drive the queue past its knee\", \"caption\": \"Push arrivals up and watch waiting dwarf processing — then add servers and watch p99 collapse.\"}\n```",
   "meterLabel": "Evidence for a capacity problem"
 }

@@ -32,12 +32,12 @@ Work the standard case. A condition affects **1%** of a population. A test is **
 
 Bayes is not only a warning; it is the update rule that makes noisy sensors usable.
 
-- **Tracking.** A radar observation multiplies a 1% missile prior roughly thirty-fold, to about 34%. That is still not dominant against "airliner" at 61% — but it is far past any alert threshold, and a *second* confirming observation flips the ranking. Evidence accumulates multiplicatively, which is why two independent weak signals beat one strong one.
+- **Tracking.** A radar observation multiplies a 1% missile prior roughly thirty-fold, to about 34%. That is still not dominant against "airliner" at 61% — but it is far past any alert threshold, and a *second* confirming observation flips the ranking. Evidence accumulates multiplicatively, which is why two independent weak signals can beat one strong one.
 - **Communications.** Given a noise profile, a received "1" can be assigned a confidence — about 96.7% genuine in the lesson's channel — rather than being accepted or rejected outright.
 - **Classification.** Naive Bayes spam filtering is this same multiply-and-normalise, run over word likelihoods.
 
 > [!more] Why a Monte Carlo check is worth running
-> Simulating a million trials with a seeded generator and counting outcomes reproduces the analytic posterior to about three decimal places, and the estimate visibly converges on it as the sample grows.
+> Simulating a million trials with a seeded generator and counting outcomes reproduces the analytic posterior to about two decimal places, and the estimate visibly converges on it as the sample grows.
 > That matters for more than reassurance. The analytic route is easy to get subtly wrong — a prior that doesn't sum to one, a likelihood attached to the wrong hypothesis — and a simulation makes different mistakes than algebra does. When two methods with independent failure modes agree, the answer is probably right. When they disagree, you have learned something immediately rather than in production.
 
 *(Personal study notes from my Class XII Maths revision project, Day 32 — CBSE Chapter 13. The posterior was recomputed independently for this pack: 0.01×0.95 / (0.01×0.95 + 0.99×0.05) = 0.161.)*

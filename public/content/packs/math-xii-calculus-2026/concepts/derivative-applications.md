@@ -2,7 +2,7 @@
 
 > The derivative answers three different questions depending on what you ask it. How fast is this changing? Which way is it going? And where does it stop going that way?
 
-> [!key] A derivative is a **rate**; related rates link two of them through a geometric relation and the chain rule. The **sign of f′** gives monotonicity: positive means increasing, negative decreasing, and the roots of f′ = 0 are the turning points. A **critical point** is where f′(c) = 0 *or* f is non-differentiable. Classify with the second-derivative test — f″(c) < 0 is a maximum, f″(c) > 0 a minimum — and fall back to the first-derivative test when f″(c) = 0. For **absolute** extrema on a closed interval [a, b], compare the interior critical points against the **endpoints**.
+> [!key] A derivative is a **rate**; related rates link two of them through a geometric relation and the chain rule. The **sign of f′** gives monotonicity: positive means increasing, negative decreasing, and the roots of f′ = 0 are the candidates for turning points. A **critical point** is where f′(c) = 0 *or* f is non-differentiable. Classify with the second-derivative test — f″(c) < 0 is a maximum, f″(c) > 0 a minimum — and fall back to the first-derivative test when f″(c) = 0. For **absolute** extrema on a closed interval [a, b], compare the interior critical points against the **endpoints**.
 
 ## Related rates: one rate drives another
 
@@ -48,7 +48,7 @@ Take that same cubic on **[-2, 6]**:
 | x = 3 (local min) | -12 | |
 | x = 6 (endpoint) | **69** | ← the actual maximum |
 
-The local maximum is 20. The absolute maximum is **69**, at the right-hand endpoint, and no amount of staring at f′ will produce it — f′(6) = 27, nowhere near zero. An optimiser that only collects stationary points reports 20 and is wrong by a factor of three.
+The local maximum is 20. The absolute maximum is **69**, at the right-hand endpoint, and no amount of staring at f′ will produce it — f′(6) = 63, nowhere near zero. An optimiser that only collects stationary points reports 20 and is wrong by a factor of three.
 
 > [!more] Where this bites in practice
 > **Glide ratio.** Maximising L/D = C_L/(C_D0 + K·C_L²) gives the optimum lift coefficient `C_L,opt = √(C_D0/K)` — an interior maximum, found properly by setting the derivative to zero.

@@ -10,7 +10,7 @@ Take `r = 3î - 4ĵ + 12k̂`. Then `|r| = √(9 + 16 + 144) = √169 = 13`, so t
 
 Verify: `(9 + 16 + 144)/169 = 169/169 = 1`. ✓
 
-That unity constraint is not decoration — it is a **free integrity check on any direction you are handed**. A normalised direction whose squares don't sum to one has been corrupted somewhere: a sign dropped, a component stale, a normalisation skipped. Attitude software checks it every cycle for precisely that reason.
+That unity constraint is not decoration — it is a **free integrity check on any direction you are handed**. A normalised direction whose squares don't sum to one has been corrupted somewhere: a component stale, a normalisation skipped (a dropped sign does not show). Attitude software checks it every cycle for precisely that reason.
 
 ```viz
 {"type":"annotated","title":"Two products, two questions","prompt":"Tap each.","points":[{"label":"a · b = |a||b|cos θ","value":2,"note":"How much of a points along b. A scalar. Zero means perpendicular — which is why it is the orthogonality TEST, not merely a formula."},{"label":"a × b, |a||b|sin θ","value":3,"note":"A vector perpendicular to both, with magnitude equal to the parallelogram's area. Zero means parallel."},{"label":"l² + m² + n² = 1","value":4,"note":"Direction cosines always satisfy it. A free integrity check on any direction you receive."}]}
@@ -31,7 +31,7 @@ The same ratio, normalised, is **cosine similarity** in machine learning: `king 
 Two physical laws *are* cross products, not merely computed with them:
 
 - **Torque**, `τ = r × F`. Push along the spanner and nothing turns — r and F are parallel, sin θ = 0. Push perpendicular and you get everything the lever offers.
-- **The Lorentz force**, `F = q(v × B)`. The force is perpendicular to *both* the velocity and the field, which is why a charged particle in a uniform magnetic field travels in a circle rather than being pushed along.
+- **The Lorentz force**, `F = q(v × B)`. The force is perpendicular to *both* the velocity and the field, which is why a charged particle in a uniform magnetic field travels in a circle, when it moves at right angles to the field, rather than being pushed along.
 
 > [!tip] Choosing between them is a question about what you want back. A **scalar** answering "how aligned?" is a dot. A **vector** answering "perpendicular to both, and how much area?" is a cross. If the answer's *type* is wrong, the product is wrong.
 

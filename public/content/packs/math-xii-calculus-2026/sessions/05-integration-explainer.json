@@ -14,14 +14,14 @@
         "prompt": "Tap each.",
         "points": [
           { "label": "F(x) + C", "value": 1, "note": "An infinite family. The shape is recoverable; the offset is not." },
-          { "label": "One condition", "value": 3, "note": "f(0) = 5 picks a single curve. One measurement does it — but it has to be made." },
+          { "label": "One condition", "value": 3, "note": "F(0) = 5 picks a single curve. One measurement does it — but it has to be made." },
           { "label": "Assuming C = 0", "value": 0, "note": "A measurement claim wearing the costume of a default." }
         ]
       }
     },
     {
       "title": "Substitution: the chain rule backwards",
-      "body": "Spot an inner function **and its derivative** sitting beside it. With u = g(x), `∫f(g(x))·g′(x) dx = ∫f(u) du` — integrate in the easier variable, then substitute back.\n\nThe aim is to reach a standard form (`∫uⁿ`, `∫eᵘ`, `∫sin u`), not to be clever. Velocity-dependent drag, AC power integrals, and the Gaussian normalisation behind softmax are all this one move."
+      "body": "Spot an inner function **and its derivative** sitting beside it. With u = g(x), `∫f(g(x))·g′(x) dx = ∫f(u) du` — integrate in the easier variable, then substitute back.\n\nThe aim is to reach a standard form (`∫uⁿ`, `∫eᵘ`, `∫sin u`), not to be clever. Velocity-dependent drag and AC power integrals are both this one move."
     },
     {
       "title": "Parts, ordered by ILATE",

@@ -23,9 +23,9 @@ That last row is the trap. The derivative is trapped inside a transcendental fun
 
 ## General, then particular
 
-A second-order equation's general solution carries two arbitrary constants — a two-parameter family of behaviours, all obeying the same physics. Supply `y(0) = 2` and `y′(0) = 4` and the family collapses to one curve: `y = 2e^(2x)`.
+A second-order equation's general solution carries two arbitrary constants — a two-parameter family of behaviours, all obeying the same physics. For `y″ = 4y`, supply `y(0) = 2` and `y′(0) = 4` and the family collapses to one curve: `y = 2e^(2x)`.
 
-> [!tip] **Verification is substitution, not inspection.** Put the candidate back into the equation and simplify; the residual must be exactly zero. A plausible-looking wrong answer leaves a residual that announces itself — substituting sin(2x) into one of these leaves `-8·sin(2x)`, which is not zero and not subtle.
+> [!tip] **Verification is substitution, not inspection.** Put the candidate back into the equation and simplify; the residual must be exactly zero. A plausible-looking wrong answer leaves a residual that announces itself — substituting sin(2x) into `y″ - 4y = 0` leaves `-8·sin(2x)`, which is not zero and not subtle.
 
 The engineering reading of the general-versus-particular distinction is the whole point:
 

@@ -29,7 +29,7 @@ GPU memory must hold **weights** (fixed, ~140 GB at BF16) plus the **KV cache** 
 {"type":"what-if","compute":"kvCacheGB","title":"How much cache does a context eat?","inputs":[{"key":"tokensK","label":"Context length","min":1,"max":128,"step":1,"value":32,"unit":"K tok"}],"output":{"label":"KV cache for ONE request","unit":"GB","decimals":1},"caption":"Llama-3-70B geometry: ~320 KB per token. Drag to 128K — one request rivals a third of the weights."}
 ```
 
-Naive serving fits 2–3 users in that space. Managed well, the same hardware serves ~18 long-context users. That gap is the whole course.
+Naive serving fits 3–7 users in that space. Managed well, the same hardware serves ~18 long-context users. That gap is the whole course.
 
 ## The tradeoff triangle
 

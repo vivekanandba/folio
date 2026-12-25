@@ -23,7 +23,7 @@ Closed-form antiderivatives are a luxury. In practice a solver slices:
 The error **quarters as N doubles** — that is the 1/N² signature, and it is the honest reason you double resolution rather than nudge it. The PID controller's integral term is this same sum, accumulating error every clock tick to kill steady-state drift.
 
 ```viz
-{"type":"annotated","title":"Three ways to get the same number","prompt":"Tap each.","points":[{"label":"Second FTC","value":4,"note":"F(b) − F(a). Exact, instant, and needs an antiderivative you can write down — which most real integrands do not have."},{"label":"Trapezoidal rule","value":2,"note":"Sum of slices; error ~1/N². What every numerical library does when the closed form is unavailable. Converges to the exact value as N grows."},{"label":"Parity shortcut","value":3,"note":"On [−a, a]: odd ⇒ 0 with no work at all; even ⇒ 2∫₀ᵃ, halving the work. An O(1) test in front of an O(N) computation."}]}
+{"type":"annotated","title":"Three ways to get the same number","prompt":"Tap each.","points":[{"label":"Second FTC","value":4,"note":"F(b) − F(a). Exact, instant, and needs an antiderivative you can write down — which most real integrands do not have."},{"label":"Trapezoidal rule","value":2,"note":"Sum of slices; error ~1/N². The simplest version of what numerical libraries do when the closed form is unavailable. Converges to the exact value as N grows."},{"label":"Parity shortcut","value":3,"note":"On [−a, a]: odd ⇒ 0 with no work at all; even ⇒ 2∫₀ᵃ, halving the work. An O(1) test in front of an O(N) computation."}]}
 ```
 
 ## Check parity before you integrate anything
@@ -37,7 +37,7 @@ This is a **culling pattern** — an O(1) guard in front of an O(N) computation 
 
 The aerodynamic reading is the clearest: across a symmetric delta wing, **lift is even** and accumulates, while **roll moment is odd** and cancels to zero. Same wing, same integral bounds; the symmetry of the integrand decides which one you even have to compute. In AC, net voltage over a full cycle is odd and vanishes, while power dissipation is even and piles up — which is why a device with zero average voltage still gets hot.
 
-> [!tip] **Substituting in a definite integral translates the limits.** With u = g(x), `∫ₐᵇ` becomes `∫_{g(a)}^{g(b)}` — evaluate there and stop. Back-substituting to x and then applying the original limits is a double correction, and it silently gives the wrong number.
+> [!tip] **Substituting in a definite integral translates the limits.** With u = g(x), `∫ₐᵇ` becomes `∫_{g(a)}^{g(b)}` — evaluate there and stop. Going back to x and using the original limits also works, but it is extra work. Mixing the two, x with the new limits or u with the old ones, usually gives a wrong number.
 
 ## Area between curves
 

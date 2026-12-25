@@ -17,7 +17,7 @@ That constant is not an artefact of notation. It is a physical quantity that dif
 | Event sourcing | the **genesis balance** — replaying every transaction from zero gives the wrong total if the account didn't start at zero |
 
 ```viz
-{"type":"annotated","title":"The family, and the member","prompt":"Tap each.","points":[{"label":"∫f dx = F + C","value":1,"note":"An infinite family of parallel curves. Identical slope everywhere; different heights. The shape is recoverable, the offset is not."},{"label":"One initial condition","value":3,"note":"f(0) = 5 picks a single curve out of the family. One measurement is all it takes — but it has to be MADE, not assumed."},{"label":"Assuming C = 0","value":0,"note":"The default that silently asserts the system started at rest, uncharged, at zero balance. It is a measurement claim disguised as a convention."}]}
+{"type":"annotated","title":"The family, and the member","prompt":"Tap each.","points":[{"label":"∫f dx = F + C","value":1,"note":"An infinite family of parallel curves. Identical slope everywhere; different heights. The shape is recoverable, the offset is not."},{"label":"One initial condition","value":3,"note":"F(0) = 5 picks a single curve out of the family. One measurement is all it takes — but it has to be MADE, not assumed."},{"label":"Assuming C = 0","value":0,"note":"The default that silently asserts the system started at rest, uncharged, at zero balance. It is a measurement claim disguised as a convention."}]}
 ```
 
 > [!tip] An integration that drops + C does not fail loudly. It produces a plausible curve of exactly the right shape, displaced by a constant — the hardest kind of wrong to see in a plot, and the easiest to see in a residual.
@@ -28,7 +28,7 @@ Spot the inner function and its derivative sitting next to it. With u = g(x) and
 
 `∫f(g(x))·g′(x) dx = ∫f(u) du`
 
-Then integrate in the easier variable and substitute back. The point is to turn an unfamiliar integrand into a standard form — `∫uⁿ du`, `∫eᵘ du`, `∫sin u du` — rather than to find a clever trick. Velocity-dependent drag (`dv/v² = -k dt`), AC power integrals (`∫sin(ωt)cos(ωt) dt`), and the Gaussian normalisation behind every softmax are all this move.
+Then integrate in the easier variable and substitute back. The point is to turn an unfamiliar integrand into a standard form — `∫uⁿ du`, `∫eᵘ du`, `∫sin u du` — rather than to find a clever trick. Velocity-dependent drag (`dv/v² = -k dt`) and AC power integrals (`∫sin(ωt)cos(ωt) dt`) are both this move.
 
 ## Parts: the product rule, read backwards
 

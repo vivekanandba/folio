@@ -25,11 +25,11 @@
     },
     {
       "title": "It is an update rule, not just a warning",
-      "body": "Bayes is what makes a noisy sensor usable. One radar observation multiplies a 1% missile prior about thirty-fold to ~34% — not dominant against 'airliner' at 61%, but far past any alert threshold, and a **second** confirming observation flips the ranking. Evidence accumulates multiplicatively, which is why two independent weak signals beat one strong one.\n\nThe same multiply-and-normalise is Naive Bayes spam filtering, and the confidence a receiver assigns to a bit given its noise profile."
+      "body": "Bayes is what makes a noisy sensor usable. One radar observation multiplies a 1% missile prior about thirty-fold to ~34% — not dominant against 'airliner' at 61%, but far past any alert threshold, and a **second** confirming observation flips the ranking. Evidence accumulates multiplicatively, which is why two independent weak signals can beat one strong one.\n\nThe same multiply-and-normalise is Naive Bayes spam filtering, and the confidence a receiver assigns to a bit given its noise profile."
     },
     {
       "title": "Check it with a simulation",
-      "body": "A seeded Monte Carlo over a million trials reproduces the analytic posterior to about three decimal places, converging visibly as the sample grows.\n\nThat is worth more than reassurance. The analytic route fails subtly — a prior that doesn't sum to one, a likelihood attached to the wrong hypothesis — and a simulation makes **different** mistakes than algebra does. Two methods with independent failure modes agreeing is real evidence; disagreeing tells you immediately rather than in production."
+      "body": "A seeded Monte Carlo over a million trials reproduces the analytic posterior to about two decimal places, converging visibly as the sample grows.\n\nThat is worth more than reassurance. The analytic route fails subtly — a prior that doesn't sum to one, a likelihood attached to the wrong hypothesis — and a simulation makes **different** mistakes than algebra does. Two methods with independent failure modes agreeing is real evidence; disagreeing tells you immediately rather than in production."
     }
   ],
   "recap": "Conditioning shrinks the sample space, so watch the denominator. A positive result's weight depends on how large the *other* population is — which is why a 95% test against a 1% base rate lands at 16%. And check the algebra with a simulation, because they fail differently."
