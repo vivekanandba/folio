@@ -15,57 +15,72 @@
     {
       "prompt": "A server behind plain DNS balancing dies. What do clients see?",
       "choices": [
-        "Nothing; DNS stops returning it at once",
-        "Some keep trying the dead server until their cached answer expires",
-        "All of them fail over within a second",
-        "They are sent to another region"
+        "A short pause, until DNS checks its health and drops it",
+        "Errors for some, until their cached address expires",
+        "Errors for everyone, until DNS switches to another region",
+        "A redirect from DNS to whichever server is least busy"
       ],
       "answerIndex": 1,
-      "explanation": "DNS does not check health, and its answers are cached along the way. A real load balancer notices and stops sending work there."
+      "explanation": "DNS does not check health, and its answers are cached along the way. A real load balancer notices and stops sending work there.",
+      "conceptIds": [
+        "load-balancing"
+      ]
     },
     {
       "prompt": "What does a global load balancer choose?",
       "choices": [
-        "Which server handles the request",
-        "Which region the user goes to",
-        "Which database shard to read",
-        "Which version of the API to use"
+        "Which server in the region answers",
+        "Which region a user's request goes to",
+        "Which region's database is the leader",
+        "Which region keeps the backup copies"
       ],
       "answerIndex": 1,
-      "explanation": "The GSLB picks the building. A load balancer inside that region picks the server."
+      "explanation": "The GSLB picks the building. A load balancer inside that region picks the server.",
+      "conceptIds": [
+        "load-balancing"
+      ]
     },
     {
       "prompt": "Why might a message be handled twice, and what do you do about it?",
       "choices": [
-        "Brokers are buggy; choose another",
-        "Many promise at-least-once delivery, so make handling it twice harmless",
-        "Two consumers always mean two copies; use only one",
-        "It cannot happen with a queue"
+        "The broker lost its place; have it write messages to disk",
+        "Delivery is at least once; write receivers that tolerate it",
+        "Two workers read one queue; let each have a queue of its own",
+        "The sender is too fast; make it wait until the work is done"
       ],
       "answerIndex": 1,
-      "explanation": "At-least-once means a repeat is possible after a failure. An idempotent handler gives the same result however often it runs."
+      "explanation": "Many brokers promise at-least-once delivery, so a repeat is possible after a failure. An idempotent handler gives the same result however often it runs.",
+      "conceptIds": [
+        "message-brokers"
+      ]
     },
     {
       "prompt": "Which of these belongs in an API gateway?",
       "choices": [
-        "Member discounts",
-        "Rate limiting",
-        "Choosing which film to recommend",
-        "Calculating tax"
+        "Discounts for members",
+        "Rate limits for clients",
+        "Row locks for transfers",
+        "Backups for databases"
       ],
       "answerIndex": 1,
-      "explanation": "The gateway does what every request needs: identity, limits, routing, monitoring. Business rules belong in the services."
+      "explanation": "The gateway does what every request needs: identity, limits, routing, monitoring. Business rules, and the data with its locks and backups, belong behind it.",
+      "conceptIds": [
+        "edge-gateway-cdn"
+      ]
     },
     {
       "prompt": "Your site ships a new script every day and must never serve the old one. What is the neatest set-up?",
       "choices": [
-        "Turn the CDN off for scripts",
-        "Put a content fingerprint in the file name and cache it for a long time",
-        "Set every file to expire after one second",
-        "Ask users to refresh"
+        "Serve the script from your own servers, without the CDN",
+        "Name the file after its content and cache it for a year",
+        "Keep the file name and let the cache expire each day",
+        "Name the file after the month and cache it for a year"
       ],
       "answerIndex": 1,
-      "explanation": "A new version gets a new name, so the old copy is simply never asked for. You keep the long cache and lose the staleness."
+      "explanation": "A fingerprint of the content gives every version a new name, so the old copy is simply never asked for. You keep the long cache and lose the staleness.",
+      "conceptIds": [
+        "edge-gateway-cdn"
+      ]
     },
     {
       "prompt": "Someone sees a transfer half done: debited, not yet credited. A moment later all is well. Which promise failed?",
@@ -76,18 +91,24 @@
         "Availability"
       ],
       "answerIndex": 1,
-      "explanation": "The transaction did complete, so it was atomic. Another reader saw inside it, and that is isolation."
+      "explanation": "The transaction did complete, so it was atomic. Another reader saw inside it, and that is isolation.",
+      "conceptIds": [
+        "choosing-a-store"
+      ]
     },
     {
       "prompt": "A table has outgrown the largest machine you can buy. What helps?",
       "choices": [
-        "Another replica",
-        "An index",
-        "Partitioning",
-        "A bigger cache"
+        "Adding replicas",
+        "Adding indexes",
+        "Adding partitions",
+        "Adding caches"
       ],
       "answerIndex": 2,
-      "explanation": "A replica is a full copy, so it would not fit either. Only splitting the data across machines makes room."
+      "explanation": "Partitioning splits the data, so each machine holds only some of it. A replica is a full copy and would not fit either.",
+      "conceptIds": [
+        "replication-and-cap"
+      ]
     },
     {
       "prompt": "N = 5 copies, a write waits for 2. How many must a read ask to be sure of the latest finished write?",
@@ -98,7 +119,10 @@
         "5"
       ],
       "answerIndex": 2,
-      "explanation": "R + W > N, so R > 5 − 2 = 3, which means **4**. The cheaper the write, the dearer the read."
+      "explanation": "R + W > N, so R > 5 − 2 = 3, which means **4**. The cheaper the write, the dearer the read.",
+      "conceptIds": [
+        "replication-and-cap"
+      ]
     },
     {
       "prompt": "During a network split, a bank's cut-off copy returns an error instead of a balance. Which choice is that?",
@@ -106,21 +130,27 @@
         "CP",
         "AP",
         "CA",
-        "Neither; it is a fault"
+        "ACID"
       ],
       "answerIndex": 0,
-      "explanation": "It gave up availability to avoid a possibly wrong answer. The AP version would show the last balance it knew."
+      "explanation": "It gave up availability to avoid a possibly wrong answer. The AP version would show the last balance it knew.",
+      "conceptIds": [
+        "replication-and-cap"
+      ]
     },
     {
       "prompt": "Two services share one database \"for now\". What is the real cost?",
       "choices": [
-        "Slower queries",
-        "A change to the schema can break both, so they can no longer be released apart",
-        "Higher storage bills",
-        "None, if both teams are careful"
+        "Extra code, as services can't join each other's tables",
+        "Joint releases, as any schema change may break the other",
+        "Double work, as every table is kept in two copies",
+        "Stale data, as changes reach the second service late"
       ],
       "answerIndex": 1,
-      "explanation": "The shared schema ties them together. One database per service, with some duplicated data, is what buys independence."
+      "explanation": "The shared schema ties them together, so they can no longer be released apart. One database per service, with some duplicated data, is what buys independence.",
+      "conceptIds": [
+        "architecture-patterns"
+      ]
     }
   ]
 }
