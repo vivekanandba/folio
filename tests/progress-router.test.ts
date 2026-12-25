@@ -67,6 +67,10 @@ test('a walkthrough is finished, not failed', () => {
   assert.equal(progress.resultText(result({ kind: 'explainer', score: 1, maxScore: 1 }) as never), 'done', 'as stored before')
   // A scored session on something learned that went to nothing is still a miss.
   progress.recordConceptReview('p1', 'c2', 1)
+  const later = progress.loadProgress() // on another day: one recall counts per day (specs/047)
+  later.concepts['p1::c2'].lastReviewedAt = '2026-01-01T10:00:00.000Z'
+  later.concepts['p1::c2'].due = today()
+  store().setItem('folio-progress-v2', JSON.stringify(later))
   progress.saveSessionResult(result({ sessionId: 's2', score: 0, maxScore: 5 }) as never, ['c2'])
   assert.equal(progress.loadProgress().concepts['p1::c2'].lapses, 1)
 })

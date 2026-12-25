@@ -32,6 +32,9 @@
   mastery. It sets no recall date and counts no lapse. The same holds for an
   exercise played on the day a concept was learned: its first recall stays on
   the next day. *(progress-router.test; learn.test, every hall in one sitting)*
+- **One recall a day.** The first result of a day on a learned concept moves its
+  schedule, passed or not. Later ones that day count as played and move mastery,
+  and leave the date, the interval and the lapses. *(one-recall.test)*
 - Walkthroughs kept by the first version of the app name no concepts; they are
   settled once per store from the content. *(learn.test)*
 
