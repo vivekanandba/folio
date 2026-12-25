@@ -122,6 +122,11 @@ export function awaitsFirstRecall(s: ConceptSrsState): boolean {
   return !!s.due && s.due > t && s.due <= addDays(t, 2) && (s.intervalDays === 0 || dayOf(s.learnedAt ?? '') === t)
 }
 
+/** Has a recall counted today? A day has room for one: a second is an answer just read (specs/047). */
+export function recalledToday(s: ConceptSrsState): boolean {
+  return dayOf(s.lastReviewedAt) === today()
+}
+
 /** Learned without being asked anything: the first recall is tomorrow. A date already set stays. */
 export function learn(s: ConceptSrsState, at: string): ConceptSrsState {
   return { ...s, learnedAt: s.learnedAt ?? at, due: s.due ?? addDays(today(), 1) }

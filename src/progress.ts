@@ -8,7 +8,7 @@ import type {
   SessionResult,
 } from './types'
 import { describe, detect, type Milestone, type MilestoneCtx } from './milestones'
-import { bridgedDayOf, dayOf, freshState, awaitsFirstRecall, isLearned, learn, normalize, recallRounds, schedule, toGrade, today } from './srs'
+import { bridgedDayOf, dayOf, freshState, awaitsFirstRecall, isLearned, learn, normalize, recallRounds, recalledToday, schedule, toGrade, today } from './srs'
 
 const KEY_V2 = 'folio-progress-v2'
 const KEY_V1 = 'folio-progress-v1'
@@ -108,12 +108,17 @@ function pushAttempt(store: ProgressStoreV2, attempt: Attempt): void {
  * exercise played the day a concept was learned: straight after the page it is
  * practice, and it would push the first recall from tomorrow to next week, or
  * with a whole hall played in one sitting, to next year.
+ *
+ * Of a learned concept, the first result of a day is the recall. What follows
+ * on the same day moves its mastery only (specs/047).
  */
 function applyTo(st: ConceptSrsState, normalized: number, source: ReviewSource, kind?: SessionKind): ConceptSrsState {
   const next = schedule(st, normalized, kind)
   if (source === 'flashcard') next.recalls = recallRounds(st) + 1
   if (kind === 'explainer') next.learnedAt = st.learnedAt ?? next.lastReviewedAt
-  const asksRecall = source === 'flashcard' || (kind === 'explainer' ? !isLearned(st) : isLearned(st) && !awaitsFirstRecall(st))
+  const asksRecall = !isLearned(st)
+    ? source === 'flashcard' || kind === 'explainer'
+    : !recalledToday(st) && (source === 'flashcard' || (kind !== 'explainer' && !awaitsFirstRecall(st)))
   if (asksRecall) return next
   const { ease, intervalDays, reps, lapses, due, lastReviewedAt } = st
   return { ...next, ease, intervalDays, reps, lapses, due, lastReviewedAt }
