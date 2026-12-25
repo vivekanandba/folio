@@ -12,79 +12,101 @@
     {
       "prompt": "What changes when you teach it a new object?",
       "choices": [
-        "The model's weights",
-        "Points are added to the memory",
-        "The threshold",
-        "Nothing"
+        "The weights of the model",
+        "The points in the memory",
+        "The threshold for a match",
+        "The length of the vectors"
       ],
       "answerIndex": 1,
-      "explanation": "No training. The new pictures are filed."
+      "explanation": "No training. The new pictures are filed as extra points, and the model stays as it is.",
+      "conceptIds": [
+        "teach-and-forget",
+        "memory-as-vectors"
+      ]
     },
     {
       "prompt": "How are spoken notes searched?",
       "choices": [
-        "By sound",
-        "They were turned into text and are searched like text",
-        "Not at all",
-        "By length"
+        "By their sound, compared with your voice",
+        "By their text, written down beforehand",
+        "By their date and place, kept as details",
+        "By their title, added while recording"
       ],
       "answerIndex": 1,
-      "explanation": "The transcript is stored."
+      "explanation": "The recording is transcribed and the text is stored, so spoken and typed notes are searched the same way.",
+      "conceptIds": [
+        "memory-as-vectors"
+      ]
     },
     {
       "prompt": "Why can the words \"red bicycle\" find a photo?",
       "choices": [
-        "The photo has a file name",
-        "One model places pictures and words on the same map",
-        "Somebody labelled it",
-        "It looks for the colour red"
+        "Its file name contains the two words",
+        "Pictures and words share one map",
+        "Pictures are first turned into text",
+        "Its colours were stored as details"
       ],
       "answerIndex": 1,
-      "explanation": "It has learnt from pictures with their captions."
+      "explanation": "The model has learnt from pictures with their captions, so a photo lands near the words that describe it.",
+      "conceptIds": [
+        "memory-as-vectors"
+      ]
     },
     {
       "prompt": "It has never seen a duck. What does plain search return?",
       "choices": [
-        "Nothing",
-        "The nearest thing it knows",
-        "An error",
-        "\"Duck\""
+        "An empty list, since no duck is stored",
+        "Another object, since one is always nearest",
+        "A question, since it is not sure enough",
+        "An error, since the object is unknown"
       ],
       "answerIndex": 1,
-      "explanation": "There is always a nearest. Whether it is near enough is another question."
+      "explanation": "Whether the nearest is near enough is another question, and plain search doesn't ask it.",
+      "conceptIds": [
+        "near-is-not-same"
+      ]
     },
     {
       "prompt": "You raise the threshold. What happens?",
       "choices": [
         "Fewer false hits, more misses",
         "More false hits, fewer misses",
-        "Both get fewer",
-        "Nothing"
+        "Fewer false hits, fewer misses",
+        "More false hits, more misses"
       ],
       "answerIndex": 0,
-      "explanation": "You exchange one mistake for the other."
+      "explanation": "You exchange one mistake for the other.",
+      "conceptIds": [
+        "near-is-not-same"
+      ]
     },
     {
       "prompt": "Searching notes with words gets a threshold of 0.6, searching photos with words 0.23. What does that tell you?",
       "choices": [
-        "Photos are worse",
-        "The two comparisons use different scales",
-        "A mistake was made",
-        "Photos are always uncertain"
+        "That notes match more than twice as well",
+        "That the two comparisons use different scales",
+        "That the threshold for photos was set too low",
+        "That words are a poor way to find photos"
       ],
       "answerIndex": 1,
-      "explanation": "Scores can only be compared within one model and one kind of comparison."
+      "explanation": "Scores can only be compared within one model and one kind of comparison.",
+      "conceptIds": [
+        "near-is-not-same"
+      ]
     },
     {
       "prompt": "Known faces are rare at your door. What follows?",
       "choices": [
-        "A higher share of those admitted are wrongly admitted",
-        "Fewer false alarms",
-        "Nothing",
-        "The door is faster"
+        "A larger share of those let in are strangers",
+        "A larger share of the friends is turned away",
+        "A smaller share of the strangers is let in",
+        "A smaller share of those let in are strangers"
       ],
       "answerIndex": 0,
-      "explanation": "Even a small error rate adds up when applied to many strangers."
+      "explanation": "Even a small error rate adds up when applied to many strangers, and few friends come in beside them.",
+      "conceptIds": [
+        "near-is-not-same"
+      ]
     },
     {
       "prompt": "Half-life 7 days. What is a 14-day-old memory still worth?",
@@ -92,21 +114,27 @@
         "50%",
         "25%",
         "0%",
-        "100%"
+        "75%"
       ],
       "answerIndex": 1,
-      "explanation": "Halved twice."
+      "explanation": "Halved twice: 50% after 7 days, half of that after 14.",
+      "conceptIds": [
+        "teach-and-forget"
+      ]
     },
     {
       "prompt": "A user says \"forget this\". What do you do?",
       "choices": [
-        "Lower its weight",
-        "Delete it, copies included",
-        "Hide it",
-        "Ask again in a week"
+        "Lower its weight, so that it stops coming up",
+        "Delete it here and in every copy",
+        "Mark it as forgotten, and skip it in search",
+        "Delete it here, and keep the synced copy"
       ],
       "answerIndex": 1,
-      "explanation": "Fading isn't forgetting."
+      "explanation": "Fading or skipping isn't forgetting: the memory is still there. Backups and synchronised versions have to go too.",
+      "conceptIds": [
+        "teach-and-forget"
+      ]
     }
   ]
 }
