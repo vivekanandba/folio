@@ -139,6 +139,35 @@ let floorsRoot: HTMLElement | null = null
 /** Aborted when the learner goes on to the next page. */
 let current = new AbortController()
 
+interface Fade {
+  ready: Promise<void>
+  finished: Promise<void>
+  skipTransition: () => void
+}
+let fading: Fade | null = null
+
+// While one page fades into the next the browser takes no presses: they fall on
+// <html>. The tabs, the stairs and the lift are the same on both pages, so a
+// press on them ends the fade and counts. Any other is left alone: it may be
+// the second of a double tap, on a link that has gone.
+// The press counts by when it began: the fade may be over when the finger lifts.
+let pressedIn: Fade | null = null
+document.addEventListener('pointerdown', () => { pressedIn = fading })
+document.addEventListener('click', (e) => {
+  const fade = pressedIn
+  if (!fade || e.target !== document.documentElement) return
+  // By place, because during the fade the browser finds nothing there but <html>.
+  const onBar = [...document.querySelectorAll('.tabbar, .floorbar')].some((bar) => {
+    const r = bar.getBoundingClientRect()
+    return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom
+  })
+  if (!onBar) return
+  fade.skipTransition()
+  void fade.finished.catch(() => {}).then(() => {
+    document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('.tabbar a, .floorbar a, .floorbar button')?.click()
+  })
+})
+
 onRoute(async (route) => {
   current.abort()
   current = new AbortController()
@@ -216,11 +245,13 @@ onRoute(async (route) => {
   // (progressive enhancement; skipped under reduced motion). Not from floor to
   // floor: the picture it lays over the page swallowed the next tap on the
   // stairs, and floors have a slide of their own.
-  const doc = document as Document & { startViewTransition?: (cb: () => Promise<void>) => { ready: Promise<void>; finished: Promise<void> } }
+  const doc = document as Document & { startViewTransition?: (cb: () => Promise<void>) => Fade }
   if (!between && doc.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const fade = doc.startViewTransition(() => render())
+    fading = fade
     fade.ready.catch(() => {}) // skipped, because the learner went on already
     await fade.finished.catch(() => {})
+    if (fading === fade) fading = null
   } else {
     await render()
   }

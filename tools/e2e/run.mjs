@@ -1634,8 +1634,47 @@ try {
       assert(crumb === 'Floor 3 · Systems #/halls/systems', `the hall says it is on "${crumb}"`)
       const tab = await page.evaluate(`document.querySelector('.tab-floors').getAttribute('href')`)
       assert(tab === '#/halls/systems', `the Floors tab leads to ${tab}, not to the floor last looked at`)
+      // Until the hall has its title it is still fading in, and what follows
+      // would run under that fade.
+      await page.waitFor(`document.title.startsWith(document.querySelector('main h1').textContent)`, { label: 'walk: the hall, settled' })
       await page.evaluate('history.back()')
       await on('Systems', '#/halls/systems')
+      // A press on the bars while a page fades in counts, and one elsewhere does not.
+      await page.evaluate(`(() => { const s = document.createElement('style'); s.id = 'slow-fade'; s.textContent = '::view-transition-old(root), ::view-transition-new(root) { animation-duration: 3s !important }'; document.head.append(s) })()`)
+      const pressAt = async (sel, hold = false) => {
+        const at = JSON.parse(await page.evaluate(`(() => { const r = document.querySelector('${sel}').getBoundingClientRect(); return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2 }) })()`))
+        await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at, button: 'left', clickCount: 1 })
+        if (hold) await page.waitFor(`!${FADES}`, { label: 'walk: the fade ends under the finger' })
+        await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at, button: 'left', clickCount: 1 })
+      }
+      const FADES = `document.getAnimations().some((a) => (a.effect.pseudoElement ?? '').startsWith('::view-transition'))`
+      await press('.pack-card')
+      await page.waitFor(`${FADES} && !!document.querySelector('.hall-route')`, { label: 'walk: a hall fading in' })
+      await pressAt('.route-next')
+      await page.evaluate('new Promise((r) => setTimeout(r, 200))')
+      const stayed = await page.evaluate(`location.hash.split('/').length === 3 && ${FADES}`)
+      assert(stayed, 'a press on the page fading in was passed on to it')
+      await pressAt('.tab-floors')
+      await on('Systems', '#/halls/systems')
+      await page.waitFor(`!${FADES}`, { label: 'walk: the fade is over' })
+      await press('.pack-card')
+      await page.waitFor(`document.title.startsWith(document.querySelector('main h1').textContent) && !!document.querySelector('.hall-route')`, { label: 'walk: the hall once more' })
+      await page.evaluate('history.back()')
+      await page.waitFor(`${FADES} && !!document.querySelector('.floorbar')`, { label: 'walk: a floor fading in' })
+      await pressAt('[data-keep="up"]')
+      await on('Inside the model', '#/halls/models')
+      await page.waitFor(`!${FADES}`, { label: 'walk: the fade was ended' })
+      await press('.pack-card')
+      await page.waitFor(`document.title.startsWith(document.querySelector('main h1').textContent) && !!document.querySelector('.hall-route')`, { label: 'walk: a hall of the next floor' })
+      await page.evaluate('history.back()')
+      await page.waitFor(`${FADES} && !!document.querySelector('.floorbar')`, { label: 'walk: that floor fading in' })
+      await pressAt('[data-keep="up"]', true)
+      await on('What the model knows', '#/halls/knowledge')
+      await press('[data-keep="down"]')
+      await on('Inside the model', '#/halls/models')
+      await press('[data-keep="down"]')
+      await on('Systems', '#/halls/systems')
+      await page.evaluate(`document.getElementById('slow-fade').remove()`)
 
       // The old addresses open the learner's own floor, and Back to one shows the same again.
       await page.evaluate(`location.hash = '#/floor'`)
@@ -1673,17 +1712,6 @@ try {
       await press('.lift-panel a[href="#/floor/money"]')
       await on('Money', '#/floor/money')
       const up = JSON.parse(await page.evaluate(`(() => { const r = document.querySelector('[data-keep="up"]').getBoundingClientRect(); return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2 }) })()`))
-      const seen = JSON.parse(await page.evaluate(`(async () => {
-        const out = [], from = performance.now()
-        while (performance.now() - from < 600) {
-          const hit = document.elementFromPoint(${up.x}, ${up.y})
-          out.push(Math.round(performance.now() - from) + ':' + (hit ? hit.className || hit.tagName : hit) + ' w' + innerWidth + ' z' + visualViewport.scale + ' d' + !!document.querySelector('dialog[open]') + ' a' + document.getAnimations().map((a) => a.effect.pseudoElement || a.effect.target.className).join('|') + ' y' + Math.round(document.querySelector('[data-keep="up"]')?.getBoundingClientRect().top))
-          await new Promise((r) => requestAnimationFrame(r))
-        }
-        return JSON.stringify(out.filter((x, i) => !i || x.split(':')[1] !== out[i - 1].split(':')[1]))
-      })()`))
-      console.log('  taps: ' + JSON.stringify(up) + ' ' + seen.join(' ; '))
-      const freed = { ms: 0 }
       // Held for a moment and close together; then faster than a floor is drawn.
       await page.evaluate(`(() => { window.__taps = []; for (const type of ['mousedown', 'mouseup', 'click', 'hashchange']) addEventListener(type, (e) => __taps.push(type + (e.target.className ? ' on ' + e.target.className : '') + ' at ' + location.hash), true) })()`)
       const climbed = async (name, hash) => {
@@ -1812,7 +1840,7 @@ try {
       await on('Money', '#/floor/money')
       await says('a floor chosen in the building', 'floor-money')
       await page.evaluate('localStorage.clear()')
-      return 'Today, lift, stairs, both views, a hall, Back; focus, Escape and reduced motion; quick taps (' + freed.ms + ' ms after the lift), a turned screen, a low one; clear of the bars at 360px'
+      return 'Today, lift, stairs, both views, a hall, Back; focus, Escape and reduced motion; quick taps, one during a fade, a turned screen, a low one; clear of the bars at 360px'
     } finally {
       await page.close()
     }

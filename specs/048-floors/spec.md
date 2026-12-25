@@ -131,7 +131,8 @@ Nothing is stored: the last hall is already known, and the visit is in memory.
   motion it just changes.
 - Every tap on the stairs counts: there is no cross-fade between floors, the bar
   stays in place, and a tap before the next floor is drawn goes on from that one, in the view
-  asked for last.
+  asked for last. A press on the tabs or the bar while a page fades in ends the
+  fade and counts.
 - A page that is ready only after the learner went on never shows, and lets go of
   what it listened to.
 - On a screen lower than the building (a phone on its side) the building scrolls by
