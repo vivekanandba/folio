@@ -85,7 +85,7 @@
       "prompt": "Why isn't a list of forbidden commands enough?",
       "choices": [
         "Each check takes time, so a long list slows the agent",
-        "Some detours are missing, so code can get round it",
+        "It never names every detour, so code can get round it",
         "The model can't see it, so it breaks rules by accident",
         "The list is public, so attackers know what is banned"
       ],

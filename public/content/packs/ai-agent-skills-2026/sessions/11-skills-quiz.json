@@ -58,7 +58,7 @@
         "An MCP server, so that it gets more of the data",
         "A skill, to give it the rules for the figure",
         "A subagent, to keep details out of its way",
-        "A tool, to let it run the calculation"
+        "A tool, to let it open the sales table"
       ],
       "answerIndex": 1,
       "explanation": "It can reach the data and does the wrong thing with it. So access is there, and method is missing: how your company counts a customer.",
@@ -73,7 +73,7 @@
         "A tool's code is loaded in full, a skill's scripts aren't",
         "A tool's definition is always loaded, a skill's body isn't",
         "A tool's results stay in context, a skill's are dropped",
-        "A tool's definition gets sent twice, but a skill's only once"
+        "A tool's definition is long, while the body of a skill is short"
       ],
       "answerIndex": 1,
       "explanation": "It is permanent cost against cost on demand. An unused skill shows only its name and a short description.",

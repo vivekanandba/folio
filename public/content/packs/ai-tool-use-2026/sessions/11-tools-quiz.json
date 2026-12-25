@@ -16,7 +16,7 @@
       "choices": [
         "The model, while it is writing its answer",
         "Your program, once it has read the call",
-        "The provider, before it returns the answer",
+        "The browser, as soon as it shows the answer",
         "The user, after seeing the suggested call"
       ],
       "answerIndex": 1,
