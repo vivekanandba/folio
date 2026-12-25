@@ -1,6 +1,6 @@
 import { floorsOf, type Floor } from './floors'
 import type { Hall } from './milestones'
-import type { Catalog, ContentIndex, FolioPackMeta, HallMeta, SearchIndex, SearchNotes, Session } from './types'
+import type { Catalog, ContentIndex, FolioPackMeta, SearchIndex, SearchNotes, Session } from './types'
 
 const base = import.meta.env.BASE_URL
 
@@ -36,20 +36,14 @@ export function sessionIdOf(file: string): string {
   return file.replace(/\.json$/, '').replace(/^\d+-/, '')
 }
 
-/** The halls in the catalog's order, each with the path of its files. */
-export async function loadHallMetas(): Promise<{ path: string; meta: HallMeta }[]> {
-  const catalog = await loadCatalog()
-  // The index knows them all, in one file. A service worker can hand this code
-  // the copy it kept from before that, or from before the newest hall: such a
-  // hall is read from its own file, as every hall once was.
-  const index = await loadContentIndex().catch(() => null)
-  const known = new Map<string, HallMeta>((index?.halls ?? []).map((h): [string, HallMeta] => [h.id, h]))
-  return Promise.all(catalog.packs.map(async ({ id, path }) => ({ path, meta: known.get(id) ?? await loadPackMeta(path) })))
-}
-
-/** Every hall and what it contains, as the milestone rules judge "this hall is complete" and "every hall visited". */
+/**
+ * Every hall and what it contains — what the milestone rules need to judge
+ * "this hall is complete" and "every hall visited". Cheap: the index has them all.
+ */
 export async function loadHalls(): Promise<Hall[]> {
-  return (await loadHallMetas()).map(({ meta }) => ({
+  const catalog = await loadCatalog()
+  const metas = await Promise.all(catalog.packs.map((ref) => loadPackMeta(ref.path)))
+  return metas.map((meta) => ({
     packId: meta.id,
     title: meta.title,
     sessionIds: meta.sessions.map(sessionIdOf),
@@ -79,9 +73,9 @@ export function loadContentIndex(): Promise<ContentIndex> {
   )
 }
 
-/** The names of every session, and the words of every hall, for search. */
+/** The names of every session. Search asks for it; no page does. */
 export function loadSearchIndex(): Promise<SearchIndex> {
-  return cachedFetch(contentUrl('content/search-index.json'), asJson<SearchIndex>, 'Failed to load the search index')
+  return cachedFetch(contentUrl('content/search-index.json'), asJson<SearchIndex>, 'Failed to load the names of the sessions')
 }
 
 /** The text of the notes, in one file. Search asks for it; no page does. */
@@ -102,8 +96,16 @@ export function loadSearchNotes(): Promise<SearchNotes> {
   )
 }
 
-export function loadPackMeta(packPath: string): Promise<FolioPackMeta> {
-  return cachedFetch(
+/**
+ * What a hall's folio.json says. The index has them all, so a page that shows
+ * every hall asks for one file and not for each. A service worker can hand this
+ * code the index it kept from before that, or from before the newest hall: such
+ * a hall is read from its own file.
+ */
+export async function loadPackMeta(packPath: string): Promise<FolioPackMeta> {
+  const [catalog, index] = await Promise.all([loadCatalog(), loadContentIndex().catch(() => null)])
+  const id = catalog.packs.find((p) => p.path === packPath)?.id
+  return index?.halls?.find((h) => h.id === id) ?? cachedFetch(
     contentUrl('content', packPath, 'folio.json'),
     asJson<FolioPackMeta>,
     `Failed to load pack ${packPath}`,

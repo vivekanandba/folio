@@ -1,5 +1,5 @@
 import { liveAnnounce } from '../a11y'
-import { loadHallMetas, sessionIdOf } from '../content'
+import { loadCatalog, loadPackMeta, sessionIdOf } from '../content'
 import { loadingLine } from '../curator'
 import { el } from '../dom'
 import { cue, resetRun } from '../feedback'
@@ -32,12 +32,15 @@ export async function renderReview(root: HTMLElement): Promise<void> {
   root.classList.add('main-wide')
   root.replaceChildren(el('p', { class: 'muted' }, [loadingLine('review')]))
 
-  const metas = await loadHallMetas()
+  const catalog = await loadCatalog()
+  const metas = await Promise.all(
+    catalog.packs.map(async (ref) => ({ ref, meta: await loadPackMeta(ref.path) })),
+  )
 
   const packInfo = new Map<string, { path: string; sessionFiles: string[] }>()
   const allConcepts: ConceptRef[] = []
-  for (const { path, meta } of metas) {
-    packInfo.set(meta.id, { path, sessionFiles: meta.sessions })
+  for (const { ref, meta } of metas) {
+    packInfo.set(meta.id, { path: ref.path, sessionFiles: meta.sessions })
     for (const conceptId of meta.concepts) allConcepts.push({ packId: meta.id, conceptId })
   }
   // This page already has every pack's metadata, so the halls are free here.
@@ -66,7 +69,7 @@ export async function renderReview(root: HTMLElement): Promise<void> {
     // and this used to add `widget-mounted` either way — declaring a figure
     // mounted that may never have been, to anything that reads the class.
     curveHost.classList.add(curve ? 'widget-mounted' : 'widget-failed')
-    const { hall, step } = await learnOffer(metas)
+    const { hall, step } = await learnOffer(metas.map(({ ref, meta }) => ({ path: ref.path, meta })))
     root.replaceChildren(
       header(),
       el('header', { class: 'page-header' }, [

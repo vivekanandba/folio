@@ -35,6 +35,8 @@ process.on('exit', () => rmSync(PREVIEW, { recursive: true, force: true }))
 const BASELINES = join(ROOT, 'tests/baselines')
 /** Files the server answers late, for a check of what the learner can do meanwhile. */
 let slowly = null
+/** The server answers nothing. Offline emulation covers a page, not its service worker. */
+let down = false
 const FLOORS = JSON.parse(readFileSync(join(ROOT, 'public/content/catalog.json'), 'utf8')).floors
 const FLOOR_IDS = FLOORS.map((f) => f.id)
 const UPDATE = process.argv.includes('--update')
@@ -78,6 +80,7 @@ const served = new Map()
 
 function serve(dir, port) {
   const server = createServer(async (req, res) => {
+    if (down) return req.socket.destroy()
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
     const t0 = Date.now()
     const rec = served.get(path) ?? { arrived: 0, finished: 0, aborted: 0 }
@@ -402,6 +405,59 @@ try {
       return `${state.state} @ ${state.scope}`
     } finally {
       await page.close()
+    }
+  })
+
+  await check('after two visits to Today, what it leads to works without a network (specs/048)', async () => {
+    // A browser of its own: the others share a worker that has kept every page.
+    const alone = await launch(findChrome())
+    const page = await alone.newPage()
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+    try {
+      const open = async (hash) => {
+        await page.goto('about:blank')
+        await page.goto(`${origin}/${hash}`)
+      }
+      const HALL = 'ai-tool-use-2026'
+      await open('#/nowhere')
+      await page.waitFor('!!document.querySelector("main h1")', { label: 'offline: a page to seed from' })
+      await page.evaluate(`localStorage.setItem('folio-progress-v2', JSON.stringify({ version: 2, sessions: {}, attempts: [], daily: {}, concepts: {}, lastPackId: '${HALL}' }))`)
+      await page.evaluate(`navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then(() => true)`)
+      for (const visit of [1, 2]) {
+        await open('#/')
+        await page.waitFor(`!!document.querySelector('.today-due') && !!navigator.serviceWorker.controller`, { label: `offline: visit ${visit} to Today` })
+        await wait(1000) // what the page asked for is kept
+      }
+      down = true
+      const first = JSON.parse(readFileSync(join(ROOT, 'public/content/packs', HALL, 'folio.json'), 'utf8')).sessions[0].replace(/^\d+-|\.json$/g, '')
+      const places = [
+        ['Today', '#/', '.today-due'], ['Floors, halls', '#/halls/agents', '.pack-card'], ['Floors, map', '#/floor/agents', '.floor-canvas'],
+        ['Report', '#/report', '.report-hall'], ['Review', '#/review', '.saved-ways, .session-shell'],
+        ['the hall Today offers', `#/pack/${HALL}`, '.route-stop'], ['its first session', `#/pack/${HALL}/session/${first}`, '.stage'],
+      ]
+      const broken = []
+      const table = []
+      const note = (name, ok, said) => { table.push(`${name}: ${ok ? 'opens' : `"${said}"`}`); if (!ok) broken.push(name) }
+      for (const [name, hash, ready] of places) {
+        await open(hash)
+        const ok = await page.waitFor(`!!document.querySelector('${ready}')`, { label: name, timeoutMs: 8000 }).then(() => true, () => false)
+        note(name, ok, await page.evaluate(`(document.querySelector('main') ?? document.body).textContent.trim().slice(0, 60)`))
+      }
+      await open('#/')
+      await page.waitFor('!!document.querySelector(".topbar-search")', { label: 'offline: the search button' })
+      await page.evaluate(`document.querySelector('.topbar-search').click()`)
+      for (const [words, want] of [['building agents', 'Building agents'], ['retrieval you can trust', 'RAG — Retrieval You Can Trust']]) {
+        await page.evaluate(`(() => { const i = document.querySelector('.cmdk-input'); i.value = '${words}'; i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+        const ok = await page.waitFor(`document.querySelector('.cmdk-item .cmdk-title')?.textContent === '${want}'`, { label: words, timeoutMs: 8000 }).then(() => true, () => false)
+        note(`search "${words}"`, ok, await page.evaluate(`document.querySelector('.cmdk-list').textContent.slice(0, 60)`))
+      }
+      console.log(table.map((row) => `  ${row}`).join('\n'))
+      assert(!broken.length, `without a network, broken: ${broken.join(', ')}`)
+      return `${table.length} places`
+    } finally {
+      down = false
+      await page.close()
+      await alone.close()
     }
   })
 

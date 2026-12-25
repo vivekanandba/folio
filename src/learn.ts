@@ -4,7 +4,7 @@
 import { loadCatalog, loadPackMeta, loadSession, sessionIdOf } from './content'
 import { loadHallRoute, type LearnStep } from './hall-route'
 import { getResume, loadProgress, settleWalkthroughs } from './progress'
-import type { HallMeta } from './types'
+import type { FolioPackMeta } from './types'
 
 /**
  * The hall the learner last worked in: played a session, or learned a concept.
@@ -12,10 +12,10 @@ import type { HallMeta } from './types'
  * it names whichever hall the last card came from; it is only the fallback.
  * Halls since removed, and records without a real time, are passed over.
  */
-export function lastHall(metas: HallMeta[]): HallMeta | undefined {
+export function lastHall(metas: FolioPackMeta[]): FolioPackMeta | undefined {
   const store = loadProgress()
   const byId = new Map(metas.map((m) => [m.id, m]))
-  let best: { hall: HallMeta; at: string } | undefined
+  let best: { hall: FolioPackMeta; at: string } | undefined
   const worked = (packId: string, at: unknown): void => {
     const hall = byId.get(packId)
     if (hall && typeof at === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(at) && (!best || at > best.at)) best = { hall, at }
@@ -27,13 +27,13 @@ export function lastHall(metas: HallMeta[]): HallMeta | undefined {
 }
 
 export interface LearnOffer {
-  hall: HallMeta
+  hall: FolioPackMeta
   /** Null when the hall is finished. */
   step: LearnStep | null
 }
 
 /** What "Learn something new" opens: the last hall worked in, or the first one. */
-export async function learnOffer(halls: { path: string; meta: HallMeta }[]): Promise<LearnOffer> {
+export async function learnOffer(halls: { path: string; meta: FolioPackMeta }[]): Promise<LearnOffer> {
   const hall = lastHall(halls.map((h) => h.meta)) ?? halls[0].meta
   const { path } = halls.find((h) => h.meta === hall)!
   try {

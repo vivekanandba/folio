@@ -1,7 +1,7 @@
 import { prefersReducedMotion } from '../a11y'
-import { loadFloors, loadHallMetas } from '../content'
+import { loadCatalog, loadPackMeta } from '../content'
 import { el } from '../dom'
-import { floorBeside, floorRoute, lookAt, openFloor, type Floor, type FloorView } from '../floors'
+import { floorBeside, floorRoute, floorsOf, lookAt, openFloor, type Floor, type FloorView } from '../floors'
 import { hallCategory, hallTone } from '../halls'
 import { lastHall } from '../learn'
 import { onPage } from '../on-page'
@@ -174,9 +174,10 @@ export async function renderFloors(
   signal: AbortSignal = new AbortController().signal,
 ): Promise<void> {
   const view = route.name
-  const metas = (await loadHallMetas()).map(({ meta }) => meta)
+  const catalog = await loadCatalog()
+  const metas = await Promise.all(catalog.packs.map((ref) => loadPackMeta(ref.path)))
 
-  const floors = await loadFloors()
+  const floors = floorsOf(catalog)
   const stoppedIn = lastHall(metas)?.id
   const t = today()
   const all = new Map(metas.map((meta, i): [string, HallOnFloor] => [meta.id, {

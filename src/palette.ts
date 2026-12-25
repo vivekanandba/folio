@@ -1,7 +1,7 @@
 import { liveAnnounce, setLiveRegion } from './a11y'
 import { loadSearchNotes } from './content'
 import { navigate } from './router'
-import { buildIndex, query, withNotes, type SearchDoc } from './search'
+import { buildIndex, hasSessions, query, withNotes, type SearchDoc } from './search'
 
 /**
  * Command palette over the search index. Uses a native <dialog> for free focus-trapping,
@@ -221,6 +221,8 @@ export function initPalette(): { open: () => Promise<void> } {
     pageRegion = setLiveRegion(spoken)
     // Before the wait: the learner types while the index loads.
     input.focus()
+    // Opened before without the sessions' names (offline, perhaps): ask again.
+    if (titles === 'ready' && !hasSessions(docs)) titles = notes = 'loading'
     if (titles !== 'ready') titles = 'loading'
     if (notes !== 'ready') notes = 'loading'
     refresh()

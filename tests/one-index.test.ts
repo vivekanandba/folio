@@ -38,21 +38,25 @@ const served: Record<string, { catalog: unknown; index: unknown }> = {
   'old index': { catalog, index: { version: 1, edges: index.edges } },
   'index a hall behind': { catalog, index: { ...index, halls: index.halls!.filter((h) => h.id !== NEWEST) } },
   'no index': { catalog, index: null },
+  // Offline, and search was never opened before.
+  'no names of sessions': { catalog, index },
   // The other way round: the old catalog, from before floors and the newest hall.
   'old catalog': { catalog: { packs: catalog.packs.filter((p) => p.id !== NEWEST) }, index },
   hundred: hundred(),
 }
 const asked: string[] = []
+let nameless = true
 globalThis.fetch = (async (input: string | URL) => {
   const path = String(input).replace(/^\//, '')
   asked.push(path)
+  if (CASE === 'no names of sessions' && nameless && /search/.test(path)) throw new Error('offline')
   const kept = path === 'content/catalog.json' ? served[CASE].catalog : path === 'content/index.json' ? served[CASE].index : undefined
   if (kept === null || (kept === undefined && !existsSync(join(PUBLIC, path)))) return { ok: false, status: 404 } as Response
   const text = kept === undefined ? readFileSync(join(PUBLIC, path), 'utf8') : JSON.stringify(kept)
   return { ok: true, status: 200, json: async () => JSON.parse(text), text: async () => text } as Response
 }) as typeof fetch
 
-const { loadHallMetas } = await import('../src/content.ts')
+const { loadPackMeta } = await import('../src/content.ts')
 const { renderToday } = await import('../src/pages/today.ts')
 const { renderFloors } = await import('../src/pages/floors.ts')
 const { renderReport } = await import('../src/pages/report.ts')
@@ -79,17 +83,45 @@ test(`${CASE}: every page shows every hall`, async () => {
   if (CASE === 'no index') assert.equal(map, 'Failed to load the content index', 'the wires have no other source')
   else assert.ok((map as Node).querySelector('.floor-canvas'))
   await drawn(renderReview)
-  const want = { shipped: 0, 'old index': packs.length, 'index a hall behind': 1, 'no index': packs.length, 'old catalog': 0, hundred: 0 }[CASE]
+  const want = { shipped: 0, 'old index': packs.length, 'index a hall behind': 1, 'no index': packs.length, 'old catalog': 0, hundred: 0, 'no names of sessions': 0 }[CASE]
   assert.equal(new Set(hallFiles()).size, want, `files of single halls: ${hallFiles().slice(0, 3)}`)
   assert.equal(hallFiles().length, want, 'and none is asked for twice')
 })
 
-if (CASE === 'shipped') {
-  test('a hall is the same from the index as from its own file', async () => {
-    for (const { path, meta } of await loadHallMetas()) {
-      const own = read(`content/${path}/folio.json`) as Record<string, unknown>
-      for (const [key, value] of Object.entries(meta)) assert.deepEqual(value, own[key], `${meta.id}: ${key}`)
+if (CASE === 'no names of sessions') {
+  test('search still finds floors, halls and concepts', async () => {
+    const { query } = await import('../src/search.ts')
+    const docs = await buildIndex()
+    assert.deepEqual(new Set(docs.map((d) => d.type)), new Set(['floor', 'pack', 'concept']))
+    const first = (q: string) => query(docs, q)[0]?.href
+    assert.equal(first('building agents'), '#/halls/agents')
+    assert.equal(first('retrieval you can trust'), '#/pack/ai-rag-2026')
+    assert.equal(first('robots.txt'), '#/pack/ai-agent-ready-web-2026', 'by a word of its summary')
+  })
+
+  test('the search box says no error then, and asks again when it is next opened', async () => {
+    const { initPalette } = await import('../src/palette.ts')
+    const { open } = initPalette()
+    const dialog = document.querySelectorAll('.cmdk').at(-1) as unknown as Node & { close(): void }
+    const type = async (words: string): Promise<string[]> => {
+      const input = dialog.querySelector('.cmdk-input') as unknown as { value: string; dispatchEvent(e: object): void }
+      input.value = words
+      input.dispatchEvent({ type: 'input', target: input })
+      return dialog.querySelectorAll('.cmdk-type').map((n) => n.textContent)
     }
+    await open()
+    assert.equal((await type('retrieval you can trust'))[0], 'pack')
+    assert.ok(!(await type('matrix explainer')).includes('session'))
+    dialog.close()
+    nameless = false
+    await open()
+    assert.ok((await type('matrix explainer')).includes('session'))
+  })
+}
+
+if (CASE === 'shipped') {
+  test('a hall is the same from the index as from its own file, whole', async () => {
+    for (const { path } of catalog.packs) assert.deepEqual(await loadPackMeta(path), read(`content/${path}/folio.json`))
   })
 
   test('search asks for no session, and still finds every one', async () => {

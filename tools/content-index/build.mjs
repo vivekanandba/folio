@@ -11,16 +11,15 @@
 // and shipped as one small file.
 //
 // So are the halls (specs/048): Today, the floors, the review and the report
-// each asked for one file per hall, 38 of them and growing, to show its name and
-// count what is in it.
+// each asked for one file per hall, 38 of them and growing. The index has them all.
 //
 // The titles are the notes' own H1s. A page that lists concepts used to show
 // their file names in title case, because the real titles were inside 172
 // markdown files it had no reason to fetch. They go into src/ and not into
 // public/content/: the pages need them at once, not after another request.
 //
-// What only search lists, the sessions and the halls' words, is in
-// search-index.json: it was 478 session files. The notes' words go into a file of
+// The names of the sessions, which only search lists, are in
+// search-index.json: it read all 478 session files. The notes' words go into a file of
 // their own, search.json, because the floor
 // loads index.json on the first visit and most visits never search. It is
 // fetched when search is opened (src/search.ts).
@@ -78,10 +77,7 @@ export function buildIndex() {
     // --check could never tell staleness from the clock moving.
     version: 1,
     edges: [...edges].sort().map((k) => k.split('|')),
-    halls: packs.map(({ meta }) => ({
-      id: meta.id, title: meta.title, subject: meta.subject, category: meta.category,
-      concepts: meta.concepts, sessions: meta.sessions,
-    })),
+    halls: packs.map(({ meta }) => meta),
   }
 }
 
@@ -94,27 +90,27 @@ export function indexText() {
   return `{"version":${version},\n"edges":${rows(edges)},\n"halls":${rows(halls)}}\n`
 }
 
-/** What search lists of each hall besides its title and concepts. */
+/** The sessions as search lists them, by hall. */
 export function buildSearchIndex() {
   const catalog = JSON.parse(readFileSync(join(CONTENT, 'catalog.json'), 'utf8'))
   return {
     version: 1,
-    halls: Object.fromEntries(catalog.packs.map((ref) => {
+    sessions: Object.fromEntries(catalog.packs.map((ref) => {
       const meta = JSON.parse(readFileSync(join(CONTENT, ref.path, 'folio.json'), 'utf8'))
       const sessions = meta.sessions.map((file) => {
         const { id, title, kind, conceptIds } = JSON.parse(readFileSync(join(CONTENT, ref.path, 'sessions', file), 'utf8'))
         return { id, title, kind, conceptIds }
       })
-      return [meta.id, { summary: meta.summary, tags: meta.tags, sessions }]
+      return [meta.id, sessions]
     })),
   }
 }
 
 /** search-index.json, as text. */
 export function searchIndexText() {
-  const { version, halls } = buildSearchIndex()
-  const lines = Object.entries(halls).map(([id, h]) => `${JSON.stringify(id)}:${JSON.stringify(h)}`)
-  return `{"version":${version},"halls":{\n${lines.join(',\n')}\n}}\n`
+  const { version, sessions } = buildSearchIndex()
+  const lines = Object.entries(sessions).map(([id, h]) => `${JSON.stringify(id)}:${JSON.stringify(h)}`)
+  return `{"version":${version},"sessions":{\n${lines.join(',\n')}\n}}\n`
 }
 
 /** `pack::concept` → the note's H1. A note without one is left out: the app falls back to its id. */

@@ -1,6 +1,6 @@
-import { loadFloors, loadHallMetas, loadSearchIndex, loadSearchNotes } from './content'
+import { loadCatalog, loadPackMeta, loadSearchIndex, loadSearchNotes } from './content'
 import { prettyId } from './dom'
-import { floorLabel, floorOfHall, floorRoute } from './floors'
+import { floorLabel, floorOfHall, floorRoute, floorsOf } from './floors'
 import { href, type Route } from './router'
 import { kindLabel } from './sessions'
 import { conceptTitle } from './titles'
@@ -33,7 +33,12 @@ export function buildIndex(): Promise<SearchDoc[]> {
     // no message and no way back short of a reload. Dropping the handle lets
     // the next open try again, which is what a reader of "build (once)"
     // would reasonably assume it already did.
-    indexPromise = build().catch((err: unknown) => {
+    //
+    // One without the sessions is not kept either: it is what there is offline.
+    indexPromise = build().then((docs) => {
+      if (!hasSessions(docs)) indexPromise = null
+      return docs
+    }).catch((err: unknown) => {
       indexPromise = null
       throw err
     })
@@ -41,9 +46,21 @@ export function buildIndex(): Promise<SearchDoc[]> {
   return indexPromise
 }
 
+/** False for an index that was built while the sessions' names could not be had. */
+export function hasSessions(docs: SearchDoc[]): boolean {
+  return docs.some((d) => d.type === 'session')
+}
+
 async function build(): Promise<SearchDoc[]> {
   const docs: SearchDoc[] = []
-  const [floors, metas, { halls }] = await Promise.all([loadFloors(), loadHallMetas(), loadSearchIndex()])
+  // Without it the floors, halls and concepts are still found.
+  const names = loadSearchIndex().catch(() => null)
+  const catalog = await loadCatalog()
+  const floors = floorsOf(catalog)
+  const packs = await Promise.all(
+    catalog.packs.map((ref) => loadPackMeta(ref.path)),
+  )
+  const sessions = (await names)?.sessions ?? {}
 
   for (const floor of floors) {
     const r = floorRoute(floor)
@@ -57,16 +74,14 @@ async function build(): Promise<SearchDoc[]> {
     })
   }
 
-  for (const { meta } of metas) {
-    // A hall newer than a kept copy of the index is found by its title.
-    const { summary, tags, sessions } = halls[meta.id] ?? { summary: '', tags: [], sessions: [] }
+  for (const meta of packs) {
     const packRoute: Route = { name: 'pack', packId: meta.id }
     const floor = floorOfHall(floors, meta.id)
     docs.push({
       type: 'pack',
       title: meta.title,
       subtitle: floor ? floorLabel(floor) : meta.subject,
-      haystack: `${meta.title} ${meta.subject} ${summary} ${tags.join(' ')}`.toLowerCase(),
+      haystack: `${meta.title} ${meta.subject} ${meta.summary} ${meta.tags.join(' ')}`.toLowerCase(),
       route: packRoute,
       href: href(packRoute),
     })
@@ -86,7 +101,7 @@ async function build(): Promise<SearchDoc[]> {
       })
     }
 
-    for (const s of sessions) {
+    for (const s of sessions[meta.id] ?? []) {
       const r: Route = { name: 'session', packId: meta.id, sessionId: s.id }
       docs.push({
         type: 'session',

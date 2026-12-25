@@ -3,7 +3,7 @@ import { hallCategory, hallEmblem, hallTone } from '../halls'
 import { packCompletion } from '../progress'
 import { href } from '../router'
 import { attachTilt } from '../tilt'
-import type { HallMeta } from '../types'
+import type { FolioPackMeta } from '../types'
 
 /** "RAG — Retrieval You Can Trust" → ["RAG", " — Retrieval You Can Trust"]. */
 export function splitTitle(title: string): [string, string] {
@@ -27,7 +27,7 @@ export function shortTitles(titles: string[]): string[] {
 
 /** A hall as a floor shows it: its content, and what the learner has to do with it. */
 export interface HallOnFloor {
-  meta: HallMeta
+  meta: FolioPackMeta
   /** "07": its place in the catalog, whatever floor it stands on. */
   num: string
   due: number
