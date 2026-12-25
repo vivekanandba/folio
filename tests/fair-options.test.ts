@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { FAIR_OPTIONS_BLOCK, measureOptions, optionMisses, optionQuestions, optionReport, shownLength } from '../tools/lint/options.ts'
+import { measureOptions, optionMisses, optionQuestions, optionReport, shownLength } from '../tools/lint/options.ts'
 import type { OptionQuestion } from '../tools/lint/options.ts'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -95,7 +95,7 @@ test('the report names the pack that misses, beside the kinds and the whole', ()
   assert.ok(!issues.some((i) => i.file.endsWith('good')))
 })
 
-test('a planted bad set shows in the lint output, and fails the build only when the check blocks', async () => {
+test('a planted bad set shows in the lint output, and fails the build', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'folio-fair-'))
   try {
     const pack = join(dir, 'packs/planted')
@@ -112,7 +112,7 @@ test('a planted bad set shows in the lint output, and fails the build only when 
         (err, stdout, stderr) => done({ code: err ? Number(err.code) : 0, out: `${stdout}${stderr}` }))
     })
     assert.match(out, /MISS {2}planted: longest 2\/2/)
-    assert.equal(code, FAIR_OPTIONS_BLOCK ? 1 : 0, out)
+    assert.equal(code, 1, out)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

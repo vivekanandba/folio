@@ -1,14 +1,13 @@
 # Plan 046 — Options that do not give the answer away
 
-**Spec:** ./spec.md  **Status:** pilot in review; the rest waits for the owner
+**Spec:** ./spec.md  **Status:** executed
 
 ## The check
 
 `tools/lint/options.ts` is pure, like `referential.ts`: questions in, a measure
 and a list of misses out. `cli.ts` prints one line per kind, one for the whole
-and one per pack. Its constant `FAIR_OPTIONS_BLOCK` is `false`; setting it to
-`true` turns every miss into an error. That is the one line of the last pull
-request. The test of the command reads the same constant and needs no edit.
+and one per pack. While the packs were rewritten its constant
+`FAIR_OPTIONS_BLOCK` was `false`; `true` turns every miss into an error. The test of the command reads the same constant and needs no edit.
 
 ## The rewriting, pack by pack
 
