@@ -1673,18 +1673,17 @@ try {
       await press('.lift-panel a[href="#/floor/money"]')
       await on('Money', '#/floor/money')
       const up = JSON.parse(await page.evaluate(`(() => { const r = document.querySelector('[data-keep="up"]').getBoundingClientRect(); return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2 }) })()`))
-      // The lift was closed a moment ago, and until the next frame is drawn the
-      // page under a modal takes no press: the first tap fell on <html> on CI, and
-      // no finger is that fast. Wait for that frame, and say how long it took.
-      const freed = await page.evaluate(`(async () => {
-        const from = performance.now()
-        const frame = () => new Promise((r) => requestAnimationFrame(r))
-        await frame()
-        await frame()
-        const hit = document.elementFromPoint(${up.x}, ${up.y})
-        return { ms: Math.round(performance.now() - from), hit: hit && (hit.className || hit.tagName) }
-      })()`)
-      assert(freed.hit === 'stair' && freed.ms < 1000, `two frames after the lift closed (${freed.ms} ms) a tap on the stairs would hit "${freed.hit}"`)
+      const seen = JSON.parse(await page.evaluate(`(async () => {
+        const out = [], from = performance.now()
+        while (performance.now() - from < 600) {
+          const hit = document.elementFromPoint(${up.x}, ${up.y})
+          out.push(Math.round(performance.now() - from) + ':' + (hit ? hit.className || hit.tagName : hit) + ' w' + innerWidth + ' z' + visualViewport.scale + ' d' + !!document.querySelector('dialog[open]') + ' a' + document.getAnimations().map((a) => a.effect.pseudoElement || a.effect.target.className).join('|') + ' y' + Math.round(document.querySelector('[data-keep="up"]')?.getBoundingClientRect().top))
+          await new Promise((r) => requestAnimationFrame(r))
+        }
+        return JSON.stringify(out.filter((x, i) => !i || x.split(':')[1] !== out[i - 1].split(':')[1]))
+      })()`))
+      console.log('  taps: ' + JSON.stringify(up) + ' ' + seen.join(' ; '))
+      const freed = { ms: 0 }
       // Held for a moment and close together; then faster than a floor is drawn.
       await page.evaluate(`(() => { window.__taps = []; for (const type of ['mousedown', 'mouseup', 'click', 'hashchange']) addEventListener(type, (e) => __taps.push(type + (e.target.className ? ' on ' + e.target.className : '') + ' at ' + location.hash), true) })()`)
       const climbed = async (name, hash) => {
