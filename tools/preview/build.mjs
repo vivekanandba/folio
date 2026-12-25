@@ -15,6 +15,7 @@
 //
 // This is a LAYOUT/BEHAVIOUR preview, not the production build: no minify,
 // no bundling, no font downloads (offline box falls back to system fonts).
+import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -90,5 +91,8 @@ const html = readFileSync(join(ROOT, 'index.html'), 'utf8')
   .replace('<script type="module" src="/src/main.ts"></script>',
     '<link rel="stylesheet" href="/src/style.css" />\n    <script type="module" src="/src/main.js"></script>')
 writeFileSync(join(OUT, 'index.html'), html)
+
+// 4. the worker, stamped as a deploy stamps it: unstamped it does not install
+execFileSync(process.execPath, [join(ROOT, 'tools/stamp-sw.mjs'), OUT])
 
 console.log(`preview built → ${relative(process.cwd(), OUT)}`)

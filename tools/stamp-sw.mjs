@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Stamp the service worker's cache name with what the build actually contains.
+// Stamp the service worker with what the build actually contains: a cache name,
+// and the list of files it needs to open the app (specs/050).
 //
 // sw.js said `const VERSION = 'folio-sw-v1'` and a comment asking whoever
 // deploys to bump it. Nobody ever did — across every deploy of this project
@@ -17,12 +18,15 @@
 //
 // The stamp is a digest of the built tree, so it changes exactly when the
 // deployed bytes change — and is identical for identical builds, which keeps
-// it a function of the content rather than of the clock.
+// it a function of the content rather than of the clock. The worker's own source
+// counts too: a new worker fills its cache before it takes over, and must not do
+// that in the cache of the one still running.
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 
 const PLACEHOLDER = "const VERSION = 'folio-sw-v1'"
+const SHELL_PLACEHOLDER = "const SHELL = ['./']"
 const STAMPED = /^const VERSION = 'folio-sw-[0-9a-f]{12}'$/m
 
 const args = process.argv.slice(2)
@@ -62,21 +66,30 @@ if (CHECK) {
   process.exit(1)
 }
 
-if (!sw.includes(PLACEHOLDER)) {
+for (const line of [PLACEHOLDER, SHELL_PLACEHOLDER]) {
+  if (sw.includes(line)) continue
   // Loud on a rename rather than quietly shipping an unstamped worker.
-  console.error(`stamp-sw: could not find ${PLACEHOLDER} in ${swPath} — has sw.js changed?`)
+  console.error(`stamp-sw: could not find ${line} in ${swPath} — has sw.js changed?`)
   process.exit(1)
 }
 
-// Digest every shipped byte except the worker itself (whose contents are about
-// to include the digest).
+/**
+ * What opens the app: the page, everything that is not content, and of the
+ * content the two files every page starts from. Notes, exhibits and what only
+ * search asks for are cached when they are read.
+ */
+const opens = (path) => !path.startsWith('content/') || ['content/catalog.json', 'content/index.json'].includes(path)
+const shell = walk(DIST).map((file) => relative(DIST, file).split(sep).join('/')).sort()
+  .filter((path) => path !== 'sw.js' && path !== 'index.html' && opens(path))
+
 const hash = createHash('sha256')
 for (const file of walk(DIST).sort()) {
-  if (file === swPath) continue
   hash.update(relative(DIST, file))
   hash.update(readFileSync(file))
 }
 const stamp = hash.digest('hex').slice(0, 12)
 
-writeFileSync(swPath, sw.replace(PLACEHOLDER, `const VERSION = 'folio-sw-${stamp}'`))
-console.log(`stamp-sw: ${swPath} → folio-sw-${stamp}`)
+writeFileSync(swPath, sw
+  .replace(PLACEHOLDER, `const VERSION = 'folio-sw-${stamp}'`)
+  .replace(SHELL_PLACEHOLDER, () => `const SHELL = ${JSON.stringify(['./', ...shell])}`))
+console.log(`stamp-sw: ${swPath} → folio-sw-${stamp}, ${shell.length + 1} files to open the app`)
