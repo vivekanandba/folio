@@ -62,7 +62,7 @@
         "A tighter rulebook: funds had to cut their largest sector bets"
       ],
       "answerIndex": 1,
-      "explanation": "The index went from ~28× earnings to under 17× while earnings rose: the AI threat to billable-hours growth was being priced. Constant-currency growth at the big five ran in low single digits, not what 28× was built on.",
+      "explanation": "~28× earnings became under 17× while earnings rose: the market was pricing the AI threat to billable hours. The weak rupee lifted revenue; without it, the big five grew in low single digits.",
       "conceptIds": ["market-cycles-2026"]
     },
     {
@@ -94,7 +94,7 @@
       "choices": [
         "Early withdrawals tend to be larger than later ones",
         "Early withdrawals give up the largest number of compounding years",
-        "Early withdrawals are taxed at a higher rate than later ones",
+        "Early withdrawals push up the fees charged in later years",
         "Early withdrawals have to be paid back before the plan ends"
       ],
       "answerIndex": 1,

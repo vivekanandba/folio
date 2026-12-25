@@ -44,7 +44,7 @@
     {
       "prompt": "Life-cycle funds vs NPS:",
       "choices": [
-        "NPS keeps one fixed mix; a life-cycle fund glides to debt",
+        "NPS moves from debt to equity; a life-cycle fund does the reverse",
         "NPS is built for retirement; a life-cycle fund fits any dated goal",
         "NPS fits any dated goal; a life-cycle fund is built for retirement",
         "NPS is open at any time; a life-cycle fund locks until its year"
@@ -74,7 +74,7 @@
         "Was left unchanged while yields rose and fell"
       ],
       "answerIndex": 1,
-      "explanation": "It touched over eight years late in the move. Flexibility is not foresight: the typical fund caught part of the rally, but not the early part where timing gains live.",
+      "explanation": "It passed eight years only late in the move. Flexibility is not foresight: the typical fund caught part of the rally, but not the early part where timing gains live.",
       "conceptIds": ["bond-timing"]
     },
     {

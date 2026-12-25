@@ -14,7 +14,7 @@
         "Coke grows faster on a higher P/E, yet Nvidia did better"
       ],
       "answerIndex": 1,
-      "explanation": "Kind, durability and what is priced in matter more than the rate. The multiple encodes a durability judgement: hot cycles get their growth re-priced, predictable compounding earns a premium.",
+      "explanation": "That was this year. Kind, durability and what is priced in matter more than the rate. The multiple encodes a durability judgement: hot cycles get their growth re-priced, predictable compounding earns a premium.",
       "conceptIds": ["growth-quality"]
     },
     {
@@ -23,7 +23,7 @@
         "A price driven up by demand for hospital shares",
         "Depreciation on a decade of beds and machines",
         "A fall in the number of patients at its hospitals",
-        "Operating costs that rise faster than its income"
+        "Wages and medicine bills that outgrow its income"
       ],
       "answerIndex": 1,
       "explanation": "About ₹1,700 crore of expansion capex crushes EPS, so P/E is the wrong lens and EV/EBITDA reads the operations honestly. But the switch must not bury the real weakness: a 12% ROCE, capital that hasn't yet earned its keep.",
@@ -33,7 +33,7 @@
       "prompt": "Bank of Baroda at 0.9× book illustrates…",
       "choices": [
         "A fair price: the returns are as poor as they ever were",
-        "A long memory: the returns are better, the price is not",
+        "A long memory: the returns are better, the discount stays",
         "A wrong lens: book value says very little about a bank",
         "A hidden loss: the book is swollen by loans gone bad"
       ],
@@ -47,7 +47,7 @@
         "Quality wins in the end, if you wait out a flat decade",
         "Quality alone persists, but it takes growth to compound",
         "Quality fades first, and growth stops as a consequence",
-        "Quality costs too much, and the high price ate the gains"
+        "Quality is only a brand, so return on capital says little"
       ],
       "answerIndex": 1,
       "explanation": "The lubricants market matured and EVs put a ceiling overhead, so an exceptional business just persisted. (HDFC Bank teaches the valuation leg: a near-perfect record can't rescue the entry price.)",
@@ -92,10 +92,10 @@
     {
       "prompt": "₹9 per dollar (early 1980s) → ₹96 (today) implies…",
       "choices": [
-        "A slide of about 2.5% a year",
-        "A slide of about 5.5% a year",
-        "A slide of about 10.5% a year",
-        "A slide of about 22% a year"
+        "The dollar gaining about 2.5% a year",
+        "The dollar gaining about 5.5% a year",
+        "The dollar gaining about 10.5% a year",
+        "The dollar gaining about 22% a year"
       ],
       "answerIndex": 1,
       "explanation": "(96/9)^(1/44) − 1 ≈ 5.5%. Dividing the whole rise of 967% by 44 years gives 22%, but forgets compounding. It is a quiet leak most rupee-only portfolios never price; the hedge hiding in plain sight is hard-currency-linked earning power.",
